@@ -17,3 +17,15 @@
 
 工程作为独立 Git submodule 维护自己的 pnpm 工作区、锁文件和构建工具。
 公开导出及构建入口在对应合同迁移时加入，消费者通过版本化包使用 SDK。
+
+## 迁移验证
+
+使用固定锁文件安装开发依赖后运行以下命令。
+
+```sh
+pnpm typecheck:validation
+pnpm check:icu-query
+```
+
+比较探针使用官方预编译 ICU4X 2.4.0，记录原查询所需的 Unicode 和排序行为。
+持久排序键与浏览器一致性继续按迁移计划验证，结果位于 `.tmp/stages-1-2/query/`。

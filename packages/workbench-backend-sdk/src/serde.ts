@@ -3,6 +3,7 @@ import type {JsonValue} from './json-wire.js';
 import {encodeJsonValue} from './json-wire.js';
 import {I64_MIN, U64_MAX, toI64, toU64} from './integers.js';
 import {decodeSerdeJson, readF32, readI64, readJsonNumber, readString, readU32, readU64, serdeObject} from './serde-json.js';
+export type {JsonOption} from './binary-serde.js';
 
 export type SerdeResult<T, E> = {readonly Ok: T} | {readonly Err: E};
 export interface Field {

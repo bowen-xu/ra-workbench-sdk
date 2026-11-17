@@ -1,0 +1,105 @@
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {rewriteEsmImports} from './rewrite-esm-imports.mts';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const require = createRequire(import.meta.url);
+const compiler = require.resolve('typescript/bin/tsc');
+const names = ['core', 'writing', 'data', 'workbench-sdk'] as const;
+
+interface PackageMetadata {
+  name: string;
+  version: string;
+  exports: Record<string, unknown>;
+  files?: string[];
+  scripts?: Record<string, string>;
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+}
+
+function artifactExports(value: unknown): unknown {
+  if (typeof value === 'string' && value.startsWith('./src/') && value.endsWith('.ts')) {
+    const stem = `./lib/${value.slice(6, -3)}`;
+    return {types: `${stem}.d.ts`, default: `${stem}.js`};
+  }
+  if (typeof value === 'string' && value.startsWith('./src/') && value.endsWith('.json')) {
+    return `./lib/${value.slice(6)}`;
+  }
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, artifactExports(child)]));
+  }
+  return value;
+}
+
+function run(command: string, args: string[], cwd = root): void {
+  execFileSync(command, args, {cwd, stdio: 'inherit'});
+}
+
+const output = path.join(root, '.tmp/artifacts');
+await mkdir(output, {recursive: true});
+const cache = path.join(root, '.cache/sdk-build');
+await mkdir(cache, {recursive: true});
+const work = await mkdtemp(path.join(cache, 'build-'));
+const artifacts: {file: string; name: string; version: string; sha256: string}[] = [];
+try {
+  for (const name of names) {
+    const source = path.join(root, 'packages', name);
+    const stage = path.join(work, name);
+    await mkdir(stage, {recursive: true});
+    const metadata: PackageMetadata = JSON.parse(await readFile(path.join(source, 'package.json'), 'utf8'));
+    const configuration = {
+      extends: path.join(source, 'tsconfig.json'),
+      compilerOptions: {noEmit: false, declaration: true, declarationMap: false, composite: false,
+        module: 'ESNext', moduleResolution: 'Bundler',
+        strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true,
+        skipLibCheck: name === 'workbench-sdk', types: [],
+        lib: name === 'core' || name === 'writing' ? ['ES2022'] : ['ES2022', 'DOM'],
+        rootDir: path.join(source, 'src'), outDir: path.join(stage, 'lib')},
+      include: [path.join(source, 'src')],
+      exclude: ['**/*.test.ts', '**/*.test.tsx', '**/*.testSupport.ts'].map(pattern => path.join(source, pattern)),
+    };
+    const configFile = path.join(stage, 'tsconfig.json');
+    await writeFile(configFile, JSON.stringify(configuration, null, 2) + '\n');
+    run(process.execPath, [compiler, '-p', configFile]);
+    await cp(path.join(source, 'src'), path.join(stage, 'lib'), {recursive: true,
+      filter: async file => (await stat(file)).isDirectory() || /(?:\.json|\.d\.ts)$/u.test(file)});
+    await rewriteEsmImports(path.join(stage, 'lib'));
+    await rm(path.join(source, 'lib'), {recursive: true, force: true});
+    await cp(path.join(stage, 'lib'), path.join(source, 'lib'), {recursive: true});
+    metadata.exports = artifactExports(metadata.exports) as Record<string, unknown>;
+    metadata.files = ['lib'];
+    for (const [id, version] of Object.entries(metadata.dependencies ?? {})) {
+      if (!version.startsWith('workspace:')) continue;
+      const dependencyName = id.split('/')[1];
+      if (!dependencyName) throw new Error(`SDK_BUILD_DEPENDENCY_INVALID: ${id}`);
+      const dependency: PackageMetadata = JSON.parse(await readFile(
+        path.join(root, 'packages', dependencyName, 'package.json'), 'utf8'));
+      metadata.dependencies![id] = dependency.version;
+    }
+    delete metadata.scripts;
+    delete metadata.devDependencies;
+    if (name === 'core') {
+      await cp(path.join(source, 'prompts'), path.join(stage, 'prompts'), {recursive: true});
+      metadata.files.push('prompts');
+    }
+    await writeFile(path.join(stage, 'package.json'), JSON.stringify(metadata, null, 2) + '\n');
+    const filename = `${name}-${metadata.version}.tgz`;
+    run('npm', ['--cache', path.join(root, '.cache/npm'), 'pack', '--silent', '--pack-destination', output], stage);
+    const packed = (await readdir(output)).find(file => file ===
+      `${metadata.name.replace(/^@/u, '').replace('/', '-')}-${metadata.version}.tgz`);
+    if (!packed) throw new Error(`SDK_BUILD_ARCHIVE_MISSING: ${name}`);
+    const archive = await readFile(path.join(output, packed));
+    await writeFile(path.join(output, filename), archive);
+    artifacts.push({file: filename, name: metadata.name, version: metadata.version,
+      sha256: createHash('sha256').update(archive).digest('hex')});
+  }
+  await writeFile(path.join(output, 'sdk-artifacts.json'), JSON.stringify({formatVersion: 1,
+    version: '0.1.0', artifacts}, null, 2) + '\n');
+  console.log(JSON.stringify({status: 'passed', output, artifacts}));
+} finally {
+  await rm(work, {recursive: true, force: true});
+}

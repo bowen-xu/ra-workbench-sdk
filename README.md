@@ -1,6 +1,7 @@
 # Research Assistant SDK
 
-独立 TypeScript SDK 工程，当前已建立包目录与严格 TypeScript 配置。
+独立 TypeScript SDK 工程，已恢复 Core、Data、Writing 和 Workbench SDK 的既有公共包，
+提供独立 ESM／声明产物、原合同测试与外部消费者验证。后端 Rust DTO 与执行协议继续迁移。
 
 | 目录 | 职责 |
 |---|---|
@@ -16,7 +17,29 @@
 | `tests/compatibility` | 固定样本与版本兼容验收 |
 
 工程作为独立 Git submodule 维护自己的 pnpm 工作区、锁文件和构建工具。
-公开导出及构建入口在对应合同迁移时加入，消费者通过版本化包使用 SDK。
+消费者通过版本化包使用 SDK。Workbench SDK 的 UI／hook 声明继续由原 Core facade
+绑定，领域包与 SDK 的独立执行入口通过各自公开 exports 消费。
+
+## 公共包构建与验证
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+node scripts/build.mts
+node scripts/verify-consumer.mts
+node node_modules/typescript/bin/tsc -p tsconfig.scripts.json
+node node_modules/vitest/vitest.mjs run
+node --test packages/workbench-sdk/test/*.test.mjs
+node scripts/verify-no-rust.mts
+```
+
+四包产物与完整性清单位于 `.tmp/artifacts/`。外部消费者在独立临时目录离线安装四个
+tarball，检查 33 个领域类型入口、67 个 SDK 类型入口和 38 个独立运行入口及资源。
+`verify-no-rust.mts` 使用仅提供 Node、npm、pnpm 和 tar 的 PATH，再次执行构建、
+独立安装、原测试和消费者验证，回执位于 `.tmp/stages-3/`。
+
+本项目源码保持严格检查。Workbench SDK 的第三方 UI 声明沿用归档的
+`skipLibCheck=true` 边界，Core、Writing、Data 与纯领域外部消费者仍为 false。
+固定 peer 的诊断依据和恢复范围见父仓 `docs/migration/stages-3/sdk-task.md`。
 
 ## 迁移验证
 

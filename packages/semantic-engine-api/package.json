@@ -1,5 +1,9 @@
 {
   "name": "@research-assistant/semantic-engine-api",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "version": "0.1.0",
+  "exports": {
+    ".": "./src/index.ts"
+  }
 }

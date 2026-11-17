@@ -1,0 +1,518 @@
+{
+  "assetIds": [
+    {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "path": ".ranote-assets/00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "id": "12345678123412341234123456789abc",
+      "path": ".ranote-assets/12345678123412341234123456789abc"
+    },
+    {
+      "id": "12345678-1234-1234-1234-123456789ABC",
+      "path": ".ranote-assets/12345678-1234-1234-1234-123456789ABC"
+    },
+    {
+      "id": "{12345678-1234-1234-1234-123456789abc}",
+      "path": ".ranote-assets/{12345678-1234-1234-1234-123456789abc}"
+    },
+    {
+      "id": "urn:uuid:12345678-1234-1234-1234-123456789abc",
+      "path": ".ranote-assets/urn:uuid:12345678-1234-1234-1234-123456789abc"
+    },
+    {
+      "id": "URN:UUID:12345678-1234-1234-1234-123456789abc",
+      "path": ".ranote-assets/URN:UUID:12345678-1234-1234-1234-123456789abc"
+    },
+    {
+      "id": "urn:uuid:12345678123412341234123456789abc",
+      "path": null
+    },
+    {
+      "id": "{12345678123412341234123456789abc}",
+      "path": null
+    },
+    {
+      "id": "a",
+      "path": null
+    }
+  ],
+  "baseline": "864a8e559bad8324e60bd030f61c1c7e3c06fc43",
+  "float32": [
+    {
+      "bits": "3dcccccd",
+      "input": "0.1",
+      "output": "0.1"
+    },
+    {
+      "bits": "80000000",
+      "input": "-0",
+      "output": "-0.0"
+    },
+    {
+      "bits": "3f800000",
+      "input": "1.0",
+      "output": "1.0"
+    },
+    {
+      "bits": "60ad78ec",
+      "input": "1e20",
+      "output": "1e+20"
+    },
+    {
+      "bits": "322bcc77",
+      "input": "1e-8",
+      "output": "1e-8"
+    },
+    {
+      "bits": "5f7fffff",
+      "input": "18446743523953737727",
+      "output": "1.8446743e+19"
+    },
+    {
+      "bits": "5f800000",
+      "input": "18446743523953737728",
+      "output": "1.8446744e+19"
+    },
+    {
+      "bits": "5f800000",
+      "input": "18446743523953737729",
+      "output": "1.8446744e+19"
+    },
+    {
+      "bits": "5f000000",
+      "input": "9223371761976868865",
+      "output": "9.223372e+18"
+    },
+    {
+      "bits": "7f800000",
+      "input": "3.4028236e38",
+      "output": "null"
+    },
+    {
+      "bits": "00000000",
+      "input": "1e-46",
+      "output": "0.0"
+    }
+  ],
+  "paths": [
+    {
+      "noteInput": false,
+      "path": "main.tex",
+      "relative": true,
+      "workspace": true
+    },
+    {
+      "noteInput": false,
+      "path": "目录/稿件.tex",
+      "relative": true,
+      "workspace": true
+    },
+    {
+      "noteInput": false,
+      "path": "a//b.tex",
+      "relative": true,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a/./b.tex",
+      "relative": true,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a/.",
+      "relative": true,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a//.",
+      "relative": true,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": ".git/config",
+      "relative": true,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a\tb.tex",
+      "relative": true,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "com10.tex",
+      "relative": true,
+      "workspace": true
+    },
+    {
+      "noteInput": false,
+      "path": "",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": ".",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "./main.tex",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "../main.tex",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a/../b",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "/main.tex",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a/",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a\\b",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a\u0000b",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a/CON.tex",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "Lpt9.log",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a. ",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a.",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": true,
+      "path": ".ranote-assets",
+      "relative": true,
+      "workspace": true
+    },
+    {
+      "noteInput": true,
+      "path": ".ranote-assets/a",
+      "relative": true,
+      "workspace": true
+    },
+    {
+      "noteInput": false,
+      "path": ".ranote-assets2/a",
+      "relative": true,
+      "workspace": true
+    },
+    {
+      "noteInput": false,
+      "path": "./.ranote-assets/a",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "/.ranote-assets/a",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": true,
+      "path": "a.ranote",
+      "relative": true,
+      "workspace": true
+    },
+    {
+      "noteInput": false,
+      "path": ".ranote",
+      "relative": true,
+      "workspace": true
+    },
+    {
+      "noteInput": true,
+      "path": "a.RANOTE",
+      "relative": true,
+      "workspace": true
+    },
+    {
+      "noteInput": true,
+      "path": "a.ranote/.",
+      "relative": true,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": ".agent-before-file",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a/.AGENT-CREATE-stage.tmp",
+      "relative": false,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "ab",
+      "relative": true,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "A:foo",
+      "relative": true,
+      "workspace": false
+    },
+    {
+      "noteInput": false,
+      "path": "a*b",
+      "relative": true,
+      "workspace": false
+    }
+  ],
+  "previewNumbers": [
+    {
+      "accepted": true,
+      "number": "0"
+    },
+    {
+      "accepted": false,
+      "number": "-0"
+    },
+    {
+      "accepted": true,
+      "number": "1"
+    },
+    {
+      "accepted": false,
+      "number": "1.0"
+    },
+    {
+      "accepted": false,
+      "number": "1e0"
+    },
+    {
+      "accepted": true,
+      "number": "9007199254740991"
+    },
+    {
+      "accepted": true,
+      "number": "9007199254740992"
+    },
+    {
+      "accepted": true,
+      "number": "9223372036854775807"
+    },
+    {
+      "accepted": true,
+      "number": "18446744073709551615"
+    },
+    {
+      "accepted": false,
+      "number": "18446744073709551616"
+    },
+    {
+      "accepted": false,
+      "number": "-1"
+    },
+    {
+      "accepted": false,
+      "number": "\"1\""
+    }
+  ],
+  "protocol": {
+    "initialize": "{\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}\n",
+    "initialized": "{\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialized\",\"capability\":\"writing.import-preview\",\"version\":1}}\n"
+  },
+  "protocolDecodes": [
+    {
+      "error": null,
+      "json": "{\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
+    },
+    {
+      "error": "InvalidFrame",
+      "json": "{\"protocolVersion\":1,\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
+    },
+    {
+      "error": "InvalidFrame",
+      "json": "{\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\",\"kind\":\"initialize\"}}"
+    },
+    {
+      "error": "InvalidFrame",
+      "json": "{\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"shutdown\",\"extra\":true}}"
+    },
+    {
+      "error": "InvalidFrame",
+      "json": "{\"protocolVersion\":1.0,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
+    },
+    {
+      "error": "InvalidFrame",
+      "json": "{\"protocolVersion\":1e0,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
+    },
+    {
+      "error": "InvalidFrame",
+      "json": "{\"protocolVersion\":4294967296,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
+    }
+  ],
+  "semanticEnvelopes": [
+    {
+      "accepted": true,
+      "input": "{\"status\":\"ok\",\"payload\":{\"result\":\"opened\"}}",
+      "output": "{\"status\":\"ok\",\"payload\":{\"result\":\"opened\"}}"
+    },
+    {
+      "accepted": true,
+      "input": "{\"status\":\"ok\",\"payload\":{\"result\":\"opened\",\"value\":null}}",
+      "output": "{\"status\":\"ok\",\"payload\":{\"result\":\"opened\"}}"
+    },
+    {
+      "accepted": false,
+      "input": "{\"status\":\"ok\",\"payload\":{\"result\":\"opened\",\"value\":1}}"
+    },
+    {
+      "accepted": true,
+      "input": "{\"status\":\"ok\",\"payload\":{\"result\":\"ready\",\"value\":18446744073709551615}}",
+      "output": "{\"status\":\"ok\",\"payload\":{\"result\":\"ready\",\"value\":18446744073709551615}}"
+    },
+    {
+      "accepted": true,
+      "input": "{\"status\":\"error\",\"payload\":{\"code\":\"bad\",\"message\":\"safe\",\"extra\":1}}",
+      "output": "{\"status\":\"error\",\"payload\":{\"code\":\"bad\",\"message\":\"safe\"}}"
+    },
+    {
+      "accepted": true,
+      "input": "{\"status\":\"ok\",\"payload\":{\"result\":\"metadata\",\"value\":[{\"row_id\":\"a\",\"input_sha256\":\"h\",\"vector_norm\":0.1,\"dataset_version\":18446744073709551615}]}}",
+      "output": "{\"status\":\"ok\",\"payload\":{\"result\":\"metadata\",\"value\":[{\"row_id\":\"a\",\"input_sha256\":\"h\",\"vector_norm\":0.1,\"dataset_version\":18446744073709551615}]}}"
+    },
+    {
+      "accepted": true,
+      "input": "{\"status\":\"ok\",\"payload\":{\"result\":\"search_hits\",\"value\":[{\"row_id\":\"a\",\"representation_id\":\"r\",\"subject_id\":\"s\",\"subject_revision\":-9223372036854775808,\"distance\":-0}]}}",
+      "output": "{\"status\":\"ok\",\"payload\":{\"result\":\"search_hits\",\"value\":[{\"row_id\":\"a\",\"representation_id\":\"r\",\"subject_id\":\"s\",\"subject_revision\":-9223372036854775808,\"distance\":-0.0}]}}"
+    }
+  ],
+  "semanticRequests": [
+    {
+      "accepted": true,
+      "input": "{\"operation\":\"ensure_ready\"}",
+      "output": "{\"operation\":\"ensure_ready\"}"
+    },
+    {
+      "accepted": true,
+      "input": "{\"operation\":\"ensure_ready\",\"extra\":true}",
+      "output": "{\"operation\":\"ensure_ready\"}"
+    },
+    {
+      "accepted": true,
+      "input": "{\"operation\":\"search\",\"query\":[0.1,-0,1.5],\"limit\":18446744073709551615}",
+      "output": "{\"operation\":\"search\",\"query\":[0.1,-0.0,1.5],\"limit\":18446744073709551615}"
+    },
+    {
+      "accepted": true,
+      "input": "{\"operation\":\"delete\",\"row_id\":\"a\",\"extra\":1,\"extra\":1}",
+      "output": "{\"operation\":\"delete\",\"row_id\":\"a\"}"
+    },
+    {
+      "accepted": false,
+      "input": "{\"operation\":\"delete\",\"row_id\":\"a\",\"row_id\":\"a\"}"
+    }
+  ],
+  "templates": [
+    {
+      "error": null,
+      "placeholders": [],
+      "source": ""
+    },
+    {
+      "error": null,
+      "placeholders": [
+        "name"
+      ],
+      "source": "Hello, {{ name }}."
+    },
+    {
+      "error": null,
+      "placeholders": [
+        "a",
+        "b"
+      ],
+      "source": "{{b}}{{a}}{{b}}"
+    },
+    {
+      "error": null,
+      "placeholders": [
+        "name"
+      ],
+      "source": "literal open: {{{{, literal close: }}}}, value: {{ name }}"
+    },
+    {
+      "error": "EmptyPlaceholder { start: 8 }",
+      "message": "template placeholder at byte 8 is empty",
+      "source": "汉🧪 {{   }}"
+    },
+    {
+      "error": "UnterminatedPlaceholder { start: 7 }",
+      "message": "template placeholder starting at byte 7 is missing `}`",
+      "source": "Hello, {{ name."
+    },
+    {
+      "error": "NestedPlaceholder { start: 7 }",
+      "message": "template placeholder starting at byte 7 contains a nested `{`",
+      "source": "Hello, {{ outer {{ inner }} }}."
+    },
+    {
+      "error": "UnmatchedClosingDelimiter { start: 7 }",
+      "message": "template contains an unmatched `}` at byte 7",
+      "source": "Hello, }} world."
+    },
+    {
+      "error": null,
+      "placeholders": [
+        "name"
+      ],
+      "source": "{{ name  }}"
+    }
+  ]
+}

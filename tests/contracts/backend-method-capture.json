@@ -1,0 +1,22 @@
+{
+  "baseline": "864a8e559bad8324e60bd030f61c1c7e3c06fc43",
+  "originalTestsPassed": 211,
+  "instrumentedMethods": 31,
+  "observedMethods": 11,
+  "cases": 152,
+  "tests": 41,
+  "sha256": "f0ae93cbc0baf83a9884f0031223f2643ed6efc6128156a9d1ac218675bbd605",
+  "methods": [
+    "candidate_review/generic.rs::is_bound_to",
+    "candidate_review/wire.rs::matches_decision",
+    "candidate_review/items.rs::matches_source",
+    "candidate_review/items.rs::matches_decision",
+    "knowledge_promotion.rs::matches_decision",
+    "analysis_workflow/wire.rs::matches_decision",
+    "semantic_index/rules.rs::matches_input",
+    "writing_file.rs::is_text_path",
+    "catalog/input.rs::operation",
+    "catalog/output.rs::operation",
+    "writing_project/operations.rs::operation"
+  ]
+}

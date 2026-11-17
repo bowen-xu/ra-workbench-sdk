@@ -43,6 +43,15 @@ importers:
       '@duckdb/duckdb-wasm':
         specifier: 1.32.0
         version: 1.32.0
+      '@research-assistant/agent-api':
+        specifier: workspace:*
+        version: link:packages/agent-api
+      '@research-assistant/semantic-engine-api':
+        specifier: workspace:*
+        version: link:packages/semantic-engine-api
+      '@research-assistant/workbench-backend-sdk':
+        specifier: workspace:*
+        version: link:packages/workbench-backend-sdk
       '@tiptap/pm':
         specifier: 3.29.2
         version: 3.29.2
@@ -121,7 +130,17 @@ importers:
 
   packages/semantic-engine-api: {}
 
-  packages/workbench-backend-sdk: {}
+  packages/workbench-backend-sdk:
+    dependencies:
+      '@research-assistant/agent-api':
+        specifier: workspace:*
+        version: link:../agent-api
+      '@research-assistant/semantic-engine-api':
+        specifier: workspace:*
+        version: link:../semantic-engine-api
+      cborg:
+        specifier: 7.0.0
+        version: 7.0.0
 
   packages/workbench-sdk:
     dependencies:
@@ -652,6 +671,10 @@ packages:
   buffer-image-size@0.6.4:
     resolution: {integrity: sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ==}
     engines: {node: '>=4.0'}
+
+  cborg@7.0.0:
+    resolution: {integrity: sha512-YYXJ+ozY26INm46oz2P+iOww/LhrfgPz2CuHaskDcitt0rKyh6LlWhNCfMlxxcdD+k7m0TspkRvcPPXAGYzZ8w==}
+    hasBin: true
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -1725,6 +1748,8 @@ snapshots:
   buffer-image-size@0.6.4:
     dependencies:
       '@types/node': 25.0.3
+
+  cborg@7.0.0: {}
 
   chai@6.3.0: {}
 

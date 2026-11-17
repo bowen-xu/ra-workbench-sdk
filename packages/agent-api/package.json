@@ -1,5 +1,19 @@
 {
   "name": "@research-assistant/agent-api",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./mcp": "./src/mcp.ts",
+    "./workspace": "./src/workspace.ts",
+    "./prompt-template": "./src/prompt-template.ts",
+    "./skills": "./src/skills.ts",
+    "./submission": "./src/submission.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "cborg": "7.0.0"
+  }
 }

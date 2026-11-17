@@ -9,7 +9,8 @@ import {rewriteEsmImports} from './rewrite-esm-imports.mts';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
 const compiler = require.resolve('typescript/bin/tsc');
-const names = ['core', 'writing', 'data', 'workbench-sdk'] as const;
+const names = ['core', 'writing', 'data', 'workbench-sdk', 'agent-api',
+  'semantic-engine-api', 'workbench-backend-sdk'] as const;
 
 interface PackageMetadata {
   name: string;

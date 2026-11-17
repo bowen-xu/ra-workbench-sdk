@@ -1,5 +1,23 @@
 {
   "name": "@research-assistant/workbench-backend-sdk",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts",
+    "./protocol": "./src/protocol.ts",
+    "./resource-path": "./src/resource-path.ts",
+    "./integers": "./src/integers.ts",
+    "./semantic-engine": "./src/semantic-engine.ts",
+    "./json-wire": "./src/json-wire.ts",
+    "./serde": "./src/serde.ts",
+    "./agent-shapes": "./src/agent-shapes.ts"
+  },
+  "dependencies": {
+    "@research-assistant/agent-api": "workspace:*",
+    "cborg": "7.0.0",
+    "@research-assistant/semantic-engine-api": "workspace:*",
+    "@noble/hashes": "2.4.0"
+  }
 }

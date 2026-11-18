@@ -12,6 +12,9 @@ export type PreparationScope =
   | "archived"
   | "live";
 
+/** Original derived Default for PreparationScope: writing_catalog.rs:9–16. */
+export function preparationScopeDefault(): PreparationScope {return "live";}
+
 export const PreparationScopeSerde: Serde<PreparationScope> = defineSerde<PreparationScope>({kind:'enum',variants:[
 {name:"active",shape:{kind:'unit'},unit:true},
 {name:"archived",shape:{kind:'unit'},unit:true},

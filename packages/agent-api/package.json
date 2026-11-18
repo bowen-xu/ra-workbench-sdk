@@ -10,7 +10,11 @@
     "./workspace": "./src/workspace.ts",
     "./prompt-template": "./src/prompt-template.ts",
     "./skills": "./src/skills.ts",
-    "./submission": "./src/submission.ts"
+    "./submission": "./src/submission.ts",
+    "./text-patch": "./src/text-patch/index.ts",
+    "./text-patch/address": "./src/text-patch/address.ts",
+    "./user-input": "./src/user-input.ts",
+    "./user-input/evidence": "./src/user-input/evidence.ts"
   },
   "dependencies": {
     "@noble/hashes": "2.4.0",

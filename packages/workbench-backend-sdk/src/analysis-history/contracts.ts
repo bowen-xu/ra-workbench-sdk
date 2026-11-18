@@ -23,7 +23,7 @@ export interface PaperAnalysisWorkflow {
   readonly "turns": readonly (PaperAnalysisTurn)[];
 }
 
-export const PaperAnalysisWorkflowSerde = defineSerde<PaperAnalysisWorkflow>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAnalysisWorkflowSerde: Serde<PaperAnalysisWorkflow> = defineSerde<PaperAnalysisWorkflow>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "activeClientRequestId": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
   "conversationId": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
@@ -55,7 +55,7 @@ export interface PaperAnalysisTurn {
   readonly "attempts": readonly (PaperAnalysisAttempt)[];
 }
 
-export const PaperAnalysisTurnSerde = defineSerde<PaperAnalysisTurn>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAnalysisTurnSerde: Serde<PaperAnalysisTurn> = defineSerde<PaperAnalysisTurn>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "workflowId": {shape: {kind: 'string'}},
   "ordinal": {shape: {kind: 'i64'}},
@@ -99,7 +99,7 @@ export interface PaperAnalysisAttempt {
   readonly "recoveredAt": (string | null);
 }
 
-export const PaperAnalysisAttemptSerde = defineSerde<PaperAnalysisAttempt>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAnalysisAttemptSerde: Serde<PaperAnalysisAttempt> = defineSerde<PaperAnalysisAttempt>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "turnId": {shape: {kind: 'string'}},
   "sharedConversationId": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
@@ -137,7 +137,7 @@ export interface PaperAnalysisMessage {
   readonly "sourceTurnId": (string | null);
 }
 
-export const PaperAnalysisMessageSerde = defineSerde<PaperAnalysisMessage>({kind:'struct',denyUnknown:true,fields:{
+export const PaperAnalysisMessageSerde: Serde<PaperAnalysisMessage> = defineSerde<PaperAnalysisMessage>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'ref', resolve: () => PaperAnalysisMessageKindSerde.shape}},
   "content": {shape: {kind: 'string'}},
   "sourceTurnId": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true}
@@ -149,7 +149,7 @@ export type PaperAnalysisMessageKind =
   | "assistant_candidate"
   | "transition";
 
-export const PaperAnalysisMessageKindSerde = defineSerde<PaperAnalysisMessageKind>({kind:'enum',variants:[
+export const PaperAnalysisMessageKindSerde: Serde<PaperAnalysisMessageKind> = defineSerde<PaperAnalysisMessageKind>({kind:'enum',variants:[
 {name:"system_context",shape:{kind:'unit'},unit:true},
 {name:"task_prompt",shape:{kind:'unit'},unit:true},
 {name:"assistant_candidate",shape:{kind:'unit'},unit:true},

@@ -1,11 +1,13 @@
+import type {ProviderInput} from '../generation/provider.js';
+import type {AnalysisWorkflowError} from '../analysis-workflow.js';
 /** Migrated from packages/workbench-native-sdk/src/analysis_workflow/docling.rs at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {PaperAiReadingContextItem, PaperAiReadingContextItemSerde} from "../paper-context.js";
-import {StoredImageAsset, StoredImageAssetSerde} from "../generation/provider.js";
-import {AiOverviewProfileContext, AiOverviewProfileContextSerde} from "../candidate-contracts/template.js";
-import {EvidenceQuote, EvidenceQuoteSerde} from "../candidate-contracts.js";
+import {type PaperAiReadingContextItem, PaperAiReadingContextItemSerde} from "../paper-context.js";
+import {type StoredImageAsset, StoredImageAssetSerde} from "../generation/provider.js";
+import {type AiOverviewProfileContext, AiOverviewProfileContextSerde} from "../candidate-contracts/template.js";
+import {type EvidenceQuote, EvidenceQuoteSerde} from "../candidate-contracts.js";
 
 export interface DoclingEvidenceRow {
   readonly "anchorId": string;
@@ -16,7 +18,7 @@ export interface DoclingEvidenceRow {
   readonly "context": string;
 }
 
-export const DoclingEvidenceRowSerde = defineSerde<DoclingEvidenceRow>({kind:'struct',denyUnknown:true,fields:{
+export const DoclingEvidenceRowSerde: Serde<DoclingEvidenceRow> = defineSerde<DoclingEvidenceRow>({kind:'struct',denyUnknown:true,fields:{
   "anchorId": {shape: {kind: 'string'}},
   "pageIndex": {shape: {kind: 'i64'}},
   "pageLabel": {shape: {kind: 'string'}},
@@ -30,7 +32,7 @@ export interface DoclingRowInputV1 {
   readonly "item": PaperAiReadingContextItem;
 }
 
-export const DoclingRowInputV1Serde = defineSerde<DoclingRowInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const DoclingRowInputV1Serde: Serde<DoclingRowInputV1> = defineSerde<DoclingRowInputV1>({kind:'struct',denyUnknown:true,fields:{
   "runId": {shape: {kind: 'string'}},
   "item": {shape: {kind: 'ref', resolve: () => PaperAiReadingContextItemSerde.shape}}
 }});
@@ -40,7 +42,7 @@ export type DoclingRowDecisionV1 =
   | {readonly "kind": "skipped"; }
   | {readonly "kind": "unavailable"; };
 
-export const DoclingRowDecisionV1Serde = defineSerde<DoclingRowDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const DoclingRowDecisionV1Serde: Serde<DoclingRowDecisionV1> = defineSerde<DoclingRowDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "row": {shape: {kind: 'ref', resolve: () => DoclingEvidenceRowSerde.shape}}
 }}},
@@ -59,7 +61,7 @@ export interface DoclingPromptInputV1 {
   readonly "evidence": readonly (EvidenceQuote)[];
 }
 
-export const DoclingPromptInputV1Serde = defineSerde<DoclingPromptInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const DoclingPromptInputV1Serde: Serde<DoclingPromptInputV1> = defineSerde<DoclingPromptInputV1>({kind:'struct',denyUnknown:true,fields:{
   "items": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperAiReadingContextItemSerde.shape}}},
   "assets": {shape: {kind: 'map', item: {kind: 'ref', resolve: () => StoredImageAssetSerde.shape}}},
   "profile": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => AiOverviewProfileContextSerde.shape}}},

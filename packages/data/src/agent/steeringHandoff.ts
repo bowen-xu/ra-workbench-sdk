@@ -1,7 +1,7 @@
 import { decodeAgentContextQueueScope, decodeAgentSteeringHandoffIntent, decodeAgentSteeringHandoffPage, decodeAgentSteeringHandoffProof,
   type AgentSteeringHandoffFamily, type AgentSteeringHandoffIntent, type AgentSteeringHandoffPage,
   type AgentSteeringHandoffProof } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentSteeringHandoffGateway {
   read(conversationId: string, expectedEpoch?: string): Promise<AgentSteeringHandoffPage>;

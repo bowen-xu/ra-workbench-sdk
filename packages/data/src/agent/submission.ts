@@ -5,7 +5,7 @@ import {
   type AgentWritingStartRequest, type AgentWritingStartResponse,
   type AgentSubmissionPreview, type AgentWritingPrepareRequest, type AgentWritingReceipt,
 } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 import { decodeAgentWritingSteerResponse, type AgentWritingSteerRequest, type AgentWritingSteerResponse } from "@research-assistant/core/agent";
 
 export interface AgentSteeringGateway {

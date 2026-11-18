@@ -1,5 +1,5 @@
-import { decodeHookPromptFragments, type AgentHookPromptFragment, type AgentModelIdentity, type AgentTurnOutcome, type AgentTurnPhase } from "./events";
-import { agentReasoningSummaryParts, decodeAgentReasoningSummaryParts, type AgentReasoningSummaryPart } from "./reasoningSummary";
+import { decodeHookPromptFragments, type AgentHookPromptFragment, type AgentModelIdentity, type AgentTurnOutcome, type AgentTurnPhase } from "./events.js";
+import { agentReasoningSummaryParts, decodeAgentReasoningSummaryParts, type AgentReasoningSummaryPart } from "./reasoningSummary.js";
 
 /** Portable transcript only: contains no provider continuation or execution authority. */
 export interface AgentConversationExport {

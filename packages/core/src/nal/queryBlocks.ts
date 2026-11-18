@@ -1,4 +1,4 @@
-import { validateNalQuery, type NalQuery, type NalQueryBlock, type NalQueryGroup } from "./index";
+import { validateNalQuery, type NalQuery, type NalQueryBlock, type NalQueryGroup } from "./index.js";
 
 export function isNalQueryGroup(block:NalQueryBlock):block is NalQueryGroup {
   return "kind" in block && block.kind==="group";

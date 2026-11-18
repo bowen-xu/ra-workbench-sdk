@@ -1,12 +1,12 @@
-import {decodeAgentUserInput, decodeAgentSkillInstructions, sameAgentSkillIdentity, type AgentUserInput, type AgentSkillInstructions} from "./userInput";
-import type {AgentConversationBinding} from "./catalog";
-import { isAgentPaperQueueId } from "./paperQueueIdentity";
-import { decodeSubmissionSkills, type AgentSubmissionSkill } from "./skills";
-export type { AgentSubmissionSkill } from "./skills";
-import { decodeInstructionConfigs, type AgentInstructionConfigSnapshot } from "./instructionConfig";
-export type { AgentInstructionConfigSnapshot } from "./instructionConfig";
-import type { AgentModelIdentity } from "./events";
-import type { AgentRetrievalSelection } from "./retrieval";
+import {decodeAgentUserInput, decodeAgentSkillInstructions, sameAgentSkillIdentity, type AgentUserInput, type AgentSkillInstructions} from "./userInput.js";
+import type {AgentConversationBinding} from "./catalog.js";
+import { isAgentPaperQueueId } from "./paperQueueIdentity.js";
+import { decodeSubmissionSkills, type AgentSubmissionSkill } from "./skills.js";
+export type { AgentSubmissionSkill } from "./skills.js";
+import { decodeInstructionConfigs, type AgentInstructionConfigSnapshot } from "./instructionConfig.js";
+export type { AgentInstructionConfigSnapshot } from "./instructionConfig.js";
+import type { AgentModelIdentity } from "./events.js";
+import type { AgentRetrievalSelection } from "./retrieval.js";
 
 export interface AgentModelSelection {
   readonly providerId: string;
@@ -48,7 +48,7 @@ export interface AgentWritingPrepareRequest {
   readonly requestId: string;
   readonly text: string;
   readonly userInput?: readonly AgentUserInput[];
-  readonly resources?: readonly import("./contextSelection").AgentContextResource[];
+  readonly resources?: readonly import("./contextSelection.js").AgentContextResource[];
   readonly context: { readonly manuscriptId: string; readonly files: readonly AgentWritingContextFile[] };
   /** An already previewed, manuscript-scoped concept retrieval trace. */
   readonly retrieval?: AgentRetrievalSelection | null;

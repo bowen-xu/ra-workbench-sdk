@@ -1,9 +1,9 @@
 import type {NoteIndexItem, NoteIndexQuery} from "@research-assistant/core/notes";
-import {decodeNotePageCatalogPage, type NotePageCatalogGateway, type NotePageCatalogPage} from "./catalog";
-import {catalogMergeOrder} from "./catalogMergeOrder";
-import type {NoteCatalogRuntime} from "./catalogRuntime";
-import {NotesGatewayError} from "./errors";
-import {decodeWritingNoteCatalogPage, type WritingNoteCatalogGateway, type WritingNoteCatalogPage} from "./writingCatalog";
+import {decodeNotePageCatalogPage, type NotePageCatalogGateway, type NotePageCatalogPage} from "./catalog.js";
+import {catalogMergeOrder} from "./catalogMergeOrder.js";
+import type {NoteCatalogRuntime} from "./catalogRuntime.js";
+import {NotesGatewayError} from "./errors.js";
+import {decodeWritingNoteCatalogPage, type WritingNoteCatalogGateway, type WritingNoteCatalogPage} from "./writingCatalog.js";
 
 export interface UnifiedNoteCatalogPage {
   readonly items: readonly NoteIndexItem[];

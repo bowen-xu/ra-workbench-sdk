@@ -1,5 +1,5 @@
-import { decodeNoteDocument } from "../notes/document";
-import { decodeAgentContextText, type AgentContextText } from "./submission";
+import { decodeNoteDocument } from "../notes/document.js";
+import { decodeAgentContextText, type AgentContextText } from "./submission.js";
 
 export interface AgentNoteContextRequest {
   readonly pageId: string;

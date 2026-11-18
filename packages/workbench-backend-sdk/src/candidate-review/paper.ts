@@ -5,19 +5,19 @@ import {resolutionKind} from './items.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {PaperConceptPayload, PaperConceptPayloadSerde} from "../candidate-contracts/payloads.js";
-import {PaperConceptRelationPayload, PaperConceptRelationPayloadSerde} from "../candidate-contracts/payloads.js";
-import {AiSuggestionItemDecisionDraft, AiSuggestionItemDecisionDraftSerde} from "./items.js";
-import {AiSuggestionResolutionDraft, AiSuggestionResolutionDraftSerde} from "./items.js";
-import {CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
-import {SuggestionSemanticsV1, SuggestionSemanticsV1Serde} from "./items.js";
-import {KnowledgePromotionV1, KnowledgePromotionV1Serde} from "../knowledge-promotion.js";
+import {type PaperConceptPayload, PaperConceptPayloadSerde} from "../candidate-contracts/payloads.js";
+import {type PaperConceptRelationPayload, PaperConceptRelationPayloadSerde} from "../candidate-contracts/payloads.js";
+import {type AiSuggestionItemDecisionDraft, AiSuggestionItemDecisionDraftSerde} from "./items.js";
+import {type AiSuggestionResolutionDraft, AiSuggestionResolutionDraftSerde} from "./items.js";
+import {type CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
+import {type SuggestionSemanticsV1, SuggestionSemanticsV1Serde} from "./items.js";
+import {type KnowledgePromotionV1, KnowledgePromotionV1Serde} from "../knowledge-promotion.js";
 
 export type PaperItemV1 =
   (PaperConceptPayload & {readonly "kind": "concept"})
   | (PaperConceptRelationPayload & {readonly "kind": "relation"});
 
-export const PaperItemV1Serde = defineSerde<PaperItemV1>({kind:'enum',tag:"kind",variants:[
+export const PaperItemV1Serde: Serde<PaperItemV1> = defineSerde<PaperItemV1>({kind:'enum',tag:"kind",variants:[
 {name:"concept",shape:{kind: 'ref', resolve: () => PaperConceptPayloadSerde.shape}},
 {name:"relation",shape:{kind: 'ref', resolve: () => PaperConceptRelationPayloadSerde.shape}}
 ]});
@@ -35,7 +35,7 @@ export type PaperReviewInputV1 =
   | {readonly "kind": "promotion"; readonly "item": PaperItemV1; readonly "resolution": (AiSuggestionResolutionDraft | null); readonly "paperId": string; readonly "candidateId": string; readonly "candidateRevision": bigint; readonly "sources": readonly (readonly [string, string])[]}
   | {readonly "kind": "state"; readonly "total": bigint; readonly "terminal": bigint; readonly "accepted": bigint; readonly "editorKind": string; readonly "action": string};
 
-export const PaperReviewInputV1Serde = defineSerde<PaperReviewInputV1>({kind:'enum',tag:"kind",variants:[
+export const PaperReviewInputV1Serde: Serde<PaperReviewInputV1> = defineSerde<PaperReviewInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"draft",shape:{kind:'struct',denyUnknown:true,fields:{
   "draft": {shape: {kind: 'ref', resolve: () => AiSuggestionItemDecisionDraftSerde.shape}}
 }}},
@@ -101,7 +101,7 @@ export type PaperReviewDecisionV1 =
   | {readonly "kind": "promotion"; readonly "result": SerdeResult<KnowledgePromotionV1, CandidateValidationError>}
   | {readonly "kind": "state"; readonly "state": string};
 
-export const PaperReviewDecisionV1Serde = defineSerde<PaperReviewDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const PaperReviewDecisionV1Serde: Serde<PaperReviewDecisionV1> = defineSerde<PaperReviewDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"draft",shape:{kind:'struct',denyUnknown:true,fields:{
   "result": {shape: {kind:'enum',variants:[{name:'Ok',shape:{kind: 'string'}},{name:'Err',shape:{kind: 'ref', resolve: () => CandidateValidationErrorSerde.shape}}]}}
 }}},
@@ -146,7 +146,7 @@ export function paperReviewMatchesDecision(input:PaperReviewInputV1,decision:Pap
  }
  if(input.kind==='action'&&decision.kind==='action')return 'Err' in decision.result||(decision.result.Ok.isAccept===['accept_unchanged','accept_after_edit'].includes(input.draft.action)
   &&decision.result.Ok.resolutionKind===resolutionKind(input.draft.resolution)&&decision.result.Ok.provenance===(input.draft.action==='accept_after_edit'?'ai_accepted_after_edit':'ai_accepted_unchanged'));
- if(input.kind==='paper'&&decision.kind==='paper')return 'Err' in decision.result||input.paperIds.every(id=>id===decision.result.Ok);
+ if(input.kind==='paper'&&decision.kind==='paper'){const result=decision.result;return 'Err' in result||input.paperIds.every(id=>id===result.Ok);}
  if(input.kind==='evidence'&&decision.kind==='evidence')return rustEqual(decision.evidenceIds,paperEvidenceIds(input.item));
  if(input.kind==='state'&&decision.kind==='state')return ['unreviewed','edited','deferred','needs_more_evidence','rejected','accepted_unchanged','accepted_after_edit'].includes(decision.state);
  if(input.kind==='promotion'&&decision.kind==='promotion')return 'Err' in decision.result||paperPromotionBound(input.item,input.resolution,input.paperId,input.candidateId,input.candidateRevision,input.sources,decision.result.Ok);

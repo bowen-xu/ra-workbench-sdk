@@ -9,7 +9,7 @@ export interface PaperContextBuildInputV1 {
   readonly "attachments": readonly (ContextAttachmentV1)[];
 }
 
-export const PaperContextBuildInputV1Serde = defineSerde<PaperContextBuildInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const PaperContextBuildInputV1Serde: Serde<PaperContextBuildInputV1> = defineSerde<PaperContextBuildInputV1>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}},
   "attachments": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ContextAttachmentV1Serde.shape}}}
 }});
@@ -22,7 +22,7 @@ export interface ContextAttachmentV1 {
   readonly "hasStaleParse": boolean;
 }
 
-export const ContextAttachmentV1Serde = defineSerde<ContextAttachmentV1>({kind:'struct',denyUnknown:true,fields:{
+export const ContextAttachmentV1Serde: Serde<ContextAttachmentV1> = defineSerde<ContextAttachmentV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "displayName": {shape: {kind: 'string'}},
   "contentSha256": {shape: {kind: 'string'}},
@@ -35,7 +35,7 @@ export interface ContextParseRunV1 {
   readonly "jsonContent": JsonValue;
 }
 
-export const ContextParseRunV1Serde = defineSerde<ContextParseRunV1>({kind:'struct',denyUnknown:true,fields:{
+export const ContextParseRunV1Serde: Serde<ContextParseRunV1> = defineSerde<ContextParseRunV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "jsonContent": {shape: {kind: 'json'}}
 }});
@@ -49,7 +49,7 @@ export interface PreparedPaperContextV1 {
   readonly "pictureItemCount": bigint;
 }
 
-export const PreparedPaperContextV1Serde = defineSerde<PreparedPaperContextV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedPaperContextV1Serde: Serde<PreparedPaperContextV1> = defineSerde<PreparedPaperContextV1>({kind:'struct',denyUnknown:true,fields:{
   "attachmentStatuses": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperAiReadingAttachmentStatusSerde.shape}}},
   "contextItems": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperAiReadingContextItemSerde.shape}}},
   "imageRequests": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperAiReadingImageRequestSerde.shape}}},
@@ -65,7 +65,7 @@ export interface SnapshotProjectionInputV1 {
   readonly "imageHashes": Readonly<Record<string, string>>;
 }
 
-export const SnapshotProjectionInputV1Serde = defineSerde<SnapshotProjectionInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const SnapshotProjectionInputV1Serde: Serde<SnapshotProjectionInputV1> = defineSerde<SnapshotProjectionInputV1>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}},
   "attachmentStatuses": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperAiReadingAttachmentStatusSerde.shape}}},
   "contextItems": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperAiReadingContextItemSerde.shape}}},
@@ -80,7 +80,7 @@ export interface SnapshotProjectionV1 {
   readonly "snapshotId": string;
 }
 
-export const SnapshotProjectionV1Serde = defineSerde<SnapshotProjectionV1>({kind:'struct',denyUnknown:true,fields:{
+export const SnapshotProjectionV1Serde: Serde<SnapshotProjectionV1> = defineSerde<SnapshotProjectionV1>({kind:'struct',denyUnknown:true,fields:{
   "contextSchemaVersion": {shape: {kind: 'i64'}},
   "attachments": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperContextAttachmentSerde.shape}}},
   "items": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperContextItemSerde.shape}}},
@@ -95,7 +95,7 @@ export interface SnapshotDigestInputV1 {
   readonly "items": readonly (PaperContextItem)[];
 }
 
-export const SnapshotDigestInputV1Serde = defineSerde<SnapshotDigestInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const SnapshotDigestInputV1Serde: Serde<SnapshotDigestInputV1> = defineSerde<SnapshotDigestInputV1>({kind:'struct',denyUnknown:true,fields:{
   "contextSchemaVersion": {shape: {kind: 'i64'}},
   "paperId": {shape: {kind: 'string'}},
   "attachments": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperContextAttachmentSerde.shape}}},
@@ -109,7 +109,7 @@ export interface PaperAiReadingRect {
   readonly "height": number;
 }
 
-export const PaperAiReadingRectSerde = defineSerde<PaperAiReadingRect>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAiReadingRectSerde: Serde<PaperAiReadingRect> = defineSerde<PaperAiReadingRect>({kind:'struct',denyUnknown:false,fields:{
   "x": {shape: {kind: 'f64'}},
   "y": {shape: {kind: 'f64'}},
   "width": {shape: {kind: 'f64'}},
@@ -121,7 +121,7 @@ export interface PaperAiReadingRegion {
   readonly "rect": PaperAiReadingRect;
 }
 
-export const PaperAiReadingRegionSerde = defineSerde<PaperAiReadingRegion>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAiReadingRegionSerde: Serde<PaperAiReadingRegion> = defineSerde<PaperAiReadingRegion>({kind:'struct',denyUnknown:false,fields:{
   "pageIndex": {shape: {kind: 'u32'}},
   "rect": {shape: {kind: 'ref', resolve: () => PaperAiReadingRectSerde.shape}}
 }});
@@ -143,7 +143,7 @@ export interface PaperAiReadingContextItem {
   readonly "tableJson": JsonOption;
 }
 
-export const PaperAiReadingContextItemSerde = defineSerde<PaperAiReadingContextItem>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAiReadingContextItemSerde: Serde<PaperAiReadingContextItem> = defineSerde<PaperAiReadingContextItem>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "paperId": {shape: {kind: 'string'}},
   "attachmentId": {shape: {kind: 'string'}},
@@ -168,7 +168,7 @@ export interface PaperAiReadingImageRequest {
   readonly "label": (string | null);
 }
 
-export const PaperAiReadingImageRequestSerde = defineSerde<PaperAiReadingImageRequest>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAiReadingImageRequestSerde: Serde<PaperAiReadingImageRequest> = defineSerde<PaperAiReadingImageRequest>({kind:'struct',denyUnknown:false,fields:{
   "contextItemId": {shape: {kind: 'string'}},
   "attachmentId": {shape: {kind: 'string'}},
   "pageIndex": {shape: {kind: 'u32'}},
@@ -184,7 +184,7 @@ export interface PaperAiReadingAttachmentStatus {
   readonly "parseStatus": string;
 }
 
-export const PaperAiReadingAttachmentStatusSerde = defineSerde<PaperAiReadingAttachmentStatus>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAiReadingAttachmentStatusSerde: Serde<PaperAiReadingAttachmentStatus> = defineSerde<PaperAiReadingAttachmentStatus>({kind:'struct',denyUnknown:false,fields:{
   "attachmentId": {shape: {kind: 'string'}},
   "displayName": {shape: {kind: 'string'}},
   "contentSha256": {shape: {kind: 'string'}},
@@ -199,7 +199,7 @@ export interface PaperContextAttachment {
   readonly "ordinal": bigint;
 }
 
-export const PaperContextAttachmentSerde = defineSerde<PaperContextAttachment>({kind:'struct',denyUnknown:false,fields:{
+export const PaperContextAttachmentSerde: Serde<PaperContextAttachment> = defineSerde<PaperContextAttachment>({kind:'struct',denyUnknown:false,fields:{
   "attachmentId": {shape: {kind: 'string'}},
   "contentSha256": {shape: {kind: 'string'}},
   "parseRunId": {shape: {kind: 'string'}},
@@ -223,7 +223,7 @@ export interface PaperContextItem {
   readonly "imageContentSha256": (string | null);
 }
 
-export const PaperContextItemSerde = defineSerde<PaperContextItem>({kind:'struct',denyUnknown:false,fields:{
+export const PaperContextItemSerde: Serde<PaperContextItem> = defineSerde<PaperContextItem>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "attachmentId": {shape: {kind: 'string'}},
   "contentSha256": {shape: {kind: 'string'}},

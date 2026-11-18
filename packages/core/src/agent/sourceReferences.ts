@@ -1,8 +1,8 @@
-import {systemDocumentPath} from "./systemDocuments";
-import { formatSourceLink, parseSourceLink } from "../sourceNavigation";
-import { decodeAgentContextResource } from "./contextSelection";
-import type { AgentResourceScope } from "./resourceCatalog";
-import { agentDraftFromInput, agentDraftInput, trimmedAgentDraftInput, type AgentInputDraft, type AgentReferenceInput } from "./userInput";
+import {systemDocumentPath} from "./systemDocuments.js";
+import { formatSourceLink, parseSourceLink } from "../sourceNavigation.js";
+import { decodeAgentContextResource } from "./contextSelection.js";
+import type { AgentResourceScope } from "./resourceCatalog.js";
+import { agentDraftFromInput, agentDraftInput, trimmedAgentDraftInput, type AgentInputDraft, type AgentReferenceInput } from "./userInput.js";
 
 export function agentFileSourceLink(input: AgentReferenceInput, scope?: AgentResourceScope): string | undefined {
   if (input.type !== "mention" || input.target.kind !== "file") return undefined;

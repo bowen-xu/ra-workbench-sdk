@@ -1,4 +1,4 @@
-import { nalConceptKind } from "./conceptKinds";
+import { nalConceptKind } from "./conceptKinds.js";
 /** Source facts use atoms/products; query patterns also admit recursive statement structure. */
 export type NalAtom = { readonly kind: "concept" | "paper"; readonly id: string };
 export type NalTerm = NalAtom | { readonly kind: "product"; readonly terms: readonly NalTerm[] };
@@ -120,15 +120,15 @@ export function applyNalMutation(state: NalState, mutation: NalMutation, expecte
   } else annotations = annotations.filter(a=>a.id !== mutation.id);
   return {...state,revision:state.revision+1,statements,annotations};
 }
-export { queryNal, type NalMatch } from "./query";
-export { inferNal, INHERITANCE_RULE_ID } from "./inference";
-export { formatNalTransitivityRule } from "./rules";
-export { nalConceptKind, normalizeNalConceptKinds } from "./conceptKinds";
-export { parseNal, formatNalTerm, formatNalStatement, type NalVocabulary } from "./syntax";
-export { decodeNalState, decodeNalAnnotation } from "./schema";
-export { NalInferenceCache, nalFactKey, type NalFact, type NalInferenceSnapshot } from "./inference";
-export { NalQueryCollections, type NalQueryCollection, type NalQueryCacheSnapshot, type NalCollectionResult } from "./queryCollections";
-export { parseNalConditions, formatNalConditions } from "./querySyntax";
-export { decodeNalQueryDefinitions, decodeNalQueryCache } from "./queryCacheSchema";
-export { validateNalPattern, validateNalQuery, nalQueryVariables } from "./queryPatterns";
-export { isNalQueryGroup, nalQueryLeaves, validateNalQueryBlocks } from "./queryBlocks";
+export { queryNal, type NalMatch } from "./query.js";
+export { inferNal, INHERITANCE_RULE_ID } from "./inference.js";
+export { formatNalTransitivityRule } from "./rules.js";
+export { nalConceptKind, normalizeNalConceptKinds } from "./conceptKinds.js";
+export { parseNal, formatNalTerm, formatNalStatement, type NalVocabulary } from "./syntax.js";
+export { decodeNalState, decodeNalAnnotation } from "./schema.js";
+export { NalInferenceCache, nalFactKey, type NalFact, type NalInferenceSnapshot } from "./inference.js";
+export { NalQueryCollections, type NalQueryCollection, type NalQueryCacheSnapshot, type NalCollectionResult } from "./queryCollections.js";
+export { parseNalConditions, formatNalConditions } from "./querySyntax.js";
+export { decodeNalQueryDefinitions, decodeNalQueryCache } from "./queryCacheSchema.js";
+export { validateNalPattern, validateNalQuery, nalQueryVariables } from "./queryPatterns.js";
+export { isNalQueryGroup, nalQueryLeaves, validateNalQueryBlocks } from "./queryBlocks.js";

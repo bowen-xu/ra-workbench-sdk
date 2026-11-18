@@ -2,8 +2,8 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {PaperTemplateRef, PaperTemplateRefSerde} from "../candidate-contracts/template.js";
-import {LlmModelSelectionDraft, LlmModelSelectionDraftSerde} from "../generation.js";
+import {type PaperTemplateRef, PaperTemplateRefSerde} from "../candidate-contracts/template.js";
+import {type LlmModelSelectionDraft, LlmModelSelectionDraftSerde} from "../generation.js";
 
 export interface OverviewTaskInputV1 {
   readonly "paperId": string;
@@ -13,7 +13,7 @@ export interface OverviewTaskInputV1 {
   readonly "modelSelection": (LlmModelSelectionDraft | null);
 }
 
-export const OverviewTaskInputV1Serde = defineSerde<OverviewTaskInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const OverviewTaskInputV1Serde: Serde<OverviewTaskInputV1> = defineSerde<OverviewTaskInputV1>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}},
   "attachmentIds": {shape: {kind: 'array', item: {kind: 'string'}}},
   "selectionRevision": {shape: {kind: 'i64'}},

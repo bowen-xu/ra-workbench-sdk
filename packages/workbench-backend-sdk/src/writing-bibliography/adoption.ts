@@ -3,8 +3,8 @@ import type {JsonOption} from '../binary-serde.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {ManuscriptFile, ManuscriptFileSerde} from "../writing-project.js";
-import {BibliographyError, BibliographyErrorSerde} from "../writing-bibliography.js";
+import {type ManuscriptFile, ManuscriptFileSerde} from "../writing-project.js";
+import {type BibliographyError, BibliographyErrorSerde} from "../writing-bibliography.js";
 
 export interface ImportedEntry {
   readonly "key": string;
@@ -14,7 +14,7 @@ export interface ImportedEntry {
   readonly "metadata": JsonValue;
 }
 
-export const ImportedEntrySerde = defineSerde<ImportedEntry>({kind:'struct',denyUnknown:true,fields:{
+export const ImportedEntrySerde: Serde<ImportedEntry> = defineSerde<ImportedEntry>({kind:'struct',denyUnknown:true,fields:{
   "key": {shape: {kind: 'string'}},
   "originalKey": {shape: {kind: 'string'}},
   "original": {shape: {kind: 'string'}},
@@ -29,7 +29,7 @@ export interface ImportedFile {
   readonly "entries": readonly (ImportedEntry)[];
 }
 
-export const ImportedFileSerde = defineSerde<ImportedFile>({kind:'struct',denyUnknown:true,fields:{
+export const ImportedFileSerde: Serde<ImportedFile> = defineSerde<ImportedFile>({kind:'struct',denyUnknown:true,fields:{
   "path": {shape: {kind: 'string'}},
   "original": {shape: {kind: 'string'}},
   "support": {shape: {kind: 'string'}},
@@ -40,7 +40,7 @@ export type GeneratedHash =
   {readonly "kind": "unqueried"}
   | {readonly "kind": "ready"; readonly "value": (string | null)};
 
-export const GeneratedHashSerde = defineSerde<GeneratedHash>({kind:'enum',tag:"kind",variants:[
+export const GeneratedHashSerde: Serde<GeneratedHash> = defineSerde<GeneratedHash>({kind:'enum',tag:"kind",variants:[
 {name:"unqueried",shape:{kind:'unit'},unit:true},
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "value": {shape: {kind: 'option', item: {kind: 'string'}}, required: true}
@@ -52,7 +52,7 @@ export type FileSelection =
   | "needGeneratedHash"
   | "read";
 
-export const FileSelectionSerde = defineSerde<FileSelection>({kind:'enum',variants:[
+export const FileSelectionSerde: Serde<FileSelection> = defineSerde<FileSelection>({kind:'enum',variants:[
 {name:"skip",shape:{kind:'unit'},unit:true},
 {name:"needGeneratedHash",shape:{kind:'unit'},unit:true},
 {name:"read",shape:{kind:'unit'},unit:true}
@@ -63,7 +63,7 @@ export type PublicationChoice =
   | "publish"
   | "verify";
 
-export const PublicationChoiceSerde = defineSerde<PublicationChoice>({kind:'enum',variants:[
+export const PublicationChoiceSerde: Serde<PublicationChoice> = defineSerde<PublicationChoice>({kind:'enum',variants:[
 {name:"needProof",shape:{kind:'unit'},unit:true},
 {name:"publish",shape:{kind:'unit'},unit:true},
 {name:"verify",shape:{kind:'unit'},unit:true}
@@ -82,7 +82,7 @@ export type AdoptionInput =
   | {readonly "kind": "matchLibrary"; readonly "normalizedDoi": string; readonly "draft": JsonValue; readonly "exactDoi": boolean; readonly "candidates": readonly (JsonValue)[]}
   | {readonly "kind": "canonicalEntry"; readonly "entry": ImportedEntry; readonly "library": JsonOption};
 
-export const AdoptionInputSerde = defineSerde<AdoptionInput>({kind:'enum',tag:"kind",variants:[
+export const AdoptionInputSerde: Serde<AdoptionInput> = defineSerde<AdoptionInput>({kind:'enum',tag:"kind",variants:[
 {name:"resourcePath",shape:{kind:'struct',denyUnknown:true,fields:{
   "relativePath": {shape: {kind: 'string'}}
 }}},
@@ -148,7 +148,7 @@ export type AdoptionDecision =
   | {readonly "kind": "canonicalEntry"; readonly "text": string}
   | {readonly "kind": "rejected"; readonly "reason": BibliographyError};
 
-export const AdoptionDecisionSerde = defineSerde<AdoptionDecision>({kind:'enum',tag:"kind",variants:[
+export const AdoptionDecisionSerde: Serde<AdoptionDecision> = defineSerde<AdoptionDecision>({kind:'enum',tag:"kind",variants:[
 {name:"resourcePath",shape:{kind:'struct',denyUnknown:true,fields:{
   "fileKind": {shape: {kind: 'string'}},
   "managedBibliography": {shape: {kind: 'bool'}}
@@ -186,7 +186,7 @@ export interface ResourceNormalization {
   readonly "documentMapping": Readonly<Record<string, string>>;
 }
 
-export const ResourceNormalizationSerde = defineSerde<ResourceNormalization>({kind:'struct',denyUnknown:true,fields:{
+export const ResourceNormalizationSerde: Serde<ResourceNormalization> = defineSerde<ResourceNormalization>({kind:'struct',denyUnknown:true,fields:{
   "files": {shape: {kind: 'array', item: {kind: 'tuple', items: [{kind: 'string'}, {kind: 'string'}]}}},
   "mapping": {shape: {kind: 'map', item: {kind: 'string'}}},
   "documentMapping": {shape: {kind: 'map', item: {kind: 'string'}}}

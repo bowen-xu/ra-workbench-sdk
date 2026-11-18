@@ -1,4 +1,4 @@
-import { inspectCitationUsage, type CitationBinding } from "./citationBinding";
+import { inspectCitationUsage, type CitationBinding } from "./citationBinding.js";
 
 /** Imported records are roots; automatic bindings are recoverable identities,
  * not a reason to keep an unused entry in the current bibliography projection. */

@@ -1,9 +1,9 @@
-import {decodeAgentUserInput, type AgentUserInput} from "./userInput";
-import { id, row } from "./workspaceDecoding";
-import { validateNoteInstructionProfile } from "./noteInstructionProfile";
-import { decodeAgentRetrievalSelection, type AgentRetrievalSelection } from "./retrieval";
-import { decodeAgentReadingNoteContextRequest, decodeAgentReadingNoteContextPreview, type AgentReadingNoteContextRequest } from "./readingNoteContext";
-import { decodeAgentInstructionConfigOverride, decodeAgentModelSelection, decodeAgentSubmissionInput, decodeAgentSubmissionText, type AgentInstructionConfigOverride, type AgentModelSelection, type AgentSubmissionInput } from "./submission";
+import {decodeAgentUserInput, type AgentUserInput} from "./userInput.js";
+import { id, row } from "./workspaceDecoding.js";
+import { validateNoteInstructionProfile } from "./noteInstructionProfile.js";
+import { decodeAgentRetrievalSelection, type AgentRetrievalSelection } from "./retrieval.js";
+import { decodeAgentReadingNoteContextRequest, decodeAgentReadingNoteContextPreview, type AgentReadingNoteContextRequest } from "./readingNoteContext.js";
+import { decodeAgentInstructionConfigOverride, decodeAgentModelSelection, decodeAgentSubmissionInput, decodeAgentSubmissionText, type AgentInstructionConfigOverride, type AgentModelSelection, type AgentSubmissionInput } from "./submission.js";
 
 export interface AgentReadingNoteReceipt { readonly conversationId: string; readonly requestId: string; readonly readingNoteId: string; }
 export interface AgentReadingNotePrepareRequest {

@@ -5,9 +5,9 @@ import {rustTrim} from './rust-values.js';
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {PaperContextAttachment, PaperContextAttachmentSerde} from "./paper-context.js";
-import {PaperContextItem, PaperContextItemSerde} from "./paper-context.js";
-import {SnapshotDigestInputV1, SnapshotDigestInputV1Serde} from "./paper-context.js";
+import {type PaperContextAttachment, PaperContextAttachmentSerde} from "./paper-context.js";
+import {type PaperContextItem, PaperContextItemSerde} from "./paper-context.js";
+import {type SnapshotDigestInputV1, SnapshotDigestInputV1Serde} from "./paper-context.js";
 
 export const CAPABILITY_ID = "literature.paper-context-preview";
 
@@ -19,7 +19,7 @@ export interface PaperContextRequest {
   readonly "expectedContextHash": string;
 }
 
-export const PaperContextRequestSerde = defineSerde<PaperContextRequest>({kind:'struct',denyUnknown:true,fields:{
+export const PaperContextRequestSerde: Serde<PaperContextRequest> = defineSerde<PaperContextRequest>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}},
   "snapshotId": {shape: {kind: 'string'}},
   "expectedContextHash": {shape: {kind: 'string'}}
@@ -32,7 +32,7 @@ export type PaperContextError =
   | "corrupt"
   | "budget";
 
-export const PaperContextErrorSerde = defineSerde<PaperContextError>({kind:'enum',variants:[
+export const PaperContextErrorSerde: Serde<PaperContextError> = defineSerde<PaperContextError>({kind:'enum',variants:[
 {name:"invalidInput",shape:{kind:'unit'},unit:true},
 {name:"unavailable",shape:{kind:'unit'},unit:true},
 {name:"conflict",shape:{kind:'unit'},unit:true},
@@ -49,7 +49,7 @@ export interface PaperContextPreview {
   readonly "items": readonly (PaperContextPreviewItem)[];
 }
 
-export const PaperContextPreviewSerde = defineSerde<PaperContextPreview>({kind:'struct',denyUnknown:false,fields:{
+export const PaperContextPreviewSerde: Serde<PaperContextPreview> = defineSerde<PaperContextPreview>({kind:'struct',denyUnknown:false,fields:{
   "schemaVersion": {shape: {kind: 'u8'}},
   "paperId": {shape: {kind: 'string'}},
   "snapshotId": {shape: {kind: 'string'}},
@@ -64,7 +64,7 @@ export interface PaperContextPreviewItem {
 }
 
 
-export const PaperContextPreviewItemSerde=defineSerde<PaperContextPreviewItem>({kind:'mode',
+export const PaperContextPreviewItemSerde: Serde<PaperContextPreviewItem> = defineSerde<PaperContextPreviewItem>({kind:'mode',
  human:{kind:'custom',read(value){const object=serdeObject(value,['sourceId'],['sourceId']);return {sourceId:readString(object.sourceId),item:readShape(PaperContextItemSerde.shape,object)};},
  write(value){const item=value as PaperContextPreviewItem;const body=writeShape(PaperContextItemSerde.shape,item.item) as Record<string,JsonValue>;return {sourceId:item.sourceId,...body};}},
  binary:{kind:'ref',resolve:()=>BinaryPreviewItemSerde(PaperContextItemSerde.shape).shape}
@@ -75,7 +75,7 @@ export interface JsonPreviewItemRef {
   readonly "item": PaperContextItem;
 }
 
-export const JsonPreviewItemRefSerde = defineSerde<JsonPreviewItemRef>({kind:'struct',denyUnknown:false,fields:{
+export const JsonPreviewItemRefSerde: Serde<JsonPreviewItemRef> = defineSerde<JsonPreviewItemRef>({kind:'struct',denyUnknown:false,fields:{
   "sourceId": {shape: {kind: 'string'}},
   "item": {shape: {kind: 'ref', resolve: () => PaperContextItemSerde.shape}, flatten: true}
 }});
@@ -85,7 +85,7 @@ export interface JsonPreviewItem {
   readonly "item": PaperContextItem;
 }
 
-export const JsonPreviewItemSerde = defineSerde<JsonPreviewItem>({kind:'struct',denyUnknown:false,fields:{
+export const JsonPreviewItemSerde: Serde<JsonPreviewItem> = defineSerde<JsonPreviewItem>({kind:'struct',denyUnknown:false,fields:{
   "sourceId": {shape: {kind: 'string'}},
   "item": {shape: {kind: 'ref', resolve: () => PaperContextItemSerde.shape}, flatten: true}
 }});
@@ -107,7 +107,7 @@ export type PaperContextPreviewInputV1 =
   | {readonly "preflight": {readonly "itemCount": bigint; readonly "itemBytes": bigint; readonly "invalidPageCount": bigint; readonly "attachmentCount": bigint; readonly "attachmentBytes": bigint}}
   | {readonly "snapshot": {readonly "request": PaperContextRequest; readonly "snapshot": SnapshotDigestInputV1}};
 
-export const PaperContextPreviewInputV1Serde = defineSerde<PaperContextPreviewInputV1>({kind:'enum',variants:[
+export const PaperContextPreviewInputV1Serde: Serde<PaperContextPreviewInputV1> = defineSerde<PaperContextPreviewInputV1>({kind:'enum',variants:[
 {name:"header",shape:{kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => PaperContextRequestSerde.shape}},
   "header": {shape: {kind: 'option', item: {kind: 'tuple', items: [{kind: 'string'}, {kind: 'string'}, {kind: 'i64'}]}}}
@@ -130,7 +130,7 @@ export type PaperContextPreviewDecisionV1 =
   | {readonly "previewed": {readonly "preview": PaperContextPreview}}
   | {readonly "rejected": {readonly "error": PaperContextError}};
 
-export const PaperContextPreviewDecisionV1Serde = defineSerde<PaperContextPreviewDecisionV1>({kind:'enum',variants:[
+export const PaperContextPreviewDecisionV1Serde: Serde<PaperContextPreviewDecisionV1> = defineSerde<PaperContextPreviewDecisionV1>({kind:'enum',variants:[
 {name:"validated",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -149,17 +149,6 @@ export function snapshotIdMatchesHash(snapshotId:string,contextHash:string):bool
  if(!snapshotId.startsWith(prefix))return false;const suffix=snapshotId.slice(prefix.length);return suffix.length===16&&/^[0-9a-fA-F]{16}$/u.test(suffix);
 }
 export function validatePaperContextRequest(value:PaperContextRequest):void{if(!identity(value.paperId)||!hash(value.expectedContextHash)||!snapshotIdMatchesHash(value.snapshotId,value.expectedContextHash))throw new Error('invalid paper context request');}
-
-
-export function hash(value:string):boolean{return value.length===64&&/^[0-9a-f]{64}$/u.test(value);}
-export function identity(value:string):boolean{return /[^\p{White_Space}]/u.test(value)&&new TextEncoder().encode(value).length<=1024&&!/[\u0000-\u001f\u007f-\u009f]/u.test(value);}
-export function snapshotIdMatchesHash(snapshotId:string,contextHash:string):boolean{
- const canonical='paper-context-'+contextHash;if(snapshotId===canonical)return true;
- const prefix=canonical+'-migrated-';if(!snapshotId.startsWith(prefix))return false;const suffix=snapshotId.slice(prefix.length);return suffix.length===16&&/^[0-9a-fA-F]{16}$/u.test(suffix);
-}
-export function validatePaperContextRequest(value:PaperContextRequest):void{
- if(!identity(value.paperId)||!hash(value.expectedContextHash)||!snapshotIdMatchesHash(value.snapshotId,value.expectedContextHash))throw new Error('invalid paper context request');
-}
 
 
 /** Original thiserror Display messages, without platform ownership. */

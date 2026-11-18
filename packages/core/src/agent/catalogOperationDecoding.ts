@@ -1,4 +1,4 @@
-import { AgentCatalogDecodeError } from "./catalog";
+import { AgentCatalogDecodeError } from "./catalog.js";
 
 function fail(): never { throw new AgentCatalogDecodeError(); }
 /** Native UUID serde forms identify the same operation, irrespective of spelling. */

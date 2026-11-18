@@ -1,11 +1,11 @@
-import { catalogOperationId, agentSqlFence } from "./catalogOperationDecoding";
-import { decodeAgentContextResource } from "./contextSelection";
-import { decodeAgentRetrievalSelection } from "./retrieval";
-import { decodeAgentRequestUserInput as input } from "./requestUserInput";
-import { decodeAgentSqlImmediateFailure } from "./sqlImmediateDiagnostic";
-import type { AgentWritingQueueCancelDiagnostic } from "./queuePreviewCancellation";
+import { catalogOperationId, agentSqlFence } from "./catalogOperationDecoding.js";
+import { decodeAgentContextResource } from "./contextSelection.js";
+import { decodeAgentRetrievalSelection } from "./retrieval.js";
+import { decodeAgentRequestUserInput as input } from "./requestUserInput.js";
+import { decodeAgentSqlImmediateFailure } from "./sqlImmediateDiagnostic.js";
+import type { AgentWritingQueueCancelDiagnostic } from "./queuePreviewCancellation.js";
 import { AgentSubmissionDecodeError, decodeAgentInstructionConfigOverride, decodeAgentWritingQueuePreview,
-  type AgentWritingPrepareRequest, type AgentWritingQueuePreviewRequest, type AgentWritingQueuePreviewResponse } from "./submission";
+  type AgentWritingPrepareRequest, type AgentWritingQueuePreviewRequest, type AgentWritingQueuePreviewResponse } from "./submission.js";
 
 export const AGENT_QUEUE_PREVIEW_PREPARE_FAMILY = "agent.queue.preview.prepare";
 export interface AgentWritingQueuePrepareProof {

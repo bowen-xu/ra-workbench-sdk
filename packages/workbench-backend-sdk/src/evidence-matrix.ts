@@ -10,7 +10,7 @@ export type MatrixValidationInputV1 =
   | {readonly "kind": "cell"; readonly "draft": EvidenceMatrixCellDraft; readonly "matrix": EvidenceMatrix}
   | {readonly "kind": "statement"; readonly "statement": EvidenceMatrixStatement; readonly "priorStatementIds": readonly (string)[]};
 
-export const MatrixValidationInputV1Serde = defineSerde<MatrixValidationInputV1>({kind:'enum',tag:"kind",variants:[
+export const MatrixValidationInputV1Serde: Serde<MatrixValidationInputV1> = defineSerde<MatrixValidationInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"matrix",shape:{kind:'struct',denyUnknown:true,fields:{
   "draft": {shape: {kind: 'ref', resolve: () => EvidenceMatrixDraftSerde.shape}}
 }}},
@@ -28,7 +28,7 @@ export interface MatrixValidationDecisionV1 {
   readonly "rejection": (MatrixRejectionV1 | null);
 }
 
-export const MatrixValidationDecisionV1Serde = defineSerde<MatrixValidationDecisionV1>({kind:'struct',denyUnknown:true,fields:{
+export const MatrixValidationDecisionV1Serde: Serde<MatrixValidationDecisionV1> = defineSerde<MatrixValidationDecisionV1>({kind:'struct',denyUnknown:true,fields:{
   "rejection": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => MatrixRejectionV1Serde.shape}}}
 }});
 
@@ -37,7 +37,7 @@ export type MatrixRejectionV1 =
   | "cell"
   | "statement";
 
-export const MatrixRejectionV1Serde = defineSerde<MatrixRejectionV1>({kind:'enum',variants:[
+export const MatrixRejectionV1Serde: Serde<MatrixRejectionV1> = defineSerde<MatrixRejectionV1>({kind:'enum',variants:[
 {name:"matrix",shape:{kind:'unit'},unit:true},
 {name:"cell",shape:{kind:'unit'},unit:true},
 {name:"statement",shape:{kind:'unit'},unit:true}
@@ -48,7 +48,7 @@ export interface EvidenceMatrixDimension {
   readonly "label": string;
 }
 
-export const EvidenceMatrixDimensionSerde = defineSerde<EvidenceMatrixDimension>({kind:'struct',denyUnknown:false,fields:{
+export const EvidenceMatrixDimensionSerde: Serde<EvidenceMatrixDimension> = defineSerde<EvidenceMatrixDimension>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "label": {shape: {kind: 'string'}}
 }});
@@ -63,7 +63,7 @@ export interface EvidenceMatrixDraft {
   readonly "changeReason": string;
 }
 
-export const EvidenceMatrixDraftSerde = defineSerde<EvidenceMatrixDraft>({kind:'struct',denyUnknown:false,fields:{
+export const EvidenceMatrixDraftSerde: Serde<EvidenceMatrixDraft> = defineSerde<EvidenceMatrixDraft>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'option', item: {kind: 'string'}}},
   "projectId": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
@@ -84,7 +84,7 @@ export interface EvidenceMatrix {
   readonly "updatedAt": string;
 }
 
-export const EvidenceMatrixSerde = defineSerde<EvidenceMatrix>({kind:'struct',denyUnknown:false,fields:{
+export const EvidenceMatrixSerde: Serde<EvidenceMatrix> = defineSerde<EvidenceMatrix>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "projectId": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
@@ -102,7 +102,7 @@ export interface EvidenceMatrixStatement {
   readonly "evidenceAnchorIds": readonly (string)[];
 }
 
-export const EvidenceMatrixStatementSerde = defineSerde<EvidenceMatrixStatement>({kind:'struct',denyUnknown:false,fields:{
+export const EvidenceMatrixStatementSerde: Serde<EvidenceMatrixStatement> = defineSerde<EvidenceMatrixStatement>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "text": {shape: {kind: 'string'}},
   "epistemicRole": {shape: {kind: 'string'}},
@@ -120,7 +120,7 @@ export interface EvidenceMatrixCellDraft {
   readonly "changeReason": string;
 }
 
-export const EvidenceMatrixCellDraftSerde = defineSerde<EvidenceMatrixCellDraft>({kind:'struct',denyUnknown:false,fields:{
+export const EvidenceMatrixCellDraftSerde: Serde<EvidenceMatrixCellDraft> = defineSerde<EvidenceMatrixCellDraft>({kind:'struct',denyUnknown:false,fields:{
   "matrixId": {shape: {kind: 'string'}},
   "paperId": {shape: {kind: 'string'}},
   "dimensionId": {shape: {kind: 'string'}},
@@ -145,7 +145,7 @@ export interface EvidenceMatrixCell {
   readonly "updatedAt": string;
 }
 
-export const EvidenceMatrixCellSerde = defineSerde<EvidenceMatrixCell>({kind:'struct',denyUnknown:false,fields:{
+export const EvidenceMatrixCellSerde: Serde<EvidenceMatrixCell> = defineSerde<EvidenceMatrixCell>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "matrixId": {shape: {kind: 'string'}},
   "paperId": {shape: {kind: 'string'}},

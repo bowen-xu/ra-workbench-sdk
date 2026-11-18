@@ -14,7 +14,7 @@ export interface KnowledgeTerm {
   readonly "updatedAt": string;
 }
 
-export const KnowledgeTermSerde = defineSerde<KnowledgeTerm>({kind:'struct',denyUnknown:true,fields:{
+export const KnowledgeTermSerde: Serde<KnowledgeTerm> = defineSerde<KnowledgeTerm>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "text": {shape: {kind: 'string'}},
   "normalizedText": {shape: {kind: 'string'}},
@@ -43,7 +43,7 @@ export interface KnowledgeConcept {
   readonly "updatedAt": string;
 }
 
-export const KnowledgeConceptSerde = defineSerde<KnowledgeConcept>({kind:'struct',denyUnknown:true,fields:{
+export const KnowledgeConceptSerde: Serde<KnowledgeConcept> = defineSerde<KnowledgeConcept>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "preferredTerm": {shape: {kind: 'ref', resolve: () => KnowledgeTermSerde.shape}},
   "terms": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => KnowledgeTermSerde.shape}}},

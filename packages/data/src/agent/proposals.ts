@@ -1,7 +1,7 @@
 import { AgentWorkspaceDecodeError, decodeAgentWorkspaceReview, decodeAgentProposalReview, decodeAgentProposalFileReview,
   type AgentWorkspaceScope, type AgentWorkspaceReview, type AgentWorkspaceConfirmation, type AgentProposalRequest, type AgentProposalFileRequest,
   type AgentProposalReview, type AgentProposalFileReview } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 export interface AgentProposalGateway {
   latest(scope: AgentWorkspaceScope): Promise<AgentProposalReview | null>;
   publish(review: AgentWorkspaceReview): Promise<AgentProposalReview>;

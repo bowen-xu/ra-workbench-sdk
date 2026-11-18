@@ -1,5 +1,5 @@
 import { AgentSubmissionDecodeError, decodeAgentSubmissionPreview, decodeAgentWritingQueueScope,
-  type AgentSubmissionPreview, type AgentWritingQueueScope } from "./submission";
+  type AgentSubmissionPreview, type AgentWritingQueueScope } from "./submission.js";
 export interface AgentQueueAdmissionsRequest extends AgentWritingQueueScope {
   readonly after: string | null;
   readonly limit: number;

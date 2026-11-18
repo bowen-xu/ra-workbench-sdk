@@ -10,7 +10,7 @@ export interface LatexTool {
   readonly "version": (string | null);
 }
 
-export const LatexToolSerde = defineSerde<LatexTool>({kind:'struct',denyUnknown:false,fields:{
+export const LatexToolSerde: Serde<LatexTool> = defineSerde<LatexTool>({kind:'struct',denyUnknown:false,fields:{
   "name": {shape: {kind: 'string'}},
   "available": {shape: {kind: 'bool'}},
   "path": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -24,7 +24,7 @@ export interface LatexToolchainInfo {
   readonly "checkedAt": string;
 }
 
-export const LatexToolchainInfoSerde = defineSerde<LatexToolchainInfo>({kind:'struct',denyUnknown:false,fields:{
+export const LatexToolchainInfoSerde: Serde<LatexToolchainInfo> = defineSerde<LatexToolchainInfo>({kind:'struct',denyUnknown:false,fields:{
   "available": {shape: {kind: 'bool'}},
   "tools": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => LatexToolSerde.shape}}},
   "supportedEngines": {shape: {kind: 'array', item: {kind: 'string'}}},
@@ -39,7 +39,7 @@ export interface CompileDiagnostic {
   readonly "column": (bigint | null);
 }
 
-export const CompileDiagnosticSerde = defineSerde<CompileDiagnostic>({kind:'struct',denyUnknown:false,fields:{
+export const CompileDiagnosticSerde: Serde<CompileDiagnostic> = defineSerde<CompileDiagnostic>({kind:'struct',denyUnknown:false,fields:{
   "severity": {shape: {kind: 'string'}},
   "message": {shape: {kind: 'string'}},
   "file": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -53,7 +53,7 @@ export interface CompileArtifact {
   readonly "contentHash": (string | null);
 }
 
-export const CompileArtifactSerde = defineSerde<CompileArtifact>({kind:'struct',denyUnknown:false,fields:{
+export const CompileArtifactSerde: Serde<CompileArtifact> = defineSerde<CompileArtifact>({kind:'struct',denyUnknown:false,fields:{
   "kind": {shape: {kind: 'string'}},
   "byteSize": {shape: {kind: 'i64'}},
   "contentHash": {shape: {kind: 'option', item: {kind: 'string'}}}
@@ -72,7 +72,7 @@ export interface CompileRun {
   readonly "finishedAt": (string | null);
 }
 
-export const CompileRunSerde = defineSerde<CompileRun>({kind:'struct',denyUnknown:false,fields:{
+export const CompileRunSerde: Serde<CompileRun> = defineSerde<CompileRun>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "manuscriptId": {shape: {kind: 'string'}},
   "engine": {shape: {kind: 'string'}},
@@ -93,7 +93,7 @@ export interface SynctexPdfLocation {
   readonly "height": number;
 }
 
-export const SynctexPdfLocationSerde = defineSerde<SynctexPdfLocation>({kind:'struct',denyUnknown:false,fields:{
+export const SynctexPdfLocationSerde: Serde<SynctexPdfLocation> = defineSerde<SynctexPdfLocation>({kind:'struct',denyUnknown:false,fields:{
   "page": {shape: {kind: 'u32'}},
   "x": {shape: {kind: 'f64'}},
   "y": {shape: {kind: 'f64'}},
@@ -107,7 +107,7 @@ export interface SynctexSourceLocation {
   readonly "column": (number | null);
 }
 
-export const SynctexSourceLocationSerde = defineSerde<SynctexSourceLocation>({kind:'struct',denyUnknown:false,fields:{
+export const SynctexSourceLocationSerde: Serde<SynctexSourceLocation> = defineSerde<SynctexSourceLocation>({kind:'struct',denyUnknown:false,fields:{
   "relativePath": {shape: {kind: 'string'}},
   "line": {shape: {kind: 'u32'}},
   "column": {shape: {kind: 'option', item: {kind: 'u32'}}}
@@ -119,11 +119,11 @@ export interface CompileOptions {
   readonly "fromScratch": boolean;
 }
 
-export const CompileOptionsSerde = defineSerde<CompileOptions>({kind:'struct',denyUnknown:false,fields:{
+export const CompileOptionsSerde: Serde<CompileOptions> = defineSerde<CompileOptions>({kind:'struct',denyUnknown:false,fields:{
   "draft": {shape: {kind: 'bool'}},
   "stopOnFirstError": {shape: {kind: 'bool'}},
   "fromScratch": {shape: {kind: 'bool'}}
 }});
 
-export * from "./writing-compile.js";
+export * from "./writing-compile/decisions.js";
 export * as synctex from "./writing-compile/synctex.js";

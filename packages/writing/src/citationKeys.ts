@@ -1,6 +1,6 @@
-import type { ProjectBibliographyEntry } from "./citationBinding";
-import { createStableCitationKey, isValidCitationKey } from "./citationKey";
-import { scanLatexEnvironments } from "./latexEnvironments";
+import type { ProjectBibliographyEntry } from "./citationBinding.js";
+import { createStableCitationKey, isValidCitationKey } from "./citationKey.js";
+import { scanLatexEnvironments } from "./latexEnvironments.js";
 
 export interface CitationKeyAssignment {
   readonly referenceId: string;

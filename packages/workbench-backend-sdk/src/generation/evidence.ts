@@ -18,7 +18,7 @@ export interface AiEvidencePreview {
   readonly "relationKind": string;
 }
 
-export const AiEvidencePreviewSerde = defineSerde<AiEvidencePreview>({kind:'struct',denyUnknown:false,fields:{
+export const AiEvidencePreviewSerde: Serde<AiEvidencePreview> = defineSerde<AiEvidencePreview>({kind:'struct',denyUnknown:false,fields:{
   "citationKey": {shape: {kind: 'string'}},
   "anchorId": {shape: {kind: 'string'}},
   "paperTitle": {shape: {kind: 'string'}},
@@ -38,7 +38,7 @@ export interface AttachmentEvidence {
   readonly "indexState": string;
 }
 
-export const AttachmentEvidenceSerde = defineSerde<AttachmentEvidence>({kind:'struct',denyUnknown:true,fields:{
+export const AttachmentEvidenceSerde: Serde<AttachmentEvidence> = defineSerde<AttachmentEvidence>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}},
   "paperTitle": {shape: {kind: 'string'}},
   "contentSha256": {shape: {kind: 'string'}},
@@ -57,7 +57,7 @@ export interface OverviewPageEvidence {
   readonly "quoteSuffix": string;
 }
 
-export const OverviewPageEvidenceSerde = defineSerde<OverviewPageEvidence>({kind:'struct',denyUnknown:true,fields:{
+export const OverviewPageEvidenceSerde: Serde<OverviewPageEvidence> = defineSerde<OverviewPageEvidence>({kind:'struct',denyUnknown:true,fields:{
   "anchorId": {shape: {kind: 'string'}},
   "paperId": {shape: {kind: 'string'}},
   "paperTitle": {shape: {kind: 'string'}},
@@ -75,7 +75,7 @@ export interface PreparedPageEvidence {
   readonly "context": string;
 }
 
-export const PreparedPageEvidenceSerde = defineSerde<PreparedPageEvidence>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedPageEvidenceSerde: Serde<PreparedPageEvidence> = defineSerde<PreparedPageEvidence>({kind:'struct',denyUnknown:true,fields:{
   "source": {shape: {kind: 'ref', resolve: () => OverviewPageEvidenceSerde.shape}},
   "citationKey": {shape: {kind: 'string'}},
   "context": {shape: {kind: 'string'}}
@@ -94,7 +94,7 @@ export interface AnchorEvidence {
   readonly "quoteSuffix": string;
 }
 
-export const AnchorEvidenceSerde = defineSerde<AnchorEvidence>({kind:'struct',denyUnknown:true,fields:{
+export const AnchorEvidenceSerde: Serde<AnchorEvidence> = defineSerde<AnchorEvidence>({kind:'struct',denyUnknown:true,fields:{
   "anchorId": {shape: {kind: 'string'}},
   "paperId": {shape: {kind: 'string'}},
   "paperTitle": {shape: {kind: 'string'}},

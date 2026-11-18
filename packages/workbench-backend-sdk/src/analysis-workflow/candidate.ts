@@ -6,10 +6,10 @@ import {CandidatePayloadSerde,candidatePayloadKind} from '../candidate-contracts
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {EvidenceQuote, EvidenceQuoteSerde} from "../candidate-contracts.js";
-import {AiOverviewProfileContext, AiOverviewProfileContextSerde} from "../candidate-contracts/template.js";
-import {AiMatrixSynthesisContext, AiMatrixSynthesisContextSerde} from "../generation.js";
-import {CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
+import {type EvidenceQuote, EvidenceQuoteSerde} from "../candidate-contracts.js";
+import {type AiOverviewProfileContext, AiOverviewProfileContextSerde} from "../candidate-contracts/template.js";
+import {type AiMatrixSynthesisContext, AiMatrixSynthesisContextSerde} from "../generation.js";
+import {type CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
 
 export type CandidateInputV1 =
   {readonly "kind": "decode"; readonly "content": string; readonly "evidenceKeys": readonly (string)[]}
@@ -20,7 +20,7 @@ export type CandidateInputV1 =
   | {readonly "kind": "revisionMatrix"; readonly "payloadCborBase64": string; readonly "matrix": (AiMatrixSynthesisContext | null)}
   | {readonly "kind": "revisionConfirmedFields"; readonly "payloadCborBase64": string; readonly "activeFields": readonly (readonly [string, string])[]};
 
-export const CandidateInputV1Serde = defineSerde<CandidateInputV1>({kind:'enum',tag:"kind",variants:[
+export const CandidateInputV1Serde: Serde<CandidateInputV1> = defineSerde<CandidateInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"decode",shape:{kind:'struct',denyUnknown:true,fields:{
   "content": {shape: {kind: 'string'}},
   "evidenceKeys": {shape: {kind: 'array', item: {kind: 'string'}}}
@@ -60,7 +60,7 @@ export type CandidateDecisionV1 =
   | {readonly "kind": "prepared"; readonly "canonicalJson": string}
   | {readonly "kind": "rejected"; readonly "error": CandidateValidationError};
 
-export const CandidateDecisionV1Serde = defineSerde<CandidateDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const CandidateDecisionV1Serde: Serde<CandidateDecisionV1> = defineSerde<CandidateDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"decoded",shape:{kind:'struct',denyUnknown:true,fields:{
   "payloadCborBase64": {shape: {kind: 'string'}}
 }}},

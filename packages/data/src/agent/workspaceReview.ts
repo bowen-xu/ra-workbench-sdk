@@ -1,7 +1,7 @@
 import { AgentWorkspaceDecodeError, decodeAgentWorkspaceReview, decodeAgentWorkspaceFileReview,
   type AgentWorkspaceScope, type AgentWorkspaceConfirmation, type AgentWorkspaceFileRequest,
   type AgentWorkspaceReview, type AgentWorkspaceFileReview, type AgentFileVersion } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 import { decodeAgentWorkspaceHistory, type AgentWorkspaceHistoryRequest, type AgentWorkspaceHistoryPage } from "@research-assistant/core/agent";
 export interface AgentWorkspaceReviewGateway {
   list(request: AgentWorkspaceHistoryRequest): Promise<AgentWorkspaceHistoryPage>;

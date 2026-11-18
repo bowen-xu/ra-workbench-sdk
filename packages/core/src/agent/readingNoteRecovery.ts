@@ -1,4 +1,4 @@
-import {decodeRecoveryRequest,decodeRecoveryPage} from "./recoveryDecoding";
+import {decodeRecoveryRequest,decodeRecoveryPage} from "./recoveryDecoding.js";
 
 export interface AgentReadingNoteRecoveryRequest {
   readonly conversationId:string;

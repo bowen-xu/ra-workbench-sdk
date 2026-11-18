@@ -1,6 +1,6 @@
 import { AgentWorkspaceDecodeError, decodeAgentApplicationRequest, decodeAgentApplicationResponse,
   type AgentApplicationRequest, type AgentApplicationResponse, type AgentApplicationState, type AgentProposalRequest } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 /** Only the writing host invokes this boundary after explicit acceptance.
  * Responses may be historical; only `edit` authorizes one live-port dispatch.

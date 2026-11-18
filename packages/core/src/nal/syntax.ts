@@ -1,4 +1,4 @@
-import { type NalAtom, type NalPattern, type NalQuery } from "./index";
+import { type NalAtom, type NalPattern, type NalQuery } from "./index.js";
 export interface NalVocabulary { readonly atom: NalAtom; readonly label: string }
 export interface NalFormatOptions { readonly displayOnly?: boolean }
 /** Display labels are conveniences; exact IDs disambiguate equal names. */

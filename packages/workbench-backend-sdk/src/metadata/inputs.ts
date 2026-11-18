@@ -2,12 +2,12 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {LiteratureMetadataPatch, LiteratureMetadataPatchSerde} from "../metadata.js";
-import {PreparedDoi, PreparedDoiSerde} from "../catalog-save.js";
-import {CatalogDraft, CatalogDraftSerde} from "../catalog-save.js";
-import {CatalogItem, CatalogItemSerde} from "../catalog.js";
-import {MetadataCandidateFieldDecision, MetadataCandidateFieldDecisionSerde} from "../metadata.js";
-import {MetadataCandidateTrust, MetadataCandidateTrustSerde} from "../metadata.js";
+import {type LiteratureMetadataPatch, LiteratureMetadataPatchSerde} from "../metadata.js";
+import {type PreparedDoi, PreparedDoiSerde} from "../catalog-save.js";
+import {type CatalogDraft, CatalogDraftSerde} from "../catalog-save.js";
+import {type CatalogItem, CatalogItemSerde} from "../catalog.js";
+import {type MetadataCandidateFieldDecision, MetadataCandidateFieldDecisionSerde} from "../metadata.js";
+import {type MetadataCandidateTrust, MetadataCandidateTrustSerde} from "../metadata.js";
 
 export interface MetadataCandidateHeaderV1 {
   readonly "itemId": (string | null);
@@ -16,7 +16,7 @@ export interface MetadataCandidateHeaderV1 {
   readonly "importResultId": (string | null);
 }
 
-export const MetadataCandidateHeaderV1Serde = defineSerde<MetadataCandidateHeaderV1>({kind:'struct',denyUnknown:true,fields:{
+export const MetadataCandidateHeaderV1Serde: Serde<MetadataCandidateHeaderV1> = defineSerde<MetadataCandidateHeaderV1>({kind:'struct',denyUnknown:true,fields:{
   "itemId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "sourceKind": {shape: {kind: 'string'}},
   "sourceReference": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -29,7 +29,7 @@ export interface MetadataUpdateInputV1 {
   readonly "doi": (PreparedDoi | null);
 }
 
-export const MetadataUpdateInputV1Serde = defineSerde<MetadataUpdateInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const MetadataUpdateInputV1Serde: Serde<MetadataUpdateInputV1> = defineSerde<MetadataUpdateInputV1>({kind:'struct',denyUnknown:true,fields:{
   "itemId": {shape: {kind: 'string'}},
   "patch": {shape: {kind: 'ref', resolve: () => LiteratureMetadataPatchSerde.shape}},
   "doi": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => PreparedDoiSerde.shape}}}
@@ -40,7 +40,7 @@ export interface MetadataConfirmInputV1 {
   readonly "fieldNames": readonly (string)[];
 }
 
-export const MetadataConfirmInputV1Serde = defineSerde<MetadataConfirmInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const MetadataConfirmInputV1Serde: Serde<MetadataConfirmInputV1> = defineSerde<MetadataConfirmInputV1>({kind:'struct',denyUnknown:true,fields:{
   "itemId": {shape: {kind: 'string'}},
   "fieldNames": {shape: {kind: 'array', item: {kind: 'string'}}}
 }});
@@ -54,7 +54,7 @@ export interface MetadataFullApplyInputV1 {
   readonly "doi": PreparedDoi;
 }
 
-export const MetadataFullApplyInputV1Serde = defineSerde<MetadataFullApplyInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const MetadataFullApplyInputV1Serde: Serde<MetadataFullApplyInputV1> = defineSerde<MetadataFullApplyInputV1>({kind:'struct',denyUnknown:true,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "header": {shape: {kind: 'ref', resolve: () => MetadataCandidateHeaderV1Serde.shape}},
   "candidate": {shape: {kind: 'ref', resolve: () => CatalogDraftSerde.shape}},
@@ -74,7 +74,7 @@ export interface MetadataFieldsApplyInputV1 {
   readonly "candidateTrust": MetadataCandidateTrust;
 }
 
-export const MetadataFieldsApplyInputV1Serde = defineSerde<MetadataFieldsApplyInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const MetadataFieldsApplyInputV1Serde: Serde<MetadataFieldsApplyInputV1> = defineSerde<MetadataFieldsApplyInputV1>({kind:'struct',denyUnknown:true,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "header": {shape: {kind: 'ref', resolve: () => MetadataCandidateHeaderV1Serde.shape}},
   "candidate": {shape: {kind: 'ref', resolve: () => CatalogDraftSerde.shape}},
@@ -90,7 +90,7 @@ export interface MetadataRejectInputV1 {
   readonly "importResultId": (string | null);
 }
 
-export const MetadataRejectInputV1Serde = defineSerde<MetadataRejectInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const MetadataRejectInputV1Serde: Serde<MetadataRejectInputV1> = defineSerde<MetadataRejectInputV1>({kind:'struct',denyUnknown:true,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "importResultId": {shape: {kind: 'option', item: {kind: 'string'}}}
 }});
@@ -102,7 +102,7 @@ export type MetadataInputV1 =
   | {readonly "kind": "fieldsApply"; readonly "input": MetadataFieldsApplyInputV1}
   | {readonly "kind": "reject"; readonly "input": MetadataRejectInputV1};
 
-export const MetadataInputV1Serde = defineSerde<MetadataInputV1>({kind:'enum',tag:"kind",variants:[
+export const MetadataInputV1Serde: Serde<MetadataInputV1> = defineSerde<MetadataInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"update",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => MetadataUpdateInputV1Serde.shape}}
 }}},
@@ -127,7 +127,7 @@ export type MetadataRequestV1 =
   | {readonly "kind": "fieldsApply"; readonly "candidateId": string; readonly "decisions": readonly (MetadataCandidateFieldDecision)[]; readonly "candidateTrust": MetadataCandidateTrust}
   | {readonly "kind": "reject"; readonly "candidateId": string};
 
-export const MetadataRequestV1Serde = defineSerde<MetadataRequestV1>({kind:'enum',tag:"kind",variants:[
+export const MetadataRequestV1Serde: Serde<MetadataRequestV1> = defineSerde<MetadataRequestV1>({kind:'enum',tag:"kind",variants:[
 {name:"update",shape:{kind:'struct',denyUnknown:true,fields:{
   "itemId": {shape: {kind: 'string'}},
   "patch": {shape: {kind: 'ref', resolve: () => LiteratureMetadataPatchSerde.shape}}
@@ -154,7 +154,7 @@ export type MetadataResultV1 =
   {readonly "kind": "item"; readonly "item": CatalogItem}
   | {readonly "kind": "done"; };
 
-export const MetadataResultV1Serde = defineSerde<MetadataResultV1>({kind:'enum',tag:"kind",variants:[
+export const MetadataResultV1Serde: Serde<MetadataResultV1> = defineSerde<MetadataResultV1>({kind:'enum',tag:"kind",variants:[
 {name:"item",shape:{kind:'struct',denyUnknown:true,fields:{
   "item": {shape: {kind: 'ref', resolve: () => CatalogItemSerde.shape}}
 }}},

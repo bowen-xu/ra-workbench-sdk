@@ -1,5 +1,5 @@
 import { AgentCatalogDecodeError, decodeAgentForkRequest, decodeAgentForkResponse, type AgentForkRequest, type AgentForkResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 import { decodeAgentForkStatus, decodeAgentForkWriteOptions, type AgentForkStatusResponse, type AgentForkWriteOptions } from "@research-assistant/core/agent";
 import { decodeAgentForkOriginRequest, decodeAgentForkOriginResponse, type AgentForkOriginRequest, type AgentForkOriginResponse } from "@research-assistant/core/agent";
 

@@ -1,6 +1,6 @@
 import { decodeAgentNoteApplication, decodeAgentNoteDecisionId, decodeAgentNoteExpectedRevision, decodeAgentNoteUndo,
   type AgentNoteApplication, type AgentNoteUndo } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentNoteUndoGateway {
   status(application: AgentNoteApplication): Promise<AgentNoteUndo | null>;

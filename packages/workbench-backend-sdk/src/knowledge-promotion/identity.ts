@@ -12,7 +12,7 @@ export interface ConceptIdentitySummary {
   readonly "sourceCount": bigint;
 }
 
-export const ConceptIdentitySummarySerde = defineSerde<ConceptIdentitySummary>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptIdentitySummarySerde: Serde<ConceptIdentitySummary> = defineSerde<ConceptIdentitySummary>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "label": {shape: {kind: 'string'}},
   "revision": {shape: {kind: 'i64'}},
@@ -27,7 +27,7 @@ export interface ConceptMergeImpact {
   readonly "affectedRelationIds": readonly (string)[];
 }
 
-export const ConceptMergeImpactSerde = defineSerde<ConceptMergeImpact>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptMergeImpactSerde: Serde<ConceptMergeImpact> = defineSerde<ConceptMergeImpact>({kind:'struct',denyUnknown:false,fields:{
   "survivor": {shape: {kind: 'ref', resolve: () => ConceptIdentitySummarySerde.shape}},
   "sources": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ConceptIdentitySummarySerde.shape}}},
   "affectedRelationIds": {shape: {kind: 'array', item: {kind: 'string'}}}
@@ -38,7 +38,7 @@ export interface ConceptMergeSourceDraft {
   readonly "expectedRevision": bigint;
 }
 
-export const ConceptMergeSourceDraftSerde = defineSerde<ConceptMergeSourceDraft>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptMergeSourceDraftSerde: Serde<ConceptMergeSourceDraft> = defineSerde<ConceptMergeSourceDraft>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "expectedRevision": {shape: {kind: 'i64'}}
 }});
@@ -50,7 +50,7 @@ export interface ConceptMergeDraft {
   readonly "rationale": string;
 }
 
-export const ConceptMergeDraftSerde = defineSerde<ConceptMergeDraft>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptMergeDraftSerde: Serde<ConceptMergeDraft> = defineSerde<ConceptMergeDraft>({kind:'struct',denyUnknown:false,fields:{
   "survivorId": {shape: {kind: 'string'}},
   "survivorExpectedRevision": {shape: {kind: 'i64'}},
   "sources": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ConceptMergeSourceDraftSerde.shape}}},
@@ -63,7 +63,7 @@ export interface ConceptSplitDraft {
   readonly "rationale": string;
 }
 
-export const ConceptSplitDraftSerde = defineSerde<ConceptSplitDraft>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptSplitDraftSerde: Serde<ConceptSplitDraft> = defineSerde<ConceptSplitDraft>({kind:'struct',denyUnknown:false,fields:{
   "mergeEventId": {shape: {kind: 'string'}},
   "sourceConceptIds": {shape: {kind: 'array', item: {kind: 'string'}}},
   "rationale": {shape: {kind: 'string'}}
@@ -80,7 +80,7 @@ export interface ConceptIdentityEvent {
   readonly "createdAt": string;
 }
 
-export const ConceptIdentityEventSerde = defineSerde<ConceptIdentityEvent>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptIdentityEventSerde: Serde<ConceptIdentityEvent> = defineSerde<ConceptIdentityEvent>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "operation": {shape: {kind: 'string'}},
   "survivor": {shape: {kind: 'ref', resolve: () => ConceptIdentitySummarySerde.shape}},
@@ -97,7 +97,7 @@ export type IdentityRequestV1 =
   | {readonly "kind": "split"; readonly "draft": ConceptSplitDraft}
   | {readonly "kind": "list"; };
 
-export const IdentityRequestV1Serde = defineSerde<IdentityRequestV1>({kind:'enum',tag:"kind",variants:[
+export const IdentityRequestV1Serde: Serde<IdentityRequestV1> = defineSerde<IdentityRequestV1>({kind:'enum',tag:"kind",variants:[
 {name:"preview",shape:{kind:'struct',denyUnknown:true,fields:{
   "draft": {shape: {kind: 'ref', resolve: () => ConceptMergeDraftSerde.shape}}
 }}},
@@ -117,7 +117,7 @@ export type IdentityOutputV1 =
   | {readonly "kind": "event"; readonly "event": ConceptIdentityEvent}
   | {readonly "kind": "events"; readonly "events": readonly (ConceptIdentityEvent)[]};
 
-export const IdentityOutputV1Serde = defineSerde<IdentityOutputV1>({kind:'enum',tag:"kind",variants:[
+export const IdentityOutputV1Serde: Serde<IdentityOutputV1> = defineSerde<IdentityOutputV1>({kind:'enum',tag:"kind",variants:[
 {name:"impact",shape:{kind:'struct',denyUnknown:true,fields:{
   "impact": {shape: {kind: 'ref', resolve: () => ConceptMergeImpactSerde.shape}}
 }}},

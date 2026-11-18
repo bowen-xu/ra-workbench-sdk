@@ -2,8 +2,8 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {AiReadingProfileRef, AiReadingProfileRefSerde} from "./template.js";
-import {PaperTemplateSnapshot, PaperTemplateSnapshotSerde} from "./template.js";
+import {type AiReadingProfileRef, AiReadingProfileRefSerde} from "./template.js";
+import {type PaperTemplateSnapshot, PaperTemplateSnapshotSerde} from "./template.js";
 
 export type CandidatePayload =
   {readonly PaperPortrait: PaperPortraitPayload}
@@ -17,7 +17,7 @@ export type CandidatePayload =
   | {readonly ReferenceRecord: ReferenceRecordCandidatePayload}
   | {readonly DerivedResearchView: DerivedResearchViewCandidatePayload};
 
-export const CandidatePayloadSerde = defineSerde<CandidatePayload>({kind:'enum',untagged:true,retainVariant:true,variants:[
+export const CandidatePayloadSerde: Serde<CandidatePayload> = defineSerde<CandidatePayload>({kind:'enum',untagged:true,retainVariant:true,variants:[
 {name:"PaperPortrait",shape:{kind: 'ref', resolve: () => PaperPortraitPayloadSerde.shape}},
 {name:"Selection",shape:{kind: 'ref', resolve: () => SelectionExplanationPayloadSerde.shape}},
 {name:"PaperOverview",shape:{kind: 'ref', resolve: () => PaperOverviewPayloadSerde.shape}},
@@ -35,7 +35,7 @@ export interface CitationReference {
   readonly "evidenceItemIds": readonly string[];
 }
 
-export const CitationReferenceSerde = defineSerde<CitationReference>({kind:'struct',denyUnknown:false,fields:{
+export const CitationReferenceSerde: Serde<CitationReference> = defineSerde<CitationReference>({kind:'struct',denyUnknown:false,fields:{
   "statement_id": {shape: {kind: 'string'}},
   "evidence_item_ids": {shape: {kind: 'array', item: {kind: 'string'}}}
 }});
@@ -47,7 +47,7 @@ export interface SelectionExplanationPayload {
   readonly "uncertainties": readonly (string)[];
 }
 
-export const SelectionExplanationPayloadSerde = defineSerde<SelectionExplanationPayload>({kind:'struct',denyUnknown:true,fields:{
+export const SelectionExplanationPayloadSerde: Serde<SelectionExplanationPayload> = defineSerde<SelectionExplanationPayload>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "schemaVersion": {shape: {kind: 'i64'}},
   "statements": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AtomicStatementSerde.shape}}},
@@ -63,7 +63,7 @@ export interface PaperOverviewPayload {
   readonly "fields": readonly (PaperOverviewField)[];
 }
 
-export const PaperOverviewPayloadSerde = defineSerde<PaperOverviewPayload>({kind:'struct',denyUnknown:true,fields:{
+export const PaperOverviewPayloadSerde: Serde<PaperOverviewPayload> = defineSerde<PaperOverviewPayload>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "schemaVersion": {shape: {kind: 'i64'}},
   "profileId": {shape: {kind: 'string'}},
@@ -78,7 +78,7 @@ export interface PaperOverviewField {
   readonly "statements": readonly (AtomicStatement)[];
 }
 
-export const PaperOverviewFieldSerde = defineSerde<PaperOverviewField>({kind:'struct',denyUnknown:true,fields:{
+export const PaperOverviewFieldSerde: Serde<PaperOverviewField> = defineSerde<PaperOverviewField>({kind:'struct',denyUnknown:true,fields:{
   "field": {shape: {kind: 'string'}},
   "status": {shape: {kind: 'string'}},
   "statements": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AtomicStatementSerde.shape}}}
@@ -92,7 +92,7 @@ export interface AtomicStatement {
   readonly "evidenceQuotes": (readonly (PortraitEvidence)[] | null);
 }
 
-export const AtomicStatementSerde = defineSerde<AtomicStatement>({kind:'struct',denyUnknown:true,fields:{
+export const AtomicStatementSerde: Serde<AtomicStatement> = defineSerde<AtomicStatement>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "text": {shape: {kind: 'string'}},
   "epistemicRole": {shape: {kind: 'string'}},
@@ -109,13 +109,13 @@ export interface PaperPortraitPayload {
   readonly "customDimensions": readonly (CustomDimension)[];
 }
 
-export const PaperPortraitPayloadSerde = defineSerde<PaperPortraitPayload>({kind:'struct',denyUnknown:true,fields:{
+export const PaperPortraitPayloadSerde: Serde<PaperPortraitPayload> = defineSerde<PaperPortraitPayload>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "schemaVersion": {shape: {kind: 'i64'}},
   "coverage": {shape: {kind: 'string'}},
   "claims": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PortraitClaimSerde.shape}}},
   "template": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => TemplateFieldSerde.shape}}},
-  "customDimensions": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CustomDimensionSerde.shape}}, skipNone: true, default: []}
+  "customDimensions": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CustomDimensionSerde.shape}}, skipEmpty: true, default: []}
 }});
 
 export interface CustomDimension {
@@ -124,7 +124,7 @@ export interface CustomDimension {
   readonly "description": string;
 }
 
-export const CustomDimensionSerde = defineSerde<CustomDimension>({kind:'struct',denyUnknown:true,fields:{
+export const CustomDimensionSerde: Serde<CustomDimension> = defineSerde<CustomDimension>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
   "description": {shape: {kind: 'string'}}
@@ -139,7 +139,7 @@ export interface PortraitClaim {
   readonly "evidence": readonly (PortraitEvidence)[];
 }
 
-export const PortraitClaimSerde = defineSerde<PortraitClaim>({kind:'struct',denyUnknown:true,fields:{
+export const PortraitClaimSerde: Serde<PortraitClaim> = defineSerde<PortraitClaim>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "dimension": {shape: {kind: 'string'}},
   "label": {shape: {kind: 'string'}},
@@ -153,7 +153,7 @@ export interface PortraitEvidence {
   readonly "quote": string;
 }
 
-export const PortraitEvidenceSerde = defineSerde<PortraitEvidence>({kind:'struct',denyUnknown:true,fields:{
+export const PortraitEvidenceSerde: Serde<PortraitEvidence> = defineSerde<PortraitEvidence>({kind:'struct',denyUnknown:true,fields:{
   "evidenceItemId": {shape: {kind: 'string'}},
   "quote": {shape: {kind: 'string'}}
 }});
@@ -166,7 +166,7 @@ export interface TemplateField {
   readonly "color": (string | null);
 }
 
-export const TemplateFieldSerde = defineSerde<TemplateField>({kind:'struct',denyUnknown:true,fields:{
+export const TemplateFieldSerde: Serde<TemplateField> = defineSerde<TemplateField>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
   "question": {shape: {kind: 'string'}},
@@ -182,7 +182,7 @@ export interface PaperConceptMapPayload {
   readonly "omissions": readonly (PaperConceptOmissionPayload)[];
 }
 
-export const PaperConceptMapPayloadSerde = defineSerde<PaperConceptMapPayload>({kind:'struct',denyUnknown:true,fields:{
+export const PaperConceptMapPayloadSerde: Serde<PaperConceptMapPayload> = defineSerde<PaperConceptMapPayload>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "schemaVersion": {shape: {kind: 'i64'}},
   "concepts": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperConceptPayloadSerde.shape}}},
@@ -206,7 +206,7 @@ export interface PaperConceptPayload {
   readonly "referenceMentions": readonly (PaperReferenceMentionPayload)[];
 }
 
-export const PaperConceptPayloadSerde = defineSerde<PaperConceptPayload>({kind:'struct',denyUnknown:true,fields:{
+export const PaperConceptPayloadSerde: Serde<PaperConceptPayload> = defineSerde<PaperConceptPayload>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "preferredTerm": {shape: {kind: 'string'}},
   "surfaceForms": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperConceptSurfaceFormPayloadSerde.shape}}},
@@ -229,7 +229,7 @@ export interface PaperConceptSurfaceFormPayload {
   readonly "evidenceItemIds": readonly (string)[];
 }
 
-export const PaperConceptSurfaceFormPayloadSerde = defineSerde<PaperConceptSurfaceFormPayload>({kind:'struct',denyUnknown:true,fields:{
+export const PaperConceptSurfaceFormPayloadSerde: Serde<PaperConceptSurfaceFormPayload> = defineSerde<PaperConceptSurfaceFormPayload>({kind:'struct',denyUnknown:true,fields:{
   "text": {shape: {kind: 'string'}},
   "language": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
   "relationKind": {shape: {kind: 'string'}},
@@ -243,7 +243,7 @@ export interface PaperDefinitionPayload {
   readonly "evidenceItemIds": readonly (string)[];
 }
 
-export const PaperDefinitionPayloadSerde = defineSerde<PaperDefinitionPayload>({kind:'struct',denyUnknown:true,fields:{
+export const PaperDefinitionPayloadSerde: Serde<PaperDefinitionPayload> = defineSerde<PaperDefinitionPayload>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "statement": {shape: {kind: 'string'}},
   "scopeNote": {shape: {kind: 'string'}},
@@ -256,7 +256,7 @@ export interface PaperReferenceMentionPayload {
   readonly "evidenceItemIds": readonly (string)[];
 }
 
-export const PaperReferenceMentionPayloadSerde = defineSerde<PaperReferenceMentionPayload>({kind:'struct',denyUnknown:true,fields:{
+export const PaperReferenceMentionPayloadSerde: Serde<PaperReferenceMentionPayload> = defineSerde<PaperReferenceMentionPayload>({kind:'struct',denyUnknown:true,fields:{
   "citationText": {shape: {kind: 'string'}},
   "citedKey": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
   "evidenceItemIds": {shape: {kind: 'array', item: {kind: 'string'}}}
@@ -271,7 +271,7 @@ export interface PaperConceptRelationPayload {
   readonly "evidenceItemIds": readonly (string)[];
 }
 
-export const PaperConceptRelationPayloadSerde = defineSerde<PaperConceptRelationPayload>({kind:'struct',denyUnknown:true,fields:{
+export const PaperConceptRelationPayloadSerde: Serde<PaperConceptRelationPayload> = defineSerde<PaperConceptRelationPayload>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "subjectConceptCandidateId": {shape: {kind: 'string'}},
   "predicateKind": {shape: {kind: 'string'}},
@@ -286,7 +286,7 @@ export interface PaperConceptOmissionPayload {
   readonly "evidenceItemIds": readonly (string)[];
 }
 
-export const PaperConceptOmissionPayloadSerde = defineSerde<PaperConceptOmissionPayload>({kind:'struct',denyUnknown:true,fields:{
+export const PaperConceptOmissionPayloadSerde: Serde<PaperConceptOmissionPayload> = defineSerde<PaperConceptOmissionPayload>({kind:'struct',denyUnknown:true,fields:{
   "term": {shape: {kind: 'string'}},
   "reason": {shape: {kind: 'string'}},
   "evidenceItemIds": {shape: {kind: 'array', item: {kind: 'string'}}}
@@ -298,7 +298,7 @@ export interface ConceptSuggestionPayload {
   readonly "suggestions": readonly (ConceptSuggestion)[];
 }
 
-export const ConceptSuggestionPayloadSerde = defineSerde<ConceptSuggestionPayload>({kind:'struct',denyUnknown:true,fields:{
+export const ConceptSuggestionPayloadSerde: Serde<ConceptSuggestionPayload> = defineSerde<ConceptSuggestionPayload>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "schemaVersion": {shape: {kind: 'i64'}},
   "suggestions": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ConceptSuggestionSerde.shape}}}
@@ -310,7 +310,7 @@ export interface DefinitionSuggestionPayload {
   readonly "suggestions": readonly (DefinitionSuggestion)[];
 }
 
-export const DefinitionSuggestionPayloadSerde = defineSerde<DefinitionSuggestionPayload>({kind:'struct',denyUnknown:true,fields:{
+export const DefinitionSuggestionPayloadSerde: Serde<DefinitionSuggestionPayload> = defineSerde<DefinitionSuggestionPayload>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "schemaVersion": {shape: {kind: 'i64'}},
   "suggestions": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => DefinitionSuggestionSerde.shape}}}
@@ -322,7 +322,7 @@ export interface RelationSuggestionPayload {
   readonly "suggestions": readonly (RelationSuggestion)[];
 }
 
-export const RelationSuggestionPayloadSerde = defineSerde<RelationSuggestionPayload>({kind:'struct',denyUnknown:true,fields:{
+export const RelationSuggestionPayloadSerde: Serde<RelationSuggestionPayload> = defineSerde<RelationSuggestionPayload>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "schemaVersion": {shape: {kind: 'i64'}},
   "suggestions": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => RelationSuggestionSerde.shape}}}
@@ -334,7 +334,7 @@ export interface AttentionSuggestionPayload {
   readonly "suggestions": readonly (AttentionSuggestion)[];
 }
 
-export const AttentionSuggestionPayloadSerde = defineSerde<AttentionSuggestionPayload>({kind:'struct',denyUnknown:true,fields:{
+export const AttentionSuggestionPayloadSerde: Serde<AttentionSuggestionPayload> = defineSerde<AttentionSuggestionPayload>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "schemaVersion": {shape: {kind: 'i64'}},
   "suggestions": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AttentionSuggestionSerde.shape}}}
@@ -353,7 +353,7 @@ export interface ConceptSuggestion {
   readonly "evidenceItemIds": readonly (string)[];
 }
 
-export const ConceptSuggestionSerde = defineSerde<ConceptSuggestion>({kind:'struct',denyUnknown:true,fields:{
+export const ConceptSuggestionSerde: Serde<ConceptSuggestion> = defineSerde<ConceptSuggestion>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "term": {shape: {kind: 'string'}},
   "language": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
@@ -375,7 +375,7 @@ export interface DefinitionSuggestion {
   readonly "evidenceItemIds": readonly (string)[];
 }
 
-export const DefinitionSuggestionSerde = defineSerde<DefinitionSuggestion>({kind:'struct',denyUnknown:true,fields:{
+export const DefinitionSuggestionSerde: Serde<DefinitionSuggestion> = defineSerde<DefinitionSuggestion>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "term": {shape: {kind: 'string'}},
   "statement": {shape: {kind: 'string'}},
@@ -394,7 +394,7 @@ export interface RelationSuggestion {
   readonly "evidenceItemIds": readonly (string)[];
 }
 
-export const RelationSuggestionSerde = defineSerde<RelationSuggestion>({kind:'struct',denyUnknown:true,fields:{
+export const RelationSuggestionSerde: Serde<RelationSuggestion> = defineSerde<RelationSuggestion>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "subjectTerm": {shape: {kind: 'string'}},
   "predicateKind": {shape: {kind: 'string'}},
@@ -412,7 +412,7 @@ export interface AttentionSuggestion {
   readonly "evidenceItemIds": readonly (string)[];
 }
 
-export const AttentionSuggestionSerde = defineSerde<AttentionSuggestion>({kind:'struct',denyUnknown:true,fields:{
+export const AttentionSuggestionSerde: Serde<AttentionSuggestion> = defineSerde<AttentionSuggestion>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
   "reason": {shape: {kind: 'string'}},
@@ -429,7 +429,7 @@ export interface ReferenceRecordCandidatePayload {
   readonly "uncertainties": readonly (string)[];
 }
 
-export const ReferenceRecordCandidatePayloadSerde = defineSerde<ReferenceRecordCandidatePayload>({kind:'struct',denyUnknown:true,fields:{
+export const ReferenceRecordCandidatePayloadSerde: Serde<ReferenceRecordCandidatePayload> = defineSerde<ReferenceRecordCandidatePayload>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "schemaVersion": {shape: {kind: 'i64'}},
   "rawText": {shape: {kind: 'string'}},
@@ -444,7 +444,7 @@ export interface ReferenceFieldCandidate {
   readonly "evidenceItemIds": readonly (string)[];
 }
 
-export const ReferenceFieldCandidateSerde = defineSerde<ReferenceFieldCandidate>({kind:'struct',denyUnknown:true,fields:{
+export const ReferenceFieldCandidateSerde: Serde<ReferenceFieldCandidate> = defineSerde<ReferenceFieldCandidate>({kind:'struct',denyUnknown:true,fields:{
   "name": {shape: {kind: 'string'}},
   "value": {shape: {kind: 'string'}},
   "evidenceItemIds": {shape: {kind: 'array', item: {kind: 'string'}}}
@@ -459,7 +459,7 @@ export interface DerivedResearchViewCandidatePayload {
   readonly "items": readonly (DerivedResearchViewCandidateItem)[];
 }
 
-export const DerivedResearchViewCandidatePayloadSerde = defineSerde<DerivedResearchViewCandidatePayload>({kind:'struct',denyUnknown:true,fields:{
+export const DerivedResearchViewCandidatePayloadSerde: Serde<DerivedResearchViewCandidatePayload> = defineSerde<DerivedResearchViewCandidatePayload>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "schemaVersion": {shape: {kind: 'i64'}},
   "viewKind": {shape: {kind: 'string'}},
@@ -476,7 +476,7 @@ export interface DerivedResearchViewCandidateItem {
   readonly "hasConflict": boolean;
 }
 
-export const DerivedResearchViewCandidateItemSerde = defineSerde<DerivedResearchViewCandidateItem>({kind:'struct',denyUnknown:true,fields:{
+export const DerivedResearchViewCandidateItemSerde: Serde<DerivedResearchViewCandidateItem> = defineSerde<DerivedResearchViewCandidateItem>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "text": {shape: {kind: 'string'}},
   "epistemicRole": {shape: {kind: 'string'}},
@@ -502,11 +502,6 @@ export function candidatePayloadKind(value: CandidatePayload): string {
 
 
 
-/** Preserve the Rust enum variant even when raw payload.kind disagrees. */
-export function candidatePayloadKind(value:CandidatePayload):string{
- const keys={PaperPortrait:'paper_portrait_v1',Selection:'selection_explanation_v1',PaperOverview:'paper_overview_unit_v1',PaperConceptMap:'paper_concept_map_v1',ConceptSuggestion:'concept_suggestion_v1',DefinitionSuggestion:'definition_suggestion_v1',RelationSuggestion:'relation_suggestion_v1',AttentionSuggestion:'attention_suggestion_v1',ReferenceRecord:'reference_record_candidate_v1',DerivedResearchView:'derived_research_view_v1'};
- const key=Object.keys(value)[0] as keyof typeof keys;return keys[key];
-}
 export function citationReference(statementId:string,evidenceItemIds:readonly string[]):CitationReference{return {statementId,evidenceItemIds};}
 export function candidatePayloadCitationReferences(value:CandidatePayload):readonly CitationReference[]{
  if('PaperPortrait' in value)return value.PaperPortrait.claims.flatMap(claim=>claim.evidence.map((source,index)=>citationReference(claim.id+':e'+index,[source.evidenceItemId])));

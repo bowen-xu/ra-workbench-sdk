@@ -1,9 +1,9 @@
 import { type DocumentChange, type DocumentCheckpoint, type DocumentConflict, type DocumentPort, type DocumentPreservation,
-  type DocumentSnapshot, type HbsDocumentAdapter, DocumentVersionConflict } from "./document";
-import { changeAt, containsPath, equalValue, valueAt } from "./structure/value";
-import { coordinateDocument, reviewOrigin } from "./reconciliation";
-import { consumeIntentRanges, intentConflicts, planIntent, projectIntentRanges, type HbsHistoryEntry, type HbsHistoryPoint, type Intent, type ReviewedRanges } from "./sessionIntent";
-export type { HbsHistoryEntry, HbsHistoryPoint } from "./sessionIntent";
+  type DocumentSnapshot, type HbsDocumentAdapter, DocumentVersionConflict } from "./document.js";
+import { changeAt, containsPath, equalValue, valueAt } from "./structure/value.js";
+import { coordinateDocument, reviewOrigin } from "./reconciliation.js";
+import { consumeIntentRanges, intentConflicts, planIntent, projectIntentRanges, type HbsHistoryEntry, type HbsHistoryPoint, type Intent, type ReviewedRanges } from "./sessionIntent.js";
+export type { HbsHistoryEntry, HbsHistoryPoint } from "./sessionIntent.js";
 
 export interface HbsSessionState<D> {
   readonly observed: DocumentSnapshot<D>; readonly content: D; readonly baselineProjection: D;

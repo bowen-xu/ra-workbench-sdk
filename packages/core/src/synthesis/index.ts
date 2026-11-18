@@ -8,8 +8,8 @@ export type {
   ReferenceRecordDraft,
   ReferenceSemanticState,
   ReferenceUsageKind,
-} from "./referenceRecord";
-export { REFERENCE_FIELD_NAMES } from "./referenceRecord";
+} from "./referenceRecord.js";
+export { REFERENCE_FIELD_NAMES } from "./referenceRecord.js";
 export type {
   EvidenceMatrix,
   EvidenceMatrixCell,
@@ -17,12 +17,12 @@ export type {
   EvidenceMatrixDimension,
   EvidenceMatrixDraft,
   EvidenceMatrixStatement,
-} from "./evidenceMatrix";
+} from "./evidenceMatrix.js";
 export type {
   DerivedResearchView,
   DerivedResearchViewDraft,
   DerivedResearchViewKind,
   DerivedViewInputRef,
   DerivedViewItem,
-} from "./derivedView";
-export { detectDoclingReferences, type DetectedReference } from "./doclingReferences";
+} from "./derivedView.js";
+export { detectDoclingReferences, type DetectedReference } from "./doclingReferences.js";

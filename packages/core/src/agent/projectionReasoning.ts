@@ -1,7 +1,7 @@
-import type { AgentEventPayload } from "./events";
-import { AgentProjectionError, type AgentTurnProjection } from "./projectionState";
-import { AGENT_REASONING_SUMMARY_MAX_BYTES } from "./reasoningSummary";
-import { utf8Length } from "./workspaceDecoding";
+import type { AgentEventPayload } from "./events.js";
+import { AgentProjectionError, type AgentTurnProjection } from "./projectionState.js";
+import { AGENT_REASONING_SUMMARY_MAX_BYTES } from "./reasoningSummary.js";
+import { utf8Length } from "./workspaceDecoding.js";
 
 type Progress = Extract<AgentEventPayload, { type: "reasoningSummaryPartAdded" | "reasoningSummaryDelta" }>;
 

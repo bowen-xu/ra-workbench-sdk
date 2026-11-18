@@ -1,5 +1,5 @@
-import type { ManuscriptPath } from "./manuscriptPath";
-import { parseManuscriptPath } from "./manuscriptPath";
+import type { ManuscriptPath } from "./manuscriptPath.js";
+import { parseManuscriptPath } from "./manuscriptPath.js";
 
 export type ManuscriptStatus = "active" | "archived";
 export type ManuscriptFileKind = "tex" | "bib" | "image" | "style" | "other";

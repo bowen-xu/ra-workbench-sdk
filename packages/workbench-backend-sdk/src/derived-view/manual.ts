@@ -2,7 +2,7 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {DerivedValidationInputV1, DerivedValidationInputV1Serde} from "../derived-view.js";
+import {type DerivedValidationInputV1, DerivedValidationInputV1Serde} from "../derived-view.js";
 
 export const CAPABILITY_ID = "literature.derived-views";
 
@@ -10,7 +10,7 @@ export type DerivedViewInputV1 =
   {readonly "kind": "validate"; readonly "input": DerivedValidationInputV1}
   | {readonly "kind": "provenance"; readonly "current": string; readonly "review": string};
 
-export const DerivedViewInputV1Serde = defineSerde<DerivedViewInputV1>({kind:'enum',tag:"kind",variants:[
+export const DerivedViewInputV1Serde: Serde<DerivedViewInputV1> = defineSerde<DerivedViewInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"validate",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => DerivedValidationInputV1Serde.shape}}
 }}},
@@ -24,7 +24,7 @@ export type DerivedViewDecisionV1 =
   {readonly "kind": "validated"; readonly "rejection": (DerivedRejectionV1 | null)}
   | {readonly "kind": "provenance"; readonly "value": string};
 
-export const DerivedViewDecisionV1Serde = defineSerde<DerivedViewDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const DerivedViewDecisionV1Serde: Serde<DerivedViewDecisionV1> = defineSerde<DerivedViewDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"validated",shape:{kind:'struct',denyUnknown:true,fields:{
   "rejection": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => DerivedRejectionV1Serde.shape}}}
 }}},
@@ -40,7 +40,7 @@ export type DerivedRejectionV1 =
   | "item"
   | "provenance";
 
-export const DerivedRejectionV1Serde = defineSerde<DerivedRejectionV1>({kind:'enum',variants:[
+export const DerivedRejectionV1Serde: Serde<DerivedRejectionV1> = defineSerde<DerivedRejectionV1>({kind:'enum',variants:[
 {name:"header",shape:{kind:'unit'},unit:true},
 {name:"input",shape:{kind:'unit'},unit:true},
 {name:"coverage",shape:{kind:'unit'},unit:true},

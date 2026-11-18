@@ -1,10 +1,10 @@
-import type { AgentEvent, AgentFailureCategory, AgentTurnPhase } from "./events";
-import { acceptAgentItem, placeAgentOutput } from "./projectionAcceptance";
-import { advanceAgentReasoningSummary } from "./projectionReasoning";
-import { rollbackAgentConversation } from "./projectionRollback";
-import { AgentProjectionError, agentConversationRequiresToolRecovery, type AgentAttemptProjection, type AgentConversationProjection, type AgentTurnProjection } from "./projectionState";
-export { AgentProjectionError, agentConversationRequiresToolRecovery, agentTurnUnconfirmedChildCreations } from "./projectionState";
-export type { AgentItemProjection, AgentAttemptProjection, AgentTurnProjection, AgentConversationProjection } from "./projectionState";
+import type { AgentEvent, AgentFailureCategory, AgentTurnPhase } from "./events.js";
+import { acceptAgentItem, placeAgentOutput } from "./projectionAcceptance.js";
+import { advanceAgentReasoningSummary } from "./projectionReasoning.js";
+import { rollbackAgentConversation } from "./projectionRollback.js";
+import { AgentProjectionError, agentConversationRequiresToolRecovery, type AgentAttemptProjection, type AgentConversationProjection, type AgentTurnProjection } from "./projectionState.js";
+export { AgentProjectionError, agentConversationRequiresToolRecovery, agentTurnUnconfirmedChildCreations } from "./projectionState.js";
+export type { AgentItemProjection, AgentAttemptProjection, AgentTurnProjection, AgentConversationProjection } from "./projectionState.js";
 
 function requireTransition(condition: unknown): asserts condition {
   if (!condition) throw new AgentProjectionError("invalidTransition");

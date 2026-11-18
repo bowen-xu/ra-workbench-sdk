@@ -1,13 +1,13 @@
 /** Direct ports of original paper_context_wire/codec/tests.rs. */
 import {expect,test} from 'vitest';
 import {paper_context_wire as wire} from '@research-assistant/workbench-backend-sdk';
-import {defineSerde} from '@research-assistant/workbench-backend-sdk/serde';
+import {defineSerde, type Serde} from '@research-assistant/workbench-backend-sdk/serde';
 import type {JsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
 const valueCodec=defineSerde<JsonValue>({kind:'json'});
 const floatCodec=defineSerde<readonly number[]>({kind:'array',item:{kind:'f64'}});
 const base64=(bytes:readonly number[])=>Buffer.from(bytes).toString('base64');
 const bits=(value:number)=>{const bytes=new DataView(new ArrayBuffer(8));bytes.setFloat64(0,value);return bytes.getBigUint64(0);};
-function failure(encoded:string,codec=valueCodec):wire.PaperContextCodecError{
+function failure(encoded:string,codec:Serde<unknown>=valueCodec):wire.PaperContextCodecError{
  try{wire.decodePayload(encoded,codec);throw new Error('expected codec rejection');}catch(error){expect(error).toBeInstanceOf(wire.PaperContextCodecError);return error as wire.PaperContextCodecError;}
 }
 test('typed_float_bits_and_dynamic_json_values_survive_both_binary_directions',()=>{

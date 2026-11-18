@@ -2,14 +2,14 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {ReadingSessionRowV1, ReadingSessionRowV1Serde} from "./paper-context-prepare.js";
-import {PaperAiReadingTurn, PaperAiReadingTurnSerde} from "./reading-history/contracts.js";
-import {PaperAiReadingAttachmentStatus, PaperAiReadingAttachmentStatusSerde} from "./paper-context.js";
-import {PaperAnalysisWorkflow, PaperAnalysisWorkflowSerde} from "./analysis-history/contracts.js";
-import {PaperAiReadingSessionSummary, PaperAiReadingSessionSummarySerde} from "./paper-context-prepare.js";
-import {PaperAiReadingSessionDetail, PaperAiReadingSessionDetailSerde} from "./reading-history/contracts.js";
-import {PaperAiReadingTurnDebugData, PaperAiReadingTurnDebugDataSerde} from "./reading-history/contracts.js";
-import {PaperReadingBootstrapOptions, PaperReadingBootstrapOptionsSerde} from "./reading-history/contracts.js";
+import {type ReadingSessionRowV1, ReadingSessionRowV1Serde} from "./paper-context-prepare.js";
+import {type PaperAiReadingTurn, PaperAiReadingTurnSerde} from "./reading-history/contracts.js";
+import {type PaperAiReadingAttachmentStatus, PaperAiReadingAttachmentStatusSerde} from "./paper-context.js";
+import {type PaperAnalysisWorkflow, PaperAnalysisWorkflowSerde} from "./analysis-history/contracts.js";
+import {type PaperAiReadingSessionSummary, PaperAiReadingSessionSummarySerde} from "./paper-context-prepare.js";
+import {type PaperAiReadingSessionDetail, PaperAiReadingSessionDetailSerde} from "./reading-history/contracts.js";
+import {type PaperAiReadingTurnDebugData, PaperAiReadingTurnDebugDataSerde} from "./reading-history/contracts.js";
+import {type PaperReadingBootstrapOptions, PaperReadingBootstrapOptionsSerde} from "./reading-history/contracts.js";
 
 export const CAPABILITY_ID = "literature.reading-history";
 
@@ -22,7 +22,7 @@ export type ReadingHistoryRequestV1 =
   | {readonly "kind": "archive"; readonly "sessionId": string}
   | {readonly "kind": "bootstrap"; readonly "paperId": string; readonly "attachmentIds": readonly (string)[]};
 
-export const ReadingHistoryRequestV1Serde = defineSerde<ReadingHistoryRequestV1>({kind:'enum',tag:"kind",variants:[
+export const ReadingHistoryRequestV1Serde: Serde<ReadingHistoryRequestV1> = defineSerde<ReadingHistoryRequestV1>({kind:'enum',tag:"kind",variants:[
 {name:"list",shape:{kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}}
 }}},
@@ -47,7 +47,7 @@ export interface ReadingDebugRowV1 {
   readonly "rawResponseJson": (string | null);
 }
 
-export const ReadingDebugRowV1Serde = defineSerde<ReadingDebugRowV1>({kind:'struct',denyUnknown:true,fields:{
+export const ReadingDebugRowV1Serde: Serde<ReadingDebugRowV1> = defineSerde<ReadingDebugRowV1>({kind:'struct',denyUnknown:true,fields:{
   "turnId": {shape: {kind: 'string'}},
   "rawRequestJson": {shape: {kind: 'option', item: {kind: 'string'}}},
   "rawResponseJson": {shape: {kind: 'option', item: {kind: 'string'}}}
@@ -63,7 +63,7 @@ export type ReadingHistoryInputV1 =
   | {readonly "kind": "bootstrapHistory"; readonly "workflow": (PaperAnalysisWorkflow | null)}
   | {readonly "kind": "bootstrapSnapshot"; readonly "statuses": readonly (PaperAiReadingAttachmentStatus)[]; readonly "workflow": PaperAnalysisWorkflow; readonly "attachments": readonly (readonly [string, string, string])[]};
 
-export const ReadingHistoryInputV1Serde = defineSerde<ReadingHistoryInputV1>({kind:'enum',tag:"kind",variants:[
+export const ReadingHistoryInputV1Serde: Serde<ReadingHistoryInputV1> = defineSerde<ReadingHistoryInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"list",shape:{kind:'struct',denyUnknown:true,fields:{
   "rows": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ReadingSessionRowV1Serde.shape}}}
 }}},
@@ -104,7 +104,7 @@ export type ReadingHistoryDecisionV1 =
   | {readonly "kind": "bootstrap"; readonly "options": PaperReadingBootstrapOptions}
   | {readonly "kind": "rejected"; readonly "message": string};
 
-export const ReadingHistoryDecisionV1Serde = defineSerde<ReadingHistoryDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const ReadingHistoryDecisionV1Serde: Serde<ReadingHistoryDecisionV1> = defineSerde<ReadingHistoryDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"list",shape:{kind:'struct',denyUnknown:true,fields:{
   "sessions": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperAiReadingSessionSummarySerde.shape}}}
 }}},

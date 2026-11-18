@@ -1,5 +1,5 @@
 import {decodeAgentReadingNoteRecoveryPage,decodeAgentReadingNoteRecoveryRequest,type AgentReadingNoteRecoveryPage,type AgentReadingNoteRecoveryRequest} from "@research-assistant/core/agent";
-import type {AgentMetadataInvoke} from "./index";
+import type {AgentMetadataInvoke} from "./index.js";
 
 export interface AgentReadingNoteRecoveryGateway {
   list(request:AgentReadingNoteRecoveryRequest):Promise<AgentReadingNoteRecoveryPage>;

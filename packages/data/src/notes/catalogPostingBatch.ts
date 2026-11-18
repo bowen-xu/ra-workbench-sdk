@@ -1,4 +1,4 @@
-import {invalidNotePosting,validatePostingValues} from "./catalogPostingValidation";
+import {invalidNotePosting,validatePostingValues} from "./catalogPostingValidation.js";
 
 /** Apply one transaction's final component decisions in a single merge. Only
  * the changed components are sorted; the persisted posting is validated once

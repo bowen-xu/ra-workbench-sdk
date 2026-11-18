@@ -1,3 +1,4 @@
+import {type Term, TermSerde} from '../concepts.js';
 /** Migrated from packages/workbench-native-sdk/src/knowledge_promotion/models.rs at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
@@ -22,7 +23,7 @@ export interface TermUsage {
   readonly "updatedAt": string;
 }
 
-export const TermUsageSerde = defineSerde<TermUsage>({kind:'struct',denyUnknown:false,fields:{
+export const TermUsageSerde: Serde<TermUsage> = defineSerde<TermUsage>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "term": {shape: {kind: 'ref', resolve: () => TermSerde.shape}},
   "conceptId": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
@@ -54,7 +55,7 @@ export interface DefinitionClaim {
   readonly "updatedAt": string;
 }
 
-export const DefinitionClaimSerde = defineSerde<DefinitionClaim>({kind:'struct',denyUnknown:false,fields:{
+export const DefinitionClaimSerde: Serde<DefinitionClaim> = defineSerde<DefinitionClaim>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "conceptId": {shape: {kind: 'string'}},
   "statement": {shape: {kind: 'string'}},
@@ -74,7 +75,7 @@ export interface RelationNodeSummary {
   readonly "detail": string;
 }
 
-export const RelationNodeSummarySerde = defineSerde<RelationNodeSummary>({kind:'struct',denyUnknown:false,fields:{
+export const RelationNodeSummarySerde: Serde<RelationNodeSummary> = defineSerde<RelationNodeSummary>({kind:'struct',denyUnknown:false,fields:{
   "kind": {shape: {kind: 'string'}},
   "id": {shape: {kind: 'string'}},
   "label": {shape: {kind: 'string'}},

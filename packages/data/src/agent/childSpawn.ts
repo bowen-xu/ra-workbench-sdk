@@ -1,4 +1,4 @@
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentChildSpawnResponse {
   schemaVersion: number;

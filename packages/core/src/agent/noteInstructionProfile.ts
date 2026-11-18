@@ -1,5 +1,5 @@
-import type { AgentSubmissionInput } from "./submission";
-import { validateApplicationSkills } from "./skills";
+import type { AgentSubmissionInput } from "./submission.js";
+import { validateApplicationSkills } from "./skills.js";
 
 /** Shared submission decoding has already checked byte bounds and dispositions.
  * Note hosts accept their own user profile plus bounded Session/Turn patches,

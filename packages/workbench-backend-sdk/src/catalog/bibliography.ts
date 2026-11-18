@@ -2,7 +2,7 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {DataRows, DataRowsSerde} from "../data.js";
+import {type DataRows, DataRowsSerde} from "../data.js";
 
 export interface CitationSearchKeys {
   readonly "literature_item_id": string;
@@ -11,7 +11,7 @@ export interface CitationSearchKeys {
   readonly "imported_keys_search_text": string;
 }
 
-export const CitationSearchKeysSerde = defineSerde<CitationSearchKeys>({kind:'struct',denyUnknown:false,fields:{
+export const CitationSearchKeysSerde: Serde<CitationSearchKeys> = defineSerde<CitationSearchKeys>({kind:'struct',denyUnknown:false,fields:{
   "literature_item_id": {shape: {kind: 'string'}},
   "bound_key": {shape: {kind: 'option', item: {kind: 'string'}}},
   "first_imported_key": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -30,7 +30,7 @@ export interface CitationSearchHit {
   readonly "citationKey": (string | null);
 }
 
-export const CitationSearchHitSerde = defineSerde<CitationSearchHit>({kind:'struct',denyUnknown:true,fields:{
+export const CitationSearchHitSerde: Serde<CitationSearchHit> = defineSerde<CitationSearchHit>({kind:'struct',denyUnknown:true,fields:{
   "literatureItemId": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
   "issuedYear": {shape: {kind: 'option', item: {kind: 'i32'}}},
@@ -46,7 +46,7 @@ export type SearchInput =
   {readonly "phase": "prepare"; readonly "query": string}
   | {readonly "phase": "project"; readonly "rows": DataRows};
 
-export const SearchInputSerde = defineSerde<SearchInput>({kind:'enum',tag:"phase",variants:[
+export const SearchInputSerde: Serde<SearchInput> = defineSerde<SearchInput>({kind:'enum',tag:"phase",variants:[
 {name:"prepare",shape:{kind:'struct',denyUnknown:true,fields:{
   "query": {shape: {kind: 'string'}}
 }}},
@@ -59,7 +59,7 @@ export type SearchDecision =
   {readonly "kind": "needle"; readonly "needle": string}
   | {readonly "kind": "hits"; readonly "hits": readonly (CitationSearchHit)[]};
 
-export const SearchDecisionSerde = defineSerde<SearchDecision>({kind:'enum',tag:"kind",variants:[
+export const SearchDecisionSerde: Serde<SearchDecision> = defineSerde<SearchDecision>({kind:'enum',tag:"kind",variants:[
 {name:"needle",shape:{kind:'struct',denyUnknown:true,fields:{
   "needle": {shape: {kind: 'string'}}
 }}},
@@ -75,7 +75,7 @@ export interface CandidatesInput {
   readonly "fallback": (readonly (string)[] | null);
 }
 
-export const CandidatesInputSerde = defineSerde<CandidatesInput>({kind:'struct',denyUnknown:true,fields:{
+export const CandidatesInputSerde: Serde<CandidatesInput> = defineSerde<CandidatesInput>({kind:'struct',denyUnknown:true,fields:{
   "doi": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
   "primary": {shape: {kind: 'option', item: {kind: 'array', item: {kind: 'string'}}}, required: true},
@@ -87,7 +87,7 @@ export type CandidatesQuery =
   | "title"
   | "titleFallback";
 
-export const CandidatesQuerySerde = defineSerde<CandidatesQuery>({kind:'enum',variants:[
+export const CandidatesQuerySerde: Serde<CandidatesQuery> = defineSerde<CandidatesQuery>({kind:'enum',variants:[
 {name:"doi",shape:{kind:'unit'},unit:true},
 {name:"title",shape:{kind:'unit'},unit:true},
 {name:"titleFallback",shape:{kind:'unit'},unit:true}
@@ -97,7 +97,7 @@ export type CandidatesPlan =
   {readonly "kind": "query"; readonly "query": CandidatesQuery; readonly "parameter": string}
   | {readonly "kind": "ready"; readonly "ids": readonly (string)[]; readonly "exactDoi": boolean};
 
-export const CandidatesPlanSerde = defineSerde<CandidatesPlan>({kind:'enum',tag:"kind",variants:[
+export const CandidatesPlanSerde: Serde<CandidatesPlan> = defineSerde<CandidatesPlan>({kind:'enum',tag:"kind",variants:[
 {name:"query",shape:{kind:'struct',denyUnknown:true,fields:{
   "query": {shape: {kind: 'ref', resolve: () => CandidatesQuerySerde.shape}},
   "parameter": {shape: {kind: 'string'}}

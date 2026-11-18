@@ -1,6 +1,6 @@
-import type { MergePart } from "./merge";
-import type { SavePlan } from "./model";
-import { positionMap, type HbsTextPolicy } from "./textDiff";
+import type { MergePart } from "./merge.js";
+import type { SavePlan } from "./model.js";
+import { positionMap, type HbsTextPolicy } from "./textDiff.js";
 
 export interface IncomingEdit {
   readonly id: string;

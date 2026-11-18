@@ -276,7 +276,7 @@ export interface NotesGateway
     NoteTagGateway {
   /** Metadata/search provider bound to this same storage and permission owner.
    * Adapters without the capability must not fall back to full-body probing. */
-  readonly pageCatalog?: import("./catalog").NotePageCatalogGateway;
+  readonly pageCatalog?: import("./catalog.js").NotePageCatalogGateway;
 }
 
 export type { NoteLinkDraft, NotePageDraft, ReadingNoteDraft };

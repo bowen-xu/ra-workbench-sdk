@@ -2,7 +2,7 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {CatalogCreator, CatalogCreatorSerde} from "./catalog.js";
+import {type CatalogCreator, CatalogCreatorSerde} from "./catalog.js";
 
 export const CAPABILITY_ID = "literature.catalog-save";
 
@@ -31,7 +31,7 @@ export interface CatalogDraft {
   readonly "sourceKind": (string | null);
 }
 
-export const CatalogDraftSerde = defineSerde<CatalogDraft>({kind:'struct',denyUnknown:false,fields:{
+export const CatalogDraftSerde: Serde<CatalogDraft> = defineSerde<CatalogDraft>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'option', item: {kind: 'string'}}},
   "itemType": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
@@ -59,7 +59,7 @@ export interface PreparedDoi {
   readonly "normalized": string;
 }
 
-export const PreparedDoiSerde = defineSerde<PreparedDoi>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedDoiSerde: Serde<PreparedDoi> = defineSerde<PreparedDoi>({kind:'struct',denyUnknown:true,fields:{
   "display": {shape: {kind: 'string'}},
   "normalized": {shape: {kind: 'string'}}
 }});
@@ -69,7 +69,7 @@ export interface CatalogSaveInput {
   readonly "doi": PreparedDoi;
 }
 
-export const CatalogSaveInputSerde = defineSerde<CatalogSaveInput>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogSaveInputSerde: Serde<CatalogSaveInput> = defineSerde<CatalogSaveInput>({kind:'struct',denyUnknown:true,fields:{
   "draft": {shape: {kind: 'ref', resolve: () => CatalogDraftSerde.shape}},
   "doi": {shape: {kind: 'ref', resolve: () => PreparedDoiSerde.shape}}
 }});
@@ -93,7 +93,7 @@ export interface CatalogSaveItem {
   readonly "rawBibtex": (string | null);
 }
 
-export const CatalogSaveItemSerde = defineSerde<CatalogSaveItem>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogSaveItemSerde: Serde<CatalogSaveItem> = defineSerde<CatalogSaveItem>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'option', item: {kind: 'string'}}},
   "itemType": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
@@ -118,7 +118,7 @@ export interface CatalogSaveProvenance {
   readonly "confirmedByUser": boolean;
 }
 
-export const CatalogSaveProvenanceSerde = defineSerde<CatalogSaveProvenance>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogSaveProvenanceSerde: Serde<CatalogSaveProvenance> = defineSerde<CatalogSaveProvenance>({kind:'struct',denyUnknown:true,fields:{
   "fields": {shape: {kind: 'array', item: {kind: 'string'}}},
   "sourceKind": {shape: {kind: 'string'}},
   "confirmedByUser": {shape: {kind: 'bool'}}
@@ -132,7 +132,7 @@ export interface CatalogDuplicatePolicy {
   readonly "titleConfidence": number;
 }
 
-export const CatalogDuplicatePolicySerde = defineSerde<CatalogDuplicatePolicy>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogDuplicatePolicySerde: Serde<CatalogDuplicatePolicy> = defineSerde<CatalogDuplicatePolicy>({kind:'struct',denyUnknown:true,fields:{
   "normalizedTitle": {shape: {kind: 'string'}},
   "doiReason": {shape: {kind: 'string'}},
   "doiConfidence": {shape: {kind: 'f64'}},
@@ -149,7 +149,7 @@ export interface CatalogSavePlan {
   readonly "duplicates": CatalogDuplicatePolicy;
 }
 
-export const CatalogSavePlanSerde = defineSerde<CatalogSavePlan>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogSavePlanSerde: Serde<CatalogSavePlan> = defineSerde<CatalogSavePlan>({kind:'struct',denyUnknown:true,fields:{
   "item": {shape: {kind: 'ref', resolve: () => CatalogSaveItemSerde.shape}},
   "creators": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CatalogCreatorSerde.shape}}},
   "doi": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => PreparedDoiSerde.shape}}},
@@ -162,7 +162,7 @@ export type CatalogSaveRejection =
   {readonly "kind": "unsupportedType"; readonly "itemType": string}
   | {readonly "kind": "emptyTitle"};
 
-export const CatalogSaveRejectionSerde = defineSerde<CatalogSaveRejection>({kind:'enum',tag:"kind",variants:[
+export const CatalogSaveRejectionSerde: Serde<CatalogSaveRejection> = defineSerde<CatalogSaveRejection>({kind:'enum',tag:"kind",variants:[
 {name:"unsupportedType",shape:{kind:'struct',denyUnknown:true,fields:{
   "itemType": {shape: {kind: 'string'}}
 }}},
@@ -173,7 +173,7 @@ export type CatalogSaveOutcome =
   {readonly "kind": "planned"; readonly "plan": CatalogSavePlan}
   | {readonly "kind": "rejected"; readonly "reason": CatalogSaveRejection};
 
-export const CatalogSaveOutcomeSerde = defineSerde<CatalogSaveOutcome>({kind:'enum',tag:"kind",variants:[
+export const CatalogSaveOutcomeSerde: Serde<CatalogSaveOutcome> = defineSerde<CatalogSaveOutcome>({kind:'enum',tag:"kind",variants:[
 {name:"planned",shape:{kind:'struct',denyUnknown:true,fields:{
   "plan": {shape: {kind: 'ref', resolve: () => CatalogSavePlanSerde.shape}}
 }}},

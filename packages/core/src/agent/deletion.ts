@@ -1,6 +1,6 @@
-import { AgentCatalogDecodeError, type AgentConversationBinding } from "./catalog";
-import { catalogObject as object, catalogId as id, catalogBinding } from "./catalog-decoding";
-import { catalogOperationId } from "./catalogOperationDecoding";
+import { AgentCatalogDecodeError, type AgentConversationBinding } from "./catalog.js";
+import { catalogObject as object, catalogId as id, catalogBinding } from "./catalog-decoding.js";
+import { catalogOperationId } from "./catalogOperationDecoding.js";
 
 /** Transport precondition, excluded from the immutable deletion confirmation. */
 export interface AgentDeletionWriteOptions { readonly expectedEpoch: string }

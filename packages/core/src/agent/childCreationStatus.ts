@@ -1,8 +1,8 @@
-import { AgentCatalogDecodeError } from "./catalog";
-import { catalogObject } from "./catalog-decoding";
-import { catalogOperationId } from "./catalogOperationDecoding";
-import { decodeAgentCreateBoundStatus, type AgentCreateBoundStatusResponse } from "./createBound";
-import { decodeAgentArchiveStatus, type AgentArchiveStatusResponse } from "./catalogArchive";
+import { AgentCatalogDecodeError } from "./catalog.js";
+import { catalogObject } from "./catalog-decoding.js";
+import { catalogOperationId } from "./catalogOperationDecoding.js";
+import { decodeAgentCreateBoundStatus, type AgentCreateBoundStatusResponse } from "./createBound.js";
+import { decodeAgentArchiveStatus, type AgentArchiveStatusResponse } from "./catalogArchive.js";
 
 /** Identifies a saved parent call; never supplies a reconstructed child identity. */
 export interface AgentChildCreationStatusRequest {

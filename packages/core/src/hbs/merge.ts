@@ -1,5 +1,5 @@
-import { textChanges, type TextDiff } from "./textDiff";
-export { textChanges } from "./textDiff";
+import { textChanges, type TextDiff } from "./textDiff.js";
+export { textChanges } from "./textDiff.js";
 
 export type MergeSource = "base" | "local" | "remote" | "equal" | "conflict";
 export interface MergePart {

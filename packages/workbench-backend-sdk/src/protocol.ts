@@ -155,3 +155,5 @@ function encodeFrame(shape: () => unknown): Uint8Array {
 
 
 export {PreviewOutcomeSerde,ImportPreviewSerde,PreviewFailureSerde,PreviewErrorCodeSerde} from './protocol-serde.js';
+
+export {RequestSerde, RequestBodySerde, ResponseSerde, ResponseBodySerde} from './protocol-serde.js';

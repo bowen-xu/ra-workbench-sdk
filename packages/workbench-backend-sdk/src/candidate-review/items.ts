@@ -5,14 +5,14 @@ import {knowledgeValidationMatchesDecision} from '../knowledge-promotion.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {ConceptSuggestion, ConceptSuggestionSerde} from "../candidate-contracts/payloads.js";
-import {DefinitionSuggestion, DefinitionSuggestionSerde} from "../candidate-contracts/payloads.js";
-import {RelationSuggestion, RelationSuggestionSerde} from "../candidate-contracts/payloads.js";
-import {AttentionSuggestion, AttentionSuggestionSerde} from "../candidate-contracts/payloads.js";
-import {KnowledgeValidationInputV1, KnowledgeValidationInputV1Serde} from "../knowledge-promotion.js";
-import {KnowledgePromotionV1, KnowledgePromotionV1Serde} from "../knowledge-promotion.js";
-import {CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
-import {KnowledgeValidationDecisionV1, KnowledgeValidationDecisionV1Serde} from "../knowledge-promotion.js";
+import {type ConceptSuggestion, ConceptSuggestionSerde} from "../candidate-contracts/payloads.js";
+import {type DefinitionSuggestion, DefinitionSuggestionSerde} from "../candidate-contracts/payloads.js";
+import {type RelationSuggestion, RelationSuggestionSerde} from "../candidate-contracts/payloads.js";
+import {type AttentionSuggestion, AttentionSuggestionSerde} from "../candidate-contracts/payloads.js";
+import {type KnowledgeValidationInputV1, KnowledgeValidationInputV1Serde} from "../knowledge-promotion.js";
+import {type KnowledgePromotionV1, KnowledgePromotionV1Serde} from "../knowledge-promotion.js";
+import {type CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
+import {type KnowledgeValidationDecisionV1, KnowledgeValidationDecisionV1Serde} from "../knowledge-promotion.js";
 
 export type AiSuggestionResolutionDraft =
   {readonly "kind": "create_concept"}
@@ -21,7 +21,7 @@ export type AiSuggestionResolutionDraft =
   | {readonly "kind": "attach_definition"; readonly "conceptId": string}
   | {readonly "kind": "assert_relation"; readonly "subjectConceptId": string; readonly "objectConceptId": string; readonly "projectId": (string | null)};
 
-export const AiSuggestionResolutionDraftSerde = defineSerde<AiSuggestionResolutionDraft>({kind:'enum',tag:"kind",variants:[
+export const AiSuggestionResolutionDraftSerde: Serde<AiSuggestionResolutionDraft> = defineSerde<AiSuggestionResolutionDraft>({kind:'enum',tag:"kind",variants:[
 {name:"create_concept",shape:{kind:'unit'},unit:true},
 {name:"link_concept",shape:{kind:'struct',denyUnknown:false,fields:{
   "conceptId": {shape: {kind: 'string'}}
@@ -47,7 +47,7 @@ export interface AiSuggestionItemDecisionDraft {
   readonly "resolution": (AiSuggestionResolutionDraft | null);
 }
 
-export const AiSuggestionItemDecisionDraftSerde = defineSerde<AiSuggestionItemDecisionDraft>({kind:'struct',denyUnknown:false,fields:{
+export const AiSuggestionItemDecisionDraftSerde: Serde<AiSuggestionItemDecisionDraft> = defineSerde<AiSuggestionItemDecisionDraft>({kind:'struct',denyUnknown:false,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}},
   "suggestionId": {shape: {kind: 'string'}},
@@ -63,7 +63,7 @@ export type SuggestionV1 =
   | (RelationSuggestion & {readonly "kind": "relation"})
   | (AttentionSuggestion & {readonly "kind": "attention"});
 
-export const SuggestionV1Serde = defineSerde<SuggestionV1>({kind:'enum',tag:"kind",variants:[
+export const SuggestionV1Serde: Serde<SuggestionV1> = defineSerde<SuggestionV1>({kind:'enum',tag:"kind",variants:[
 {name:"concept",shape:{kind: 'ref', resolve: () => ConceptSuggestionSerde.shape}},
 {name:"definition",shape:{kind: 'ref', resolve: () => DefinitionSuggestionSerde.shape}},
 {name:"relation",shape:{kind: 'ref', resolve: () => RelationSuggestionSerde.shape}},
@@ -76,7 +76,7 @@ export interface SuggestionSemanticsV1 {
   readonly "resolutionKind": string;
 }
 
-export const SuggestionSemanticsV1Serde = defineSerde<SuggestionSemanticsV1>({kind:'struct',denyUnknown:true,fields:{
+export const SuggestionSemanticsV1Serde: Serde<SuggestionSemanticsV1> = defineSerde<SuggestionSemanticsV1>({kind:'struct',denyUnknown:true,fields:{
   "isAccept": {shape: {kind: 'bool'}},
   "provenance": {shape: {kind: 'string'}},
   "resolutionKind": {shape: {kind: 'string'}}
@@ -95,7 +95,7 @@ export type ItemReviewInputV1 =
   | {readonly "kind": "anchors"; readonly "evidenceIds": readonly (string)[]; readonly "sources": readonly (readonly [string, string])[]}
   | {readonly "kind": "state"; readonly "total": bigint; readonly "terminal": bigint; readonly "accepted": bigint; readonly "editorKind": string; readonly "action": string};
 
-export const ItemReviewInputV1Serde = defineSerde<ItemReviewInputV1>({kind:'enum',tag:"kind",variants:[
+export const ItemReviewInputV1Serde: Serde<ItemReviewInputV1> = defineSerde<ItemReviewInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"promotion",shape:{kind:'struct',denyUnknown:true,fields:{
   "suggestion": {shape: {kind: 'ref', resolve: () => SuggestionV1Serde.shape}},
   "resolution": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => AiSuggestionResolutionDraftSerde.shape}}},
@@ -156,7 +156,7 @@ export type ItemReviewDecisionV1 =
   | {readonly "kind": "anchors"; readonly "result": SerdeResult<readonly (string)[], CandidateValidationError>}
   | {readonly "kind": "state"; readonly "state": string};
 
-export const ItemReviewDecisionV1Serde = defineSerde<ItemReviewDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const ItemReviewDecisionV1Serde: Serde<ItemReviewDecisionV1> = defineSerde<ItemReviewDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"promotion",shape:{kind:'struct',denyUnknown:true,fields:{
   "result": {shape: {kind:'enum',variants:[{name:'Ok',shape:{kind: 'ref', resolve: () => KnowledgePromotionV1Serde.shape}},{name:'Err',shape:{kind: 'ref', resolve: () => CandidateValidationErrorSerde.shape}}]}}
 }}},

@@ -10,8 +10,8 @@ import type {
   LiteratureDraft,
   LiteratureItem,
   LiteratureType,
-} from "./literature";
-import { IEEE_CSL, NATURE_CSL } from "./cslStyles";
+} from "./literature.js";
+import { IEEE_CSL, NATURE_CSL } from "./cslStyles.js";
 
 export type CitationStyle = "apa" | "nature" | "ieee";
 export type StructuredExportFormat = "bibtex" | "ris" | "csl-json";

@@ -1,5 +1,5 @@
-import { AgentWorkspaceDecodeError, row, id, validPath } from "./workspaceDecoding";
-export { AgentWorkspaceDecodeError } from "./workspaceDecoding";
+import { AgentWorkspaceDecodeError, row, id, validPath } from "./workspaceDecoding.js";
+export { AgentWorkspaceDecodeError } from "./workspaceDecoding.js";
 export interface AgentWorkspaceScope {
   readonly conversationId: string;
   readonly requestId: string;

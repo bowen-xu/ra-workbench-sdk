@@ -2,8 +2,8 @@ import {
   applyAgentEvents, createAgentConversationProjection, AgentSessionDecodeError,
   type AgentConversationProjection,
 } from "@research-assistant/core/agent";
-import { startAgentHistoryFeed, type AgentHistoryFeed } from "./historyFeed";
-import type { AgentSessionGateway } from "./session";
+import { startAgentHistoryFeed, type AgentHistoryFeed } from "./historyFeed.js";
+import type { AgentSessionGateway } from "./session.js";
 
 const OPEN_TIMEOUT_MS = 20_000;
 

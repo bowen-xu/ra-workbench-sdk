@@ -1,6 +1,6 @@
-import {AgentSteeringHandoffController} from "./steeringHandoffController";
-import {PendingOperationRegistry} from "./pendingOperationRegistry";
-import type {AgentSteeringHandoffGateway} from "./steeringHandoff";
+import {AgentSteeringHandoffController} from "./steeringHandoffController.js";
+import {PendingOperationRegistry} from "./pendingOperationRegistry.js";
+import type {AgentSteeringHandoffGateway} from "./steeringHandoff.js";
 import type {AgentQueueEditScope,AgentSteeringHandoffIntent} from "@research-assistant/core/agent";
 
 export class AgentSteeringHandoffRegistry {

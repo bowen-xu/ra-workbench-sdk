@@ -16,7 +16,7 @@ export interface AcceptedReadingUnitV1 {
   readonly "candidateRevision": bigint;
 }
 
-export const AcceptedReadingUnitV1Serde = defineSerde<AcceptedReadingUnitV1>({kind:'struct',denyUnknown:true,fields:{
+export const AcceptedReadingUnitV1Serde: Serde<AcceptedReadingUnitV1> = defineSerde<AcceptedReadingUnitV1>({kind:'struct',denyUnknown:true,fields:{
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "paperId": {shape: {kind: 'string'}},
   "unitKind": {shape: {kind: 'string'}},

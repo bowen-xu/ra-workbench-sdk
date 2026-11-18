@@ -1,4 +1,4 @@
-import { AgentNoteSubmissionDecodeError } from "./noteSubmission";
+import { AgentNoteSubmissionDecodeError } from "./noteSubmission.js";
 
 function fail():never {throw new AgentNoteSubmissionDecodeError();}
 function row(value:unknown,keys:readonly string[]):Record<string,unknown> {

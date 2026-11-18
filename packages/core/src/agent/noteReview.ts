@@ -1,5 +1,5 @@
-import { decodeNoteDocument, type NoteInlineBlockContentV1 } from "../notes/document";
-import { id, row, utf8Length } from "./workspaceDecoding";
+import { decodeNoteDocument, type NoteInlineBlockContentV1 } from "../notes/document.js";
+import { id, row, utf8Length } from "./workspaceDecoding.js";
 
 export interface AgentNoteReviewScope {
   readonly conversationId: string;

@@ -10,7 +10,7 @@ export interface ConceptRetrievalPreviewDraft {
   readonly "query": string;
 }
 
-export const ConceptRetrievalPreviewDraftSerde = defineSerde<ConceptRetrievalPreviewDraft>({kind:'struct',denyUnknown:true,fields:{
+export const ConceptRetrievalPreviewDraftSerde: Serde<ConceptRetrievalPreviewDraft> = defineSerde<ConceptRetrievalPreviewDraft>({kind:'struct',denyUnknown:true,fields:{
   "clientRequestId": {shape: {kind: 'string'}},
   "paperId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "query": {shape: {kind: 'string'}}
@@ -28,7 +28,7 @@ export interface ConceptRetrievalSeed {
   readonly "rrfScore": number;
 }
 
-export const ConceptRetrievalSeedSerde = defineSerde<ConceptRetrievalSeed>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptRetrievalSeedSerde: Serde<ConceptRetrievalSeed> = defineSerde<ConceptRetrievalSeed>({kind:'struct',denyUnknown:false,fields:{
   "conceptId": {shape: {kind: 'string'}},
   "conceptRevision": {shape: {kind: 'i64'}},
   "label": {shape: {kind: 'string'}},
@@ -51,7 +51,7 @@ export interface ConceptRetrievalEdge {
   readonly "hop": bigint;
 }
 
-export const ConceptRetrievalEdgeSerde = defineSerde<ConceptRetrievalEdge>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptRetrievalEdgeSerde: Serde<ConceptRetrievalEdge> = defineSerde<ConceptRetrievalEdge>({kind:'struct',denyUnknown:false,fields:{
   "relationAssertionId": {shape: {kind: 'string'}},
   "relationRevision": {shape: {kind: 'i64'}},
   "subjectConceptId": {shape: {kind: 'string'}},
@@ -79,7 +79,7 @@ export interface ConceptRetrievalSource {
   readonly "omissionReason": (string | null);
 }
 
-export const ConceptRetrievalSourceSerde = defineSerde<ConceptRetrievalSource>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptRetrievalSourceSerde: Serde<ConceptRetrievalSource> = defineSerde<ConceptRetrievalSource>({kind:'struct',denyUnknown:false,fields:{
   "anchorId": {shape: {kind: 'string'}},
   "conceptId": {shape: {kind: 'string'}},
   "conceptLabel": {shape: {kind: 'string'}},
@@ -110,7 +110,7 @@ export interface ConceptRetrievalPreview {
   readonly "expiresAt": string;
 }
 
-export const ConceptRetrievalPreviewSerde = defineSerde<ConceptRetrievalPreview>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptRetrievalPreviewSerde: Serde<ConceptRetrievalPreview> = defineSerde<ConceptRetrievalPreview>({kind:'struct',denyUnknown:false,fields:{
   "traceId": {shape: {kind: 'string'}},
   "semanticStatus": {shape: {kind: 'string'}},
   "embeddingSpaceId": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
@@ -129,7 +129,7 @@ export interface LexicalHitV1 {
   readonly "rank": bigint;
 }
 
-export const LexicalHitV1Serde = defineSerde<LexicalHitV1>({kind:'struct',denyUnknown:true,fields:{
+export const LexicalHitV1Serde: Serde<LexicalHitV1> = defineSerde<LexicalHitV1>({kind:'struct',denyUnknown:true,fields:{
   "conceptId": {shape: {kind: 'string'}},
   "rank": {shape: {kind: 'i64'}}
 }});
@@ -141,7 +141,7 @@ export interface VectorObservationV1 {
   readonly "valid": boolean;
 }
 
-export const VectorObservationV1Serde = defineSerde<VectorObservationV1>({kind:'struct',denyUnknown:true,fields:{
+export const VectorObservationV1Serde: Serde<VectorObservationV1> = defineSerde<VectorObservationV1>({kind:'struct',denyUnknown:true,fields:{
   "conceptId": {shape: {kind: 'string'}},
   "subjectRevision": {shape: {kind: 'i64'}},
   "distanceBits": {shape: {kind: 'u32'}},
@@ -156,7 +156,7 @@ export interface CandidateRankV1 {
   readonly "vectorRevision": (bigint | null);
 }
 
-export const CandidateRankV1Serde = defineSerde<CandidateRankV1>({kind:'struct',denyUnknown:true,fields:{
+export const CandidateRankV1Serde: Serde<CandidateRankV1> = defineSerde<CandidateRankV1>({kind:'struct',denyUnknown:true,fields:{
   "conceptId": {shape: {kind: 'string'}},
   "lexicalRank": {shape: {kind: 'option', item: {kind: 'i64'}}},
   "vectorRank": {shape: {kind: 'option', item: {kind: 'i64'}}},
@@ -170,7 +170,7 @@ export interface ConceptIdentityV1 {
   readonly "preferredTerm": string;
 }
 
-export const ConceptIdentityV1Serde = defineSerde<ConceptIdentityV1>({kind:'struct',denyUnknown:true,fields:{
+export const ConceptIdentityV1Serde: Serde<ConceptIdentityV1> = defineSerde<ConceptIdentityV1>({kind:'struct',denyUnknown:true,fields:{
   "revision": {shape: {kind: 'i64'}},
   "label": {shape: {kind: 'string'}},
   "preferredTerm": {shape: {kind: 'string'}}
@@ -188,7 +188,7 @@ export interface VectorTargetV1 {
   readonly "modelId": string;
 }
 
-export const VectorTargetV1Serde = defineSerde<VectorTargetV1>({kind:'struct',denyUnknown:true,fields:{
+export const VectorTargetV1Serde: Serde<VectorTargetV1> = defineSerde<VectorTargetV1>({kind:'struct',denyUnknown:true,fields:{
   "embeddingSpaceId": {shape: {kind: 'string'}},
   "indexGenerationId": {shape: {kind: 'string'}},
   "relativeDatabasePath": {shape: {kind: 'string'}},
@@ -206,7 +206,7 @@ export interface GraphEdgeObservationV1 {
   readonly "objectLabel": string;
 }
 
-export const GraphEdgeObservationV1Serde = defineSerde<GraphEdgeObservationV1>({kind:'struct',denyUnknown:true,fields:{
+export const GraphEdgeObservationV1Serde: Serde<GraphEdgeObservationV1> = defineSerde<GraphEdgeObservationV1>({kind:'struct',denyUnknown:true,fields:{
   "relationAssertionId": {shape: {kind: 'string'}},
   "relationRevision": {shape: {kind: 'i64'}},
   "subjectConceptId": {shape: {kind: 'string'}},
@@ -231,7 +231,7 @@ export interface SourceObservationV1 {
   readonly "detail": string;
 }
 
-export const SourceObservationV1Serde = defineSerde<SourceObservationV1>({kind:'struct',denyUnknown:true,fields:{
+export const SourceObservationV1Serde: Serde<SourceObservationV1> = defineSerde<SourceObservationV1>({kind:'struct',denyUnknown:true,fields:{
   "anchorId": {shape: {kind: 'string'}},
   "conceptId": {shape: {kind: 'string'}},
   "conceptLabel": {shape: {kind: 'string'}},
@@ -254,7 +254,7 @@ export type ConceptRetrievalInputV1 =
   | {readonly "stage": "projectGraph"; readonly "seed_ids": readonly (string)[]; readonly "edges": readonly (GraphEdgeObservationV1)[]}
   | {readonly "stage": "projectSources"; readonly "paper_id": (string | null); readonly "seeds": readonly (ConceptRetrievalSeed)[]; readonly "edges": readonly (ConceptRetrievalEdge)[]; readonly "definitions": readonly (SourceObservationV1)[]; readonly "usages": readonly (SourceObservationV1)[]};
 
-export const ConceptRetrievalInputV1Serde = defineSerde<ConceptRetrievalInputV1>({kind:'enum',tag:"stage",variants:[
+export const ConceptRetrievalInputV1Serde: Serde<ConceptRetrievalInputV1> = defineSerde<ConceptRetrievalInputV1>({kind:'enum',tag:"stage",variants:[
 {name:"validateDraft",shape:{kind:'struct',denyUnknown:true,fields:{
   "draft": {shape: {kind: 'ref', resolve: () => ConceptRetrievalPreviewDraftSerde.shape}}
 }}},
@@ -290,7 +290,7 @@ export type ConceptRetrievalDecisionV1 =
   | {readonly "stage": "graph"; readonly "edges": readonly (ConceptRetrievalEdge)[]; readonly "concept_ids": readonly (string)[]}
   | {readonly "stage": "trace"; readonly "sources": readonly (ConceptRetrievalSource)[]; readonly "selected_source_count": bigint; readonly "external_paper_count": bigint; readonly "context_text": string; readonly "context_sha256": string; readonly "config_json": string};
 
-export const ConceptRetrievalDecisionV1Serde = defineSerde<ConceptRetrievalDecisionV1>({kind:'enum',tag:"stage",variants:[
+export const ConceptRetrievalDecisionV1Serde: Serde<ConceptRetrievalDecisionV1> = defineSerde<ConceptRetrievalDecisionV1>({kind:'enum',tag:"stage",variants:[
 {name:"rejected",shape:{kind:'struct',denyUnknown:true,fields:{
   "message": {shape: {kind: 'string'}}
 }}},
@@ -324,7 +324,7 @@ export interface ConceptRetrievalWireInputV1 {
   readonly "cborBase64": string;
 }
 
-export const ConceptRetrievalWireInputV1Serde = defineSerde<ConceptRetrievalWireInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const ConceptRetrievalWireInputV1Serde: Serde<ConceptRetrievalWireInputV1> = defineSerde<ConceptRetrievalWireInputV1>({kind:'struct',denyUnknown:true,fields:{
   "cborBase64": {shape: {kind: 'string'}}
 }});
 
@@ -333,7 +333,7 @@ export interface ConceptRetrievalWireOutcomeV1 {
   readonly "decisionCborBase64": string;
 }
 
-export const ConceptRetrievalWireOutcomeV1Serde = defineSerde<ConceptRetrievalWireOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
+export const ConceptRetrievalWireOutcomeV1Serde: Serde<ConceptRetrievalWireOutcomeV1> = defineSerde<ConceptRetrievalWireOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => ConceptRetrievalWireInputV1Serde.shape}},
   "decisionCborBase64": {shape: {kind: 'string'}}
 }});

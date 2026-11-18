@@ -11,7 +11,7 @@ export interface DictionaryResult {
   readonly entries: readonly DictionaryEntry[];
   readonly suggestions?: readonly { readonly word: string; readonly kind: "form" | "spelling" }[];
 }
-export { stripDictionaryWord, dictionaryEditDistance } from "./dictionaryMatching";
+export { stripDictionaryWord, dictionaryEditDistance } from "./dictionaryMatching.js";
 
 /** Local lexicon port. Lookup never implies a provider or semantic explanation. */
 export interface DictionaryGateway<Signal = never> {
@@ -54,7 +54,7 @@ export interface WordExplanationGateway<Signal = never> {
 export interface WordExplanationDraft {
   readonly attachmentId: string;
   readonly contentSha256: string;
-  readonly segments: readonly import("./pdf-view").PdfSelectionSegment[];
+  readonly segments: readonly import("./pdf-view/index.js").PdfSelectionSegment[];
   readonly context: WordExplanationRequest;
   readonly explanation: WordExplanation;
 }
@@ -66,7 +66,7 @@ export interface WordExplanationStore {
 }
 
 /** Reuse only the same occurrence; equal spellings elsewhere may have another sense. */
-export function wordExplanationForSelection(records: readonly StoredWordExplanation[], segments: readonly import("./pdf-view").PdfSelectionSegment[]): StoredWordExplanation | undefined {
+export function wordExplanationForSelection(records: readonly StoredWordExplanation[], segments: readonly import("./pdf-view/index.js").PdfSelectionSegment[]): StoredWordExplanation | undefined {
   return records.find(record => record.segments.length === segments.length && record.segments.every((saved, index) => {
     const current = segments[index];
     return current !== undefined && saved.pageIndex === current.pageIndex && saved.text === current.text && saved.rects.length === current.rects.length

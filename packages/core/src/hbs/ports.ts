@@ -1,4 +1,4 @@
-import type { ModelSnapshot, ParagraphUpdate } from "./model";
+import type { ModelSnapshot, ParagraphUpdate } from "./model.js";
 
 export type MaybePromise<T> = T | Promise<T>;
 /** Semantic commit. `base` is local materialization context, not necessarily

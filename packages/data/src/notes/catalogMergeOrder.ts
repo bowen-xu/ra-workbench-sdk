@@ -1,6 +1,6 @@
 import type {NoteIndexItem, NoteIndexQuery} from "@research-assistant/core/notes";
-import {NOTE_CATALOG_COLLATION_VERSION, type NoteCatalogRuntime} from "./catalogRuntime";
-import {NotesGatewayError} from "./errors";
+import {NOTE_CATALOG_COLLATION_VERSION, type NoteCatalogRuntime} from "./catalogRuntime.js";
+import {NotesGatewayError} from "./errors.js";
 
 const bytes = (a: Uint8Array, b: Uint8Array): number => {
   for (let index = 0; index < Math.min(a.length,b.length); index++) if (a[index] !== b[index]) return a[index]! - b[index]!;

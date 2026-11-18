@@ -2,45 +2,45 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {ResearchExportSnapshotV1, ResearchExportSnapshotV1Serde} from "../research-export.js";
-import {KnowledgeValidationInputV1, KnowledgeValidationInputV1Serde} from "../knowledge-promotion.js";
-import {PaperReviewInputV1, PaperReviewInputV1Serde} from "../candidate-review/paper.js";
-import {ItemReviewInputV1, ItemReviewInputV1Serde} from "../candidate-review/items.js";
-import {MatrixContextInputV1, MatrixContextInputV1Serde} from "./matrix.js";
-import {MatrixEvidenceInputV1, MatrixEvidenceInputV1Serde} from "./matrix.js";
-import {ReviewInputV1, ReviewInputV1Serde} from "../candidate-review/wire.js";
-import {ResearchPromptInputV1, ResearchPromptInputV1Serde} from "./research.js";
-import {AnchorEvidence, AnchorEvidenceSerde} from "../generation/evidence.js";
-import {AiEvidencePreview, AiEvidencePreviewSerde} from "../generation/evidence.js";
-import {CandidateRecoveryInputV1, CandidateRecoveryInputV1Serde} from "./recovery.js";
-import {PaperAnalysisMessage, PaperAnalysisMessageSerde} from "../analysis-history/contracts.js";
-import {AnalysisAttemptWorkflowObservation, AnalysisAttemptWorkflowObservationSerde} from "../analysis-attempt.js";
-import {CandidateInputV1, CandidateInputV1Serde} from "./candidate.js";
-import {OverviewTaskInputV1, OverviewTaskInputV1Serde} from "./overview-task.js";
-import {AttachmentEvidence, AttachmentEvidenceSerde} from "../generation/evidence.js";
-import {TemplateInputV1, TemplateInputV1Serde} from "./template.js";
-import {PaperAnalysisWorkflow, PaperAnalysisWorkflowSerde} from "../analysis-history/contracts.js";
-import {PaperAnalysisWorkflowDraft, PaperAnalysisWorkflowDraftSerde} from "../analysis-workflow.js";
-import {ContextText, ContextTextSerde} from "../agent-shapes.js";
-import {PreparedResearchExportV1, PreparedResearchExportV1Serde} from "../research-export.js";
-import {ResearchExportRejectionV1, ResearchExportRejectionV1Serde} from "../research-export.js";
-import {KnowledgeValidationDecisionV1, KnowledgeValidationDecisionV1Serde} from "../knowledge-promotion.js";
-import {PaperReviewDecisionV1, PaperReviewDecisionV1Serde} from "../candidate-review/paper.js";
-import {ItemReviewDecisionV1, ItemReviewDecisionV1Serde} from "../candidate-review/items.js";
-import {MatrixContextDecisionV1, MatrixContextDecisionV1Serde} from "./matrix.js";
-import {MatrixEvidenceDecisionV1, MatrixEvidenceDecisionV1Serde} from "./matrix.js";
-import {ReviewDecisionV1, ReviewDecisionV1Serde} from "../candidate-review/wire.js";
-import {ResearchPromptV1, ResearchPromptV1Serde} from "./research.js";
-import {AnalysisWorkflowError, AnalysisWorkflowErrorSerde} from "../analysis-workflow.js";
-import {SuggestionPromptV1, SuggestionPromptV1Serde} from "../analysis-workflow.js";
-import {PreparedPageEvidence, PreparedPageEvidenceSerde} from "../generation/evidence.js";
-import {CandidateRecoveryPolicyV1, CandidateRecoveryPolicyV1Serde} from "./recovery.js";
-import {AnalysisAttemptPlan, AnalysisAttemptPlanSerde} from "../analysis-attempt.js";
-import {DoclingRowDecisionV1, DoclingRowDecisionV1Serde} from "./docling.js";
-import {CandidateDecisionV1, CandidateDecisionV1Serde} from "./candidate.js";
-import {TemplateDecisionV1, TemplateDecisionV1Serde} from "./template.js";
-import {SubmissionScopeV1, SubmissionScopeV1Serde} from "./submission.js";
-import {FailureStatuses, FailureStatusesSerde} from "../analysis-workflow.js";
+import {type ResearchExportSnapshotV1, ResearchExportSnapshotV1Serde} from "../research-export.js";
+import {type KnowledgeValidationInputV1, KnowledgeValidationInputV1Serde} from "../knowledge-promotion.js";
+import {type PaperReviewInputV1, PaperReviewInputV1Serde} from "../candidate-review/paper.js";
+import {type ItemReviewInputV1, ItemReviewInputV1Serde} from "../candidate-review/items.js";
+import {type MatrixContextInputV1, MatrixContextInputV1Serde} from "./matrix.js";
+import {type MatrixEvidenceInputV1, MatrixEvidenceInputV1Serde} from "./matrix.js";
+import {type ReviewInputV1, ReviewInputV1Serde} from "../candidate-review/wire.js";
+import {type ResearchPromptInputV1, ResearchPromptInputV1Serde} from "./research.js";
+import {type AnchorEvidence, AnchorEvidenceSerde} from "../generation/evidence.js";
+import {type AiEvidencePreview, AiEvidencePreviewSerde} from "../generation/evidence.js";
+import {type CandidateRecoveryInputV1, CandidateRecoveryInputV1Serde} from "./recovery.js";
+import {type PaperAnalysisMessage, PaperAnalysisMessageSerde} from "../analysis-history/contracts.js";
+import {type AnalysisAttemptWorkflowObservation, AnalysisAttemptWorkflowObservationSerde} from "../analysis-attempt.js";
+import {type CandidateInputV1, CandidateInputV1Serde} from "./candidate.js";
+import {type OverviewTaskInputV1, OverviewTaskInputV1Serde} from "./overview-task.js";
+import {type AttachmentEvidence, AttachmentEvidenceSerde} from "../generation/evidence.js";
+import {type TemplateInputV1, TemplateInputV1Serde} from "./template.js";
+import {type PaperAnalysisWorkflow, PaperAnalysisWorkflowSerde} from "../analysis-history/contracts.js";
+import {type PaperAnalysisWorkflowDraft, PaperAnalysisWorkflowDraftSerde} from "../analysis-workflow.js";
+import {type ContextText, ContextTextSerde} from "../agent-shapes.js";
+import {type PreparedResearchExportV1, PreparedResearchExportV1Serde} from "../research-export.js";
+import {type ResearchExportRejectionV1, ResearchExportRejectionV1Serde} from "../research-export.js";
+import {type KnowledgeValidationDecisionV1, KnowledgeValidationDecisionV1Serde} from "../knowledge-promotion.js";
+import {type PaperReviewDecisionV1, PaperReviewDecisionV1Serde} from "../candidate-review/paper.js";
+import {type ItemReviewDecisionV1, ItemReviewDecisionV1Serde} from "../candidate-review/items.js";
+import {type MatrixContextDecisionV1, MatrixContextDecisionV1Serde} from "./matrix.js";
+import {type MatrixEvidenceDecisionV1, MatrixEvidenceDecisionV1Serde} from "./matrix.js";
+import {type ReviewDecisionV1, ReviewDecisionV1Serde} from "../candidate-review/wire.js";
+import {type ResearchPromptV1, ResearchPromptV1Serde} from "./research.js";
+import {type AnalysisWorkflowError, AnalysisWorkflowErrorSerde} from "../analysis-workflow.js";
+import {type SuggestionPromptV1, SuggestionPromptV1Serde} from "../analysis-workflow.js";
+import {type PreparedPageEvidence, PreparedPageEvidenceSerde} from "../generation/evidence.js";
+import {type CandidateRecoveryPolicyV1, CandidateRecoveryPolicyV1Serde} from "./recovery.js";
+import {type AnalysisAttemptPlan, AnalysisAttemptPlanSerde} from "../analysis-attempt.js";
+import {type DoclingRowDecisionV1, DoclingRowDecisionV1Serde} from "./docling.js";
+import {type CandidateDecisionV1, CandidateDecisionV1Serde} from "./candidate.js";
+import {type TemplateDecisionV1, TemplateDecisionV1Serde} from "./template.js";
+import {type SubmissionScopeV1, SubmissionScopeV1Serde} from "./submission.js";
+import {type FailureStatuses, FailureStatusesSerde} from "../analysis-workflow.js";
 
 export const CAPABILITY_ID = "literature.analysis-workflow";
 
@@ -94,7 +94,7 @@ export type WorkflowInputV1 =
   | {readonly "kind": "failureStatuses"; readonly "turnKind": string; readonly "errorCode": string}
   | {readonly "kind": "packSources"; readonly "sources": readonly (ContextText)[]};
 
-export const WorkflowInputV1Serde = defineSerde<WorkflowInputV1>({kind:'enum',tag:"kind",variants:[
+export const WorkflowInputV1Serde: Serde<WorkflowInputV1> = defineSerde<WorkflowInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"researchExport",shape:{kind:'struct',denyUnknown:true,fields:{
   "snapshot": {shape: {kind: 'ref', resolve: () => ResearchExportSnapshotV1Serde.shape}}
 }}},
@@ -289,7 +289,7 @@ export type WorkflowDecisionV1 =
   | {readonly "kind": "failure"; readonly "statuses": FailureStatuses}
   | {readonly "kind": "sources"; readonly "result": SerdeResult<readonly (ContextText)[], AnalysisWorkflowError>};
 
-export const WorkflowDecisionV1Serde = defineSerde<WorkflowDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const WorkflowDecisionV1Serde: Serde<WorkflowDecisionV1> = defineSerde<WorkflowDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"researchExport",shape:{kind:'struct',denyUnknown:true,fields:{
   "result": {shape: {kind:'enum',variants:[{name:'Ok',shape:{kind: 'ref', resolve: () => PreparedResearchExportV1Serde.shape}},{name:'Err',shape:{kind: 'ref', resolve: () => ResearchExportRejectionV1Serde.shape}}]}}
 }}},
@@ -381,7 +381,7 @@ export type ConversationDecisionV1 =
   | {readonly "kind": "create"; }
   | {readonly "kind": "rejected"; readonly "error": AnalysisWorkflowError};
 
-export const ConversationDecisionV1Serde = defineSerde<ConversationDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const ConversationDecisionV1Serde: Serde<ConversationDecisionV1> = defineSerde<ConversationDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"reuse",shape:{kind:'struct',denyUnknown:true,fields:{
   "conversationId": {shape: {kind: 'uuid'}}
 }}},
@@ -397,7 +397,7 @@ export interface WorkflowWireInputV1 {
   readonly "cborBase64": string;
 }
 
-export const WorkflowWireInputV1Serde = defineSerde<WorkflowWireInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const WorkflowWireInputV1Serde: Serde<WorkflowWireInputV1> = defineSerde<WorkflowWireInputV1>({kind:'struct',denyUnknown:true,fields:{
   "cborBase64": {shape: {kind: 'string'}}
 }});
 
@@ -406,7 +406,7 @@ export interface WorkflowWireOutcomeV1 {
   readonly "decisionCborBase64": string;
 }
 
-export const WorkflowWireOutcomeV1Serde = defineSerde<WorkflowWireOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
+export const WorkflowWireOutcomeV1Serde: Serde<WorkflowWireOutcomeV1> = defineSerde<WorkflowWireOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => WorkflowWireInputV1Serde.shape}},
   "decisionCborBase64": {shape: {kind: 'string'}}
 }});

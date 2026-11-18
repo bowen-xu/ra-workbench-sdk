@@ -1,8 +1,8 @@
 import { AgentSubmissionDecodeError, decodeAgentWritingQueueScope, decodeAgentWritingQueueEditRequest,
   decodeAgentWritingQueueResponse, type AgentWritingQueueScope, type AgentWritingQueueEditRequest,
   type AgentWritingQueueResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
-import { freezeQueueEditRequest, inspectQueueEdit, type AgentQueueEditInspection } from "./queueEditInspection";
+import type { AgentMetadataInvoke } from "./index.js";
+import { freezeQueueEditRequest, inspectQueueEdit, type AgentQueueEditInspection } from "./queueEditInspection.js";
 
 export interface AgentInputQueueGateway {
   read(request: AgentWritingQueueScope): Promise<AgentWritingQueueResponse>;

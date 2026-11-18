@@ -2,7 +2,7 @@ import {
   normalizeReaderLocation,
   type ReaderHistoryMode,
   type ReaderLocation,
-} from "./model";
+} from "./model.js";
 
 export interface ReaderNavigationHistorySnapshot {
   readonly back: readonly ReaderLocation[];

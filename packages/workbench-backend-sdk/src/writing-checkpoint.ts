@@ -2,8 +2,8 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {DataRows, DataRowsSerde} from "./data.js";
-import {Rejection, RejectionSerde} from "./nal-query.js";
+import {type DataRows, DataRowsSerde} from "./data.js";
+import {type Rejection, RejectionSerde} from "./nal-query.js";
 
 export interface DocumentOperation {
   readonly "operationId": string;
@@ -12,7 +12,7 @@ export interface DocumentOperation {
   readonly "resultSha256": string;
 }
 
-export const DocumentOperationSerde = defineSerde<DocumentOperation>({kind:'struct',denyUnknown:true,fields:{
+export const DocumentOperationSerde: Serde<DocumentOperation> = defineSerde<DocumentOperation>({kind:'struct',denyUnknown:true,fields:{
   "operationId": {shape: {kind: 'string'}},
   "conversationId": {shape: {kind: 'string'}},
   "requestId": {shape: {kind: 'string'}},
@@ -27,7 +27,7 @@ export interface EditorReceipt {
   readonly "stateVersion": (bigint | null);
 }
 
-export const EditorReceiptSerde = defineSerde<EditorReceipt>({kind:'struct',denyUnknown:true,fields:{
+export const EditorReceiptSerde: Serde<EditorReceipt> = defineSerde<EditorReceipt>({kind:'struct',denyUnknown:true,fields:{
   "operationId": {shape: {kind: 'string'}},
   "sessionId": {shape: {kind: 'string'}},
   "revision": {shape: {kind: 'string'}},
@@ -42,7 +42,7 @@ export interface SaveIntent {
   readonly "targetSha256": string;
 }
 
-export const SaveIntentSerde = defineSerde<SaveIntent>({kind:'struct',denyUnknown:true,fields:{
+export const SaveIntentSerde: Serde<SaveIntent> = defineSerde<SaveIntent>({kind:'struct',denyUnknown:true,fields:{
   "operationId": {shape: {kind: 'string'}},
   "version": {shape: {kind: 'u64'}},
   "expectedSha256": {shape: {kind: 'string'}},
@@ -63,7 +63,7 @@ export interface DocumentCheckpoint {
   readonly "editorReceipt": (EditorReceipt | null);
 }
 
-export const DocumentCheckpointSerde = defineSerde<DocumentCheckpoint>({kind:'struct',denyUnknown:true,fields:{
+export const DocumentCheckpointSerde: Serde<DocumentCheckpoint> = defineSerde<DocumentCheckpoint>({kind:'struct',denyUnknown:true,fields:{
   "schemaVersion": {shape: {kind: 'u32'}},
   "manuscriptId": {shape: {kind: 'string'}},
   "relativePath": {shape: {kind: 'string'}},
@@ -82,7 +82,7 @@ export interface CheckpointRecord {
   readonly "checkpoint": DocumentCheckpoint;
 }
 
-export const CheckpointRecordSerde = defineSerde<CheckpointRecord>({kind:'struct',denyUnknown:false,fields:{
+export const CheckpointRecordSerde: Serde<CheckpointRecord> = defineSerde<CheckpointRecord>({kind:'struct',denyUnknown:false,fields:{
   "revision": {shape: {kind: 'u64'}},
   "checkpoint": {shape: {kind: 'ref', resolve: () => DocumentCheckpointSerde.shape}}
 }});
@@ -92,7 +92,7 @@ export interface CheckpointWrite {
   readonly "checkpoint": DocumentCheckpoint;
 }
 
-export const CheckpointWriteSerde = defineSerde<CheckpointWrite>({kind:'struct',denyUnknown:true,fields:{
+export const CheckpointWriteSerde: Serde<CheckpointWrite> = defineSerde<CheckpointWrite>({kind:'struct',denyUnknown:true,fields:{
   "expectedRevision": {shape: {kind: 'option', item: {kind: 'u64'}}},
   "checkpoint": {shape: {kind: 'ref', resolve: () => DocumentCheckpointSerde.shape}}
 }});
@@ -103,7 +103,7 @@ export interface CheckpointPlan {
   readonly "writeRequired": boolean;
 }
 
-export const CheckpointPlanSerde = defineSerde<CheckpointPlan>({kind:'struct',denyUnknown:true,fields:{
+export const CheckpointPlanSerde: Serde<CheckpointPlan> = defineSerde<CheckpointPlan>({kind:'struct',denyUnknown:true,fields:{
   "write": {shape: {kind: 'ref', resolve: () => CheckpointWriteSerde.shape}},
   "record": {shape: {kind: 'ref', resolve: () => CheckpointRecordSerde.shape}},
   "writeRequired": {shape: {kind: 'bool'}}
@@ -114,7 +114,7 @@ export type CheckpointInput =
   | {readonly "phase": "read"; readonly "manuscriptId": string; readonly "relativePath": string; readonly "required": boolean; readonly "rows": DataRows}
   | {readonly "phase": "save"; readonly "write": CheckpointWrite; readonly "current": (CheckpointRecord | null)};
 
-export const CheckpointInputSerde = defineSerde<CheckpointInput>({kind:'enum',tag:"phase",variants:[
+export const CheckpointInputSerde: Serde<CheckpointInput> = defineSerde<CheckpointInput>({kind:'enum',tag:"phase",variants:[
 {name:"validate",shape:{kind:'struct',denyUnknown:true,fields:{
   "write": {shape: {kind: 'ref', resolve: () => CheckpointWriteSerde.shape}}
 }}},
@@ -136,7 +136,7 @@ export type CheckpointDecision =
   | {readonly "phase": "save"; readonly "plan": CheckpointPlan}
   | {readonly "phase": "rejected"; readonly "reason": Rejection};
 
-export const CheckpointDecisionSerde = defineSerde<CheckpointDecision>({kind:'enum',tag:"phase",variants:[
+export const CheckpointDecisionSerde: Serde<CheckpointDecision> = defineSerde<CheckpointDecision>({kind:'enum',tag:"phase",variants:[
 {name:"validated",shape:{kind:'struct',denyUnknown:true,fields:{
   "write": {shape: {kind: 'ref', resolve: () => CheckpointWriteSerde.shape}}
 }}},

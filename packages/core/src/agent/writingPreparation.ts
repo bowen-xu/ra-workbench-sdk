@@ -1,10 +1,10 @@
-import {catalogOperationId, agentSqlFence} from "./catalogOperationDecoding";
-import {decodeAgentSqlImmediateFailure} from "./sqlImmediateDiagnostic";
-import {decodeAgentWritingPrepareRequest} from "./queuePreviewPreparation";
-import {decodeAgentContextResource} from "./contextSelection";
-import type {AgentWritingQueueCancelDiagnostic} from "./queuePreviewCancellation";
-import {AgentSubmissionDecodeError, decodeAgentSubmissionPreview, type AgentWritingPrepareRequest, type AgentSubmissionPreview} from "./submission";
-import {decodeAgentWritingCompactionPreview, type AgentWritingCompactionPrepareRequest, type AgentWritingCompactionPreview} from "./compaction";
+import {catalogOperationId, agentSqlFence} from "./catalogOperationDecoding.js";
+import {decodeAgentSqlImmediateFailure} from "./sqlImmediateDiagnostic.js";
+import {decodeAgentWritingPrepareRequest} from "./queuePreviewPreparation.js";
+import {decodeAgentContextResource} from "./contextSelection.js";
+import type {AgentWritingQueueCancelDiagnostic} from "./queuePreviewCancellation.js";
+import {AgentSubmissionDecodeError, decodeAgentSubmissionPreview, type AgentWritingPrepareRequest, type AgentSubmissionPreview} from "./submission.js";
+import {decodeAgentWritingCompactionPreview, type AgentWritingCompactionPrepareRequest, type AgentWritingCompactionPreview} from "./compaction.js";
 
 export const AGENT_WRITING_PREPARE_FAMILY = "agent.writing.submission.prepare";
 export interface AgentWritingPrepareProof {

@@ -1,5 +1,5 @@
-import { parseNal, formatNalStatement, type NalVocabulary } from "./syntax";
-import type { NalQuery } from "./index";
+import { parseNal, formatNalStatement, type NalVocabulary } from "./syntax.js";
+import type { NalQuery } from "./index.js";
 
 /** Split conjunctions outside quoted labels; ASCII Narsese product and $ variables are accepted in queries. */
 export function parseNalConditions(input: string, vocabulary: readonly NalVocabulary[]): readonly NalQuery[] {

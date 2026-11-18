@@ -1,7 +1,7 @@
 import {decodeAgentSqlImmediateFailure,decodeAgentSteeringHandoffIntent, type AgentQueueEditScope, type AgentQueueState, type AgentSteeringHandoffIntent,
   type AgentSteeringHandoffPage} from "@research-assistant/core/agent";
-import type {AgentSteeringHandoffGateway} from "./steeringHandoff";
-import {isAgentSteeringRejection} from "./steeringRejection";
+import type {AgentSteeringHandoffGateway} from "./steeringHandoff.js";
+import {isAgentSteeringRejection} from "./steeringRejection.js";
 
 type Item = AgentSteeringHandoffPage["items"][number];
 function diagnostics(error:unknown):string{

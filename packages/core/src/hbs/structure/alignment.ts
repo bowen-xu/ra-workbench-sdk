@@ -1,4 +1,4 @@
-import { equalValue } from "./value";
+import { equalValue } from "./value.js";
 
 export interface Alignment { readonly pairs: readonly { readonly before?: number; readonly after?: number }[]; readonly ambiguous: boolean }
 /** Bounded sequence alignment. Equal-cost alternatives are not arbitrarily

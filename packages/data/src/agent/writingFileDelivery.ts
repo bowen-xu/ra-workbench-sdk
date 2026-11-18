@@ -1,7 +1,7 @@
 import { AgentWorkspaceDecodeError, decodeAgentWritingFileDeliveryAdmission, decodeAgentWritingFileDeliveryRequest,
   decodeAgentWritingFileDeliveryPage, type AgentWritingFileDeliveryAdmission, type AgentWritingFileDeliveryRequest,
   type AgentWritingFileDeliveryPage } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentWritingFileDeliveryGateway {
   list(request: AgentWritingFileDeliveryRequest): Promise<AgentWritingFileDeliveryPage>;

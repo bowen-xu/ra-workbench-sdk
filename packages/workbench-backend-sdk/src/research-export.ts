@@ -16,7 +16,7 @@ export interface ResearchExportDatasetV1 {
   readonly "records": readonly (JsonValue)[];
 }
 
-export const ResearchExportDatasetV1Serde = defineSerde<ResearchExportDatasetV1>({kind:'struct',denyUnknown:true,fields:{
+export const ResearchExportDatasetV1Serde: Serde<ResearchExportDatasetV1> = defineSerde<ResearchExportDatasetV1>({kind:'struct',denyUnknown:true,fields:{
   "name": {shape: {kind: 'string'}},
   "records": {shape: {kind: 'array', item: {kind: 'json'}}}
 }});
@@ -27,7 +27,7 @@ export interface ResearchExportSnapshotV1 {
   readonly "datasets": readonly (ResearchExportDatasetV1)[];
 }
 
-export const ResearchExportSnapshotV1Serde = defineSerde<ResearchExportSnapshotV1>({kind:'struct',denyUnknown:true,fields:{
+export const ResearchExportSnapshotV1Serde: Serde<ResearchExportSnapshotV1> = defineSerde<ResearchExportSnapshotV1>({kind:'struct',denyUnknown:true,fields:{
   "applicationVersion": {shape: {kind: 'string'}},
   "exportedAt": {shape: {kind: 'string'}},
   "datasets": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ResearchExportDatasetV1Serde.shape}}}
@@ -41,7 +41,7 @@ export interface PreparedResearchExportV1 {
   readonly "sourceCount": bigint;
 }
 
-export const PreparedResearchExportV1Serde = defineSerde<PreparedResearchExportV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedResearchExportV1Serde: Serde<PreparedResearchExportV1> = defineSerde<PreparedResearchExportV1>({kind:'struct',denyUnknown:true,fields:{
   "exportedAt": {shape: {kind: 'string'}},
   "manifestJson": {shape: {kind: 'string'}},
   "markdown": {shape: {kind: 'string'}},
@@ -54,7 +54,7 @@ export type ResearchExportRejectionV1 =
   | {readonly "kind": "invalidSnapshot"}
   | {readonly "kind": "serialization"; readonly "message": string};
 
-export const ResearchExportRejectionV1Serde = defineSerde<ResearchExportRejectionV1>({kind:'enum',tag:"kind",variants:[
+export const ResearchExportRejectionV1Serde: Serde<ResearchExportRejectionV1> = defineSerde<ResearchExportRejectionV1>({kind:'enum',tag:"kind",variants:[
 {name:"tooLarge",shape:{kind:'unit'},unit:true},
 {name:"invalidSnapshot",shape:{kind:'unit'},unit:true},
 {name:"serialization",shape:{kind:'struct',denyUnknown:true,fields:{

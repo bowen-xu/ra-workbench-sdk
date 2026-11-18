@@ -2,8 +2,8 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {EvidenceQuote, EvidenceQuoteSerde} from "./candidate-contracts.js";
-import {CandidateValidationError, CandidateValidationErrorSerde} from "./candidate-contracts.js";
+import {type EvidenceQuote, EvidenceQuoteSerde} from "./candidate-contracts.js";
+import {type CandidateValidationError, CandidateValidationErrorSerde} from "./candidate-contracts.js";
 
 export const CAPABILITY_ID = "literature.structured-validation";
 
@@ -13,7 +13,7 @@ export type StructuredTargetV1 =
   "portrait"
   | "overview";
 
-export const StructuredTargetV1Serde = defineSerde<StructuredTargetV1>({kind:'enum',variants:[
+export const StructuredTargetV1Serde: Serde<StructuredTargetV1> = defineSerde<StructuredTargetV1>({kind:'enum',variants:[
 {name:"portrait",shape:{kind:'unit'},unit:true},
 {name:"overview",shape:{kind:'unit'},unit:true}
 ]});
@@ -24,7 +24,7 @@ export interface StructuredValidationInputV1 {
   readonly "evidence": readonly (EvidenceQuote)[];
 }
 
-export const StructuredValidationInputV1Serde = defineSerde<StructuredValidationInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const StructuredValidationInputV1Serde: Serde<StructuredValidationInputV1> = defineSerde<StructuredValidationInputV1>({kind:'struct',denyUnknown:true,fields:{
   "target": {shape: {kind: 'ref', resolve: () => StructuredTargetV1Serde.shape}},
   "candidateJson": {shape: {kind: 'string'}},
   "evidence": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => EvidenceQuoteSerde.shape}}}
@@ -34,7 +34,7 @@ export type StructuredValidationOutcomeV1 =
   {readonly "status": "validated"; readonly "input": StructuredValidationInputV1; readonly "canonicalJson": string}
   | {readonly "status": "rejected"; readonly "input": StructuredValidationInputV1; readonly "error": CandidateValidationError};
 
-export const StructuredValidationOutcomeV1Serde = defineSerde<StructuredValidationOutcomeV1>({kind:'enum',tag:"status",variants:[
+export const StructuredValidationOutcomeV1Serde: Serde<StructuredValidationOutcomeV1> = defineSerde<StructuredValidationOutcomeV1>({kind:'enum',tag:"status",variants:[
 {name:"validated",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => StructuredValidationInputV1Serde.shape}},
   "canonicalJson": {shape: {kind: 'string'}}

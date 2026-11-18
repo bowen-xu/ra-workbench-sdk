@@ -1,5 +1,5 @@
 import { applyParagraphUpdates, type HbsRepository, type HbsSnapshot, type HbsUnitUpdate } from "@research-assistant/core/hbs";
-import { decodeHbsSnapshot } from "./codec";
+import { decodeHbsSnapshot } from "./codec.js";
 
 /** In-process repository with an optional durable database/file write callback.
  * A real multi-process adapter must implement its own transactional CAS. */

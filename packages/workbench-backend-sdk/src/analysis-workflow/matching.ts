@@ -1,3 +1,6 @@
+import type {ProviderInput} from '../generation/provider.js';
+import type {AnalysisWorkflowError} from '../analysis-workflow.js';
+import type {SerdeResult} from '../serde.js';
 /** Original WorkflowInputV1::matches_decision from SDK 864a8e5 wire.rs. */
 import type {WorkflowInputV1,WorkflowDecisionV1} from './wire.js';
 import {knowledgeValidationMatchesDecision} from '../knowledge-promotion.js';
@@ -15,7 +18,7 @@ import {ProviderInputSerde} from '../generation/provider.js';
 import {AnalysisWorkflowErrorSerde} from '../analysis-workflow.js';
 import {defineSerde} from '../serde.js';
 import {rustEqual} from '../rust-values.js';
-const ProviderResultSerde=defineSerde({kind:'enum',variants:[{name:'Ok',shape:{kind:'ref',resolve:()=>ProviderInputSerde.shape}},{name:'Err',shape:{kind:'ref',resolve:()=>AnalysisWorkflowErrorSerde.shape}}]});
+const ProviderResultSerde=defineSerde<SerdeResult<ProviderInput, AnalysisWorkflowError>>({kind:'enum',variants:[{name:'Ok',shape:{kind:'ref',resolve:()=>ProviderInputSerde.shape}},{name:'Err',shape:{kind:'ref',resolve:()=>AnalysisWorkflowErrorSerde.shape}}]});
 const PromptResultSerde=defineSerde({kind:'enum',variants:[{name:'Ok',shape:{kind:'ref',resolve:()=>PaperTaskPromptSerde.shape}},{name:'Err',shape:{kind:'ref',resolve:()=>AnalysisWorkflowErrorSerde.shape}}]});
 
 export function workflowMatchesDecision(input:WorkflowInputV1,decision:WorkflowDecisionV1):boolean{

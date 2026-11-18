@@ -1,4 +1,4 @@
-import { AgentCatalogDecodeError, decodeAgentCatalogPage, type AgentCatalogRequest, type AgentCatalogCursor, type AgentConversationSummary } from "./catalog";
+import { AgentCatalogDecodeError, decodeAgentCatalogPage, type AgentCatalogRequest, type AgentCatalogCursor, type AgentConversationSummary } from "./catalog.js";
 
 export interface AgentSearchRequest { readonly term: string; readonly scope: AgentCatalogRequest }
 export interface AgentSearchHit {

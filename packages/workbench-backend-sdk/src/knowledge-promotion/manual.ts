@@ -13,7 +13,7 @@ export interface DefinitionClaimDraft {
   readonly "changeReason": (string | null);
 }
 
-export const DefinitionClaimDraftSerde = defineSerde<DefinitionClaimDraft>({kind:'struct',denyUnknown:false,fields:{
+export const DefinitionClaimDraftSerde: Serde<DefinitionClaimDraft> = defineSerde<DefinitionClaimDraft>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'option', item: {kind: 'string'}}},
   "conceptId": {shape: {kind: 'string'}},
   "statement": {shape: {kind: 'string'}},
@@ -34,7 +34,7 @@ export interface ResearchObjectRevision {
   readonly "createdAt": string;
 }
 
-export const ResearchObjectRevisionSerde = defineSerde<ResearchObjectRevision>({kind:'struct',denyUnknown:false,fields:{
+export const ResearchObjectRevisionSerde: Serde<ResearchObjectRevision> = defineSerde<ResearchObjectRevision>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "objectKind": {shape: {kind: 'string'}},
   "objectId": {shape: {kind: 'string'}},
@@ -49,7 +49,7 @@ export type DefinitionRevisionRejectionV1 =
   {readonly "kind": "newExpectedRevision"}
   | {readonly "kind": "conflict"; readonly "currentRevision": bigint};
 
-export const DefinitionRevisionRejectionV1Serde = defineSerde<DefinitionRevisionRejectionV1>({kind:'enum',tag:"kind",variants:[
+export const DefinitionRevisionRejectionV1Serde: Serde<DefinitionRevisionRejectionV1> = defineSerde<DefinitionRevisionRejectionV1>({kind:'enum',tag:"kind",variants:[
 {name:"newExpectedRevision",shape:{kind:'unit'},unit:true},
 {name:"conflict",shape:{kind:'struct',denyUnknown:true,fields:{
   "currentRevision": {shape: {kind: 'i64'}}

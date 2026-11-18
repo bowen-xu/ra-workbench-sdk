@@ -1,0 +1,3993 @@
+{
+  "package": "icu",
+  "version": "2.4.0",
+  "officialRepository": "https://github.com/unicode-org/icu4x",
+  "reviewedCommit": "031d9e89f6a3fd26a14491e090729d46094328fd",
+  "license": "Unicode-3.0",
+  "originalPackageManifestSha256": "4d000781ef453262d56afcbfb7677b6654703882e7736d6bdb8b1d9845fd6b61",
+  "originalPackageTreeSha256": "a4e74ea20fd5bc66d71eb46f2965088f6796431f6761f002ab0bdf81e486df31",
+  "publishedIntegrity": "sha512-B/9jieH5xI6Sw5MpXcfA7WtL1nfYTsl7RNzfJ+7BJr54t4KAi3MVMcRMp6/gNQbPgB2V5CQO8p27V2mUD7OZpg==",
+  "patchPath": "patches/icu@2.4.0.patch",
+  "patchSha256": "b5eadd77839b96cc4b1adaaf7f027082cfa077ac8faaa86e487179389ea23b90",
+  "initialDiagnosticFile": ".tmp/stages-3/sdk-repair/note-query.initial.log",
+  "initialDiagnostics": 185,
+  "affectedDeclarationCount": 103,
+  "specifierChanges": 609,
+  "changes": [
+    {
+      "path": "lib/Bidi.d.ts",
+      "beforeSha256": "db3b819e26d17f0f5f2637835aa184a2a4fb84f21c4dd5741aee8463dddb506b",
+      "afterSha256": "be83f409cf05aba26a418348b7dbd815821364e7bc577b59e3b8d970e9e3d3a4",
+      "specifiers": [
+        {
+          "before": "./BidiInfo",
+          "after": "./BidiInfo.js"
+        },
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./ReorderedIndexMap",
+          "after": "./ReorderedIndexMap.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/BidiInfo.d.ts",
+      "beforeSha256": "56372ea839c9182b0f212893336130b54e1df28220f6cf8befbe557334a8cbbe",
+      "afterSha256": "06832fdaae3cca1fceecff0ade6f3607c40937ae0f1b4e9064f082c1de9967d9",
+      "specifiers": [
+        {
+          "before": "./BidiParagraph",
+          "after": "./BidiParagraph.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/BidiMirroringGlyph.d.ts",
+      "beforeSha256": "b18b28ad1e7e3f2840a688f545e39402d67bd36170eb36ac37a897892607b58c",
+      "afterSha256": "d1887822fa9e021848afc1ecd5207f7caf73d394f5bbb4051f4fb1f4230306f1",
+      "specifiers": [
+        {
+          "before": "./BidiPairedBracketType",
+          "after": "./BidiPairedBracketType.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/BidiParagraph.d.ts",
+      "beforeSha256": "b846ee49b3ad39459727ecc9c2951de864b8a313b46b80032ab0997c4204329c",
+      "afterSha256": "a07bc8c8bd1b915c69d7ac37e0ab0c4a0a7ad489947bf5c84bf9c3066f3cfc8a",
+      "specifiers": [
+        {
+          "before": "./BidiDirection",
+          "after": "./BidiDirection.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/Calendar.d.ts",
+      "beforeSha256": "adf70e657209b45ee39d5ac36df4a74a201134815811813d4c44a0cbf2b39abe",
+      "afterSha256": "85e4a8f9392493ba4927677e9ce32ffd34ba82d4a66a520089bf2c08bf4b9b7e",
+      "specifiers": [
+        {
+          "before": "./CalendarKind",
+          "after": "./CalendarKind.js"
+        },
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CalendarKind.d.ts",
+      "beforeSha256": "4880a5e9d40f6de0794277a09565f5e9b715b6ebbeb56fa0b0ead0525c57dbeb",
+      "afterSha256": "b8b00844f854486407efcceded79b60b5b37256596b3a0164a7477c050c68fa8",
+      "specifiers": [
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CanonicalCombiningClassMap.d.ts",
+      "beforeSha256": "fc30606fbef434c8b2fc2022d215a91296e8c5fa6e2397f235f03a1c1d797e13",
+      "afterSha256": "11e195aa326b910c03027bbb5da81df93daa1c00e6940d59568673b56fa3772e",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CanonicalComposition.d.ts",
+      "beforeSha256": "679c323d07c792e3b09dd0538ca31c260802f901a4acac88bc3de2b4064d268b",
+      "afterSha256": "f9848027e7f1f1392c2ce3c4437e610f9112261705fb539536552b23198ad0c5",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CanonicalDecomposition.d.ts",
+      "beforeSha256": "39c385cff0e9ba8951d16372f26f69e64ca8c8e7b5870e92661c51bb84f1ad48",
+      "afterSha256": "7d438cee5d7f41a6a7afec415eb258f2789aca71e8935be12ae28a19270f6a8d",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Decomposed",
+          "after": "./Decomposed.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CaseMapCloser.d.ts",
+      "beforeSha256": "363b9b7dd898233f36a51c7fdcce6fbd1a56b1cd52172083995211297e08b147",
+      "afterSha256": "2038d35c126ec3e2568130686ade2c3069563d65868d37765c0f259a228f28d3",
+      "specifiers": [
+        {
+          "before": "./CodePointSetBuilder",
+          "after": "./CodePointSetBuilder.js"
+        },
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CaseMapper.d.ts",
+      "beforeSha256": "636043693b02da11d21cf2d08e0847a48a1586948c4d91fe82b5947ab0a57ef6",
+      "afterSha256": "56678234ca7c319bdc5373d001b7e25b288640e5513da611ede608dabbcce1b0",
+      "specifiers": [
+        {
+          "before": "./CodePointSetBuilder",
+          "after": "./CodePointSetBuilder.js"
+        },
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./TitlecaseOptions",
+          "after": "./TitlecaseOptions.js"
+        },
+        {
+          "before": "./TitlecaseOptions",
+          "after": "./TitlecaseOptions.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CodePointMapData16.d.ts",
+      "beforeSha256": "0f29e7f14c91268c8747396205273ca4ff8a9a76e182a5ece43d452385bf7bea",
+      "afterSha256": "33653b9696b15b430a1d442498de5bebae1e7a1ce7bfdcfe90db0956c8dd25d9",
+      "specifiers": [
+        {
+          "before": "./CodePointRangeIterator",
+          "after": "./CodePointRangeIterator.js"
+        },
+        {
+          "before": "./CodePointSetData",
+          "after": "./CodePointSetData.js"
+        },
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CodePointMapData8.d.ts",
+      "beforeSha256": "1a38dc95df5490300e11f780b99215c871d4509ea86a9b19cf191a40ea939831",
+      "afterSha256": "9ed68301dbed15f9734070515dcd47570b89e9106165044688169e938d55b110",
+      "specifiers": [
+        {
+          "before": "./CodePointRangeIterator",
+          "after": "./CodePointRangeIterator.js"
+        },
+        {
+          "before": "./CodePointSetData",
+          "after": "./CodePointSetData.js"
+        },
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./GeneralCategoryGroup",
+          "after": "./GeneralCategoryGroup.js"
+        },
+        {
+          "before": "./GeneralCategoryGroup",
+          "after": "./GeneralCategoryGroup.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CodePointRangeIterator.d.ts",
+      "beforeSha256": "41ca73669f037154e59c7c20ebca7009ab4abe979f62c1a82dde5dc54cc49a80",
+      "afterSha256": "46b76d7d48042776b4b697c49583c72db96b7f1fb7f9f73778c432391d2ad228",
+      "specifiers": [
+        {
+          "before": "./CodePointRangeIteratorResult",
+          "after": "./CodePointRangeIteratorResult.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CodePointSetBuilder.d.ts",
+      "beforeSha256": "3275c91e4f76a232bec836896c48a51afb36ba3c5d6b0ee4b43661f081fd592f",
+      "afterSha256": "d6301db8b32a4befc1a074fd2cabe3c3c82b4c51e95ecff56792a73c8d888c51",
+      "specifiers": [
+        {
+          "before": "./CodePointSetData",
+          "after": "./CodePointSetData.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CodePointSetData.d.ts",
+      "beforeSha256": "3071c9c0f67d71a8aab628e9ee625cfe6e63f5a49f897fde3e519fb44c82be16",
+      "afterSha256": "e97c1137e13a14ae383353b14802210401b6c14d085ca19c2441f437dd58da55",
+      "specifiers": [
+        {
+          "before": "./CodePointRangeIterator",
+          "after": "./CodePointRangeIterator.js"
+        },
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./GeneralCategoryGroup",
+          "after": "./GeneralCategoryGroup.js"
+        },
+        {
+          "before": "./GeneralCategoryGroup",
+          "after": "./GeneralCategoryGroup.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/Collator.d.ts",
+      "beforeSha256": "0c913bc80cf966cca277d27ecb0bdb6f837dedf63025ef2ea0665ab7909f6ffc",
+      "afterSha256": "580a36e1211b10e1c3661f64576cdf9e2d6c4e4e6494b8fd70907bd140f1265e",
+      "specifiers": [
+        {
+          "before": "./CollatorOptions",
+          "after": "./CollatorOptions.js"
+        },
+        {
+          "before": "./CollatorOptions",
+          "after": "./CollatorOptions.js"
+        },
+        {
+          "before": "./CollatorResolvedOptions",
+          "after": "./CollatorResolvedOptions.js"
+        },
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CollatorOptions.d.ts",
+      "beforeSha256": "d7df54171fc18e0cee2952c05c1fa10aacb5802ef1e3fce877f697f85b29cc10",
+      "afterSha256": "366c07b81680864e66999d9680c8c1e7ece21fb61797f2afda14472c782d09ef",
+      "specifiers": [
+        {
+          "before": "./CollatorAlternateHandling",
+          "after": "./CollatorAlternateHandling.js"
+        },
+        {
+          "before": "./CollatorCaseLevel",
+          "after": "./CollatorCaseLevel.js"
+        },
+        {
+          "before": "./CollatorMaxVariable",
+          "after": "./CollatorMaxVariable.js"
+        },
+        {
+          "before": "./CollatorStrength",
+          "after": "./CollatorStrength.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/CollatorResolvedOptions.d.ts",
+      "beforeSha256": "32511258746cb142ed3af7c2015347d8402817d59f27ed240046417e01133269",
+      "afterSha256": "252a4596d0a1c5df86d9795ca62e3aa5fb58c6ed0a7387f8f644ff6c638353ba",
+      "specifiers": [
+        {
+          "before": "./CollatorAlternateHandling",
+          "after": "./CollatorAlternateHandling.js"
+        },
+        {
+          "before": "./CollatorCaseFirst",
+          "after": "./CollatorCaseFirst.js"
+        },
+        {
+          "before": "./CollatorCaseLevel",
+          "after": "./CollatorCaseLevel.js"
+        },
+        {
+          "before": "./CollatorMaxVariable",
+          "after": "./CollatorMaxVariable.js"
+        },
+        {
+          "before": "./CollatorNumericOrdering",
+          "after": "./CollatorNumericOrdering.js"
+        },
+        {
+          "before": "./CollatorStrength",
+          "after": "./CollatorStrength.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ComposingNormalizer.d.ts",
+      "beforeSha256": "693d0ec4fc9a9f90c122778ffe39b9772c220964e8e9ad82a4de79bbc43582a8",
+      "afterSha256": "f531e3f88423a1cc5bdba88839739b23d833767f7689756f05c17c86dcd8ec87",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DataProvider.d.ts",
+      "beforeSha256": "7693bf1c95fae3680c7204824bcbb64d1c4c28358d9b5eede33064cf974ea015",
+      "afterSha256": "bd44ea37a9aff7cbb3370b4fa32310c117b708874c644796e24c4566f7c98257",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./LocaleFallbacker",
+          "after": "./LocaleFallbacker.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/Date.d.ts",
+      "beforeSha256": "43a40b1526863f360603e49ed12c911d7a745f7db3d3bd7a9af8947c4815fa51",
+      "afterSha256": "3b81dcfa1ca36ee5ff6621d378778546fd6a8198cf1a4682bb283b2bee1895ef",
+      "specifiers": [
+        {
+          "before": "./Calendar",
+          "after": "./Calendar.js"
+        },
+        {
+          "before": "./CalendarDateAddError",
+          "after": "./CalendarDateAddError.js"
+        },
+        {
+          "before": "./CalendarDateFromFieldsError",
+          "after": "./CalendarDateFromFieldsError.js"
+        },
+        {
+          "before": "./CalendarError",
+          "after": "./CalendarError.js"
+        },
+        {
+          "before": "./CalendarMismatchedCalendarError",
+          "after": "./CalendarMismatchedCalendarError.js"
+        },
+        {
+          "before": "./DateAddOptions",
+          "after": "./DateAddOptions.js"
+        },
+        {
+          "before": "./DateAddOptions",
+          "after": "./DateAddOptions.js"
+        },
+        {
+          "before": "./DateDifferenceOptions",
+          "after": "./DateDifferenceOptions.js"
+        },
+        {
+          "before": "./DateDifferenceOptions",
+          "after": "./DateDifferenceOptions.js"
+        },
+        {
+          "before": "./DateDuration",
+          "after": "./DateDuration.js"
+        },
+        {
+          "before": "./DateDuration",
+          "after": "./DateDuration.js"
+        },
+        {
+          "before": "./DateFields",
+          "after": "./DateFields.js"
+        },
+        {
+          "before": "./DateFields",
+          "after": "./DateFields.js"
+        },
+        {
+          "before": "./DateFromFieldsOptions",
+          "after": "./DateFromFieldsOptions.js"
+        },
+        {
+          "before": "./DateFromFieldsOptions",
+          "after": "./DateFromFieldsOptions.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Rfc9557ParseError",
+          "after": "./Rfc9557ParseError.js"
+        },
+        {
+          "before": "./Weekday",
+          "after": "./Weekday.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateAddOptions.d.ts",
+      "beforeSha256": "879109b1315cd7349bd7b4327cc83a73237d7652304e16fc6ea9eb3579f34035",
+      "afterSha256": "47eb0bed4603b46c089fab317c384d92521f0c7bae4ebcdba292938d64837178",
+      "specifiers": [
+        {
+          "before": "./DateOverflow",
+          "after": "./DateOverflow.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateDifferenceOptions.d.ts",
+      "beforeSha256": "89b9217448af0f858980b569139ef1284d11636e72ac8fcfc07c1c502b2dbc20",
+      "afterSha256": "6696bce006d980feb929127374da6a1cbfc94eca32bafe451c228853165f3a60",
+      "specifiers": [
+        {
+          "before": "./DateDurationUnit",
+          "after": "./DateDurationUnit.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateDuration.d.ts",
+      "beforeSha256": "37d337280c39d749c5a7c52cc112977b06dea2e176f360ac9265550136411d6b",
+      "afterSha256": "b7a57f4d8c15a7e33ccf29ed02fd07b8e8db7962bb100dbdc83de5d41343f921",
+      "specifiers": [
+        {
+          "before": "./DateDurationParseError",
+          "after": "./DateDurationParseError.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateFormatter.d.ts",
+      "beforeSha256": "8e54fd39eb897bce6615b9eb39ab3f36412600c72a0737d918c2593a83354393",
+      "afterSha256": "f54ce49464c99e25a63e16c20dcd1758618f44f11615a93dfac2c941926b0eb8",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./DateTimeMismatchedCalendarError",
+          "after": "./DateTimeMismatchedCalendarError.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./YearStyle",
+          "after": "./YearStyle.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateFormatterGregorian.d.ts",
+      "beforeSha256": "0e59bb56119eedfa18bfce971457d56ed749634f27fc7f108d3cef4dac7a9202",
+      "afterSha256": "91666e008c22d0352cd3b60482c1c41b2d975346e34d02399d48945f3b7c0001",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./YearStyle",
+          "after": "./YearStyle.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateFromFieldsOptions.d.ts",
+      "beforeSha256": "dd2b0a6bf96d8b4c3f6edd2af4db966bb98be4705ba63b25a33650cd0f1d7d37",
+      "afterSha256": "2418ce05ceddaa123d7ad75228b991680609b7b823f62b4184448bcd4b6a122d",
+      "specifiers": [
+        {
+          "before": "./DateMissingFieldsStrategy",
+          "after": "./DateMissingFieldsStrategy.js"
+        },
+        {
+          "before": "./DateOverflow",
+          "after": "./DateOverflow.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateRangeFormatter.d.ts",
+      "beforeSha256": "852c8ae4b53ea11c40a6567a97d5746fa77bbef0342ae606ea0b5100d6a152d4",
+      "afterSha256": "eaf7317df84696ebb3da0a394e6062bde452af168703f21d40727248f2048b91",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./YearStyle",
+          "after": "./YearStyle.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateRangeFormatterGregorian.d.ts",
+      "beforeSha256": "441ed22e106d754156281f435dc0c3ee537843598397c85571abdab0db2c6218",
+      "afterSha256": "062d57617f3e5718377fc534da68ea49336adc785604860116dd22fe92450d7e",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./YearStyle",
+          "after": "./YearStyle.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateTime.d.ts",
+      "beforeSha256": "ddcad5e61e8030a2868671f542e4ad65f0c7c3a0852e6f5cda851260593c3fd6",
+      "afterSha256": "cc1cf1a4a52598d5d83e4f73cbefd05ecfd6ff7c781e7f9a927c4e0e4e3ca999",
+      "specifiers": [
+        {
+          "before": "./Calendar",
+          "after": "./Calendar.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./Rfc9557ParseError",
+          "after": "./Rfc9557ParseError.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateTimeFormatter.d.ts",
+      "beforeSha256": "d00b25d2bd4f8a0099103b28091930c99716ec288d19b051e226bd3e03fe5afb",
+      "afterSha256": "b47f5570a2986468e3d2841e3d8e63a133b82d4ce1c1ef007b13e26cbf135c54",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./DateTimeMismatchedCalendarError",
+          "after": "./DateTimeMismatchedCalendarError.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimePrecision",
+          "after": "./TimePrecision.js"
+        },
+        {
+          "before": "./YearStyle",
+          "after": "./YearStyle.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateTimeFormatterGregorian.d.ts",
+      "beforeSha256": "387ba480edc875e6c73e03e5fb3d0de6d60362ea1787df3dc5f3d705839c774e",
+      "afterSha256": "6d04b02cb2aaf931ed4bf8bbab38ebb01088e439a3dd59258224c5f264951f12",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimePrecision",
+          "after": "./TimePrecision.js"
+        },
+        {
+          "before": "./YearStyle",
+          "after": "./YearStyle.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateTimeMismatchedCalendarError.d.ts",
+      "beforeSha256": "c228620fe6b8c87d6ee5ab051f493198ae650c23ebf53d206856e81cd675f3e2",
+      "afterSha256": "ab4501f0c7d0b4b17558b650d996175e48faec8fe3176ea609f24b99ac497d68",
+      "specifiers": [
+        {
+          "before": "./CalendarKind",
+          "after": "./CalendarKind.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateTimeRangeFormatter.d.ts",
+      "beforeSha256": "a828fdd750c0e95f9b6ea7dee4d971cdcdbdd03208159c96a08b08a2e28f7f78",
+      "afterSha256": "3860b2da3a98fbc0dfa7687760c960401489cb916f9e707841a14e7ae522976e",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimePrecision",
+          "after": "./TimePrecision.js"
+        },
+        {
+          "before": "./YearStyle",
+          "after": "./YearStyle.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DateTimeRangeFormatterGregorian.d.ts",
+      "beforeSha256": "4b102a65818590b887312579b1f4d8c65cb551be1e63b8589ef81b6f52e2b7b8",
+      "afterSha256": "754cb9f59ed6a8c14d7a253ea6e54410dc25f6849726cfc3dc33623d9c037142",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimePrecision",
+          "after": "./TimePrecision.js"
+        },
+        {
+          "before": "./YearStyle",
+          "after": "./YearStyle.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/Decimal.d.ts",
+      "beforeSha256": "1b80f9c6501336fb845cf2ab12623e452aec5549b208cf82403c8df6ca223d7f",
+      "afterSha256": "f568f64829e905be38778ddddb947b4b1fdfddf3dfd1c246e35e7e6f4f286705",
+      "specifiers": [
+        {
+          "before": "./DecimalLimitError",
+          "after": "./DecimalLimitError.js"
+        },
+        {
+          "before": "./DecimalParseError",
+          "after": "./DecimalParseError.js"
+        },
+        {
+          "before": "./DecimalRoundingIncrement",
+          "after": "./DecimalRoundingIncrement.js"
+        },
+        {
+          "before": "./DecimalSign",
+          "after": "./DecimalSign.js"
+        },
+        {
+          "before": "./DecimalSignDisplay",
+          "after": "./DecimalSignDisplay.js"
+        },
+        {
+          "before": "./DecimalSignedRoundingMode",
+          "after": "./DecimalSignedRoundingMode.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DecimalFormatter.d.ts",
+      "beforeSha256": "f174c357a0ac7df21d2af25dd2d5348d2cc83170b89f7e1b757ed36b38d372b2",
+      "afterSha256": "abbd686dfdc11865af26da037d68e7f4c649417c2f800bd4816255e3f4615c0e",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Decimal",
+          "after": "./Decimal.js"
+        },
+        {
+          "before": "./DecimalGroupingStrategy",
+          "after": "./DecimalGroupingStrategy.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DecomposingNormalizer.d.ts",
+      "beforeSha256": "67cf40074f5d948552f63f4afca9ccc260d73cde7277470820f07c9871663974",
+      "afterSha256": "a4422a1dce19caa896cc900e2f49e84ec40a908c3b7a4cd5e330574029eea1be",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/DisplayNamesOptions.d.ts",
+      "beforeSha256": "30eafd755c23d3a9e04806de8229d4d17e074e141e558adec62b888c5c14509a",
+      "afterSha256": "2980858e7f0b1d1b6b74f889399d89f092b1601c196a2dcc24a1c0210505685e",
+      "specifiers": [
+        {
+          "before": "./DisplayNamesFallback",
+          "after": "./DisplayNamesFallback.js"
+        },
+        {
+          "before": "./DisplayNamesStyle",
+          "after": "./DisplayNamesStyle.js"
+        },
+        {
+          "before": "./LanguageDisplay",
+          "after": "./LanguageDisplay.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/EmojiSetData.d.ts",
+      "beforeSha256": "d370312b39e89e4a1cfb62ae91f40cf9365633678a6156637eb025b82fbf06a2",
+      "afterSha256": "9dfd4fcdaf9a5e4c2ed40c0673c77efcda33bfa1904ab92d5af2b6e773a6709b",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ExemplarCharacters.d.ts",
+      "beforeSha256": "6522a74308c2dfcf71721c1b8a7462bbef3bb536f61b5d8bf0b3e51e2cb2fe94",
+      "afterSha256": "51dc2ec5ea0b69374a4ccc32c0041c371e5cbb8164cc3b7f2d276c569a7737b1",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/GeneralCategory.d.ts",
+      "beforeSha256": "47af296a0ff837be3f36f3941b1b08e889e383bb2b37b46e840a8b6f3c5166e3",
+      "afterSha256": "2e58e8352a9454f725e3d04a7957a721242c36057e8f1e520841205dc609693c",
+      "specifiers": [
+        {
+          "before": "./GeneralCategoryGroup",
+          "after": "./GeneralCategoryGroup.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/GeneralCategoryGroup.d.ts",
+      "beforeSha256": "b32772ccecd3a44caedf6b04ad527dbb339b972184d705ba58243a134f434ed4",
+      "afterSha256": "2011f018cea8b36fb5c17116db598de23105041ef790a9af9b21f8834352a67d",
+      "specifiers": [
+        {
+          "before": "./GeneralCategory",
+          "after": "./GeneralCategory.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/GeneralCategoryNameToGroupMapper.d.ts",
+      "beforeSha256": "c7e401ce0025972433aa073a9fd527a1c6426a2ee72a757dbc8cd3e39e484a43",
+      "afterSha256": "7645bd4b9cc39760e33409a4594f494d27437f5218770143dbf3be7bfaa7612f",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./GeneralCategoryGroup",
+          "after": "./GeneralCategoryGroup.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/GraphemeClusterSegmenter.d.ts",
+      "beforeSha256": "17a126829433d813a7cd4fd6a7375d22e633ab6230b7f304175ab4b921f9374c",
+      "afterSha256": "4aff11d5e39b96eddb3581d22b1aff13dc6a2333c8928435afcf38ff294e7cd6",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./GraphemeClusterBreakIteratorUtf16",
+          "after": "./GraphemeClusterBreakIteratorUtf16.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/IanaParser.d.ts",
+      "beforeSha256": "f0ca5fa56728915b5a3df69254a819f5078f1f800b34946d1bf3aa0cc82ced74",
+      "afterSha256": "0c4e6eaf83954a89c0e7b3f8c3c999ea509117c57fe70d5a0482dc122a7db29e",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./TimeZone",
+          "after": "./TimeZone.js"
+        },
+        {
+          "before": "./TimeZoneIterator",
+          "after": "./TimeZoneIterator.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/IanaParserExtended.d.ts",
+      "beforeSha256": "5a7166d6228be70cba1b016ca570ecedbf808970b647cfb56e8dabf309475a22",
+      "afterSha256": "601d07a051057f851802350e8f4c064d1c303351eec0656c36d6d9873b627a27",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./TimeZoneAndCanonicalAndNormalized",
+          "after": "./TimeZoneAndCanonicalAndNormalized.js"
+        },
+        {
+          "before": "./TimeZoneAndCanonicalAndNormalizedIterator",
+          "after": "./TimeZoneAndCanonicalAndNormalizedIterator.js"
+        },
+        {
+          "before": "./TimeZoneAndCanonicalIterator",
+          "after": "./TimeZoneAndCanonicalIterator.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/IsoDate.d.ts",
+      "beforeSha256": "8d1496d4e95eff5542fb2cc8a4052f70cb6a95edb394de162579478bbea5b7b3",
+      "afterSha256": "7b37a97a3bd8fdd505b4ac0859fc4ce1a717d3947b628f19b7a8f2db1b8457aa",
+      "specifiers": [
+        {
+          "before": "./Calendar",
+          "after": "./Calendar.js"
+        },
+        {
+          "before": "./CalendarDateAddError",
+          "after": "./CalendarDateAddError.js"
+        },
+        {
+          "before": "./CalendarError",
+          "after": "./CalendarError.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./DateAddOptions",
+          "after": "./DateAddOptions.js"
+        },
+        {
+          "before": "./DateAddOptions",
+          "after": "./DateAddOptions.js"
+        },
+        {
+          "before": "./DateDifferenceOptions",
+          "after": "./DateDifferenceOptions.js"
+        },
+        {
+          "before": "./DateDifferenceOptions",
+          "after": "./DateDifferenceOptions.js"
+        },
+        {
+          "before": "./DateDuration",
+          "after": "./DateDuration.js"
+        },
+        {
+          "before": "./DateDuration",
+          "after": "./DateDuration.js"
+        },
+        {
+          "before": "./IsoWeekOfYear",
+          "after": "./IsoWeekOfYear.js"
+        },
+        {
+          "before": "./Rfc9557ParseError",
+          "after": "./Rfc9557ParseError.js"
+        },
+        {
+          "before": "./Weekday",
+          "after": "./Weekday.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/IsoDateTime.d.ts",
+      "beforeSha256": "8426a577180022e7abadc2aeab4ccbe88eb36e1267f28363db7a75f4e95474b4",
+      "afterSha256": "e18c3ebb241e9ad98f454c12d67c2e1ef236dd2ccebc9afc848757436260f50e",
+      "specifiers": [
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Rfc9557ParseError",
+          "after": "./Rfc9557ParseError.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/LineBreakOptions.d.ts",
+      "beforeSha256": "9abb61e2edac01ee4d9074be58264bb1e03a8e91d07bb7a049bc83d9c969af1f",
+      "afterSha256": "2e365ef959a0caa117b29ec33974a2d4c4894ad0502fbf831e4f1d859f6215a0",
+      "specifiers": [
+        {
+          "before": "./LineBreakStrictness",
+          "after": "./LineBreakStrictness.js"
+        },
+        {
+          "before": "./LineBreakWordOption",
+          "after": "./LineBreakWordOption.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/LineSegmenter.d.ts",
+      "beforeSha256": "858647f4c85c7a98ed65fd535ef38c0fda88ed59cc1a36fe6dd19d3843d7d39e",
+      "afterSha256": "ba50692b24d241d872aab2c756e81ef7c9b28045b514ecd6a5252b750f28cfe0",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./LineBreakIteratorUtf16",
+          "after": "./LineBreakIteratorUtf16.js"
+        },
+        {
+          "before": "./LineBreakOptions",
+          "after": "./LineBreakOptions.js"
+        },
+        {
+          "before": "./LineBreakOptions",
+          "after": "./LineBreakOptions.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ListFormatter.d.ts",
+      "beforeSha256": "cfdc81190b528e0f5918091dd68db570ada410f17b5441856bf260ec4b9d09db",
+      "afterSha256": "ce62c8bf637ebd3647fc5e1358e185eaaf02d00dc4d8782e0a8f8f3ee2f47ef9",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./ListLength",
+          "after": "./ListLength.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/Locale.d.ts",
+      "beforeSha256": "10e8cdc2e21ef03fde0cda36d7e82f6c4495808818e948a6919d1f522f638718",
+      "afterSha256": "3b6c13a97a036c0ae7eb6eda05a1f1b445a68d91c8d63c5e545447c81aeaa2bc",
+      "specifiers": [
+        {
+          "before": "./LocaleParseError",
+          "after": "./LocaleParseError.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/LocaleCanonicalizer.d.ts",
+      "beforeSha256": "a4fafce6d475ddcfa6c058b3f27d3af891be909796805c561c8ffa04f6313c46",
+      "afterSha256": "1e541e75b32dc5373468b8dc2077aebc063ea224be250e0e07f87d7429d65560",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./TransformResult",
+          "after": "./TransformResult.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/LocaleDirectionality.d.ts",
+      "beforeSha256": "786f9c6b42617f99bd39f907ce1246aa6526279227ac4862b52aa50a14a9b485",
+      "afterSha256": "cbfb304937b43f9bafa08b6a172ee3b2906f20afe34eba3e0ea0e0db04d20862",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./LocaleDirection",
+          "after": "./LocaleDirection.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/LocaleDisplayNamesFormatter.d.ts",
+      "beforeSha256": "ed6a2638ec2c235a95a8fae75fe872a7bf61b2c42f048dd6147ed038ef955419",
+      "afterSha256": "c63b19d1e4bb1f681831c985b329a6285f22863550334e6c4d5d25eecb1e2d2b",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./DisplayNamesOptions",
+          "after": "./DisplayNamesOptions.js"
+        },
+        {
+          "before": "./DisplayNamesOptions",
+          "after": "./DisplayNamesOptions.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/LocaleExpander.d.ts",
+      "beforeSha256": "1d1fd1ab3e911a8928ceb5ab03b66cc4f7e4bce575fff63bdb3392b8cae205f9",
+      "afterSha256": "b286e7414b270d5215027953d5d928bcf189f58d9b9134bbfed005ea1d127792",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./TransformResult",
+          "after": "./TransformResult.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/LocaleFallbackConfig.d.ts",
+      "beforeSha256": "0409c8264d98086066d8334975707104ca07265b3caa77c8e7e9e81fce1548e2",
+      "afterSha256": "d087c32b8b616eb68967f25a76cfa4c9c1066d2a590aeec3c04e5f5e3a109540",
+      "specifiers": [
+        {
+          "before": "./LocaleFallbackPriority",
+          "after": "./LocaleFallbackPriority.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/LocaleFallbackIterator.d.ts",
+      "beforeSha256": "c66c378c0713756456d3e97de5637f8539b0cbdd87b074cc559efd2955053042",
+      "afterSha256": "f4bb645834438ac90870e9c6685b0996acfd197e59f0c8c33e6afc77bab16550",
+      "specifiers": [
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/LocaleFallbacker.d.ts",
+      "beforeSha256": "f501b7773138f33789b500f1993c31b76b47e986323b9affd4da155ca668bf83",
+      "afterSha256": "5ca496f6dba762e1d016116c260d2d9e775bfdfec9d09d24313f6487f4a7f8ab",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./LocaleFallbackConfig",
+          "after": "./LocaleFallbackConfig.js"
+        },
+        {
+          "before": "./LocaleFallbackConfig",
+          "after": "./LocaleFallbackConfig.js"
+        },
+        {
+          "before": "./LocaleFallbackerWithConfig",
+          "after": "./LocaleFallbackerWithConfig.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/LocaleFallbackerWithConfig.d.ts",
+      "beforeSha256": "bc8f851d6350588b48bbad01889580472598fe6648bb66d05b2a5ca620aacce0",
+      "afterSha256": "7f1456af70990de6d6407c425d6132c885b14af019ba1eb978fc763ac59f7b05",
+      "specifiers": [
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./LocaleFallbackConfig",
+          "after": "./LocaleFallbackConfig.js"
+        },
+        {
+          "before": "./LocaleFallbackIterator",
+          "after": "./LocaleFallbackIterator.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/LocaleNamesUnstable.d.ts",
+      "beforeSha256": "c9897d3c2859ff1465a3df4089c961efa184c294e5eadfde72f16cae7662d933",
+      "afterSha256": "4a87c7f10c71dac64d098b96ac0acf0fb1ec35e7d7c14342e05e076e5948674e",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./LanguageDisplayUnstable",
+          "after": "./LanguageDisplayUnstable.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/PluralOperands.d.ts",
+      "beforeSha256": "17849f8f0925a715fad638af1c3674f74f5a58955b668103c7a92046f6d6150f",
+      "afterSha256": "3e681a96f3b09c77b8c67e9dcadc5bcb7d8e0680065b4465b2babe350cb4b64e",
+      "specifiers": [
+        {
+          "before": "./Decimal",
+          "after": "./Decimal.js"
+        },
+        {
+          "before": "./DecimalParseError",
+          "after": "./DecimalParseError.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/PluralRules.d.ts",
+      "beforeSha256": "2a03fb6e72e1566ea6a5f7434652621605d909f0599183af93b95bd329feb4a6",
+      "afterSha256": "a1949b967a9b5d0c75cf20d677c2ace139e6fb494fd47857527743d77e6d1fb8",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./PluralCategories",
+          "after": "./PluralCategories.js"
+        },
+        {
+          "before": "./PluralCategory",
+          "after": "./PluralCategory.js"
+        },
+        {
+          "before": "./PluralOperands",
+          "after": "./PluralOperands.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/PluralRulesWithRanges.d.ts",
+      "beforeSha256": "667dcb45442b67d5c885251a959a5e3132da26675d0c95d876a9f777cf6c4551",
+      "afterSha256": "b18199af5aecc8c86d7d18f2188e5f5c1ed9a8c2dff593869f380efe47678858",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./PluralCategories",
+          "after": "./PluralCategories.js"
+        },
+        {
+          "before": "./PluralCategory",
+          "after": "./PluralCategory.js"
+        },
+        {
+          "before": "./PluralOperands",
+          "after": "./PluralOperands.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/PropertyValueNameToEnumMapper.d.ts",
+      "beforeSha256": "b79153f0398ae1e88e77fc640e0332668abbc2a90a40c38f3d784cb5be91e125",
+      "afterSha256": "7f0202abeaa857207c5790e13622ad11d03983d094d7b2be93fd9c1db9c7d81c",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/RegionDisplayNames.d.ts",
+      "beforeSha256": "2f9c012e35323bee67eaf41d1631661f429cfc6dcd75bdabb0f26ee4b4437f14",
+      "afterSha256": "f511661693adf64a194b56ca31b5fb31ce0d6db3800096f2fdde9cef61d700d6",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./DisplayNamesOptions",
+          "after": "./DisplayNamesOptions.js"
+        },
+        {
+          "before": "./DisplayNamesOptions",
+          "after": "./DisplayNamesOptions.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./LocaleParseError",
+          "after": "./LocaleParseError.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ScriptWithExtensions.d.ts",
+      "beforeSha256": "3b6f87ea710948070ded5dbf807930978e52f2c51a6b72ad99ba10416650b314",
+      "afterSha256": "3a9f5173f91221c865db05302fda8e6c8e9ba08ee5dcf38fa6c26b7483027d32",
+      "specifiers": [
+        {
+          "before": "./CodePointRangeIterator",
+          "after": "./CodePointRangeIterator.js"
+        },
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./ScriptWithExtensionsBorrowed",
+          "after": "./ScriptWithExtensionsBorrowed.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ScriptWithExtensionsBorrowed.d.ts",
+      "beforeSha256": "18f396a00ed323c8b38f69fa3e1b0afba1e229cbf4cbef06493de6decc6fe26b",
+      "afterSha256": "19e639873d482b170cf76cba2198aae0fbf230b521e2cd25b8359e04783c5848",
+      "specifiers": [
+        {
+          "before": "./CodePointSetData",
+          "after": "./CodePointSetData.js"
+        },
+        {
+          "before": "./ScriptExtensionsSet",
+          "after": "./ScriptExtensionsSet.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/SentenceSegmenter.d.ts",
+      "beforeSha256": "fc7332a4e70e0965246ed7cc86868a687b73d55f8cf32ceed80de71b7805b143",
+      "afterSha256": "0b55f73079725abc56f88f8c2a760f4311165c00c3519a1a9742deef417c1ae2",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./SentenceBreakIteratorUtf16",
+          "after": "./SentenceBreakIteratorUtf16.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/Time.d.ts",
+      "beforeSha256": "95966ee583801cfb9052659e466585815fc3e28f90f4fe3e4b6a1394475fb44c",
+      "afterSha256": "fa60f1a6630ca4da39a1ab68f41842fc7d1d303fe6bfe363bbd13e9ba3491ebc",
+      "specifiers": [
+        {
+          "before": "./CalendarError",
+          "after": "./CalendarError.js"
+        },
+        {
+          "before": "./Rfc9557ParseError",
+          "after": "./Rfc9557ParseError.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TimeFormatter.d.ts",
+      "beforeSha256": "66dc40069dfbebbd785ebcb53a2e7e687232a585ef2cccdf39aca81e05be5287",
+      "afterSha256": "846bbe3edd62fe4cd96b93c9800ab51dc46568b3335b4a89c32cb320c2d882cc",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimePrecision",
+          "after": "./TimePrecision.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TimeRangeFormatter.d.ts",
+      "beforeSha256": "546dcb50220bdea11aa3a1dfb53c2f2e70e99a1e71d0da9b685e6841a3d8bb6e",
+      "afterSha256": "be3456157a74d5b3f48a7388a4e69e1f77da1e815d38dc4930b0bc108595c57d",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimePrecision",
+          "after": "./TimePrecision.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TimeZone.d.ts",
+      "beforeSha256": "af129e3019b28b6509c41396a5a4eeeb2e19303d1041e93c32579ff992cbb721",
+      "afterSha256": "adcac6144af550e4707a84afa5c5718fa66d2b803cae2468fd71978c6912d908",
+      "specifiers": [
+        {
+          "before": "./TimeZoneInfo",
+          "after": "./TimeZoneInfo.js"
+        },
+        {
+          "before": "./UtcOffset",
+          "after": "./UtcOffset.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TimeZoneAndCanonical.d.ts",
+      "beforeSha256": "72b171e99d3bd878869bf68e9c0762628bc627d85a4c0d050736e079bd97b4aa",
+      "afterSha256": "bc1ce2abc860ea33ed76b7145ea6ccd5e8d9cddf4cb53019426081687c9456c7",
+      "specifiers": [
+        {
+          "before": "./TimeZone",
+          "after": "./TimeZone.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TimeZoneAndCanonicalAndNormalized.d.ts",
+      "beforeSha256": "d1a69c66db74cb95a67fa71af6396271b5ae35776c0e438cfa869ac6345e8fe4",
+      "afterSha256": "344ff98b46960d4e35dd3c17bdb1b43358235e10ed5cc6a00c90522fe08ab96b",
+      "specifiers": [
+        {
+          "before": "./TimeZone",
+          "after": "./TimeZone.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TimeZoneAndCanonicalAndNormalizedIterator.d.ts",
+      "beforeSha256": "8cb4e9d05579e32f49c22928df25159597188add87ee85867c39a558619bf165",
+      "afterSha256": "68c4c178b1c8145801c634ea302b75976ee8456f12a8d25f3904e523024fbaba",
+      "specifiers": [
+        {
+          "before": "./TimeZoneAndCanonicalAndNormalized",
+          "after": "./TimeZoneAndCanonicalAndNormalized.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TimeZoneAndCanonicalIterator.d.ts",
+      "beforeSha256": "7383f2e9b2ee025bca742aa13bb46fe84e718e5eb4b30adf12c878fe2a11aa4e",
+      "afterSha256": "8139da11a4ce085c54a0353e91f3cc4b4d93e2afffb58d5b0b720301d784ca3d",
+      "specifiers": [
+        {
+          "before": "./TimeZoneAndCanonical",
+          "after": "./TimeZoneAndCanonical.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TimeZoneFormatter.d.ts",
+      "beforeSha256": "bbdd0d83d9cdba36f5aeb7edcb9586d8065800ec227eee2a4f7cc2fb6bf18122",
+      "afterSha256": "4b904f25f7509182fbc52597928bd4d341a152decf87a4675e6163997ef73b80",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeWriteError",
+          "after": "./DateTimeWriteError.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./TimeZoneInfo",
+          "after": "./TimeZoneInfo.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TimeZoneInfo.d.ts",
+      "beforeSha256": "b5f851cd5805eb7e424b12b7af0af00ef6bf2a4c02f78d8c22cd9bf770c5ca59",
+      "afterSha256": "86576ff88593d43c391a5b718dc3bed973b335ac0d6768c83f0d145a8f8cbe67",
+      "specifiers": [
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./IsoDateTime",
+          "after": "./IsoDateTime.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimeZone",
+          "after": "./TimeZone.js"
+        },
+        {
+          "before": "./TimeZoneVariant",
+          "after": "./TimeZoneVariant.js"
+        },
+        {
+          "before": "./UtcOffset",
+          "after": "./UtcOffset.js"
+        },
+        {
+          "before": "./VariantOffsetsCalculator",
+          "after": "./VariantOffsetsCalculator.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TimeZoneIterator.d.ts",
+      "beforeSha256": "996207de53be13292ed628141fd98a0ea7d1c24085163f7126314657cf4d31d3",
+      "afterSha256": "514388290b8b7ddb4019abdfd810b1aa936c2c624f8cdc054eab87c70bfd540c",
+      "specifiers": [
+        {
+          "before": "./TimeZone",
+          "after": "./TimeZone.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TitlecaseMapper.d.ts",
+      "beforeSha256": "b1cc4ef959c9937a4e20af7ed1275bdcec076424ce6b7f2d759fa30e27374d5e",
+      "afterSha256": "90aa464107711951e6928e01421f11ab259fe17170210cc55ebe72a0e552b82a",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./TitlecaseOptions",
+          "after": "./TitlecaseOptions.js"
+        },
+        {
+          "before": "./TitlecaseOptions",
+          "after": "./TitlecaseOptions.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/TitlecaseOptions.d.ts",
+      "beforeSha256": "053d88cef10963910c0ff20d7f866c181f39923fe26de583db502b46eed45415",
+      "afterSha256": "0fb7afc7c895ebe99740ea286199cb967af10fffc81a567569e3b5d9a0f29b49",
+      "specifiers": [
+        {
+          "before": "./LeadingAdjustment",
+          "after": "./LeadingAdjustment.js"
+        },
+        {
+          "before": "./TrailingCase",
+          "after": "./TrailingCase.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/UtcOffset.d.ts",
+      "beforeSha256": "ddc2b2b140b43b1409e6ec69de37387f586816e3d49565b18bffa4e0894e7c02",
+      "afterSha256": "889a7851ec6fefaa91a388830b4f56bf1025b0b57ef9e4cb1a62cf96d05dcd5a",
+      "specifiers": [
+        {
+          "before": "./TimeZoneInvalidOffsetError",
+          "after": "./TimeZoneInvalidOffsetError.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/VariantOffsets.d.ts",
+      "beforeSha256": "21cfd3343bfcdd76e9fc5f51d9bb2d50f6289c692f72917fdeff2c3ef71f1e19",
+      "afterSha256": "c9a5cc689bca48e5cb4ee8ee52b3c7b616f64d175ed38125cc158754d25cf49d",
+      "specifiers": [
+        {
+          "before": "./UtcOffset",
+          "after": "./UtcOffset.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/VariantOffsetsCalculator.d.ts",
+      "beforeSha256": "7a0659a691def958ecbcdb46aff497cffa5e6d0ccd8d5b3c2322e6944376c04e",
+      "afterSha256": "98e03130df81ce6800da0dc28bb2c4d0bc80f58a98e6c453a0356002bbef84e9",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimeZone",
+          "after": "./TimeZone.js"
+        },
+        {
+          "before": "./VariantOffsets",
+          "after": "./VariantOffsets.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/WeekInformation.d.ts",
+      "beforeSha256": "def6cac0e5f013276b6625d0d775c9ff4f502d82ab0127c796a755b5505d4e82",
+      "afterSha256": "7341619ae2ef851c2b9310331f4f4e76adcc36195079b9d94b79bd009eb4dc9e",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./Weekday",
+          "after": "./Weekday.js"
+        },
+        {
+          "before": "./WeekdaySetIterator",
+          "after": "./WeekdaySetIterator.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/WeekdaySetIterator.d.ts",
+      "beforeSha256": "d8b8d239b8e17b27bbe875ef46cb075a77360d94572f7263e829e9321c61dcbf",
+      "afterSha256": "75d77c00c72164fa9fcdd6691966a8ab97fc0db2d0258343cc65820081ca620b",
+      "specifiers": [
+        {
+          "before": "./Weekday",
+          "after": "./Weekday.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/WindowsParser.d.ts",
+      "beforeSha256": "f330428bfb9224c4deb5394051c7bcf66a42a2924f9d52d8532897a1cee18c02",
+      "afterSha256": "97cea82d0cc141463228c139c3803f9c3207075d67bcff9f60c3eab4c2b669ca",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./TimeZone",
+          "after": "./TimeZone.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/WordBreakIteratorLatin1.d.ts",
+      "beforeSha256": "ebd6c9bb9e8afb2fb0b2d0a434377889c2b418cb58ad88bccbc876a8218130b0",
+      "afterSha256": "bf6476f23a5147034d465c9a45296ec6991ab8d5dfd3abe11860dd72b171361d",
+      "specifiers": [
+        {
+          "before": "./SegmenterWordType",
+          "after": "./SegmenterWordType.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/WordBreakIteratorUtf16.d.ts",
+      "beforeSha256": "bd32d9da180f22965e44febd6a99045c0b639e30f1f93d24af32fdfef1342d03",
+      "afterSha256": "02c2cbcf40cfdde633dc8fb4e144a826ca45212d8be11632ce51e453eda0499e",
+      "specifiers": [
+        {
+          "before": "./SegmenterWordType",
+          "after": "./SegmenterWordType.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/WordBreakIteratorUtf8.d.ts",
+      "beforeSha256": "c83ceb19c8ccd9abc9bfbd8f9da6b517ac69aa60f0bf23871a9cd88faa85a281",
+      "afterSha256": "cc1800e171136b9e89469390a2423713d29591e2595232c5481832bc17d72635",
+      "specifiers": [
+        {
+          "before": "./SegmenterWordType",
+          "after": "./SegmenterWordType.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/WordSegmenter.d.ts",
+      "beforeSha256": "4debc02757d456a69ef7ff68baf28bbb2dbab0f2fde2f1ad5774c154d40c451e",
+      "afterSha256": "26b958a7f68df8f3520a14b4e14bd9127698ea50387c1c078a82bbc23e84434c",
+      "specifiers": [
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./WordBreakIteratorUtf16",
+          "after": "./WordBreakIteratorUtf16.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ZonedDateFormatter.d.ts",
+      "beforeSha256": "c991f8508eaf1ab47b0a1c3c703ba0f16b4249e751c43068423516d2e2f1f832",
+      "afterSha256": "770ed516a24fe2e50fe2a3ae96d6b74fafd6de0bf2829eec13a04aeef6610664",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./DateFormatter",
+          "after": "./DateFormatter.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeMismatchedCalendarError",
+          "after": "./DateTimeMismatchedCalendarError.js"
+        },
+        {
+          "before": "./DateTimeWriteError",
+          "after": "./DateTimeWriteError.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./TimeZoneInfo",
+          "after": "./TimeZoneInfo.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ZonedDateFormatterGregorian.d.ts",
+      "beforeSha256": "5fa07c52231fdb45bbfd112729af6bc4388b89bbe82ba53432570badf216c4f9",
+      "afterSha256": "9fe6a5eda4bd8af8c6757cc27318ff01c4b9222ba155de9b7d59f33f8b46a851",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./DateFormatterGregorian",
+          "after": "./DateFormatterGregorian.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeMismatchedCalendarError",
+          "after": "./DateTimeMismatchedCalendarError.js"
+        },
+        {
+          "before": "./DateTimeWriteError",
+          "after": "./DateTimeWriteError.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./TimeZoneInfo",
+          "after": "./TimeZoneInfo.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ZonedDateTime.d.ts",
+      "beforeSha256": "d0c8ae2e27f942a3cbe39211739a74bb2852152e6b4a20bdb614e16febde5f45",
+      "afterSha256": "1690bc61bb7a2113c841abbd98df9cfb293280aae22014fc55f41c9a39bf8a23",
+      "specifiers": [
+        {
+          "before": "./Calendar",
+          "after": "./Calendar.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./IanaParser",
+          "after": "./IanaParser.js"
+        },
+        {
+          "before": "./Rfc9557ParseError",
+          "after": "./Rfc9557ParseError.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimeZoneInfo",
+          "after": "./TimeZoneInfo.js"
+        },
+        {
+          "before": "./VariantOffsetsCalculator",
+          "after": "./VariantOffsetsCalculator.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ZonedDateTimeFormatter.d.ts",
+      "beforeSha256": "ed682b9a8221d559913579d80a685cada9ccfee5a36048d01cc02ac5cdf7736d",
+      "afterSha256": "7889da8086468818cdf47e758122c45dc20442a5522c29efaa8e2e2fc8cc3c65",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./DateTimeFormatter",
+          "after": "./DateTimeFormatter.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeMismatchedCalendarError",
+          "after": "./DateTimeMismatchedCalendarError.js"
+        },
+        {
+          "before": "./DateTimeWriteError",
+          "after": "./DateTimeWriteError.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimeZoneInfo",
+          "after": "./TimeZoneInfo.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ZonedDateTimeFormatterGregorian.d.ts",
+      "beforeSha256": "0634df5ac4edbec54ae6760d57aaab0348da6203e285c22cd988c613feb72666",
+      "afterSha256": "153ac959c64fcc10006294cb0025bfe53271bc1a1a1f66bab87bd14e0acbfee4",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./DateTimeFormatterGregorian",
+          "after": "./DateTimeFormatterGregorian.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeMismatchedCalendarError",
+          "after": "./DateTimeMismatchedCalendarError.js"
+        },
+        {
+          "before": "./DateTimeWriteError",
+          "after": "./DateTimeWriteError.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimeZoneInfo",
+          "after": "./TimeZoneInfo.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ZonedIsoDateTime.d.ts",
+      "beforeSha256": "fa3808ae97224b1d153ff5ade39ae548a8e452f91c9448a7337c1713ebbbccd7",
+      "afterSha256": "cdfcb15a2d0307c18ae964770649448e5cc9a8ed65cd9c7b9208a320378bcd2c",
+      "specifiers": [
+        {
+          "before": "./IanaParser",
+          "after": "./IanaParser.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./Rfc9557ParseError",
+          "after": "./Rfc9557ParseError.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimeZoneInfo",
+          "after": "./TimeZoneInfo.js"
+        },
+        {
+          "before": "./UtcOffset",
+          "after": "./UtcOffset.js"
+        },
+        {
+          "before": "./VariantOffsetsCalculator",
+          "after": "./VariantOffsetsCalculator.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ZonedTime.d.ts",
+      "beforeSha256": "dc03619737d6f540996b445bf9654c4f14f8360b6828da156eff5e45bb017722",
+      "afterSha256": "7431b9cd2aba7d480218528ea3b0a1ebec534e91766243503411a0fb9d3c256f",
+      "specifiers": [
+        {
+          "before": "./IanaParser",
+          "after": "./IanaParser.js"
+        },
+        {
+          "before": "./Rfc9557ParseError",
+          "after": "./Rfc9557ParseError.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimeZoneInfo",
+          "after": "./TimeZoneInfo.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/ZonedTimeFormatter.d.ts",
+      "beforeSha256": "6ba77c19a1585c191b307f5e667d2af8fa658259b81371b867946148b41d8ac1",
+      "afterSha256": "8a97bc970483f3917b64a7bce963da65660fc950829da3e574a4ecbbc7cf2f00",
+      "specifiers": [
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./DateTimeWriteError",
+          "after": "./DateTimeWriteError.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimePrecision",
+          "after": "./TimePrecision.js"
+        },
+        {
+          "before": "./TimeZoneInfo",
+          "after": "./TimeZoneInfo.js"
+        }
+      ]
+    },
+    {
+      "path": "lib/index.d.ts",
+      "beforeSha256": "b966016afacf4ac3fdc0540b810cdf68459afc6cdf0e61b7dbf336afac2feba2",
+      "afterSha256": "61f2495761b7e599cb115f95bfbfdcd4268b5b93fda7adaeb08f3fcccf36514e",
+      "specifiers": [
+        {
+          "before": "./diplomat-runtime",
+          "after": "./diplomat-runtime.js"
+        },
+        {
+          "before": "./TitlecaseOptions",
+          "after": "./TitlecaseOptions.js"
+        },
+        {
+          "before": "./CollatorOptions",
+          "after": "./CollatorOptions.js"
+        },
+        {
+          "before": "./DateAddOptions",
+          "after": "./DateAddOptions.js"
+        },
+        {
+          "before": "./DateDifferenceOptions",
+          "after": "./DateDifferenceOptions.js"
+        },
+        {
+          "before": "./DateDuration",
+          "after": "./DateDuration.js"
+        },
+        {
+          "before": "./DateFields",
+          "after": "./DateFields.js"
+        },
+        {
+          "before": "./DateFromFieldsOptions",
+          "after": "./DateFromFieldsOptions.js"
+        },
+        {
+          "before": "./IsoWeekOfYear",
+          "after": "./IsoWeekOfYear.js"
+        },
+        {
+          "before": "./DisplayNamesOptions",
+          "after": "./DisplayNamesOptions.js"
+        },
+        {
+          "before": "./CalendarMismatchedCalendarError",
+          "after": "./CalendarMismatchedCalendarError.js"
+        },
+        {
+          "before": "./DateTimeMismatchedCalendarError",
+          "after": "./DateTimeMismatchedCalendarError.js"
+        },
+        {
+          "before": "./DecimalLimitError",
+          "after": "./DecimalLimitError.js"
+        },
+        {
+          "before": "./TimeZoneInvalidOffsetError",
+          "after": "./TimeZoneInvalidOffsetError.js"
+        },
+        {
+          "before": "./LocaleFallbackConfig",
+          "after": "./LocaleFallbackConfig.js"
+        },
+        {
+          "before": "./BidiMirroringGlyph",
+          "after": "./BidiMirroringGlyph.js"
+        },
+        {
+          "before": "./GeneralCategoryGroup",
+          "after": "./GeneralCategoryGroup.js"
+        },
+        {
+          "before": "./LineBreakOptions",
+          "after": "./LineBreakOptions.js"
+        },
+        {
+          "before": "./CollatorResolvedOptions",
+          "after": "./CollatorResolvedOptions.js"
+        },
+        {
+          "before": "./DateTime",
+          "after": "./DateTime.js"
+        },
+        {
+          "before": "./IsoDateTime",
+          "after": "./IsoDateTime.js"
+        },
+        {
+          "before": "./TimeZoneAndCanonical",
+          "after": "./TimeZoneAndCanonical.js"
+        },
+        {
+          "before": "./TimeZoneAndCanonicalAndNormalized",
+          "after": "./TimeZoneAndCanonicalAndNormalized.js"
+        },
+        {
+          "before": "./Decomposed",
+          "after": "./Decomposed.js"
+        },
+        {
+          "before": "./PluralCategories",
+          "after": "./PluralCategories.js"
+        },
+        {
+          "before": "./CodePointRangeIteratorResult",
+          "after": "./CodePointRangeIteratorResult.js"
+        },
+        {
+          "before": "./VariantOffsets",
+          "after": "./VariantOffsets.js"
+        },
+        {
+          "before": "./ZonedDateTime",
+          "after": "./ZonedDateTime.js"
+        },
+        {
+          "before": "./ZonedIsoDateTime",
+          "after": "./ZonedIsoDateTime.js"
+        },
+        {
+          "before": "./ZonedTime",
+          "after": "./ZonedTime.js"
+        },
+        {
+          "before": "./Bidi",
+          "after": "./Bidi.js"
+        },
+        {
+          "before": "./BidiInfo",
+          "after": "./BidiInfo.js"
+        },
+        {
+          "before": "./BidiParagraph",
+          "after": "./BidiParagraph.js"
+        },
+        {
+          "before": "./ReorderedIndexMap",
+          "after": "./ReorderedIndexMap.js"
+        },
+        {
+          "before": "./Calendar",
+          "after": "./Calendar.js"
+        },
+        {
+          "before": "./CaseMapCloser",
+          "after": "./CaseMapCloser.js"
+        },
+        {
+          "before": "./CaseMapper",
+          "after": "./CaseMapper.js"
+        },
+        {
+          "before": "./TitlecaseMapper",
+          "after": "./TitlecaseMapper.js"
+        },
+        {
+          "before": "./Collator",
+          "after": "./Collator.js"
+        },
+        {
+          "before": "./CodePointSetBuilder",
+          "after": "./CodePointSetBuilder.js"
+        },
+        {
+          "before": "./Date",
+          "after": "./Date.js"
+        },
+        {
+          "before": "./IsoDate",
+          "after": "./IsoDate.js"
+        },
+        {
+          "before": "./DateFormatter",
+          "after": "./DateFormatter.js"
+        },
+        {
+          "before": "./DateFormatterGregorian",
+          "after": "./DateFormatterGregorian.js"
+        },
+        {
+          "before": "./DateRangeFormatter",
+          "after": "./DateRangeFormatter.js"
+        },
+        {
+          "before": "./DateRangeFormatterGregorian",
+          "after": "./DateRangeFormatterGregorian.js"
+        },
+        {
+          "before": "./DateTimeFormatter",
+          "after": "./DateTimeFormatter.js"
+        },
+        {
+          "before": "./DateTimeFormatterGregorian",
+          "after": "./DateTimeFormatterGregorian.js"
+        },
+        {
+          "before": "./DateTimeRangeFormatter",
+          "after": "./DateTimeRangeFormatter.js"
+        },
+        {
+          "before": "./DateTimeRangeFormatterGregorian",
+          "after": "./DateTimeRangeFormatterGregorian.js"
+        },
+        {
+          "before": "./DecimalFormatter",
+          "after": "./DecimalFormatter.js"
+        },
+        {
+          "before": "./LocaleDisplayNamesFormatter",
+          "after": "./LocaleDisplayNamesFormatter.js"
+        },
+        {
+          "before": "./RegionDisplayNames",
+          "after": "./RegionDisplayNames.js"
+        },
+        {
+          "before": "./ExemplarCharacters",
+          "after": "./ExemplarCharacters.js"
+        },
+        {
+          "before": "./LocaleFallbackIterator",
+          "after": "./LocaleFallbackIterator.js"
+        },
+        {
+          "before": "./LocaleFallbacker",
+          "after": "./LocaleFallbacker.js"
+        },
+        {
+          "before": "./LocaleFallbackerWithConfig",
+          "after": "./LocaleFallbackerWithConfig.js"
+        },
+        {
+          "before": "./Decimal",
+          "after": "./Decimal.js"
+        },
+        {
+          "before": "./IanaParser",
+          "after": "./IanaParser.js"
+        },
+        {
+          "before": "./IanaParserExtended",
+          "after": "./IanaParserExtended.js"
+        },
+        {
+          "before": "./TimeZoneAndCanonicalAndNormalizedIterator",
+          "after": "./TimeZoneAndCanonicalAndNormalizedIterator.js"
+        },
+        {
+          "before": "./TimeZoneAndCanonicalIterator",
+          "after": "./TimeZoneAndCanonicalIterator.js"
+        },
+        {
+          "before": "./TimeZoneIterator",
+          "after": "./TimeZoneIterator.js"
+        },
+        {
+          "before": "./ListFormatter",
+          "after": "./ListFormatter.js"
+        },
+        {
+          "before": "./LocaleCanonicalizer",
+          "after": "./LocaleCanonicalizer.js"
+        },
+        {
+          "before": "./LocaleExpander",
+          "after": "./LocaleExpander.js"
+        },
+        {
+          "before": "./Locale",
+          "after": "./Locale.js"
+        },
+        {
+          "before": "./LocaleDirectionality",
+          "after": "./LocaleDirectionality.js"
+        },
+        {
+          "before": "./LocaleNamesUnstable",
+          "after": "./LocaleNamesUnstable.js"
+        },
+        {
+          "before": "./Logger",
+          "after": "./Logger.js"
+        },
+        {
+          "before": "./ComposingNormalizer",
+          "after": "./ComposingNormalizer.js"
+        },
+        {
+          "before": "./DecomposingNormalizer",
+          "after": "./DecomposingNormalizer.js"
+        },
+        {
+          "before": "./CanonicalCombiningClassMap",
+          "after": "./CanonicalCombiningClassMap.js"
+        },
+        {
+          "before": "./CanonicalComposition",
+          "after": "./CanonicalComposition.js"
+        },
+        {
+          "before": "./CanonicalDecomposition",
+          "after": "./CanonicalDecomposition.js"
+        },
+        {
+          "before": "./PluralOperands",
+          "after": "./PluralOperands.js"
+        },
+        {
+          "before": "./PluralRules",
+          "after": "./PluralRules.js"
+        },
+        {
+          "before": "./PluralRulesWithRanges",
+          "after": "./PluralRulesWithRanges.js"
+        },
+        {
+          "before": "./CodePointRangeIterator",
+          "after": "./CodePointRangeIterator.js"
+        },
+        {
+          "before": "./CodePointMapData16",
+          "after": "./CodePointMapData16.js"
+        },
+        {
+          "before": "./CodePointMapData8",
+          "after": "./CodePointMapData8.js"
+        },
+        {
+          "before": "./GeneralCategoryNameToGroupMapper",
+          "after": "./GeneralCategoryNameToGroupMapper.js"
+        },
+        {
+          "before": "./PropertyValueNameToEnumMapper",
+          "after": "./PropertyValueNameToEnumMapper.js"
+        },
+        {
+          "before": "./CodePointSetData",
+          "after": "./CodePointSetData.js"
+        },
+        {
+          "before": "./EmojiSetData",
+          "after": "./EmojiSetData.js"
+        },
+        {
+          "before": "./DataProvider",
+          "after": "./DataProvider.js"
+        },
+        {
+          "before": "./ScriptExtensionsSet",
+          "after": "./ScriptExtensionsSet.js"
+        },
+        {
+          "before": "./ScriptWithExtensions",
+          "after": "./ScriptWithExtensions.js"
+        },
+        {
+          "before": "./ScriptWithExtensionsBorrowed",
+          "after": "./ScriptWithExtensionsBorrowed.js"
+        },
+        {
+          "before": "./GraphemeClusterBreakIteratorLatin1",
+          "after": "./GraphemeClusterBreakIteratorLatin1.js"
+        },
+        {
+          "before": "./GraphemeClusterBreakIteratorUtf16",
+          "after": "./GraphemeClusterBreakIteratorUtf16.js"
+        },
+        {
+          "before": "./GraphemeClusterBreakIteratorUtf8",
+          "after": "./GraphemeClusterBreakIteratorUtf8.js"
+        },
+        {
+          "before": "./GraphemeClusterSegmenter",
+          "after": "./GraphemeClusterSegmenter.js"
+        },
+        {
+          "before": "./LineBreakIteratorLatin1",
+          "after": "./LineBreakIteratorLatin1.js"
+        },
+        {
+          "before": "./LineBreakIteratorUtf16",
+          "after": "./LineBreakIteratorUtf16.js"
+        },
+        {
+          "before": "./LineBreakIteratorUtf8",
+          "after": "./LineBreakIteratorUtf8.js"
+        },
+        {
+          "before": "./LineSegmenter",
+          "after": "./LineSegmenter.js"
+        },
+        {
+          "before": "./SentenceBreakIteratorLatin1",
+          "after": "./SentenceBreakIteratorLatin1.js"
+        },
+        {
+          "before": "./SentenceBreakIteratorUtf16",
+          "after": "./SentenceBreakIteratorUtf16.js"
+        },
+        {
+          "before": "./SentenceBreakIteratorUtf8",
+          "after": "./SentenceBreakIteratorUtf8.js"
+        },
+        {
+          "before": "./SentenceSegmenter",
+          "after": "./SentenceSegmenter.js"
+        },
+        {
+          "before": "./WordBreakIteratorLatin1",
+          "after": "./WordBreakIteratorLatin1.js"
+        },
+        {
+          "before": "./WordBreakIteratorUtf16",
+          "after": "./WordBreakIteratorUtf16.js"
+        },
+        {
+          "before": "./WordBreakIteratorUtf8",
+          "after": "./WordBreakIteratorUtf8.js"
+        },
+        {
+          "before": "./WordSegmenter",
+          "after": "./WordSegmenter.js"
+        },
+        {
+          "before": "./Time",
+          "after": "./Time.js"
+        },
+        {
+          "before": "./TimeFormatter",
+          "after": "./TimeFormatter.js"
+        },
+        {
+          "before": "./TimeRangeFormatter",
+          "after": "./TimeRangeFormatter.js"
+        },
+        {
+          "before": "./TimeZone",
+          "after": "./TimeZone.js"
+        },
+        {
+          "before": "./TimeZoneInfo",
+          "after": "./TimeZoneInfo.js"
+        },
+        {
+          "before": "./TimeZoneFormatter",
+          "after": "./TimeZoneFormatter.js"
+        },
+        {
+          "before": "./UtcOffset",
+          "after": "./UtcOffset.js"
+        },
+        {
+          "before": "./VariantOffsetsCalculator",
+          "after": "./VariantOffsetsCalculator.js"
+        },
+        {
+          "before": "./WeekInformation",
+          "after": "./WeekInformation.js"
+        },
+        {
+          "before": "./WeekdaySetIterator",
+          "after": "./WeekdaySetIterator.js"
+        },
+        {
+          "before": "./WindowsParser",
+          "after": "./WindowsParser.js"
+        },
+        {
+          "before": "./ZonedDateFormatter",
+          "after": "./ZonedDateFormatter.js"
+        },
+        {
+          "before": "./ZonedDateFormatterGregorian",
+          "after": "./ZonedDateFormatterGregorian.js"
+        },
+        {
+          "before": "./ZonedDateTimeFormatter",
+          "after": "./ZonedDateTimeFormatter.js"
+        },
+        {
+          "before": "./ZonedDateTimeFormatterGregorian",
+          "after": "./ZonedDateTimeFormatterGregorian.js"
+        },
+        {
+          "before": "./ZonedTimeFormatter",
+          "after": "./ZonedTimeFormatter.js"
+        },
+        {
+          "before": "./BidiDirection",
+          "after": "./BidiDirection.js"
+        },
+        {
+          "before": "./CalendarKind",
+          "after": "./CalendarKind.js"
+        },
+        {
+          "before": "./LeadingAdjustment",
+          "after": "./LeadingAdjustment.js"
+        },
+        {
+          "before": "./TrailingCase",
+          "after": "./TrailingCase.js"
+        },
+        {
+          "before": "./CollatorAlternateHandling",
+          "after": "./CollatorAlternateHandling.js"
+        },
+        {
+          "before": "./CollatorCaseFirst",
+          "after": "./CollatorCaseFirst.js"
+        },
+        {
+          "before": "./CollatorCaseLevel",
+          "after": "./CollatorCaseLevel.js"
+        },
+        {
+          "before": "./CollatorMaxVariable",
+          "after": "./CollatorMaxVariable.js"
+        },
+        {
+          "before": "./CollatorNumericOrdering",
+          "after": "./CollatorNumericOrdering.js"
+        },
+        {
+          "before": "./CollatorStrength",
+          "after": "./CollatorStrength.js"
+        },
+        {
+          "before": "./DateDurationUnit",
+          "after": "./DateDurationUnit.js"
+        },
+        {
+          "before": "./DateMissingFieldsStrategy",
+          "after": "./DateMissingFieldsStrategy.js"
+        },
+        {
+          "before": "./DateOverflow",
+          "after": "./DateOverflow.js"
+        },
+        {
+          "before": "./Weekday",
+          "after": "./Weekday.js"
+        },
+        {
+          "before": "./DateTimeAlignment",
+          "after": "./DateTimeAlignment.js"
+        },
+        {
+          "before": "./DateTimeLength",
+          "after": "./DateTimeLength.js"
+        },
+        {
+          "before": "./TimePrecision",
+          "after": "./TimePrecision.js"
+        },
+        {
+          "before": "./YearStyle",
+          "after": "./YearStyle.js"
+        },
+        {
+          "before": "./DecimalGroupingStrategy",
+          "after": "./DecimalGroupingStrategy.js"
+        },
+        {
+          "before": "./DisplayNamesFallback",
+          "after": "./DisplayNamesFallback.js"
+        },
+        {
+          "before": "./DisplayNamesStyle",
+          "after": "./DisplayNamesStyle.js"
+        },
+        {
+          "before": "./LanguageDisplay",
+          "after": "./LanguageDisplay.js"
+        },
+        {
+          "before": "./CalendarDateAddError",
+          "after": "./CalendarDateAddError.js"
+        },
+        {
+          "before": "./CalendarDateFromFieldsError",
+          "after": "./CalendarDateFromFieldsError.js"
+        },
+        {
+          "before": "./CalendarError",
+          "after": "./CalendarError.js"
+        },
+        {
+          "before": "./DataError",
+          "after": "./DataError.js"
+        },
+        {
+          "before": "./DateDurationParseError",
+          "after": "./DateDurationParseError.js"
+        },
+        {
+          "before": "./DateTimeFormatterLoadError",
+          "after": "./DateTimeFormatterLoadError.js"
+        },
+        {
+          "before": "./DateTimeWriteError",
+          "after": "./DateTimeWriteError.js"
+        },
+        {
+          "before": "./DecimalParseError",
+          "after": "./DecimalParseError.js"
+        },
+        {
+          "before": "./LocaleParseError",
+          "after": "./LocaleParseError.js"
+        },
+        {
+          "before": "./Rfc9557ParseError",
+          "after": "./Rfc9557ParseError.js"
+        },
+        {
+          "before": "./LocaleFallbackPriority",
+          "after": "./LocaleFallbackPriority.js"
+        },
+        {
+          "before": "./DecimalRoundingIncrement",
+          "after": "./DecimalRoundingIncrement.js"
+        },
+        {
+          "before": "./DecimalSign",
+          "after": "./DecimalSign.js"
+        },
+        {
+          "before": "./DecimalSignDisplay",
+          "after": "./DecimalSignDisplay.js"
+        },
+        {
+          "before": "./DecimalSignedRoundingMode",
+          "after": "./DecimalSignedRoundingMode.js"
+        },
+        {
+          "before": "./ListLength",
+          "after": "./ListLength.js"
+        },
+        {
+          "before": "./TransformResult",
+          "after": "./TransformResult.js"
+        },
+        {
+          "before": "./LocaleDirection",
+          "after": "./LocaleDirection.js"
+        },
+        {
+          "before": "./LanguageDisplayUnstable",
+          "after": "./LanguageDisplayUnstable.js"
+        },
+        {
+          "before": "./PluralCategory",
+          "after": "./PluralCategory.js"
+        },
+        {
+          "before": "./BidiPairedBracketType",
+          "after": "./BidiPairedBracketType.js"
+        },
+        {
+          "before": "./BidiClass",
+          "after": "./BidiClass.js"
+        },
+        {
+          "before": "./Block",
+          "after": "./Block.js"
+        },
+        {
+          "before": "./CanonicalCombiningClass",
+          "after": "./CanonicalCombiningClass.js"
+        },
+        {
+          "before": "./EastAsianWidth",
+          "after": "./EastAsianWidth.js"
+        },
+        {
+          "before": "./GeneralCategory",
+          "after": "./GeneralCategory.js"
+        },
+        {
+          "before": "./GraphemeClusterBreak",
+          "after": "./GraphemeClusterBreak.js"
+        },
+        {
+          "before": "./HangulSyllableType",
+          "after": "./HangulSyllableType.js"
+        },
+        {
+          "before": "./IndicConjunctBreak",
+          "after": "./IndicConjunctBreak.js"
+        },
+        {
+          "before": "./IndicSyllabicCategory",
+          "after": "./IndicSyllabicCategory.js"
+        },
+        {
+          "before": "./JoiningGroup",
+          "after": "./JoiningGroup.js"
+        },
+        {
+          "before": "./JoiningType",
+          "after": "./JoiningType.js"
+        },
+        {
+          "before": "./LineBreak",
+          "after": "./LineBreak.js"
+        },
+        {
+          "before": "./NumericType",
+          "after": "./NumericType.js"
+        },
+        {
+          "before": "./Script",
+          "after": "./Script.js"
+        },
+        {
+          "before": "./SentenceBreak",
+          "after": "./SentenceBreak.js"
+        },
+        {
+          "before": "./VerticalOrientation",
+          "after": "./VerticalOrientation.js"
+        },
+        {
+          "before": "./WordBreak",
+          "after": "./WordBreak.js"
+        },
+        {
+          "before": "./LineBreakStrictness",
+          "after": "./LineBreakStrictness.js"
+        },
+        {
+          "before": "./LineBreakWordOption",
+          "after": "./LineBreakWordOption.js"
+        },
+        {
+          "before": "./SegmenterWordType",
+          "after": "./SegmenterWordType.js"
+        },
+        {
+          "before": "./TimeZoneVariant",
+          "after": "./TimeZoneVariant.js"
+        }
+      ]
+    }
+  ],
+  "untouchedRuntimeFiles": [
+    {
+      "path": ".gitattributes",
+      "sha256": "a73e7f8924270166f7622d5c6657c24865a004e633029836311041ed39f7586d"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2"
+    },
+    {
+      "path": "README.md",
+      "sha256": "6a5951a6bff0b2911e5bcc542c484a09d65bf207103be113c407a49c946a570d"
+    },
+    {
+      "path": "bench/all.mjs",
+      "sha256": "e1c74e4cd2d889f6ce60d74df5550f037f46ac3ea4f0d8b096c6cff6393089cb"
+    },
+    {
+      "path": "bench/decimal-format.mjs",
+      "sha256": "322171fd795f8ca6268aee80b35bcfa877728644e342d60f55780e616ab4aa02"
+    },
+    {
+      "path": "bench/decimal.mjs",
+      "sha256": "dcafddf1aa002fc9b05f30198c21a7970269873fbffd59a64f35868a8b865ace"
+    },
+    {
+      "path": "diplomat.config.mjs",
+      "sha256": "10673c779a3fb2f261f28b482bfdf059a40a6ad9e027ea4208d7756ebbe1a0c3"
+    },
+    {
+      "path": "icu_capi.wasm",
+      "sha256": "4a50c62472b5a58bbc05b164cecd81ccf167388c4a28a0ab12fe9ad563120e95"
+    },
+    {
+      "path": "lib/Bidi.mjs",
+      "sha256": "3378585941617bb5c979fd9085a77638cf7bdfa52d363d115a72f1994dc35ed7"
+    },
+    {
+      "path": "lib/BidiClass.mjs",
+      "sha256": "607c24c4713ae13ed56c56bb3328213d798db9435a4dcf6cb21daf6a8eef491a"
+    },
+    {
+      "path": "lib/BidiDirection.mjs",
+      "sha256": "46d976c147edefabca288a165da148787d35e6be8a36072a38115d9098a84a4d"
+    },
+    {
+      "path": "lib/BidiInfo.mjs",
+      "sha256": "b6a092491070e9b9e9957b87e75ae1676e13a0c0ab92fe7c2ca42b67d2823996"
+    },
+    {
+      "path": "lib/BidiMirroringGlyph.mjs",
+      "sha256": "eec7e8a7b22183a08043d6895d1478300b14e3c3dc4c9daf710e830f200977ee"
+    },
+    {
+      "path": "lib/BidiPairedBracketType.mjs",
+      "sha256": "9bd8cf0f28c04e1885acd78e2854c1490199153df53ddae26dbe5fa2910c583c"
+    },
+    {
+      "path": "lib/BidiParagraph.mjs",
+      "sha256": "827ee403bba8664c03825f01658ba18c547f94ac03667cfd7dc8f97cacf6d360"
+    },
+    {
+      "path": "lib/Block.mjs",
+      "sha256": "55f9a69cdfeb293ca5fef28ec0350c229a1aede28c2f30b61e383d6dd49fac9b"
+    },
+    {
+      "path": "lib/Calendar.mjs",
+      "sha256": "89d8fb2aae928658f7afd27562b490cb0259a9d03f0f186a5086ef69a36c8341"
+    },
+    {
+      "path": "lib/CalendarDateAddError.mjs",
+      "sha256": "2460361b9daf822a185caade1366c0544bca1198ab4fcd7fa19d8aac92f85039"
+    },
+    {
+      "path": "lib/CalendarDateFromFieldsError.mjs",
+      "sha256": "567b1ff1af271d2df5a0a65aaaec8eb789fa31ad97436efeae51b77feabf29fd"
+    },
+    {
+      "path": "lib/CalendarError.mjs",
+      "sha256": "2368c93983224e84c4c36952912baafcd3c206eafce89e79b2ff1551641422a3"
+    },
+    {
+      "path": "lib/CalendarKind.mjs",
+      "sha256": "38f9f227eb18a49148a8d79a08ab5b292f470056b4364c768c0d62adb909a31d"
+    },
+    {
+      "path": "lib/CalendarMismatchedCalendarError.mjs",
+      "sha256": "3453eb7e37a772544e75abe3735913a42e0ca07cd05acdaef9fde06639fefd08"
+    },
+    {
+      "path": "lib/CanonicalCombiningClass.mjs",
+      "sha256": "475b5fee2b9dfac11b7bf6a44ef724e1082a5a5242f609112ba524ac41730947"
+    },
+    {
+      "path": "lib/CanonicalCombiningClassMap.mjs",
+      "sha256": "c32cca4c9638df758c57c6967e3a17f571442e74b60d90b178d1bfa7bc5d274b"
+    },
+    {
+      "path": "lib/CanonicalComposition.mjs",
+      "sha256": "fc3c27c458f149066a66509bd809129dfde765bcbe89d2743d3ee8db5c13b092"
+    },
+    {
+      "path": "lib/CanonicalDecomposition.mjs",
+      "sha256": "631fb172d21f845f680b89404520173b8c5217f59c2672e068ba8d009d621371"
+    },
+    {
+      "path": "lib/CaseMapCloser.mjs",
+      "sha256": "415fc7f2346cd19d639ed5fd26684b75462e517fd2db45136c119d7258d473d4"
+    },
+    {
+      "path": "lib/CaseMapper.mjs",
+      "sha256": "735bcd4cf4418761e51ea503781cccb3cfb0588f29086066f6cdbbc194e1abab"
+    },
+    {
+      "path": "lib/CodePointMapData16.mjs",
+      "sha256": "07acdca5ad89c1d6236e5c3624a68b01024b30b9863b139fcda741ccd2ac98f3"
+    },
+    {
+      "path": "lib/CodePointMapData8.mjs",
+      "sha256": "8cb882b79e1e03285e23de4777b429d9e8e2d959a5c42cb7057c590de6bce454"
+    },
+    {
+      "path": "lib/CodePointRangeIterator.mjs",
+      "sha256": "e42922d73c49b66b2b59fbc94f17c67cd79f75494afea74704dfbdb1855cd7c7"
+    },
+    {
+      "path": "lib/CodePointRangeIteratorResult.mjs",
+      "sha256": "33e7d2d466bdc4d3bffdeb1ad49f8591825e26ddae4b398a53ddb90b40cc1087"
+    },
+    {
+      "path": "lib/CodePointSetBuilder.mjs",
+      "sha256": "d2d513743164441356ce3d919c3d14227e7c6ad4523257c99585aa3e4e339b47"
+    },
+    {
+      "path": "lib/CodePointSetData.mjs",
+      "sha256": "d7d3dc024f57b075bc86ca7d8b09a5e394de9a6d99d00631e7a1d5400b774045"
+    },
+    {
+      "path": "lib/Collator.mjs",
+      "sha256": "75d228b2c0d4681b7760b46505a356becdc5c681e8451e2b519cbf38ab81c9c1"
+    },
+    {
+      "path": "lib/CollatorAlternateHandling.mjs",
+      "sha256": "eaa460e11de8b0ae7bc5f2691e8561b3dbf771efbb017f37ec1f96f8fa577b7e"
+    },
+    {
+      "path": "lib/CollatorCaseFirst.mjs",
+      "sha256": "94b4e2641fcc3d78119aed642187a7fffd1df53cf6bbfabd888d62716159ebec"
+    },
+    {
+      "path": "lib/CollatorCaseLevel.mjs",
+      "sha256": "ce69f01a3a19944e6c8a8101ee01343ce7294ee05d291e0ed94084deab37f239"
+    },
+    {
+      "path": "lib/CollatorMaxVariable.mjs",
+      "sha256": "59292ab94411761367ab1cb23acf5ccfdaff406f2db00ee39af4939a788776bf"
+    },
+    {
+      "path": "lib/CollatorNumericOrdering.mjs",
+      "sha256": "9f197deb25c4c553e5770d9c0d376f0d8d2765d9a986aa1ad00ec9d9e5e1e1ff"
+    },
+    {
+      "path": "lib/CollatorOptions.mjs",
+      "sha256": "53b09eb7375be5285ae18570c0adec71cc1f20905316a793de1dfaeef90a401b"
+    },
+    {
+      "path": "lib/CollatorResolvedOptions.mjs",
+      "sha256": "41940a7f95da988212b6755c8f8c6f63a560fda1e35a1e44159959352ab60ae1"
+    },
+    {
+      "path": "lib/CollatorStrength.mjs",
+      "sha256": "04d8d236f419a677062d8f06e1567ca627a6a1fdc0d57fd6b1cff24aa1774ed3"
+    },
+    {
+      "path": "lib/ComposingNormalizer.mjs",
+      "sha256": "35fcb29a82b839f070d4165b5d789cd2a1bb5d660015717d750d1ef82fa3d35c"
+    },
+    {
+      "path": "lib/DataError.mjs",
+      "sha256": "7e0385415c827fd871b88f970590f2dc89ff0b6736782a7066c8ade8db136590"
+    },
+    {
+      "path": "lib/DataProvider.mjs",
+      "sha256": "cc77a95f5e68e276e8ccb857168952864e613ee9314b4b4fa0ddc0e49ca39374"
+    },
+    {
+      "path": "lib/Date.mjs",
+      "sha256": "d060295f051c07bcaadce45561e2c0e84bf66f9c8371a0c0620c48d48f992611"
+    },
+    {
+      "path": "lib/DateAddOptions.mjs",
+      "sha256": "8ded7ed354185c0a3a7c11dec8e19acf32d1b25382394cb886b06a0e6765ecf1"
+    },
+    {
+      "path": "lib/DateDifferenceOptions.mjs",
+      "sha256": "ecf4818051134e4edc7697b5dd82469c7ba077b5c960a15cf0b38d7aafcf7fac"
+    },
+    {
+      "path": "lib/DateDuration.mjs",
+      "sha256": "f48149283587768ef7bf0125f477175a596228afa6ec0703e70ccec6f6d7a5e3"
+    },
+    {
+      "path": "lib/DateDurationParseError.mjs",
+      "sha256": "cc4da68f05d6d85e0c537914b2d39711fbb8e571ae09d973c2ad8ab826294ebe"
+    },
+    {
+      "path": "lib/DateDurationUnit.mjs",
+      "sha256": "5a0bd10c050bcb54cf80f0b7ccb52f9c751bc36005c3b8eac3fa382fb1e82908"
+    },
+    {
+      "path": "lib/DateFields.mjs",
+      "sha256": "99aa26f68732a5255f5a411c2f78e6dd5f152c672fdc4c9eab59d7637f968abc"
+    },
+    {
+      "path": "lib/DateFormatter.mjs",
+      "sha256": "f15669ca0343de99b15ab92ac54d0d82383ac7d1fd1b7c0f59ecdde58dbf29ac"
+    },
+    {
+      "path": "lib/DateFormatterGregorian.mjs",
+      "sha256": "0e47ecd94f2ecba0d766d1ff42ecbef40b792d2a92c4a29af2c288105e68d331"
+    },
+    {
+      "path": "lib/DateFromFieldsOptions.mjs",
+      "sha256": "7cb84637db64d820520d096ea7b49a22438c1ad60c135d53c1737bb13c431430"
+    },
+    {
+      "path": "lib/DateMissingFieldsStrategy.mjs",
+      "sha256": "4497d7a5fd477b642ac6a7be9d8e9cf3e40cb7932733bf51abb08cfac6f67926"
+    },
+    {
+      "path": "lib/DateOverflow.mjs",
+      "sha256": "95f5aab5b9fd5ebec185060694bda3fd1c346010c0ce48b91560a5feb58ee982"
+    },
+    {
+      "path": "lib/DateRangeFormatter.mjs",
+      "sha256": "d9c892df6d8242b1bf065793b54d979cd370d942ad3f277e98a1d1416ae00577"
+    },
+    {
+      "path": "lib/DateRangeFormatterGregorian.mjs",
+      "sha256": "495d208ed7c0080ffce6ab506575bfd30659d9c15a771743391435c63613d16e"
+    },
+    {
+      "path": "lib/DateTime.mjs",
+      "sha256": "e50dfe25cb5f67342e53562ed41b3ccc83b5aaa0abfa9723c7bc9853279da1ef"
+    },
+    {
+      "path": "lib/DateTimeAlignment.mjs",
+      "sha256": "ed0ebc37bf5c130b0363dfdd38c42eef681fe18497921d33d80ce17f5e15d5ef"
+    },
+    {
+      "path": "lib/DateTimeFormatter.mjs",
+      "sha256": "bb454a32379f73c4b2359f819d41a50144a75dba1bddadabf587b79b247ab342"
+    },
+    {
+      "path": "lib/DateTimeFormatterGregorian.mjs",
+      "sha256": "a8c72b3985d6d9f596e115f6f1b68630d7b547aea53b71f2d9e9004c4355d7f4"
+    },
+    {
+      "path": "lib/DateTimeFormatterLoadError.mjs",
+      "sha256": "1113b00708c47d3f040ed3e87b5627a8b2f28d2da2e0b5901167a9823e1f0037"
+    },
+    {
+      "path": "lib/DateTimeLength.mjs",
+      "sha256": "94c57056840dbd6a20a66b8b32ccec50f6fe2c62eae77ea97b9a9c6c4db2749b"
+    },
+    {
+      "path": "lib/DateTimeMismatchedCalendarError.mjs",
+      "sha256": "6166c1e8ae0297fc29d50e89752a80e4ad1c83e40a2fb8d7a79e9de7c11f34ce"
+    },
+    {
+      "path": "lib/DateTimeRangeFormatter.mjs",
+      "sha256": "00e5c47ca8954ae92f7dca91a72b90c03956f2a63ae826273aa59afba202c177"
+    },
+    {
+      "path": "lib/DateTimeRangeFormatterGregorian.mjs",
+      "sha256": "06b77b517d538635144af478b35a2dead0920ae0654da29f851e0fffb116c9e3"
+    },
+    {
+      "path": "lib/DateTimeWriteError.mjs",
+      "sha256": "d0d16d6707cb773182a8e573dede35bb45a3fb6e80b0e135a95bda1b808aab9f"
+    },
+    {
+      "path": "lib/Decimal.mjs",
+      "sha256": "6f753243608ac6045adb2303f283ddfaf084f9b724d5c87b1cf1ea8407417b29"
+    },
+    {
+      "path": "lib/DecimalFormatter.mjs",
+      "sha256": "3a6f90274969ddc521961cbcfb72e4e4c021baa0d32b28d629500a275d190e03"
+    },
+    {
+      "path": "lib/DecimalGroupingStrategy.mjs",
+      "sha256": "03f3cdb3a270352298ad3cc1a6837cc970f30f8d67b5f80185a862bfaea6eeaa"
+    },
+    {
+      "path": "lib/DecimalLimitError.mjs",
+      "sha256": "02569b18fa0100c2683770f267370116fd8515c10cea95c943c27e62ff8f6269"
+    },
+    {
+      "path": "lib/DecimalParseError.mjs",
+      "sha256": "468c8c9d8885912f43ad328306600b1818da60a1514c87baa4ef921d7d8e4290"
+    },
+    {
+      "path": "lib/DecimalRoundingIncrement.mjs",
+      "sha256": "595a146b0b19c8360bd7a5bc6ab8f307a1bbe45bd8838c096dbf5ba876850fde"
+    },
+    {
+      "path": "lib/DecimalSign.mjs",
+      "sha256": "5bc268f6dcb12bead07ada052790b4bda726c643b6406f12b53b42df1ee67f69"
+    },
+    {
+      "path": "lib/DecimalSignDisplay.mjs",
+      "sha256": "d4b85f7a5b60bfad9eb65fab6a7960166c6ff50fbf22231a537de7526c85c223"
+    },
+    {
+      "path": "lib/DecimalSignedRoundingMode.mjs",
+      "sha256": "7c30061b6d4a1fd097195ca995ba09172d0859cd5fdd0dfa90832a383e0092ab"
+    },
+    {
+      "path": "lib/Decomposed.mjs",
+      "sha256": "1d74d97c5ff024313000811da9b13d575f5b999301f3a8da88c5ff8a3d0fc837"
+    },
+    {
+      "path": "lib/DecomposingNormalizer.mjs",
+      "sha256": "142cc22db739108feb9458d74de266f17bc9eda48bd0901d2b19c166b75588ea"
+    },
+    {
+      "path": "lib/DisplayNamesFallback.mjs",
+      "sha256": "9a21df30e1bf70a6362f599b9429db2e85567d4a1ecaf077f0f010d1f1bf4356"
+    },
+    {
+      "path": "lib/DisplayNamesOptions.mjs",
+      "sha256": "7bbfecb6aa3747fd57330db6d1f3f9645030e1e061485182f2953532249fc113"
+    },
+    {
+      "path": "lib/DisplayNamesStyle.mjs",
+      "sha256": "69668d9df22e519d96579cdceff1b75fbfb2b88760ebf5ac99df558b4294b8f9"
+    },
+    {
+      "path": "lib/EastAsianWidth.mjs",
+      "sha256": "b6ad2256ad5e5082b9cef44e3af09e105c380e5d6609f5bc97b539d45a8d9759"
+    },
+    {
+      "path": "lib/EmojiSetData.mjs",
+      "sha256": "b60eb345aba069c9e0c3052377c8e73a685e2285412c524ea0b176946acaf511"
+    },
+    {
+      "path": "lib/ExemplarCharacters.mjs",
+      "sha256": "802f843bc120d2f0db080dbccf091518148d58415535e384b4b3364525083bad"
+    },
+    {
+      "path": "lib/GeneralCategory.mjs",
+      "sha256": "966bc0171672303e3699556d540c5f1599ef1354cc0689dfdd3a40a0e9d7f74b"
+    },
+    {
+      "path": "lib/GeneralCategoryGroup.mjs",
+      "sha256": "8d0358d0aaaeb21c95755c8cae35cc13c7907867ea70acfce917c64cafd0ca37"
+    },
+    {
+      "path": "lib/GeneralCategoryNameToGroupMapper.mjs",
+      "sha256": "824387c50cf5d1c292a28c52646308c6be15a90ceec0ea8c355be0dc1d9913cf"
+    },
+    {
+      "path": "lib/GraphemeClusterBreak.mjs",
+      "sha256": "bbedbd37a50357c55fbc4d983676dbbf15657c4cb60cd165a0d08620240e37c3"
+    },
+    {
+      "path": "lib/GraphemeClusterBreakIteratorLatin1.mjs",
+      "sha256": "99108196564ad253f545d934d09ddfc2e150c764a8dc5bcf0f107fad09df85c9"
+    },
+    {
+      "path": "lib/GraphemeClusterBreakIteratorUtf16.mjs",
+      "sha256": "f245496475231c0d0c976fe4a255555c0afff43a01eda44c1da5e68b584209e7"
+    },
+    {
+      "path": "lib/GraphemeClusterBreakIteratorUtf8.mjs",
+      "sha256": "11ad1a1824de2b1e3af37b1df36696f938c5082bdf4cfedf137b8dcfaacb0e50"
+    },
+    {
+      "path": "lib/GraphemeClusterSegmenter.mjs",
+      "sha256": "1e042234bd3845d33c93a76c8b5a59be48e800222b5ba8016837874b35b57586"
+    },
+    {
+      "path": "lib/HangulSyllableType.mjs",
+      "sha256": "cf4ea4be9111f8f8a799c884f3f95e1ce12308e41ca24c3c8042d5eb3ca79ae0"
+    },
+    {
+      "path": "lib/IanaParser.mjs",
+      "sha256": "d5f243d5c07af641c6927962e708f388a7e09e1aae4817b3842809d2a7e4a550"
+    },
+    {
+      "path": "lib/IanaParserExtended.mjs",
+      "sha256": "4e09422546e1c03c993547b623170c54acee81e7fa29c0a6eb00017b88b0b56a"
+    },
+    {
+      "path": "lib/IndicConjunctBreak.mjs",
+      "sha256": "868805711a60dc22293e450f625a41c3e24e6d33c017ea4d57617cebf2250fb9"
+    },
+    {
+      "path": "lib/IndicSyllabicCategory.mjs",
+      "sha256": "fbf79386f03625baaf663eb6ef294f2baa05b288f50b85e65778da3e59fdda79"
+    },
+    {
+      "path": "lib/IsoDate.mjs",
+      "sha256": "0cdefa5a60c4aeda5ddbd76304e2ba8ac851f00b04daf98a021b02c851e2b9da"
+    },
+    {
+      "path": "lib/IsoDateTime.mjs",
+      "sha256": "32a168cd23a3cb3cccf453eb073a67eb0c8f181c5e17a6bb54234550cc1cc927"
+    },
+    {
+      "path": "lib/IsoWeekOfYear.mjs",
+      "sha256": "5738f17184cfd9dfcb4b86c1cad613ab4f8543714b287eb0bf87469051d1f5ed"
+    },
+    {
+      "path": "lib/JoiningGroup.mjs",
+      "sha256": "118689adcea920cdf39a8e9ed9dcb3faf04fd11cbceaf7ff08caae65c8e252df"
+    },
+    {
+      "path": "lib/JoiningType.mjs",
+      "sha256": "4175a388ee278c01ea118f0534bc71f61484cd7c2321fec80bade372883f6f2b"
+    },
+    {
+      "path": "lib/LanguageDisplay.mjs",
+      "sha256": "67d9a3ccc6b3fb17f5268de07622debac5f225c45795f8abfc5855882cdf73eb"
+    },
+    {
+      "path": "lib/LanguageDisplayUnstable.mjs",
+      "sha256": "3d8ebb698ee5de60e89b4953a99dd46195f1e30063cdeefe971e79d258e8dc2b"
+    },
+    {
+      "path": "lib/LeadingAdjustment.mjs",
+      "sha256": "af955090b0cf0f302f9c56c6422667b3e9fdf38dab19eb2932e23b3a6920c1aa"
+    },
+    {
+      "path": "lib/LineBreak.mjs",
+      "sha256": "71f794c5ea8deafc9fe9333cdc3d7f20e490c264a0a9c15f5effacc53f3143f1"
+    },
+    {
+      "path": "lib/LineBreakIteratorLatin1.mjs",
+      "sha256": "3c98ae26d5a3993253424f28ef90b20d6079f409dd0d1565bba6535b31363968"
+    },
+    {
+      "path": "lib/LineBreakIteratorUtf16.mjs",
+      "sha256": "e14a9b7a5c47007aa197c016538a342e7dd2d2ae3fa1365da904e1f6557bcaf6"
+    },
+    {
+      "path": "lib/LineBreakIteratorUtf8.mjs",
+      "sha256": "572e2e5e10ede6c5cfe31f9db68b5b115d263557971d92864f85d9823fe91203"
+    },
+    {
+      "path": "lib/LineBreakOptions.mjs",
+      "sha256": "6513c3fc9a7d79c380a9de5d64eb909ea264c350c418ad12e04fb3834d2d075d"
+    },
+    {
+      "path": "lib/LineBreakStrictness.mjs",
+      "sha256": "f4320108ec1c9b7862fc5365b74d5a33075f1599b8d6d8c3b3803a0db52c140b"
+    },
+    {
+      "path": "lib/LineBreakWordOption.mjs",
+      "sha256": "48e9e3b04638868fd510a99ff358f338fe6f881a452c80c2866e32af09318042"
+    },
+    {
+      "path": "lib/LineSegmenter.mjs",
+      "sha256": "a29fa437a8b1e2ac9cb16b005039919b417db46d357880f2737ad165b44abdd4"
+    },
+    {
+      "path": "lib/ListFormatter.mjs",
+      "sha256": "5c6104cf8d0337c8548fe3696a15c089a493a88785dbff8f0f55e6584be03664"
+    },
+    {
+      "path": "lib/ListLength.mjs",
+      "sha256": "fe08b9f18ecbe8babfcf5138215c6818ac51e31c45d70ae73504eb4ff3ade1bf"
+    },
+    {
+      "path": "lib/Locale.mjs",
+      "sha256": "68fba7a8fb10ecf2733ecd72d28844fe1da23d8178c00a70256b54cedd330021"
+    },
+    {
+      "path": "lib/LocaleCanonicalizer.mjs",
+      "sha256": "e24be93dab355c0ec8bae1e032b2a3cd3f691d9354a641b9cc5786341db374c8"
+    },
+    {
+      "path": "lib/LocaleDirection.mjs",
+      "sha256": "4cb55aa9eada0ef926a92802faf6a69229b795c765598335cdb25cd1e35c42ea"
+    },
+    {
+      "path": "lib/LocaleDirectionality.mjs",
+      "sha256": "c398c383c5faaaa66f99bd9beba247d3830c17341515888c94a835bacf7829f3"
+    },
+    {
+      "path": "lib/LocaleDisplayNamesFormatter.mjs",
+      "sha256": "65c4a5da0894655ee8193fda7a4e10858024143a86ffbc838a0562cd8d098df3"
+    },
+    {
+      "path": "lib/LocaleExpander.mjs",
+      "sha256": "d3a2b03c6ff02bbb681495897dc0178b8292a2311c167b8e19aac2a1cbf29e2c"
+    },
+    {
+      "path": "lib/LocaleFallbackConfig.mjs",
+      "sha256": "588c0e50e790f23689c5f0cd3c85e62d8fcbaa612a6040660bd068d9c21886f7"
+    },
+    {
+      "path": "lib/LocaleFallbackIterator.mjs",
+      "sha256": "92c5b5d4c9438821777c2d4e9a265bb6d48dab0b749a0c1b2fd42c22d54f442c"
+    },
+    {
+      "path": "lib/LocaleFallbackPriority.mjs",
+      "sha256": "c9ab045a566a43e1c241f3beb880e3a06ce68a9517a24e93e996282c233b2676"
+    },
+    {
+      "path": "lib/LocaleFallbacker.mjs",
+      "sha256": "42b93d5c1c7b83d22b4ceac26b21e891ba3a2368f90bdf01cc16299741bc888e"
+    },
+    {
+      "path": "lib/LocaleFallbackerWithConfig.mjs",
+      "sha256": "828194d986be6e3dd19e234172f201de003e0d53118891ac01cd5aa4922f835b"
+    },
+    {
+      "path": "lib/LocaleNamesUnstable.mjs",
+      "sha256": "2b8a071107d71378168b50a52eb1b06e81ba32cb9d765fccf333c7bc722f33bc"
+    },
+    {
+      "path": "lib/LocaleParseError.mjs",
+      "sha256": "341054711af4f90a1bdc5debbab087f8d61b7386519a50026c768a9c1e567187"
+    },
+    {
+      "path": "lib/Logger.mjs",
+      "sha256": "73862c7df077109950208322841b458bf73662cb276c4a3862e3785cbb8d2f6e"
+    },
+    {
+      "path": "lib/NumericType.mjs",
+      "sha256": "0940f60f50010e625e72536ff0edf5704fd1267dadbb5b50057bdcf9e4db0dd5"
+    },
+    {
+      "path": "lib/PluralCategories.mjs",
+      "sha256": "e3f65250ec388af7f983ad13f75001aed75381d032805a3cd9a1bdd3c59bb23d"
+    },
+    {
+      "path": "lib/PluralCategory.mjs",
+      "sha256": "bc8fc40f5477ad413d3776eef29727f0d5d719fab291bb304ef2bc188bd4537d"
+    },
+    {
+      "path": "lib/PluralOperands.mjs",
+      "sha256": "c07469c517392f1c117026800e6e428703bc5f514db66e87d6aaa35c49413f5b"
+    },
+    {
+      "path": "lib/PluralRules.mjs",
+      "sha256": "cfa14d22e2c286499458f92df4c33ba1e4cb34d7ab5462dba4e0b6a2eb9b6d50"
+    },
+    {
+      "path": "lib/PluralRulesWithRanges.mjs",
+      "sha256": "afcee56d4e54556edefaa57653a5940e9f12058258943eda2d827685b30a20bb"
+    },
+    {
+      "path": "lib/PropertyValueNameToEnumMapper.mjs",
+      "sha256": "191dbdc4d3c0aa1d08ad97593c4d2b047f8858318399405c26bbfd180e33178c"
+    },
+    {
+      "path": "lib/RegionDisplayNames.mjs",
+      "sha256": "b9da35aa0d89242bc2e52f73c9b96429310e1586c2cac71d51ce7bad643b9686"
+    },
+    {
+      "path": "lib/ReorderedIndexMap.mjs",
+      "sha256": "ecbe7c13639be1ccdf60fb05297f954d05ca7371f7e410020245fa7f3de9f3b1"
+    },
+    {
+      "path": "lib/Rfc9557ParseError.mjs",
+      "sha256": "98bcbe49946166507ebf8c5091bf2c62b2afc2b257ece293bc8d97464407680c"
+    },
+    {
+      "path": "lib/Script.mjs",
+      "sha256": "bd6b7d4b83904cbe9f9f24551a6add5cbf390f04a029cba85f928733eb7bbd0f"
+    },
+    {
+      "path": "lib/ScriptExtensionsSet.mjs",
+      "sha256": "9e1593e240e56b68d46ef11b598097ef0b2b2c982854eef16d7d2178fb16f25a"
+    },
+    {
+      "path": "lib/ScriptWithExtensions.mjs",
+      "sha256": "6b73455173c5115ab8a70a7100213a42eeb91cb31e830694912fc2b97d2e8ae9"
+    },
+    {
+      "path": "lib/ScriptWithExtensionsBorrowed.mjs",
+      "sha256": "efeb967eec4465bebfecadcbeb50698551e5030b2796de48c2228dd8127a8cbf"
+    },
+    {
+      "path": "lib/SegmenterWordType.mjs",
+      "sha256": "bb39a9e2a0ee836aaaef6b944ffdcb6a171d88229ef4ea3018c8e78f0d0afb5d"
+    },
+    {
+      "path": "lib/SentenceBreak.mjs",
+      "sha256": "d9e1cb694871a38fdbc190e0a72321f84bf17a81a02273a109d3d9397b9fe087"
+    },
+    {
+      "path": "lib/SentenceBreakIteratorLatin1.mjs",
+      "sha256": "78568327d95264961cec7bbb541469949af9d9b222cd25dc6ccf204b3513b58c"
+    },
+    {
+      "path": "lib/SentenceBreakIteratorUtf16.mjs",
+      "sha256": "18b5c131b726838788d4d0ef7d001a9c7eae2465eae501d68c167b31311b8ef8"
+    },
+    {
+      "path": "lib/SentenceBreakIteratorUtf8.mjs",
+      "sha256": "7aed44e1b5c7b1f34b78c925b75763281246295d1c07c2391fcc53f3dc9fb750"
+    },
+    {
+      "path": "lib/SentenceSegmenter.mjs",
+      "sha256": "ae886e6dc5865a8ed44c8526ac6740b903bd427acfa13b21cf147558d4e31f63"
+    },
+    {
+      "path": "lib/Time.mjs",
+      "sha256": "cdffb2c25579870641649045975066c43ccc65ce6b22c6bd9bdf0294459eeb9e"
+    },
+    {
+      "path": "lib/TimeFormatter.mjs",
+      "sha256": "7dd8403239030284977fec8a44e619adcc894bf240854940d1be52801737405b"
+    },
+    {
+      "path": "lib/TimePrecision.mjs",
+      "sha256": "45d4510ebeaa0b2dd3cfb1900029e7b575d1c1b9f6ddd3bc745db6bd0373e315"
+    },
+    {
+      "path": "lib/TimeRangeFormatter.mjs",
+      "sha256": "f31b68233743c219391497b9fa35d8a808eb16b3943e4ce2d36a3ff17e16be87"
+    },
+    {
+      "path": "lib/TimeZone.mjs",
+      "sha256": "d91d63216cb1812b75b1e60a3750632ea6297a7b78815b9d2eebf3ba05c6dd85"
+    },
+    {
+      "path": "lib/TimeZoneAndCanonical.mjs",
+      "sha256": "9807ae12cc261008348941896abd0d0ddd2ce692f3b4053d3f41c4e4f12fd109"
+    },
+    {
+      "path": "lib/TimeZoneAndCanonicalAndNormalized.mjs",
+      "sha256": "e85fcf8a00ea29f27eac01083131b13a35e0c48e6e3ca1b6204cceb3a51f5fd5"
+    },
+    {
+      "path": "lib/TimeZoneAndCanonicalAndNormalizedIterator.mjs",
+      "sha256": "e9a615f4206eda3495fe5904c1d482d21135172e1423ae87114fcd76add4be35"
+    },
+    {
+      "path": "lib/TimeZoneAndCanonicalIterator.mjs",
+      "sha256": "d6b60b62ea4b32d432194de7d7547c3e82f667bde892d7a39495e31d71e7d692"
+    },
+    {
+      "path": "lib/TimeZoneFormatter.mjs",
+      "sha256": "754aa9e6ed5aa2c3fc648d12cff02d077cf0e23361808109e67c9d383ba8e9fb"
+    },
+    {
+      "path": "lib/TimeZoneInfo.mjs",
+      "sha256": "513e929a0b0d2b10ed41e23a33fc654943e818298845f1996741be12f14fa241"
+    },
+    {
+      "path": "lib/TimeZoneInvalidOffsetError.mjs",
+      "sha256": "af06e9ab77dafd5d004ad9a190183318208f6c75eb50ada84f8906fab38ddb5b"
+    },
+    {
+      "path": "lib/TimeZoneIterator.mjs",
+      "sha256": "291b7091b4628caa531f9dd28e502e0d9bb502f7b9df2464e7a57979a4ff2f6d"
+    },
+    {
+      "path": "lib/TimeZoneVariant.mjs",
+      "sha256": "fbfc59cf7bb6fb39f4fac52dba3c48a75cb1e37da568a22b700f66d9b611ab7d"
+    },
+    {
+      "path": "lib/TitlecaseMapper.mjs",
+      "sha256": "29a77737bad14c556c9b90cba0324cbbbc897cda013c1a711c873340001d3b83"
+    },
+    {
+      "path": "lib/TitlecaseOptions.mjs",
+      "sha256": "b2865dfa5703cf04ddfb86610e5ef85a2eef6371d48012a3273c93d3ad2c78fa"
+    },
+    {
+      "path": "lib/TrailingCase.mjs",
+      "sha256": "921912767e95e7130eb15e2b916a51ebb1837566813ae82e1f30e76b6ea22de3"
+    },
+    {
+      "path": "lib/TransformResult.mjs",
+      "sha256": "1c9962e17df3828e2d3cc5ab1546f0540f2f1dbd0ee7089f897c585b87e9c692"
+    },
+    {
+      "path": "lib/UtcOffset.mjs",
+      "sha256": "5db8d8b1c5ec428669fd966b41289a17ba403dfda76d2642dec9b63cbe06825f"
+    },
+    {
+      "path": "lib/VariantOffsets.mjs",
+      "sha256": "32fe21aeb7fc5ec11355d158434a6cb16c3046d4a959346472f70c7be4e674b7"
+    },
+    {
+      "path": "lib/VariantOffsetsCalculator.mjs",
+      "sha256": "2e5f8f8b20a48c9c9c8eb73e4ee7accdcaf58d73a6cd83b429d99d7329284817"
+    },
+    {
+      "path": "lib/VerticalOrientation.mjs",
+      "sha256": "11bdc2cba895212cfde220c9de9f22b7e1700d3859bf2a145ddb1e081ebd21e2"
+    },
+    {
+      "path": "lib/WeekInformation.mjs",
+      "sha256": "864fe4adb4a64dcb091675e73ab2b89d2bb504556bb1553d8d8abb50f740500b"
+    },
+    {
+      "path": "lib/Weekday.mjs",
+      "sha256": "b4c92d89b7ca2ce74098859582715b3ee6dfdeec6832a10e6ce83313d4dcbadb"
+    },
+    {
+      "path": "lib/WeekdaySetIterator.mjs",
+      "sha256": "7cfd8ba6c7dd00a6d0e901922cf8ef5e9adf987780e174fb2765d1a02826c4c4"
+    },
+    {
+      "path": "lib/WindowsParser.mjs",
+      "sha256": "a2f215fb479050a352701893dc44a6a6a809171528e01da0a6cd9427da9baf2a"
+    },
+    {
+      "path": "lib/WordBreak.mjs",
+      "sha256": "fcbcff9cd0a344752d65e5511918ac0b850985ad89fc1e7805acaf6c6296d9ff"
+    },
+    {
+      "path": "lib/WordBreakIteratorLatin1.mjs",
+      "sha256": "d955a7234dea9f95c7d1ffe0cd29a9000502269e42cf4f4915fb7f7a6ac596ad"
+    },
+    {
+      "path": "lib/WordBreakIteratorUtf16.mjs",
+      "sha256": "8a48cbc732e3eb6f5e1b8701d3fb7f03202a10f327357adb626d2e4fb0604088"
+    },
+    {
+      "path": "lib/WordBreakIteratorUtf8.mjs",
+      "sha256": "5297a789466cf69493c041b2402a86b3dedbd97567d9a0dc2eb7540bc43728f2"
+    },
+    {
+      "path": "lib/WordSegmenter.mjs",
+      "sha256": "7a0305b3426c36d91b6446e20cbe7ea4fc8348c5794acc1a67ce12a32781a62a"
+    },
+    {
+      "path": "lib/YearStyle.mjs",
+      "sha256": "a156cadcff3c27edcb6fc84cacc865aa13f576a23d39dc8627aed2f1b4dcf56a"
+    },
+    {
+      "path": "lib/ZonedDateFormatter.mjs",
+      "sha256": "02b3ca19352dc5ae52a53884142dbee7cf984b6d96c78ac66aac3986ff61c726"
+    },
+    {
+      "path": "lib/ZonedDateFormatterGregorian.mjs",
+      "sha256": "58e5354c5ea153faf1dee3dd36ed2092d55433e1414329ce73cdbb92d6d7022d"
+    },
+    {
+      "path": "lib/ZonedDateTime.mjs",
+      "sha256": "d72760a61c5c5cc0e898950367e2ee3c2b54ed8cce3e252ea01cc934465b44e5"
+    },
+    {
+      "path": "lib/ZonedDateTimeFormatter.mjs",
+      "sha256": "1d1d740d999fa10015a7378f42971a32869f9f5bb25ac994671d75b349e5463b"
+    },
+    {
+      "path": "lib/ZonedDateTimeFormatterGregorian.mjs",
+      "sha256": "bf1f0e4ee33c131127b34d0ee793e275401807686cb7f682b584501a883b9d61"
+    },
+    {
+      "path": "lib/ZonedIsoDateTime.mjs",
+      "sha256": "f3cdae30b4d9d22447464fedd50dca501240892c5f76e6596bdaa5a86fe0f276"
+    },
+    {
+      "path": "lib/ZonedTime.mjs",
+      "sha256": "9841aba93e43fa8a48a985995fc17f5b107f457c41f7e4989bdeb3fcd2d26958"
+    },
+    {
+      "path": "lib/ZonedTimeFormatter.mjs",
+      "sha256": "47806cc755c93995b498a44ea40254229bbca7e3f112a0e047156529f0af64c0"
+    },
+    {
+      "path": "lib/diplomat-runtime.mjs",
+      "sha256": "0b6b3cc4d24d7aef3a0e6803b879d58ff11277c746442f7661f641de3d059532"
+    },
+    {
+      "path": "lib/diplomat-wasm.mjs",
+      "sha256": "66356b70450716c7869b1e8f7fe0f06c98cc3a866042e23d163fbc4d38387578"
+    },
+    {
+      "path": "lib/index.mjs",
+      "sha256": "83a6b28b28f278c2ad7069b22f535f82965699021e06f6949760952ad3a07f5d"
+    },
+    {
+      "path": "package.json",
+      "sha256": "4d000781ef453262d56afcbfb7677b6654703882e7736d6bdb8b1d9845fd6b61"
+    },
+    {
+      "path": "test/data-providers.mjs",
+      "sha256": "748da9d847f930153e0b912f4035b813c9b9d3327a2374e5fe754e47f0a02a5a"
+    },
+    {
+      "path": "test/decimal-format.mjs",
+      "sha256": "089d5a7cc34c9361e181b9ab117781d7126654d29aaa1f75d90e061a402489b6"
+    },
+    {
+      "path": "test/decimal.mjs",
+      "sha256": "2f0abfb1c9252467f28d7bbaaa4017c61d8c89487954ccfe743d16176e702b3e"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "7584a218b72e01a48ef58bd8f0a3e468ec8d1a3ecbd279fe063f4ec59f249b6c"
+    },
+    {
+      "path": "typedoc.json",
+      "sha256": "1028aff009cde4492decfba48b110439cb5188a0283a20f64cc59c2c2a88384c"
+    }
+  ],
+  "applied": true,
+  "validation": {
+    "date": "2026-11-18",
+    "typescript": "7.0.2",
+    "node": "25.6.1",
+    "completeProductionCheck": "packages/note-query/tsconfig.json",
+    "strictDiagnostics": 0,
+    "declarationFilesChecked": 103,
+    "untouchedFilesChecked": 201,
+    "untouchedByteMismatches": 0,
+    "textContractExitCode": 0
+  }
+}

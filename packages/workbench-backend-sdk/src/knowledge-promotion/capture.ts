@@ -1,17 +1,18 @@
+import {type Term, TermSerde, type Concept, ConceptSerde} from '../concepts.js';
 /** Migrated from packages/workbench-native-sdk/src/knowledge_promotion/capture.rs at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {NewConceptDetails, NewConceptDetailsSerde} from "../concepts.js";
-import {TermUsage, TermUsageSerde} from "./models.js";
-import {DefinitionClaim, DefinitionClaimSerde} from "./models.js";
+import {type NewConceptDetails, NewConceptDetailsSerde} from "../concepts.js";
+import {type TermUsage, TermUsageSerde} from "./models.js";
+import {type DefinitionClaim, DefinitionClaimSerde} from "./models.js";
 
 export type ConceptResolutionDraft =
   {readonly "kind": "create_new"; readonly "concept": NewConceptDetails; readonly "definitionStatement": (string | null)}
   | {readonly "kind": "link_existing"; readonly "conceptId": string; readonly "definitionStatement": (string | null)}
   | {readonly "kind": "unresolved"};
 
-export const ConceptResolutionDraftSerde = defineSerde<ConceptResolutionDraft>({kind:'enum',tag:"kind",variants:[
+export const ConceptResolutionDraftSerde: Serde<ConceptResolutionDraft> = defineSerde<ConceptResolutionDraft>({kind:'enum',tag:"kind",variants:[
 {name:"create_new",shape:{kind:'struct',denyUnknown:false,fields:{
   "concept": {shape: {kind: 'ref', resolve: () => NewConceptDetailsSerde.shape}},
   "definitionStatement": {shape: {kind: 'option', item: {kind: 'string'}}}
@@ -31,7 +32,7 @@ export interface ConceptCaptureDraft {
   readonly "resolution": ConceptResolutionDraft;
 }
 
-export const ConceptCaptureDraftSerde = defineSerde<ConceptCaptureDraft>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptCaptureDraftSerde: Serde<ConceptCaptureDraft> = defineSerde<ConceptCaptureDraft>({kind:'struct',denyUnknown:false,fields:{
   "termText": {shape: {kind: 'string'}},
   "language": {shape: {kind: 'option', item: {kind: 'string'}}},
   "anchorId": {shape: {kind: 'string'}},
@@ -46,7 +47,7 @@ export interface ConceptCaptureResult {
   readonly "definitionClaim": (DefinitionClaim | null);
 }
 
-export const ConceptCaptureResultSerde = defineSerde<ConceptCaptureResult>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptCaptureResultSerde: Serde<ConceptCaptureResult> = defineSerde<ConceptCaptureResult>({kind:'struct',denyUnknown:false,fields:{
   "term": {shape: {kind: 'ref', resolve: () => TermSerde.shape}},
   "concept": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => ConceptSerde.shape}}, skipNone: true},
   "usage": {shape: {kind: 'ref', resolve: () => TermUsageSerde.shape}},
@@ -58,7 +59,7 @@ export interface ConceptCapturePlanV1 {
   readonly "resolution": ConceptResolutionDraft;
 }
 
-export const ConceptCapturePlanV1Serde = defineSerde<ConceptCapturePlanV1>({kind:'struct',denyUnknown:true,fields:{
+export const ConceptCapturePlanV1Serde: Serde<ConceptCapturePlanV1> = defineSerde<ConceptCapturePlanV1>({kind:'struct',denyUnknown:true,fields:{
   "usageText": {shape: {kind: 'string'}},
   "resolution": {shape: {kind: 'ref', resolve: () => ConceptResolutionDraftSerde.shape}}
 }});

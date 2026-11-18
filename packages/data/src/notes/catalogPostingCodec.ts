@@ -1,4 +1,4 @@
-import {invalidNotePosting,validatePostingValues} from "./catalogPostingValidation";
+import {invalidNotePosting,validatePostingValues} from "./catalogPostingValidation.js";
 
 /** Private index components only. Neither form contains resource identities,
  * permissions, authoring versions or a save receipt. This is not Roaring's

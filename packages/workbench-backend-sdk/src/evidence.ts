@@ -19,7 +19,7 @@ export interface Claim {
   readonly "updatedAt": string;
 }
 
-export const ClaimSerde = defineSerde<Claim>({kind:'struct',denyUnknown:false,fields:{
+export const ClaimSerde: Serde<Claim> = defineSerde<Claim>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "projectTitle": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -52,7 +52,7 @@ export interface SourceAnchorSummary {
   readonly "createdAt": string;
 }
 
-export const SourceAnchorSummarySerde = defineSerde<SourceAnchorSummary>({kind:'struct',denyUnknown:false,fields:{
+export const SourceAnchorSummarySerde: Serde<SourceAnchorSummary> = defineSerde<SourceAnchorSummary>({kind:'struct',denyUnknown:false,fields:{
   "anchorId": {shape: {kind: 'string'}},
   "annotationId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "itemId": {shape: {kind: 'string'}},
@@ -80,7 +80,7 @@ export interface EvidenceLink {
   readonly "createdAt": string;
 }
 
-export const EvidenceLinkSerde = defineSerde<EvidenceLink>({kind:'struct',denyUnknown:false,fields:{
+export const EvidenceLinkSerde: Serde<EvidenceLink> = defineSerde<EvidenceLink>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "claimId": {shape: {kind: 'string'}},
   "stance": {shape: {kind: 'string'}},

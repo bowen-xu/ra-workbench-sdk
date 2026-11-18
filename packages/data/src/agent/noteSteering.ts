@@ -1,6 +1,6 @@
 import {AgentSubmissionDecodeError,decodeAgentNoteSteerRequest,decodeAgentNoteSteerResponse,decodeAgentNoteSteeringScope,decodeAgentNoteSteeringRecovery,
   type AgentNoteSteerRequest,type AgentNoteSteerResponse,type AgentNoteSteeringScope,type AgentNoteSteeringRecovery} from "@research-assistant/core/agent";
-import type {AgentMetadataInvoke} from "./index";
+import type {AgentMetadataInvoke} from "./index.js";
 
 export interface AgentNoteSteeringGateway {
   steer(request:AgentNoteSteerRequest):Promise<AgentNoteSteerResponse>;

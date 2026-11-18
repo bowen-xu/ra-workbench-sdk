@@ -2,10 +2,10 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {BootstrapSourceV1, BootstrapSourceV1Serde} from "./nal-bootstrap/source.js";
-import {BootstrapProbePreparationV1, BootstrapProbePreparationV1Serde} from "./nal-bootstrap/probes.js";
-import {BootstrapProbeFactsV1, BootstrapProbeFactsV1Serde} from "./nal-bootstrap/probes.js";
-import {BootstrapIdentitiesV1, BootstrapIdentitiesV1Serde} from "./nal-bootstrap/probes.js";
+import {type BootstrapSourceV1, BootstrapSourceV1Serde} from "./nal-bootstrap/source.js";
+import {type BootstrapProbePreparationV1, BootstrapProbePreparationV1Serde} from "./nal-bootstrap/probes.js";
+import {type BootstrapProbeFactsV1, BootstrapProbeFactsV1Serde} from "./nal-bootstrap/probes.js";
+import {type BootstrapIdentitiesV1, BootstrapIdentitiesV1Serde} from "./nal-bootstrap/probes.js";
 
 export const CAPABILITY_ID = "literature.nal-bootstrap";
 
@@ -77,7 +77,7 @@ export type BootstrapPhaseV1 =
   | "stateRules"
   | "finalLoad";
 
-export const BootstrapPhaseV1Serde = defineSerde<BootstrapPhaseV1>({kind:'enum',variants:[
+export const BootstrapPhaseV1Serde: Serde<BootstrapPhaseV1> = defineSerde<BootstrapPhaseV1>({kind:'enum',variants:[
 {name:"legacyHeader",shape:{kind:'unit'},unit:true},
 {name:"collections",shape:{kind:'unit'},unit:true},
 {name:"termValidation",shape:{kind:'unit'},unit:true},
@@ -132,11 +132,13 @@ export interface BootstrapInputV1 {
   readonly "identities": BootstrapIdentitiesV1;
 }
 
-export const BootstrapInputV1Serde = defineSerde<BootstrapInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const BootstrapInputV1Serde: Serde<BootstrapInputV1> = defineSerde<BootstrapInputV1>({kind:'struct',denyUnknown:true,fields:{
   "source": {shape: {kind: 'ref', resolve: () => BootstrapSourceV1Serde.shape}},
   "probes": {shape: {kind: 'ref', resolve: () => BootstrapProbePreparationV1Serde.shape}},
   "facts": {shape: {kind: 'ref', resolve: () => BootstrapProbeFactsV1Serde.shape}},
   "identities": {shape: {kind: 'ref', resolve: () => BootstrapIdentitiesV1Serde.shape}}
 }});
 
-export * from "./nal-bootstrap.js";
+export * from "./nal-bootstrap/plans.js";
+export * from "./nal-bootstrap/probes.js";
+export * from "./nal-bootstrap/source.js";

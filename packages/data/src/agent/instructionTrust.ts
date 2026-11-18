@@ -1,5 +1,5 @@
 import { decodeAgentInstructionTrust, instructionTrustId, type AgentInstructionTrust } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 export function createAgentInstructionTrustGateway(invoke: AgentMetadataInvoke) {
   function scoped(value: unknown, id: string): AgentInstructionTrust {
     const result = decodeAgentInstructionTrust(value);

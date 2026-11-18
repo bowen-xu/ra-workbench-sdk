@@ -2,8 +2,8 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {DerivedViewInputRef, DerivedViewInputRefSerde} from "./generation.js";
-import {EvidenceMatrixCellDraft, EvidenceMatrixCellDraftSerde} from "./evidence-matrix.js";
+import {type DerivedViewInputRef, DerivedViewInputRefSerde} from "./generation.js";
+import {type EvidenceMatrixCellDraft, EvidenceMatrixCellDraftSerde} from "./evidence-matrix.js";
 
 export interface DerivedViewItem {
   readonly "id": string;
@@ -13,7 +13,7 @@ export interface DerivedViewItem {
   readonly "hasConflict": boolean;
 }
 
-export const DerivedViewItemSerde = defineSerde<DerivedViewItem>({kind:'struct',denyUnknown:false,fields:{
+export const DerivedViewItemSerde: Serde<DerivedViewItem> = defineSerde<DerivedViewItem>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "text": {shape: {kind: 'string'}},
   "epistemicRole": {shape: {kind: 'string'}},
@@ -34,7 +34,7 @@ export interface DerivedResearchViewDraft {
   readonly "changeReason": string;
 }
 
-export const DerivedResearchViewDraftSerde = defineSerde<DerivedResearchViewDraft>({kind:'struct',denyUnknown:false,fields:{
+export const DerivedResearchViewDraftSerde: Serde<DerivedResearchViewDraft> = defineSerde<DerivedResearchViewDraft>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'option', item: {kind: 'string'}}},
   "projectId": {shape: {kind: 'string'}},
   "viewKind": {shape: {kind: 'string'}},
@@ -62,7 +62,7 @@ export interface AcceptedDerivedViewV1 {
   readonly "candidateRevision": bigint;
 }
 
-export const AcceptedDerivedViewV1Serde = defineSerde<AcceptedDerivedViewV1>({kind:'struct',denyUnknown:true,fields:{
+export const AcceptedDerivedViewV1Serde: Serde<AcceptedDerivedViewV1> = defineSerde<AcceptedDerivedViewV1>({kind:'struct',denyUnknown:true,fields:{
   "projectId": {shape: {kind: 'string'}},
   "viewKind": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
@@ -84,7 +84,7 @@ export type DerivedValidationInputV1 =
   | {readonly "kind": "coverage"; readonly "ordinal": bigint; readonly "snapshot": EvidenceMatrixCellDraft}
   | {readonly "kind": "item"; readonly "ordinal": bigint; readonly "viewKind": string; readonly "item": DerivedViewItem; readonly "allowedAnchors": readonly (string)[]};
 
-export const DerivedValidationInputV1Serde = defineSerde<DerivedValidationInputV1>({kind:'enum',tag:"kind",variants:[
+export const DerivedValidationInputV1Serde: Serde<DerivedValidationInputV1> = defineSerde<DerivedValidationInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"provenance",shape:{kind:'struct',denyUnknown:true,fields:{
   "provenanceKind": {shape: {kind: 'string'}}
 }}},
@@ -125,7 +125,7 @@ export interface DerivedResearchView {
   readonly "updatedAt": string;
 }
 
-export const DerivedResearchViewSerde = defineSerde<DerivedResearchView>({kind:'struct',denyUnknown:false,fields:{
+export const DerivedResearchViewSerde: Serde<DerivedResearchView> = defineSerde<DerivedResearchView>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "projectId": {shape: {kind: 'string'}},
   "viewKind": {shape: {kind: 'string'}},

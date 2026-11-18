@@ -1,7 +1,7 @@
-import { AgentCatalogDecodeError, type AgentRenameRequest } from "./catalog";
-import { catalogObject } from "./catalog-decoding";
-import { catalogOperationId as uuid, agentSqlFence, catalogOperationBoolean as bool, catalogOperationReason } from "./catalogOperationDecoding";
-export { agentSqlFence } from "./catalogOperationDecoding";
+import { AgentCatalogDecodeError, type AgentRenameRequest } from "./catalog.js";
+import { catalogObject } from "./catalog-decoding.js";
+import { catalogOperationId as uuid, agentSqlFence, catalogOperationBoolean as bool, catalogOperationReason } from "./catalogOperationDecoding.js";
+export { agentSqlFence } from "./catalogOperationDecoding.js";
 
 export const AGENT_RENAME_FAMILY = "agent.conversation.rename";
 

@@ -1,4 +1,4 @@
-import { parseSourceLink } from "./sourceNavigation";
+import { parseSourceLink } from "./sourceNavigation.js";
 /** Stable managed resources; identity and formal content have separate lifetimes. */
 export const READING_TEMPLATE_CATALOG_ID = "8bda6f39-8371-4d69-90b8-9f1b1ca8ab01";
 export type StructuredResourceKind = "portrait" | "structuredReading" | "readingTemplate";

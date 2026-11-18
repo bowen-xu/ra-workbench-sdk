@@ -11,7 +11,7 @@ export interface NoteAsset {
   readonly "mimeType": string;
 }
 
-export const NoteAssetSerde = defineSerde<NoteAsset>({kind:'struct',denyUnknown:false,fields:{
+export const NoteAssetSerde: Serde<NoteAsset> = defineSerde<NoteAsset>({kind:'struct',denyUnknown:false,fields:{
   "assetId": {shape: {kind: 'string'}},
   "displayName": {shape: {kind: 'string'}},
   "mimeType": {shape: {kind: 'string'}}
@@ -23,7 +23,7 @@ export interface ImportInput {
   readonly "byteSize": bigint;
 }
 
-export const ImportInputSerde = defineSerde<ImportInput>({kind:'struct',denyUnknown:true,fields:{
+export const ImportInputSerde: Serde<ImportInput> = defineSerde<ImportInput>({kind:'struct',denyUnknown:true,fields:{
   "displayName": {shape: {kind: 'string'}},
   "mimeType": {shape: {kind: 'string'}},
   "byteSize": {shape: {kind: 'u64'}}
@@ -34,7 +34,7 @@ export type Rejection =
   | "invalidPath"
   | "invalidManuscript";
 
-export const RejectionSerde = defineSerde<Rejection>({kind:'enum',variants:[
+export const RejectionSerde: Serde<Rejection> = defineSerde<Rejection>({kind:'enum',variants:[
 {name:"tooLarge",shape:{kind:'unit'},unit:true},
 {name:"invalidPath",shape:{kind:'unit'},unit:true},
 {name:"invalidManuscript",shape:{kind:'unit'},unit:true}
@@ -44,7 +44,7 @@ export type Decision =
   {readonly "kind": "validated"}
   | {readonly "kind": "rejected"; readonly "reason": Rejection};
 
-export const DecisionSerde = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
+export const DecisionSerde: Serde<Decision> = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
 {name:"validated",shape:{kind:'unit'},unit:true},
 {name:"rejected",shape:{kind:'struct',denyUnknown:true,fields:{
   "reason": {shape: {kind: 'ref', resolve: () => RejectionSerde.shape}}

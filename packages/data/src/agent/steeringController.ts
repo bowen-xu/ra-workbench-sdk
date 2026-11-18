@@ -1,5 +1,5 @@
 import {decodeAgentQueuedText,decodeAgentUserInput,type AgentUserInput,type AgentConversationProjection} from "@research-assistant/core/agent";
-import {isAgentSteeringRejection} from "./steeringRejection";
+import {isAgentSteeringRejection} from "./steeringRejection.js";
 
 export type AgentSteeringQueueRejection<S> = (request: S & {inputId: string; text: string; userInput?: readonly AgentUserInput[]}) => Promise<boolean>;
 

@@ -1,5 +1,5 @@
-import { parseSourceLink } from "../sourceNavigation";
-import { row, utf8Length } from "./workspaceDecoding";
+import { parseSourceLink } from "../sourceNavigation.js";
+import { row, utf8Length } from "./workspaceDecoding.js";
 
 /** Captured evidence is independent of composer mentions and resource authority. */
 export interface AgentEvidenceImage {

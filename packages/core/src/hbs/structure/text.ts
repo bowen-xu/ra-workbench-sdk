@@ -1,7 +1,7 @@
-import type { DocumentChange, DocumentConflict, DocumentPath } from "../document";
-import { mergeText, renderMerge, scopeReviewConflicts } from "../merge";
-import { textChanges, type TextDiff } from "../textDiff";
-import { changeAt } from "./value";
+import type { DocumentChange, DocumentConflict, DocumentPath } from "../document.js";
+import { mergeText, renderMerge, scopeReviewConflicts } from "../merge.js";
+import { textChanges, type TextDiff } from "../textDiff.js";
+import { changeAt } from "./value.js";
 
 /** Default UTF-16 position mapping; both the ranges and the replacement text
  * come from the injected diff. Insertions honor the endpoint association. */

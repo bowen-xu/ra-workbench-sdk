@@ -3,8 +3,8 @@ import {rustEqual,rustTrim,jsonField} from '../rust-values.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {AiConceptResolution, AiConceptResolutionSerde} from "../knowledge-promotion.js";
-import {AiConceptPromotion, AiConceptPromotionSerde} from "../knowledge-promotion.js";
+import {type AiConceptResolution, AiConceptResolutionSerde} from "../knowledge-promotion.js";
+import {type AiConceptPromotion, AiConceptPromotionSerde} from "../knowledge-promotion.js";
 
 export interface AiPaperSurfaceFormPromotion {
   readonly "text": string;
@@ -12,7 +12,7 @@ export interface AiPaperSurfaceFormPromotion {
   readonly "anchorIds": readonly (string)[];
 }
 
-export const AiPaperSurfaceFormPromotionSerde = defineSerde<AiPaperSurfaceFormPromotion>({kind:'struct',denyUnknown:true,fields:{
+export const AiPaperSurfaceFormPromotionSerde: Serde<AiPaperSurfaceFormPromotion> = defineSerde<AiPaperSurfaceFormPromotion>({kind:'struct',denyUnknown:true,fields:{
   "text": {shape: {kind: 'string'}},
   "language": {shape: {kind: 'option', item: {kind: 'string'}}},
   "anchorIds": {shape: {kind: 'array', item: {kind: 'string'}}}
@@ -24,7 +24,7 @@ export interface AiPaperDefinitionPromotion {
   readonly "anchorIds": readonly (string)[];
 }
 
-export const AiPaperDefinitionPromotionSerde = defineSerde<AiPaperDefinitionPromotion>({kind:'struct',denyUnknown:true,fields:{
+export const AiPaperDefinitionPromotionSerde: Serde<AiPaperDefinitionPromotion> = defineSerde<AiPaperDefinitionPromotion>({kind:'struct',denyUnknown:true,fields:{
   "statement": {shape: {kind: 'string'}},
   "scopeNote": {shape: {kind: 'string'}},
   "anchorIds": {shape: {kind: 'array', item: {kind: 'string'}}}
@@ -50,7 +50,7 @@ export interface AiPaperConceptPromotion {
   readonly "resolution": AiConceptResolution;
 }
 
-export const AiPaperConceptPromotionSerde = defineSerde<AiPaperConceptPromotion>({kind:'struct',denyUnknown:true,fields:{
+export const AiPaperConceptPromotionSerde: Serde<AiPaperConceptPromotion> = defineSerde<AiPaperConceptPromotion>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}},
   "sourceCandidateId": {shape: {kind: 'string'}},
   "sourceCandidateRevision": {shape: {kind: 'i64'}},
@@ -76,7 +76,7 @@ export interface PaperConceptPreparationV1 {
   readonly "definitionClaims": readonly (AiPaperDefinitionPromotion)[];
 }
 
-export const PaperConceptPreparationV1Serde = defineSerde<PaperConceptPreparationV1>({kind:'struct',denyUnknown:true,fields:{
+export const PaperConceptPreparationV1Serde: Serde<PaperConceptPreparationV1> = defineSerde<PaperConceptPreparationV1>({kind:'struct',denyUnknown:true,fields:{
   "base": {shape: {kind: 'ref', resolve: () => AiConceptPromotionSerde.shape}},
   "surfaceForms": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AiPaperSurfaceFormPromotionSerde.shape}}},
   "definitionClaims": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AiPaperDefinitionPromotionSerde.shape}}}

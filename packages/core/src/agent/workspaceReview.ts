@@ -1,5 +1,5 @@
-import type { AgentWorkspaceConfirmation } from "./workspace";
-import { AgentWorkspaceDecodeError, row, id, validPath, utf8Length } from "./workspaceDecoding";
+import type { AgentWorkspaceConfirmation } from "./workspace.js";
+import { AgentWorkspaceDecodeError, row, id, validPath, utf8Length } from "./workspaceDecoding.js";
 
 export interface AgentFileVersion { readonly sha256: string; readonly byteSize: number; readonly executable: boolean }
 export interface AgentWorkspaceChange {

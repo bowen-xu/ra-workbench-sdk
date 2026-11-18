@@ -9,7 +9,7 @@ import {
   expectRequiredString,
   expectString,
   type AiCandidateDecodeContext,
-} from "./schemaSupport";
+} from "./schemaSupport.js";
 
 export const AI_RESEARCH_CANDIDATE_KINDS = [
   "reference_record_candidate_v1",

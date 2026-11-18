@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
-import {createRequire} from 'node:module';
+import {cp, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {compilerExecutable} from './typescript-compiler.mts';
 
 interface Artifact {file: string; name: string; version: string; sha256: string}
 interface PackageMetadata {name: string; exports: Record<string, unknown>; peerDependencies?: Record<string, string>}
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const require = createRequire(import.meta.url);
 const artifactsDirectory = path.join(root, '.tmp/artifacts');
 const manifest: {artifacts: Artifact[]} = JSON.parse(await readFile(path.join(artifactsDirectory, 'sdk-artifacts.json'), 'utf8'));
 const temporary = await mkdtemp(path.join(os.tmpdir(), 'ra-sdk-consumer-'));
@@ -35,13 +34,19 @@ try {
   dependencies['@types/node'] = '25.0.3';
   await writeFile(path.join(temporary, 'package.json'), JSON.stringify({name: 'sdk-artifact-consumer',
     private: true, type: 'module', packageManager: 'pnpm@11.9.0', dependencies}, null, 2) + '\n');
-  let workspace = (await readFile(path.join(root, 'pnpm-workspace.yaml'), 'utf8'))
+  const workspace = (await readFile(path.join(root, 'pnpm-workspace.yaml'), 'utf8'))
     .replace(/^storeDir:.*$/mu, `storeDir: ${JSON.stringify(path.join(root, '.cache/pnpm-store'))}`);
-  if (!/^overrides:/mu.test(workspace)) workspace += '\noverrides:\n';
-  for (const artifact of manifest.artifacts) {
-    workspace += `  '${artifact.name}': ${JSON.stringify(`file:${path.join(artifactsDirectory, artifact.file)}`)}\n`;
+  const lines = workspace.trimEnd().split('\n');
+  let overrides = lines.findIndex(line => /^overrides:\s*$/u.test(line));
+  if (overrides < 0) {
+    overrides = lines.length;
+    lines.push('overrides:');
   }
-  await writeFile(path.join(temporary, 'pnpm-workspace.yaml'), workspace);
+  const nextSection = lines.findIndex((line, index) => index > overrides && /^[^\s#][^:]*:/u.test(line));
+  lines.splice(nextSection < 0 ? lines.length : nextSection, 0, ...manifest.artifacts.map(artifact =>
+    `  '${artifact.name}': ${JSON.stringify(`file:${path.join(artifactsDirectory, artifact.file)}`)}`));
+  await writeFile(path.join(temporary, 'pnpm-workspace.yaml'), lines.join('\n') + '\n');
+  await cp(path.join(root, 'patches'), path.join(temporary, 'patches'), {recursive: true});
   const install = execFileSync('pnpm', ['install', '--offline', '--ignore-scripts'], {
     cwd: temporary, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024});
   await writeFile(path.join(evidence, 'consumer-install.log'), install);
@@ -81,14 +86,14 @@ try {
     const same: Facade = shared;
     void same;
   `);
-  const compiler = require.resolve('typescript/bin/tsc');
-  for (const [file, skipLibCheck] of [['pure.ts', false], ['ui.ts', true]] as const) {
-    const config = {compilerOptions: {target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler',
+  const compiler = compilerExecutable();
+  for (const file of ['pure.ts', 'ui.ts'] as const) {
+    const config = {compilerOptions: {target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext',
       strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true,
-      skipLibCheck, noEmit: true, lib: ['ES2022', 'DOM'], types: ['node'], listFiles: true}, files: [file]};
+      skipLibCheck: false, noEmit: true, lib: ['ES2022', 'DOM', 'ESNext.Disposable'], types: ['node'], listFiles: true}, files: [file]};
     const configPath = path.join(temporary, `${file}.json`);
     await writeFile(configPath, JSON.stringify(config, null, 2) + '\n');
-    const files = execFileSync(process.execPath, [compiler, '-p', configPath], {cwd: temporary, encoding: 'utf8'});
+    const files = execFileSync(compiler, ['-p', configPath], {cwd: temporary, encoding: 'utf8'});
     assert.doesNotMatch(files, /(?:\/apps\/(?:web|desktop)\/|\/packages\/(?:core|data|writing|workbench-sdk)\/src\/)/u);
     await writeFile(path.join(evidence, `consumer-${file}.log`), files);
   }
@@ -145,7 +150,7 @@ try {
     sourceConsumer: 'isolated temporary project', packages: manifest.artifacts,
     pureExportCount: pureImports.length, uiExportCount: uiImports.length,
     installedOffline: true, installationScripts: false,
-    pureSkipLibCheck: false, uiSkipLibCheck: true}, null, 2) + '\n');
+    pureSkipLibCheck: false, uiSkipLibCheck: false}, null, 2) + '\n');
   console.log(runtimeResult.trim());
 } finally {
   await rm(temporary, {recursive: true, force: true});

@@ -1,5 +1,5 @@
 import { AgentCatalogDecodeError, decodeAgentDeletionRequest, decodeAgentDeletionResponse, type AgentDeletionRequest, type AgentDeletionResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 import { decodeAgentDeletionStatus, decodeAgentDeletionWriteOptions, type AgentDeletionStatusResponse, type AgentDeletionWriteOptions } from "@research-assistant/core/agent";
 
 export interface AgentDeletionGateway {

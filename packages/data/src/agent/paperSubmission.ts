@@ -9,7 +9,7 @@ import {
   type AgentPaperSteerRequest, type AgentPaperSteerResponse,
   type AgentPaperTurnSourcesRequest, type AgentPaperTurnSourcesResponse,
 } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentPaperSubmissionGateway {
   prepare(request: AgentPaperSubmissionPrepareRequest): Promise<AgentPaperSubmissionPreview>;

@@ -1,6 +1,6 @@
-import { validateNalTerm, validateNalQueryBlocks, validateNalPattern, nalQueryVariables, nalQueryLeaves, type NalQueryBlock, type NalQueryCollection, type NalQueryCacheSnapshot } from "./index";
-import { INHERITANCE_RULE_ID, nalFactKey } from "./inference";
-import { nalRuleSources } from "./query";
+import { validateNalTerm, validateNalQueryBlocks, validateNalPattern, nalQueryVariables, nalQueryLeaves, type NalQueryBlock, type NalQueryCollection, type NalQueryCacheSnapshot } from "./index.js";
+import { INHERITANCE_RULE_ID, nalFactKey } from "./inference.js";
+import { nalRuleSources } from "./query.js";
 export function decodeNalQueryDefinitions(value: unknown): readonly NalQueryCollection[] {
   if (!Array.isArray(value) || value.length > 100) throw new Error("查询集合最多 100 个");
   const definitions = value as NalQueryCollection[];

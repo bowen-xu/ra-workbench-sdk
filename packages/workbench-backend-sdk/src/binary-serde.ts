@@ -1,11 +1,28 @@
 import {readJsonNumber} from './serde-json.js';
 /** Original binary-only Serde adapters; human JSON profiles remain unchanged. */
 import type {Shape} from './serde.js';
+import {writeShape} from './serde.js';
 
 export type JsonOption = {readonly some: import('./json-wire.js').JsonValue} | null;
 
+// The numeric array is valid internal Serde output. Only this WeakMap-owned
+// token is encoded as a CBOR byte string; ordinary arrays stay ordinary arrays.
+const byteStrings = new WeakMap<object, Uint8Array>();
+export function retainedBinaryByteString(value: unknown): Uint8Array | undefined {
+  return value !== null && typeof value === 'object' ? byteStrings.get(value) : undefined;
+}
+
 /** Resolve explicit binary profiles lazily, preserving recursive model references. */
 export function binaryShape(shape: Shape): Shape {
+  if(shape.kind==='uuid')return{kind:'custom',read(value){
+    if(!(value instanceof Uint8Array)||value.length!==16)throw new Error('invalid binary UUID');
+    const hex=Array.from(value,byte=>byte.toString(16).padStart(2,'0')).join('');
+    return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+  },write(value){
+    const canonical=writeShape({kind:'uuid'},value);if(typeof canonical!=='string')throw new Error('invalid UUID');
+    const hex=canonical.replaceAll('-',''),bytes=Uint8Array.from({length:16},(_,index)=>Number.parseInt(hex.slice(index*2,index*2+2),16));
+    const token=Array.from(bytes);byteStrings.set(token,bytes);return token;
+  }};
   if(shape.kind==='f64'||shape.kind==='f32'){const narrow=shape.kind==='f32';return {kind:'custom',read(value){const n=readJsonNumber(value);if(n===undefined)throw new Error('invalid floating point');return narrow?Math.fround(Number(n.value)):Number(n.value);},write(value){if(typeof value!=='number')throw new Error('invalid floating point');return narrow?Math.fround(value):value;}};}
   if (shape.kind === 'mode') return binaryShape(shape.binary);
   if (shape.kind === 'jsonOption') {

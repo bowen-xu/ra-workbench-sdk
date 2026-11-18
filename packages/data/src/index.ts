@@ -1,3 +1,3 @@
-export * from "./notes/index";
-export * from "./contentStorageGateway";
-export * from "./semanticIndexGateway";
+export * from "./notes/index.js";
+export * from "./contentStorageGateway.js";
+export * from "./semanticIndexGateway.js";

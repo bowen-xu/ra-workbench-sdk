@@ -14,7 +14,7 @@ export interface ReferenceMetadataField {
   readonly "confirmedByUser": boolean;
 }
 
-export const ReferenceMetadataFieldSerde = defineSerde<ReferenceMetadataField>({kind:'struct',denyUnknown:false,fields:{
+export const ReferenceMetadataFieldSerde: Serde<ReferenceMetadataField> = defineSerde<ReferenceMetadataField>({kind:'struct',denyUnknown:false,fields:{
   "name": {shape: {kind: 'string'}},
   "value": {shape: {kind: 'string'}},
   "sourceKind": {shape: {kind: 'string'}},
@@ -38,7 +38,7 @@ export interface ReferenceRecordDraft {
   readonly "changeReason": string;
 }
 
-export const ReferenceRecordDraftSerde = defineSerde<ReferenceRecordDraft>({kind:'struct',denyUnknown:false,fields:{
+export const ReferenceRecordDraftSerde: Serde<ReferenceRecordDraft> = defineSerde<ReferenceRecordDraft>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'option', item: {kind: 'string'}}},
   "citingPaperId": {shape: {kind: 'string'}},
   "sourceAnchorId": {shape: {kind: 'string'}},
@@ -74,7 +74,7 @@ export interface ReferenceRecord {
   readonly "updatedAt": string;
 }
 
-export const ReferenceRecordSerde = defineSerde<ReferenceRecord>({kind:'struct',denyUnknown:false,fields:{
+export const ReferenceRecordSerde: Serde<ReferenceRecord> = defineSerde<ReferenceRecord>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "citingPaperId": {shape: {kind: 'string'}},
   "sourceAnchorId": {shape: {kind: 'string'}},
@@ -97,7 +97,7 @@ export interface ReferenceRecordPrepareInputV1 {
   readonly "draft": ReferenceRecordDraft;
 }
 
-export const ReferenceRecordPrepareInputV1Serde = defineSerde<ReferenceRecordPrepareInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const ReferenceRecordPrepareInputV1Serde: Serde<ReferenceRecordPrepareInputV1> = defineSerde<ReferenceRecordPrepareInputV1>({kind:'struct',denyUnknown:true,fields:{
   "draft": {shape: {kind: 'ref', resolve: () => ReferenceRecordDraftSerde.shape}}
 }});
 
@@ -110,7 +110,7 @@ export interface ReferenceRecordPlanV1 {
   readonly "snapshotJson": string;
 }
 
-export const ReferenceRecordPlanV1Serde = defineSerde<ReferenceRecordPlanV1>({kind:'struct',denyUnknown:true,fields:{
+export const ReferenceRecordPlanV1Serde: Serde<ReferenceRecordPlanV1> = defineSerde<ReferenceRecordPlanV1>({kind:'struct',denyUnknown:true,fields:{
   "draft": {shape: {kind: 'ref', resolve: () => ReferenceRecordDraftSerde.shape}},
   "rawText": {shape: {kind: 'string'}},
   "usageSummary": {shape: {kind: 'string'}},
@@ -131,7 +131,7 @@ export type ReferenceRecordRejectionV1 =
   | "snapshotEncoding"
   | "storedFieldsEncoding";
 
-export const ReferenceRecordRejectionV1Serde = defineSerde<ReferenceRecordRejectionV1>({kind:'enum',variants:[
+export const ReferenceRecordRejectionV1Serde: Serde<ReferenceRecordRejectionV1> = defineSerde<ReferenceRecordRejectionV1>({kind:'enum',variants:[
 {name:"invalidFields",shape:{kind:'unit'},unit:true},
 {name:"invalidStates",shape:{kind:'unit'},unit:true},
 {name:"invalidMetadataFields",shape:{kind:'unit'},unit:true},
@@ -148,7 +148,7 @@ export type ReferenceRecordPreparationV1 =
   {readonly "status": "ready"; readonly "plan": ReferenceRecordPlanV1}
   | {readonly "status": "rejected"; readonly "reason": ReferenceRecordRejectionV1};
 
-export const ReferenceRecordPreparationV1Serde = defineSerde<ReferenceRecordPreparationV1>({kind:'enum',tag:"status",variants:[
+export const ReferenceRecordPreparationV1Serde: Serde<ReferenceRecordPreparationV1> = defineSerde<ReferenceRecordPreparationV1>({kind:'enum',tag:"status",variants:[
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "plan": {shape: {kind: 'ref', resolve: () => ReferenceRecordPlanV1Serde.shape}}
 }}},

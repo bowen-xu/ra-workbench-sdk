@@ -1,8 +1,8 @@
-import { decodeNoteDocument, type NoteDocumentV1 } from "../notes/document";
-import type { HbsDocumentAdapter } from "./document";
-import { createStructuralAdapter } from "./structure/adapter";
-import { isObject } from "./structure/value";
-import type { TextDiff } from "./textDiff";
+import { decodeNoteDocument, type NoteDocumentV1 } from "../notes/document.js";
+import type { HbsDocumentAdapter } from "./document.js";
+import { createStructuralAdapter } from "./structure/adapter.js";
+import { isObject } from "./structure/value.js";
+import type { TextDiff } from "./textDiff.js";
 
 export function createTextDocumentAdapter(calculate: TextDiff): HbsDocumentAdapter<string> {
   const adapter = createStructuralAdapter("text", value => {

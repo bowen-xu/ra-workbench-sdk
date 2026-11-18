@@ -1,6 +1,6 @@
-import { AgentCatalogDecodeError, decodeAgentRenameResponse, type AgentConversationBinding, type AgentConversationSummary } from "./catalog";
-import { catalogObject as object, catalogId as id, catalogBinding as decodeBinding } from "./catalog-decoding";
-import { catalogOperationId } from "./catalogOperationDecoding";
+import { AgentCatalogDecodeError, decodeAgentRenameResponse, type AgentConversationBinding, type AgentConversationSummary } from "./catalog.js";
+import { catalogObject as object, catalogId as id, catalogBinding as decodeBinding } from "./catalog-decoding.js";
+import { catalogOperationId } from "./catalogOperationDecoding.js";
 
 export interface AgentForkRequest {
   readonly childId: string; readonly parentId: string; readonly throughTurnId: string; readonly binding: AgentConversationBinding;

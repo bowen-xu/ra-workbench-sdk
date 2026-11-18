@@ -1,6 +1,6 @@
 import { AgentWorkspaceDecodeError, decodeAgentPendingWritingApplicationPage, decodeAgentPendingWritingApplicationRequest,
   type AgentPendingWritingApplicationPage, type AgentPendingWritingApplicationRequest } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentPendingWritingApplicationGateway {
   list(request: AgentPendingWritingApplicationRequest): Promise<AgentPendingWritingApplicationPage>;

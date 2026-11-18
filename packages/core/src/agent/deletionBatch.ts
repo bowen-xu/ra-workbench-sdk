@@ -1,6 +1,6 @@
-import { AgentCatalogDecodeError } from "./catalog";
-import { catalogId, catalogObject } from "./catalog-decoding";
-import { decodeAgentDeletionRequest, type AgentDeletionRequest } from "./deletion";
+import { AgentCatalogDecodeError } from "./catalog.js";
+import { catalogId, catalogObject } from "./catalog-decoding.js";
+import { decodeAgentDeletionRequest, type AgentDeletionRequest } from "./deletion.js";
 
 export type AgentDeletionBatchResult =
   | { readonly requestId: string; readonly conversationId: string; readonly status: "deleted"; readonly cleanupPending: boolean }

@@ -1,6 +1,6 @@
 import { AgentWorkspaceDecodeError, decodeAgentEditorRestorationRequest, decodeAgentEditorRestorationResponse,
   type AgentEditorRestorationRequest, type AgentEditorRestorationResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 /** Restore is distinct from apply; only a fresh prepare edit authorizes dispatch. */
 export function createAgentEditorRestorationGateway(invoke: AgentMetadataInvoke) {

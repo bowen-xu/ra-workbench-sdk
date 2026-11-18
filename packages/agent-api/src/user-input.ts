@@ -26,7 +26,7 @@ export type MentionTarget =
 
 /** Original immutable structured-input validation, preserving UTF-16 boundaries. */
 export function validateUserInput(items: readonly UserInput[], text: string): void {
-  const fail=():never=>{throw new SubmissionError('InvalidInput');};
+  function fail(): never {throw new SubmissionError('InvalidInput');}
   if(items.length===0) return;
   if(items.length>257) fail();
   const first=items[0];

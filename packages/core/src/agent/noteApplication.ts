@@ -1,6 +1,6 @@
-import { decodeAgentNoteReviewScope, type AgentNoteReviewScope } from "./noteReview";
-import { decodeAgentNoteProposalId } from "./noteRejection";
-import { id, row } from "./workspaceDecoding";
+import { decodeAgentNoteReviewScope, type AgentNoteReviewScope } from "./noteReview.js";
+import { decodeAgentNoteProposalId } from "./noteRejection.js";
+import { id, row } from "./workspaceDecoding.js";
 
 export interface AgentNoteApplication extends AgentNoteReviewScope {
   readonly schemaVersion: 1;

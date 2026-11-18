@@ -5,7 +5,7 @@ import {
   type AiCandidateDecodeContext,
   type AiCandidatePayloadV1,
   type AiSchemaErrorCode,
-} from "./schema";
+} from "./schema.js";
 
 export interface AiCandidateCitationMetrics {
   readonly statementCount: number;

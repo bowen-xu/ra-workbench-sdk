@@ -1,6 +1,6 @@
-import type { SourceRect } from "../literature";
-import type { SourceSelectorV2 } from "../reader/model";
-import type { NoteBlockId, NoteLifecycleStatus, NotePageId } from "./entities";
+import type { SourceRect } from "../literature.js";
+import type { SourceSelectorV2 } from "../reader/model.js";
+import type { NoteBlockId, NoteLifecycleStatus, NotePageId } from "./entities.js";
 
 export type ReadingNoteType = "highlight" | "annotation" | "page_note";
 export type ReadingNoteSourceState = "exact" | "page_only" | "needs_relocation" | "paper_in_trash" | "unavailable";

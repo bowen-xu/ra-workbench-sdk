@@ -1,5 +1,5 @@
 import { decodeAgentInterruptResponse, AgentSessionDecodeError, type AgentInterruptRequest, type AgentInterruptResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentTurnGateway {
   interrupt(request: AgentInterruptRequest): Promise<AgentInterruptResponse>;

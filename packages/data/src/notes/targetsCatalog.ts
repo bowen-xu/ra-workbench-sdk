@@ -1,6 +1,6 @@
 import type {NoteIndexItem} from "@research-assistant/core/notes";
-import {decodeNotePageCatalogPage,type NotePageCatalogGateway} from "./catalog";
-import {NotesGatewayError} from "./errors";
+import {decodeNotePageCatalogPage,type NotePageCatalogGateway} from "./catalog.js";
+import {NotesGatewayError} from "./errors.js";
 
 export interface NoteTargetCatalogPage {readonly items:readonly NoteIndexItem[];readonly nextCursor?:string}
 export type NoteTargetQuery=(search:string,cursor?:string)=>Promise<NoteTargetCatalogPage>;

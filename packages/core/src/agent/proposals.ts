@@ -1,5 +1,5 @@
-import { AgentWorkspaceDecodeError, id, row } from "./workspaceDecoding";
-import { decodeAgentWorkspaceReview, decodeAgentWorkspaceFileReview, type AgentWorkspaceReview, type AgentWorkspaceFileReview } from "./workspaceReview";
+import { AgentWorkspaceDecodeError, id, row } from "./workspaceDecoding.js";
+import { decodeAgentWorkspaceReview, decodeAgentWorkspaceFileReview, type AgentWorkspaceReview, type AgentWorkspaceFileReview } from "./workspaceReview.js";
 export interface AgentProposalRequest { readonly conversationId: string; readonly manuscriptId: string; readonly proposalId: string }
 export interface AgentProposalFileRequest { readonly proposal: AgentProposalRequest; readonly path: string }
 const statuses = ["pending", "rejected", "applying", "applied", "conflict", "recovery_required", "undone"] as const;

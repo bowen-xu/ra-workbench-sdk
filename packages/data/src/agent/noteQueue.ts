@@ -8,10 +8,10 @@ import { AgentSubmissionDecodeError,decodeAgentNoteQueueScope,decodeAgentNoteQue
   type AgentNoteQueueRecoveryRequest,type AgentNoteQueueRecoveryPage,type AgentQueueConfirmation,
   type AgentFrozenNoteRecord,type AgentExecutionMode,type AgentStartResponse,
 } from "@research-assistant/core/agent";
-import type {AgentMetadataInvoke} from "./index";
-import {createAgentNoteSubmissionGateway} from "./noteSubmission";
-import {createAgentReadingNoteSubmissionGateway} from "./readingNoteSubmission";
-import {freezeQueueEditRequest,inspectQueueEdit,type AgentQueueEditInspection} from "./queueEditInspection";
+import type {AgentMetadataInvoke} from "./index.js";
+import {createAgentNoteSubmissionGateway} from "./noteSubmission.js";
+import {createAgentReadingNoteSubmissionGateway} from "./readingNoteSubmission.js";
+import {freezeQueueEditRequest,inspectQueueEdit,type AgentQueueEditInspection} from "./queueEditInspection.js";
 
 export interface AgentNoteQueueGateway {
   read(scope:AgentNoteQueueScope):Promise<AgentNoteQueueResponse>;

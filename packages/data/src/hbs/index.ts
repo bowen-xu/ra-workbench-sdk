@@ -1,6 +1,6 @@
-export { HbsWireAuthority, HbsWireClient, encodeHbsCommit, type HbsWireChannel, type HbsWireEncoding } from "./wire";
-export { decodeHbsSnapshot } from "./codec";
-export { MemoryHbsRepository } from "./repository";
-export { decodeHbsPreservation } from "./preservation";
-export * from "./documentPort";
-export * from "./documentPreservationPort";
+export { HbsWireAuthority, HbsWireClient, encodeHbsCommit, type HbsWireChannel, type HbsWireEncoding } from "./wire.js";
+export { decodeHbsSnapshot } from "./codec.js";
+export { MemoryHbsRepository } from "./repository.js";
+export { decodeHbsPreservation } from "./preservation.js";
+export * from "./documentPort.js";
+export * from "./documentPreservationPort.js";

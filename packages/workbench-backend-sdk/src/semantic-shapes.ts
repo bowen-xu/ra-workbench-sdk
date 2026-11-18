@@ -15,21 +15,21 @@ import type {EngineEnvelope} from "@research-assistant/semantic-engine-api";
 
 export const SEMANTIC_ENGINE_ABI_VERSION = 1;
 
-export const SemanticNamespaceSerde = defineSerde<SemanticNamespace>({kind:'enum',variants:[
+export const SemanticNamespaceSerde: Serde<SemanticNamespace> = defineSerde<SemanticNamespace>({kind:'enum',variants:[
 {name:"accepted_concepts",shape:{kind:'unit'},unit:true},
 {name:"candidate_staging",shape:{kind:'unit'},unit:true},
 {name:"definition_claims",shape:{kind:'unit'},unit:true},
 {name:"source_passages",shape:{kind:'unit'},unit:true}
 ]});
 
-export const OpenRequestSerde = defineSerde<OpenRequest>({kind:'struct',denyUnknown:false,fields:{
+export const OpenRequestSerde: Serde<OpenRequest> = defineSerde<OpenRequest>({kind:'struct',denyUnknown:false,fields:{
   "schema_version": {shape: {kind: 'u32'}},
   "database_path": {shape: {kind: 'string'}},
   "namespace": {shape: {kind: 'ref', resolve: () => SemanticNamespaceSerde.shape}},
   "dimension": {shape: {kind: 'usize'}}
 }});
 
-export const SemanticVectorRowSerde = defineSerde<SemanticVectorRow>({kind:'struct',denyUnknown:false,fields:{
+export const SemanticVectorRowSerde: Serde<SemanticVectorRow> = defineSerde<SemanticVectorRow>({kind:'struct',denyUnknown:false,fields:{
   "row_id": {shape: {kind: 'string'}},
   "representation_id": {shape: {kind: 'string'}},
   "subject_kind": {shape: {kind: 'string'}},
@@ -44,7 +44,7 @@ export const SemanticVectorRowSerde = defineSerde<SemanticVectorRow>({kind:'stru
   "created_at": {shape: {kind: 'string'}}
 }});
 
-export const EngineRequestSerde = defineSerde<EngineRequest>({kind:'enum',tag:"operation",variants:[
+export const EngineRequestSerde: Serde<EngineRequest> = defineSerde<EngineRequest>({kind:'enum',tag:"operation",variants:[
 {name:"ensure_ready",shape:{kind:'unit'},unit:true},
 {name:"upsert",shape:{kind:'struct',denyUnknown:false,fields:{
   "row": {shape: {kind: 'ref', resolve: () => SemanticVectorRowSerde.shape}}
@@ -63,7 +63,7 @@ export const EngineRequestSerde = defineSerde<EngineRequest>({kind:'enum',tag:"o
 }}}
 ]});
 
-export const SemanticVectorSearchHitSerde = defineSerde<SemanticVectorSearchHit>({kind:'struct',denyUnknown:false,fields:{
+export const SemanticVectorSearchHitSerde: Serde<SemanticVectorSearchHit> = defineSerde<SemanticVectorSearchHit>({kind:'struct',denyUnknown:false,fields:{
   "row_id": {shape: {kind: 'string'}},
   "representation_id": {shape: {kind: 'string'}},
   "subject_id": {shape: {kind: 'string'}},
@@ -71,20 +71,20 @@ export const SemanticVectorSearchHitSerde = defineSerde<SemanticVectorSearchHit>
   "distance": {shape: {kind: 'f32'}}
 }});
 
-export const VectorWriteReceiptSerde = defineSerde<VectorWriteReceipt>({kind:'struct',denyUnknown:false,fields:{
+export const VectorWriteReceiptSerde: Serde<VectorWriteReceipt> = defineSerde<VectorWriteReceipt>({kind:'struct',denyUnknown:false,fields:{
   "dataset_version": {shape: {kind: 'u64'}},
   "inserted_rows": {shape: {kind: 'u64'}},
   "updated_rows": {shape: {kind: 'u64'}}
 }});
 
-export const StoredVectorMetadataSerde = defineSerde<StoredVectorMetadata>({kind:'struct',denyUnknown:false,fields:{
+export const StoredVectorMetadataSerde: Serde<StoredVectorMetadata> = defineSerde<StoredVectorMetadata>({kind:'struct',denyUnknown:false,fields:{
   "row_id": {shape: {kind: 'string'}},
   "input_sha256": {shape: {kind: 'string'}},
   "vector_norm": {shape: {kind: 'f32'}},
   "dataset_version": {shape: {kind: 'u64'}}
 }});
 
-export const EngineResponseSerde = defineSerde<EngineResponse>({kind:'enum',tag:"result",content:"value",variants:[
+export const EngineResponseSerde: Serde<EngineResponse> = defineSerde<EngineResponse>({kind:'enum',tag:"result",content:"value",variants:[
 {name:"opened",shape:{kind:'unit'},unit:true},
 {name:"ready",shape:{kind: 'u64'}},
 {name:"upserted",shape:{kind: 'ref', resolve: () => VectorWriteReceiptSerde.shape}},
@@ -94,12 +94,14 @@ export const EngineResponseSerde = defineSerde<EngineResponse>({kind:'enum',tag:
 {name:"deleted",shape:{kind: 'u64'}}
 ]});
 
-export const EngineErrorResponseSerde = defineSerde<EngineErrorResponse>({kind:'struct',denyUnknown:false,fields:{
+export const EngineErrorResponseSerde: Serde<EngineErrorResponse> = defineSerde<EngineErrorResponse>({kind:'struct',denyUnknown:false,fields:{
   "code": {shape: {kind: 'string'}},
   "message": {shape: {kind: 'string'}}
 }});
 
-export const EngineEnvelopeSerde = defineSerde<EngineEnvelope>({kind:'enum',tag:"status",content:"payload",variants:[
+export const EngineEnvelopeSerde: Serde<EngineEnvelope> = defineSerde<EngineEnvelope>({kind:'enum',tag:"status",content:"payload",variants:[
 {name:"ok",shape:{kind: 'ref', resolve: () => EngineResponseSerde.shape}},
 {name:"error",shape:{kind: 'ref', resolve: () => EngineErrorResponseSerde.shape}}
 ]});
+
+export type {SemanticNamespace, OpenRequest, SemanticVectorRow, EngineRequest, SemanticVectorSearchHit, VectorWriteReceipt, StoredVectorMetadata, EngineResponse, EngineErrorResponse, EngineEnvelope} from '@research-assistant/semantic-engine-api';

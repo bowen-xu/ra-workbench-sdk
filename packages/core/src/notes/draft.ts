@@ -1,4 +1,4 @@
-import {noteDocumentPlainText, type NoteDocumentV1, type NoteBlockV1} from "./document";
+import {noteDocumentPlainText, type NoteDocumentV1, type NoteBlockV1} from "./document.js";
 
 /** Blank text and formatting-only changes do not publish a new page. A
  * deliberate media/table/reference/divider insertion is meaningful content. */

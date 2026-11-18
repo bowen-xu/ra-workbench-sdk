@@ -1,5 +1,5 @@
-import type { WritingDocumentSnapshot } from "./documentContent";
-import { parseManuscriptPath } from "./manuscriptPath";
+import type { WritingDocumentSnapshot } from "./documentContent.js";
+import { parseManuscriptPath } from "./manuscriptPath.js";
 
 export interface WritingDocumentOperation {
   readonly operationId: string;

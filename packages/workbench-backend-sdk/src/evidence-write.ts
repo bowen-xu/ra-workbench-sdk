@@ -14,7 +14,7 @@ export interface ClaimDraft {
   readonly "changeReason": (string | null);
 }
 
-export const ClaimDraftSerde = defineSerde<ClaimDraft>({kind:'struct',denyUnknown:false,fields:{
+export const ClaimDraftSerde: Serde<ClaimDraft> = defineSerde<ClaimDraft>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'option', item: {kind: 'string'}}},
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "statement": {shape: {kind: 'string'}},
@@ -30,7 +30,7 @@ export interface EvidenceLinkDraft {
   readonly "rationale": string;
 }
 
-export const EvidenceLinkDraftSerde = defineSerde<EvidenceLinkDraft>({kind:'struct',denyUnknown:false,fields:{
+export const EvidenceLinkDraftSerde: Serde<EvidenceLinkDraft> = defineSerde<EvidenceLinkDraft>({kind:'struct',denyUnknown:false,fields:{
   "claimId": {shape: {kind: 'string'}},
   "anchorId": {shape: {kind: 'string'}},
   "stance": {shape: {kind: 'string'}},
@@ -43,7 +43,7 @@ export interface NewEvidenceDraft {
   readonly "rationale": string;
 }
 
-export const NewEvidenceDraftSerde = defineSerde<NewEvidenceDraft>({kind:'struct',denyUnknown:false,fields:{
+export const NewEvidenceDraftSerde: Serde<NewEvidenceDraft> = defineSerde<NewEvidenceDraft>({kind:'struct',denyUnknown:false,fields:{
   "anchorId": {shape: {kind: 'string'}},
   "stance": {shape: {kind: 'string'}},
   "rationale": {shape: {kind: 'string'}, default: ''}
@@ -53,7 +53,7 @@ export type EvidenceWriteInputV1 =
   {readonly "kind": "claim"; readonly "statement": string; readonly "epistemicRole": string}
   | {readonly "kind": "stance"; readonly "stance": string};
 
-export const EvidenceWriteInputV1Serde = defineSerde<EvidenceWriteInputV1>({kind:'enum',tag:"kind",variants:[
+export const EvidenceWriteInputV1Serde: Serde<EvidenceWriteInputV1> = defineSerde<EvidenceWriteInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"claim",shape:{kind:'struct',denyUnknown:true,fields:{
   "statement": {shape: {kind: 'string'}},
   "epistemicRole": {shape: {kind: 'string'}}
@@ -67,7 +67,7 @@ export interface EvidenceWriteDecisionV1 {
   readonly "rejection": (EvidenceWriteRejectionV1 | null);
 }
 
-export const EvidenceWriteDecisionV1Serde = defineSerde<EvidenceWriteDecisionV1>({kind:'struct',denyUnknown:true,fields:{
+export const EvidenceWriteDecisionV1Serde: Serde<EvidenceWriteDecisionV1> = defineSerde<EvidenceWriteDecisionV1>({kind:'struct',denyUnknown:true,fields:{
   "rejection": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => EvidenceWriteRejectionV1Serde.shape}}}
 }});
 
@@ -76,7 +76,7 @@ export type EvidenceWriteRejectionV1 =
   | {readonly "kind": "invalidEpistemicRole"; readonly "value": string}
   | {readonly "kind": "invalidStance"; readonly "value": string};
 
-export const EvidenceWriteRejectionV1Serde = defineSerde<EvidenceWriteRejectionV1>({kind:'enum',tag:"kind",content:"value",variants:[
+export const EvidenceWriteRejectionV1Serde: Serde<EvidenceWriteRejectionV1> = defineSerde<EvidenceWriteRejectionV1>({kind:'enum',tag:"kind",content:"value",variants:[
 {name:"emptyStatement",shape:{kind:'unit'},unit:true},
 {name:"invalidEpistemicRole",shape:{kind: 'string'}},
 {name:"invalidStance",shape:{kind: 'string'}}

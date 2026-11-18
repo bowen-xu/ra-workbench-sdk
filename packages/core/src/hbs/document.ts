@@ -12,7 +12,7 @@ export interface DocumentChange {
   readonly axis?: { readonly direction: "row" | "column"; readonly beforeFrom: number; readonly afterFrom: number; readonly beforeCount: number; readonly afterCount: number };
   readonly placement?: { readonly before: readonly string[]; readonly after: readonly string[] };
   /** Coordinates inside the real string leaf, never serialized document JSON. */
-  readonly text?: import("./textDiff").TextChange;
+  readonly text?: import("./textDiff.js").TextChange;
 }
 export interface DocumentConflict extends DocumentChange {
   readonly incoming: unknown;

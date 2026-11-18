@@ -1,5 +1,5 @@
-import { AgentWorkspaceDecodeError, id, row } from "./workspaceDecoding";
-import { decodeAgentUndoResponse, type AgentUndoResponse } from "./proposalUndos";
+import { AgentWorkspaceDecodeError, id, row } from "./workspaceDecoding.js";
+import { decodeAgentUndoResponse, type AgentUndoResponse } from "./proposalUndos.js";
 
 export interface AgentPendingWritingUndoRequest {
   readonly manuscriptId: string;

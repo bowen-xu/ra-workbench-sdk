@@ -2,10 +2,10 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {AiOverviewFieldConfirmationDraft, AiOverviewFieldConfirmationDraftSerde} from "./paper-confirmation/contracts.js";
-import {AiOverviewConfirmationUndoDraft, AiOverviewConfirmationUndoDraftSerde} from "./paper-confirmation/contracts.js";
-import {AiPaperReviewConfirmationDraft, AiPaperReviewConfirmationDraftSerde} from "./paper-confirmation/contracts.js";
-import {AiPaperReviewConfirmationUndoDraft, AiPaperReviewConfirmationUndoDraftSerde} from "./paper-confirmation/contracts.js";
+import {type AiOverviewFieldConfirmationDraft, AiOverviewFieldConfirmationDraftSerde} from "./paper-confirmation/contracts.js";
+import {type AiOverviewConfirmationUndoDraft, AiOverviewConfirmationUndoDraftSerde} from "./paper-confirmation/contracts.js";
+import {type AiPaperReviewConfirmationDraft, AiPaperReviewConfirmationDraftSerde} from "./paper-confirmation/contracts.js";
+import {type AiPaperReviewConfirmationUndoDraft, AiPaperReviewConfirmationUndoDraftSerde} from "./paper-confirmation/contracts.js";
 
 export type PaperConfirmationRequestV1 =
   {readonly "kind": "confirmOverview"; readonly "draft": AiOverviewFieldConfirmationDraft}
@@ -13,7 +13,7 @@ export type PaperConfirmationRequestV1 =
   | {readonly "kind": "confirmPaper"; readonly "draft": AiPaperReviewConfirmationDraft}
   | {readonly "kind": "undoPaper"; readonly "draft": AiPaperReviewConfirmationUndoDraft};
 
-export const PaperConfirmationRequestV1Serde = defineSerde<PaperConfirmationRequestV1>({kind:'enum',tag:"kind",variants:[
+export const PaperConfirmationRequestV1Serde: Serde<PaperConfirmationRequestV1> = defineSerde<PaperConfirmationRequestV1>({kind:'enum',tag:"kind",variants:[
 {name:"confirmOverview",shape:{kind:'struct',denyUnknown:true,fields:{
   "draft": {shape: {kind: 'ref', resolve: () => AiOverviewFieldConfirmationDraftSerde.shape}}
 }}},
@@ -32,4 +32,4 @@ export * as contracts from "./paper-confirmation/contracts.js";
 export * as field from "./paper-confirmation/field.js";
 export * as overview from "./paper-confirmation/overview.js";
 export * as unit from "./paper-confirmation/unit.js";
-export * as wire from "./wire.js";
+export * as wire from "./paper-confirmation/wire.js";

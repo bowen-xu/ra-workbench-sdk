@@ -1,6 +1,6 @@
 import { AgentCatalogDecodeError, decodeAgentCreateBoundRequest, decodeAgentCreateBoundProof, decodeAgentCreateBoundStatus,
   type AgentCreateBoundRequest, type AgentCreateBoundProof, type AgentCreateBoundStatusResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentCreationGateway {
   createBound(request: AgentCreateBoundRequest): Promise<AgentCreateBoundProof>;

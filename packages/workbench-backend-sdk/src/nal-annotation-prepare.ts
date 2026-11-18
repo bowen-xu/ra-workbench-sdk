@@ -2,10 +2,10 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {BootstrapInputV1, BootstrapInputV1Serde} from "./nal-bootstrap.js";
-import {NalAnnotationRequest, NalAnnotationRequestSerde} from "./nal-annotation.js";
-import {BootstrapPreparationV1, BootstrapPreparationV1Serde} from "./nal-bootstrap/plans.js";
-import {NalAnnotation, NalAnnotationSerde} from "./nal-annotation.js";
+import {type BootstrapInputV1, BootstrapInputV1Serde} from "./nal-bootstrap.js";
+import {type NalAnnotationRequest, NalAnnotationRequestSerde} from "./nal-annotation.js";
+import {type BootstrapPreparationV1, BootstrapPreparationV1Serde} from "./nal-bootstrap/plans.js";
+import {type NalAnnotation, NalAnnotationSerde} from "./nal-annotation.js";
 
 export const CAPABILITY_ID = "literature.nal-annotation";
 
@@ -15,7 +15,7 @@ export type NalAnnotationValidation =
   {readonly "kind": "valid"; }
   | {readonly "kind": "invalidRequest"; };
 
-export const NalAnnotationValidationSerde = defineSerde<NalAnnotationValidation>({kind:'enum',tag:"kind",variants:[
+export const NalAnnotationValidationSerde: Serde<NalAnnotationValidation> = defineSerde<NalAnnotationValidation>({kind:'enum',tag:"kind",variants:[
 {name:"valid",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -29,7 +29,7 @@ export interface NalAnnotationIdentities {
   readonly "annotationId": string;
 }
 
-export const NalAnnotationIdentitiesSerde = defineSerde<NalAnnotationIdentities>({kind:'struct',denyUnknown:true,fields:{
+export const NalAnnotationIdentitiesSerde: Serde<NalAnnotationIdentities> = defineSerde<NalAnnotationIdentities>({kind:'struct',denyUnknown:true,fields:{
   "pageId": {shape: {kind: 'string'}},
   "annotationId": {shape: {kind: 'string'}}
 }});
@@ -40,7 +40,7 @@ export interface NalAnnotationPrepareInput {
   readonly "identities": NalAnnotationIdentities;
 }
 
-export const NalAnnotationPrepareInputSerde = defineSerde<NalAnnotationPrepareInput>({kind:'struct',denyUnknown:true,fields:{
+export const NalAnnotationPrepareInputSerde: Serde<NalAnnotationPrepareInput> = defineSerde<NalAnnotationPrepareInput>({kind:'struct',denyUnknown:true,fields:{
   "bootstrap": {shape: {kind: 'ref', resolve: () => BootstrapInputV1Serde.shape}},
   "request": {shape: {kind: 'ref', resolve: () => NalAnnotationRequestSerde.shape}},
   "identities": {shape: {kind: 'ref', resolve: () => NalAnnotationIdentitiesSerde.shape}}
@@ -51,7 +51,7 @@ export interface NalAnnotationPreparation {
   readonly "decision": NalAnnotationDecision;
 }
 
-export const NalAnnotationPreparationSerde = defineSerde<NalAnnotationPreparation>({kind:'struct',denyUnknown:true,fields:{
+export const NalAnnotationPreparationSerde: Serde<NalAnnotationPreparation> = defineSerde<NalAnnotationPreparation>({kind:'struct',denyUnknown:true,fields:{
   "bootstrap": {shape: {kind: 'ref', resolve: () => BootstrapPreparationV1Serde.shape}},
   "decision": {shape: {kind: 'ref', resolve: () => NalAnnotationDecisionSerde.shape}}
 }});
@@ -62,7 +62,7 @@ export type NalAnnotationDecision =
   | {readonly "kind": "targetMissing"; }
   | {readonly "kind": "create"; readonly "annotation": NalAnnotation; readonly "rawTitle": string; readonly "link": NalAnnotationLinkPreparation};
 
-export const NalAnnotationDecisionSerde = defineSerde<NalAnnotationDecision>({kind:'enum',tag:"kind",variants:[
+export const NalAnnotationDecisionSerde: Serde<NalAnnotationDecision> = defineSerde<NalAnnotationDecision>({kind:'enum',tag:"kind",variants:[
 {name:"deferredAfterBootstrap",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -82,7 +82,7 @@ export const NalAnnotationDecisionSerde = defineSerde<NalAnnotationDecision>({ki
 export type NalAnnotationBeforeLoadRejection =
   "invalidAnnotationId";
 
-export const NalAnnotationBeforeLoadRejectionSerde = defineSerde<NalAnnotationBeforeLoadRejection>({kind:'enum',variants:[
+export const NalAnnotationBeforeLoadRejectionSerde: Serde<NalAnnotationBeforeLoadRejection> = defineSerde<NalAnnotationBeforeLoadRejection>({kind:'enum',variants:[
 {name:"invalidAnnotationId",shape:{kind:'unit'},unit:true}
 ]});
 
@@ -90,7 +90,7 @@ export type NalAnnotationAfterLoadRejection =
   "identityConflict"
   | "targetConflict";
 
-export const NalAnnotationAfterLoadRejectionSerde = defineSerde<NalAnnotationAfterLoadRejection>({kind:'enum',variants:[
+export const NalAnnotationAfterLoadRejectionSerde: Serde<NalAnnotationAfterLoadRejection> = defineSerde<NalAnnotationAfterLoadRejection>({kind:'enum',variants:[
 {name:"identityConflict",shape:{kind:'unit'},unit:true},
 {name:"targetConflict",shape:{kind:'unit'},unit:true}
 ]});
@@ -100,7 +100,7 @@ export type NalAnnotationLinkPreparation =
   | {readonly "kind": "afterLoadRejected"; readonly "annotations": readonly (NalAnnotation)[]; readonly "reason": NalAnnotationAfterLoadRejection}
   | {readonly "kind": "readActive"; readonly "annotations": readonly (NalAnnotation)[]; readonly "target": NalAnnotationLinkTarget};
 
-export const NalAnnotationLinkPreparationSerde = defineSerde<NalAnnotationLinkPreparation>({kind:'enum',tag:"kind",variants:[
+export const NalAnnotationLinkPreparationSerde: Serde<NalAnnotationLinkPreparation> = defineSerde<NalAnnotationLinkPreparation>({kind:'enum',tag:"kind",variants:[
 {name:"rejectedBeforeLoad",shape:{kind:'struct',denyUnknown:true,fields:{
   "reason": {shape: {kind: 'ref', resolve: () => NalAnnotationBeforeLoadRejectionSerde.shape}}
 }}},
@@ -119,7 +119,7 @@ export type NalAnnotationLinkTarget =
   | {readonly "kind": "statement"; readonly "id": string}
   | {readonly "kind": "invalidTargetKind"; };
 
-export const NalAnnotationLinkTargetSerde = defineSerde<NalAnnotationLinkTarget>({kind:'enum',tag:"kind",variants:[
+export const NalAnnotationLinkTargetSerde: Serde<NalAnnotationLinkTarget> = defineSerde<NalAnnotationLinkTarget>({kind:'enum',tag:"kind",variants:[
 {name:"concept",shape:{kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}}
 }}},

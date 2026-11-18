@@ -120,8 +120,9 @@ describe('original writing preview protocol v1', () => {
       preview: {fileCount: 2n, byteSize: 41n, rootCandidates: []}}});
     const body = output.body;
     if (body.kind !== 'previewImportResult' || body.outcome.status !== 'success') throw new Error('fixture');
+    const preview = body.outcome.preview;
     const encode = (fileCount: number | bigint | string) => encodeResponse({...output,
-      body: {...body, outcome: {status: 'success', preview: {...body.outcome.preview, fileCount}}}});
+      body: {...body, outcome: {status: 'success', preview: {...preview, fileCount}}}});
     expect(text(encode(2))).toContain('"fileCount":2');
     expect(text(encode('2'))).toContain('"fileCount":2');
     expect(() => encode(9_007_199_254_740_992)).toThrow('integer must be lossless');

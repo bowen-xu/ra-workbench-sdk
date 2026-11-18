@@ -1,4 +1,4 @@
-import { AgentSubmissionDecodeError } from "./submission";
+import { AgentSubmissionDecodeError } from "./submission.js";
 
 export type AgentSkillCatalogErrorCode = "not_found" | "invalid_document" | "invalid_selection" |
   "budget_exceeded" | "invalid_encoding" | "unavailable" | "unsupported_platform" | "unauthorized";

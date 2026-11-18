@@ -1,6 +1,6 @@
 import { agentQueueEditIntentFromRequest, decodeAgentQueueEditStatusResponse,
   type AgentQueueCommand, type AgentQueueEditStatusResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 /** Optional capability: old fake queue gateways need not claim status support. */
 export interface AgentQueueEditInspection<Request> {

@@ -2,13 +2,13 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
+import {type CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
 
 export type FieldAnchorV1 =
   {readonly "kind": "existing"; readonly "id": string}
   | {readonly "kind": "quoted"; readonly "paperId": string; readonly "attachmentId": string; readonly "contentSha256": string; readonly "pageIndex": bigint; readonly "pageLabel": (string | null); readonly "quote": string; readonly "prefix": string; readonly "suffix": string};
 
-export const FieldAnchorV1Serde = defineSerde<FieldAnchorV1>({kind:'enum',tag:"kind",variants:[
+export const FieldAnchorV1Serde: Serde<FieldAnchorV1> = defineSerde<FieldAnchorV1>({kind:'enum',tag:"kind",variants:[
 {name:"existing",shape:{kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}}
 }}},
@@ -34,7 +34,7 @@ export interface ConfirmedFieldV1 {
   readonly "epistemicRole": string;
 }
 
-export const ConfirmedFieldV1Serde = defineSerde<ConfirmedFieldV1>({kind:'struct',denyUnknown:true,fields:{
+export const ConfirmedFieldV1Serde: Serde<ConfirmedFieldV1> = defineSerde<ConfirmedFieldV1>({kind:'struct',denyUnknown:true,fields:{
   "title": {shape: {kind: 'string'}},
   "body": {shape: {kind: 'string'}},
   "unitKind": {shape: {kind: 'string'}},
@@ -50,7 +50,7 @@ export interface FieldPlanV1 {
   readonly "hash": SerdeResult<string, CandidateValidationError>;
 }
 
-export const FieldPlanV1Serde = defineSerde<FieldPlanV1>({kind:'struct',denyUnknown:true,fields:{
+export const FieldPlanV1Serde: Serde<FieldPlanV1> = defineSerde<FieldPlanV1>({kind:'struct',denyUnknown:true,fields:{
   "anchors": {shape: {kind: 'array', item: {kind:'enum',variants:[{name:'Ok',shape:{kind: 'ref', resolve: () => FieldAnchorV1Serde.shape}},{name:'Err',shape:{kind: 'ref', resolve: () => CandidateValidationErrorSerde.shape}}]}}},
   "unit": {shape: {kind:'enum',variants:[{name:'Ok',shape:{kind: 'ref', resolve: () => ConfirmedFieldV1Serde.shape}},{name:'Err',shape:{kind: 'ref', resolve: () => CandidateValidationErrorSerde.shape}}]}},
   "hash": {shape: {kind:'enum',variants:[{name:'Ok',shape:{kind: 'string'}},{name:'Err',shape:{kind: 'ref', resolve: () => CandidateValidationErrorSerde.shape}}]}}

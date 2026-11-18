@@ -1,7 +1,7 @@
-import { evaluateNalGroups } from "./queryGroupEvaluation";
-import { NalInferenceCache, nalFactKey, type NalInferenceSnapshot } from "./inference";
-import { matchNalFact, matchNalSources, nalRuleSources, type NalMatch, type NalQuerySource } from "./query";
-import { nalQueryLeaves, nalQueryVariables, validateNalQueryBlocks, type NalQueryBlock, type NalState, type NalPattern } from "./index";
+import { evaluateNalGroups } from "./queryGroupEvaluation.js";
+import { NalInferenceCache, nalFactKey, type NalInferenceSnapshot } from "./inference.js";
+import { matchNalFact, matchNalSources, nalRuleSources, type NalMatch, type NalQuerySource } from "./query.js";
+import { nalQueryLeaves, nalQueryVariables, validateNalQueryBlocks, type NalQueryBlock, type NalState, type NalPattern } from "./index.js";
 
 export interface NalQueryCollection {
   readonly id: string;

@@ -2,14 +2,14 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {SynctexSourceLocation, SynctexSourceLocationSerde} from "../writing-compile.js";
-import {CompileRun, CompileRunSerde} from "../writing-compile.js";
-import {LatexToolchainInfo, LatexToolchainInfoSerde} from "../writing-compile.js";
-import {LatexTool, LatexToolSerde} from "../writing-compile.js";
-import {CompileOptions, CompileOptionsSerde} from "../writing-compile.js";
-import {PdfLocationBits, PdfLocationBitsSerde} from "./synctex.js";
-import {InverseCandidates, InverseCandidatesSerde} from "./synctex.js";
-import {CompileDiagnostic, CompileDiagnosticSerde} from "../writing-compile.js";
+import {type SynctexSourceLocation, SynctexSourceLocationSerde} from "../writing-compile.js";
+import {type CompileRun, CompileRunSerde} from "../writing-compile.js";
+import {type LatexToolchainInfo, LatexToolchainInfoSerde} from "../writing-compile.js";
+import {type LatexTool, LatexToolSerde} from "../writing-compile.js";
+import {type CompileOptions, CompileOptionsSerde} from "../writing-compile.js";
+import {type PdfLocationBits, PdfLocationBitsSerde} from "./synctex.js";
+import {type InverseCandidates, InverseCandidatesSerde} from "./synctex.js";
+import {type CompileDiagnostic, CompileDiagnosticSerde} from "../writing-compile.js";
 
 export type Rejection =
   "invalidPath"
@@ -17,7 +17,7 @@ export type Rejection =
   | "invalidEngine"
   | "toolchainUnavailable";
 
-export const RejectionSerde = defineSerde<Rejection>({kind:'enum',variants:[
+export const RejectionSerde: Serde<Rejection> = defineSerde<Rejection>({kind:'enum',variants:[
 {name:"invalidPath",shape:{kind:'unit'},unit:true},
 {name:"synctexNoResult",shape:{kind:'unit'},unit:true},
 {name:"invalidEngine",shape:{kind:'unit'},unit:true},
@@ -39,7 +39,7 @@ export type Input =
   | {readonly "phase": "flags"; readonly "options": CompileOptions}
   | {readonly "phase": "diagnostics"; readonly "rawOutput": string};
 
-export const InputSerde = defineSerde<Input>({kind:'enum',tag:"phase",variants:[
+export const InputSerde: Serde<Input> = defineSerde<Input>({kind:'enum',tag:"phase",variants:[
 {name:"validateForward",shape:{kind:'struct',denyUnknown:true,fields:{
   "runId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "relativePath": {shape: {kind: 'string'}},
@@ -97,7 +97,7 @@ export type EngineArgument =
   | "xelatex"
   | "lualatex";
 
-export const EngineArgumentSerde = defineSerde<EngineArgument>({kind:'enum',variants:[
+export const EngineArgumentSerde: Serde<EngineArgument> = defineSerde<EngineArgument>({kind:'enum',variants:[
 {name:"pdf",shape:{kind:'unit'},unit:true},
 {name:"xelatex",shape:{kind:'unit'},unit:true},
 {name:"lualatex",shape:{kind:'unit'},unit:true}
@@ -109,7 +109,7 @@ export type Flag =
   | "draftGraphics"
   | "fromScratch";
 
-export const FlagSerde = defineSerde<Flag>({kind:'enum',variants:[
+export const FlagSerde: Serde<Flag> = defineSerde<Flag>({kind:'enum',variants:[
 {name:"haltOnError",shape:{kind:'unit'},unit:true},
 {name:"force",shape:{kind:'unit'},unit:true},
 {name:"draftGraphics",shape:{kind:'unit'},unit:true},
@@ -129,7 +129,7 @@ export type Decision =
   | {readonly "kind": "diagnostics"; readonly "items": readonly (CompileDiagnostic)[]}
   | {readonly "kind": "rejected"; readonly "reason": Rejection};
 
-export const DecisionSerde = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
+export const DecisionSerde: Serde<Decision> = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
 {name:"forwardLocations",shape:{kind:'struct',denyUnknown:true,fields:{
   "locations": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PdfLocationBitsSerde.shape}}}
 }}},
@@ -169,7 +169,7 @@ export type ProcessState =
   | "cancelled"
   | "timedOut";
 
-export const ProcessStateSerde = defineSerde<ProcessState>({kind:'enum',variants:[
+export const ProcessStateSerde: Serde<ProcessState> = defineSerde<ProcessState>({kind:'enum',variants:[
 {name:"completed",shape:{kind:'unit'},unit:true},
 {name:"cancelled",shape:{kind:'unit'},unit:true},
 {name:"timedOut",shape:{kind:'unit'},unit:true}
@@ -181,7 +181,7 @@ export type RunStatus =
   | "cancelled"
   | "timedOut";
 
-export const RunStatusSerde = defineSerde<RunStatus>({kind:'enum',variants:[
+export const RunStatusSerde: Serde<RunStatus> = defineSerde<RunStatus>({kind:'enum',variants:[
 {name:"succeeded",shape:{kind:'unit'},unit:true},
 {name:"failed",shape:{kind:'unit'},unit:true},
 {name:"cancelled",shape:{kind:'unit'},unit:true},
@@ -193,7 +193,7 @@ export interface Completion {
   readonly "diagnostics": readonly (CompileDiagnostic)[];
 }
 
-export const CompletionSerde = defineSerde<Completion>({kind:'struct',denyUnknown:true,fields:{
+export const CompletionSerde: Serde<Completion> = defineSerde<Completion>({kind:'struct',denyUnknown:true,fields:{
   "status": {shape: {kind: 'ref', resolve: () => RunStatusSerde.shape}},
   "diagnostics": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CompileDiagnosticSerde.shape}}}
 }});

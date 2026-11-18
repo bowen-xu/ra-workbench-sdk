@@ -2,8 +2,8 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {SemanticNamespace, SemanticNamespaceSerde} from "./semantic-shapes.js";
-import {SemanticVectorRow, SemanticVectorRowSerde} from "./semantic-shapes.js";
+import {type SemanticNamespace, SemanticNamespaceSerde} from "./semantic-shapes.js";
+import {type SemanticVectorRow, SemanticVectorRowSerde} from "./semantic-shapes.js";
 
 export interface PendingEmbeddingJob {
   readonly "jobId": string;
@@ -17,7 +17,7 @@ export interface PendingEmbeddingJob {
   readonly "row": SemanticVectorRow;
 }
 
-export const PendingEmbeddingJobSerde = defineSerde<PendingEmbeddingJob>({kind:'struct',denyUnknown:false,fields:{
+export const PendingEmbeddingJobSerde: Serde<PendingEmbeddingJob> = defineSerde<PendingEmbeddingJob>({kind:'struct',denyUnknown:false,fields:{
   "job_id": {shape: {kind: 'string'}},
   "record_id": {shape: {kind: 'string'}},
   "namespace": {shape: {kind: 'ref', resolve: () => SemanticNamespaceSerde.shape}},
@@ -41,7 +41,7 @@ export interface EmbeddingJobSummary {
   readonly "finishedAt": (string | null);
 }
 
-export const EmbeddingJobSummarySerde = defineSerde<EmbeddingJobSummary>({kind:'struct',denyUnknown:false,fields:{
+export const EmbeddingJobSummarySerde: Serde<EmbeddingJobSummary> = defineSerde<EmbeddingJobSummary>({kind:'struct',denyUnknown:false,fields:{
   "jobId": {shape: {kind: 'string'}},
   "representationId": {shape: {kind: 'string'}},
   "subjectKind": {shape: {kind: 'string'}},
@@ -68,7 +68,7 @@ export interface SemanticIndexSpaceStatus {
   readonly "staleCount": bigint;
 }
 
-export const SemanticIndexSpaceStatusSerde = defineSerde<SemanticIndexSpaceStatus>({kind:'struct',denyUnknown:false,fields:{
+export const SemanticIndexSpaceStatusSerde: Serde<SemanticIndexSpaceStatus> = defineSerde<SemanticIndexSpaceStatus>({kind:'struct',denyUnknown:false,fields:{
   "embeddingSpaceId": {shape: {kind: 'string'}},
   "providerId": {shape: {kind: 'string'}},
   "modelId": {shape: {kind: 'string'}},
@@ -89,7 +89,7 @@ export interface SemanticIndexStatus {
   readonly "reconciliationRequired": boolean;
 }
 
-export const SemanticIndexStatusSerde = defineSerde<SemanticIndexStatus>({kind:'struct',denyUnknown:false,fields:{
+export const SemanticIndexStatusSerde: Serde<SemanticIndexStatus> = defineSerde<SemanticIndexStatus>({kind:'struct',denyUnknown:false,fields:{
   "spaces": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => SemanticIndexSpaceStatusSerde.shape}}},
   "runningJobIds": {shape: {kind: 'array', item: {kind: 'string'}}},
   "reconciliationRequired": {shape: {kind: 'bool'}}
@@ -107,7 +107,7 @@ export interface ReconciliationSummary {
   readonly "finishedAt": (string | null);
 }
 
-export const ReconciliationSummarySerde = defineSerde<ReconciliationSummary>({kind:'struct',denyUnknown:false,fields:{
+export const ReconciliationSummarySerde: Serde<ReconciliationSummary> = defineSerde<ReconciliationSummary>({kind:'struct',denyUnknown:false,fields:{
   "runId": {shape: {kind: 'string'}},
   "status": {shape: {kind: 'string'}},
   "checkedCount": {shape: {kind: 'i64'}},
@@ -131,7 +131,7 @@ export interface IndexGenerationSummary {
   readonly "activatedAt": (string | null);
 }
 
-export const IndexGenerationSummarySerde = defineSerde<IndexGenerationSummary>({kind:'struct',denyUnknown:false,fields:{
+export const IndexGenerationSummarySerde: Serde<IndexGenerationSummary> = defineSerde<IndexGenerationSummary>({kind:'struct',denyUnknown:false,fields:{
   "generationId": {shape: {kind: 'string'}},
   "embeddingSpaceId": {shape: {kind: 'string'}},
   "namespace": {shape: {kind: 'string'}},
@@ -150,7 +150,7 @@ export interface ReconciliationGeneration {
   readonly "records": readonly (ReconciliationRecord)[];
 }
 
-export const ReconciliationGenerationSerde = defineSerde<ReconciliationGeneration>({kind:'struct',denyUnknown:false,fields:{
+export const ReconciliationGenerationSerde: Serde<ReconciliationGeneration> = defineSerde<ReconciliationGeneration>({kind:'struct',denyUnknown:false,fields:{
   "namespace": {shape: {kind: 'ref', resolve: () => SemanticNamespaceSerde.shape}},
   "relativeDatabasePath": {shape: {kind: 'string'}},
   "dimension": {shape: {kind: 'usize'}},
@@ -165,7 +165,7 @@ export interface ReconciliationRecord {
   readonly "status": string;
 }
 
-export const ReconciliationRecordSerde = defineSerde<ReconciliationRecord>({kind:'struct',denyUnknown:false,fields:{
+export const ReconciliationRecordSerde: Serde<ReconciliationRecord> = defineSerde<ReconciliationRecord>({kind:'struct',denyUnknown:false,fields:{
   "recordId": {shape: {kind: 'string'}},
   "representationId": {shape: {kind: 'string'}},
   "lanceRowId": {shape: {kind: 'string'}},
@@ -180,7 +180,7 @@ export interface ReconciliationCounts {
   readonly "repaired": bigint;
 }
 
-export const ReconciliationCountsSerde = defineSerde<ReconciliationCounts>({kind:'struct',denyUnknown:false,fields:{
+export const ReconciliationCountsSerde: Serde<ReconciliationCounts> = defineSerde<ReconciliationCounts>({kind:'struct',denyUnknown:false,fields:{
   "checked": {shape: {kind: 'i64'}},
   "missing": {shape: {kind: 'i64'}},
   "orphan": {shape: {kind: 'i64'}},

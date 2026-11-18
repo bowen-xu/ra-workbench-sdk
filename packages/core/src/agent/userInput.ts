@@ -1,9 +1,9 @@
-import {parseSourceLink, formatSourceLink} from "../sourceNavigation";
+import {parseSourceLink, formatSourceLink} from "../sourceNavigation.js";
 /** Adapted from Codex protocol/user_input and TUI mention bindings at
  * e363b08c9175ac1cbe5893615dd2cb9ddf95043b (Apache-2.0).
  * Native adapters resolve opaque identities instead of renderer paths. */
-import { row, utf8Length } from "./workspaceDecoding";
-import { decodeAgentEvidenceInput, type AgentEvidenceInput } from "./evidenceInput";
+import { row, utf8Length } from "./workspaceDecoding.js";
+import { decodeAgentEvidenceInput, type AgentEvidenceInput } from "./evidenceInput.js";
 export interface AgentSkillIdentity { readonly environment_id: string; readonly source_id: string; readonly revision: string }
 export type AgentMentionTarget =
   | { readonly kind: "tool"; readonly serverId: string; readonly environmentId: string; readonly revision: string }

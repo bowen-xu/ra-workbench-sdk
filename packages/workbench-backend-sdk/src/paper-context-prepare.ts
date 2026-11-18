@@ -2,7 +2,7 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {PaperAiReadingAttachmentStatus, PaperAiReadingAttachmentStatusSerde} from "./paper-context.js";
+import {type PaperAiReadingAttachmentStatus, PaperAiReadingAttachmentStatusSerde} from "./paper-context.js";
 
 export const CAPABILITY_ID = "literature.paper-context-prepare";
 
@@ -28,7 +28,7 @@ export interface PaperAiReadingSessionSummary {
   readonly "updatedAt": string;
 }
 
-export const PaperAiReadingSessionSummarySerde = defineSerde<PaperAiReadingSessionSummary>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAiReadingSessionSummarySerde: Serde<PaperAiReadingSessionSummary> = defineSerde<PaperAiReadingSessionSummary>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "paperId": {shape: {kind: 'string'}},
   "contextSnapshotId": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
@@ -68,7 +68,7 @@ export interface ReadingSessionRowV1 {
   readonly "updatedAt": string;
 }
 
-export const ReadingSessionRowV1Serde = defineSerde<ReadingSessionRowV1>({kind:'struct',denyUnknown:true,fields:{
+export const ReadingSessionRowV1Serde: Serde<ReadingSessionRowV1> = defineSerde<ReadingSessionRowV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "paperId": {shape: {kind: 'string'}},
   "contextSnapshotId": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -95,7 +95,7 @@ export type PaperPreparationInputV1 =
   | {readonly "imageIdentity": {readonly "contextItemId": string; readonly "existingIds": readonly (string)[]}}
   | {readonly "imageSet": {readonly "requestedIds": readonly (string)[]; readonly "availableIds": readonly (string)[]}};
 
-export const PaperPreparationInputV1Serde = defineSerde<PaperPreparationInputV1>({kind:'enum',variants:[
+export const PaperPreparationInputV1Serde: Serde<PaperPreparationInputV1> = defineSerde<PaperPreparationInputV1>({kind:'enum',variants:[
 {name:"analysisSources",shape:{kind:'struct',denyUnknown:true,fields:{
   "statuses": {shape: {kind: 'array', item: {kind: 'string'}}},
   "pictureCount": {shape: {kind: 'usize'}}
@@ -122,7 +122,7 @@ export type PaperPreparationDecisionV1 =
   | {readonly "validated": {}}
   | {readonly "rejected": {readonly "message": string}};
 
-export const PaperPreparationDecisionV1Serde = defineSerde<PaperPreparationDecisionV1>({kind:'enum',variants:[
+export const PaperPreparationDecisionV1Serde: Serde<PaperPreparationDecisionV1> = defineSerde<PaperPreparationDecisionV1>({kind:'enum',variants:[
 {name:"session",shape:{kind:'struct',denyUnknown:true,fields:{
   "session": {shape: {kind: 'ref', resolve: () => PaperAiReadingSessionSummarySerde.shape}}
 }}},

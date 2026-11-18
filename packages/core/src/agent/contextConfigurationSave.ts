@@ -1,7 +1,7 @@
-import { AgentCatalogDecodeError } from "./catalog";
-import { catalogObject } from "./catalog-decoding";
-import { agentSqlFence, catalogOperationBoolean, catalogOperationId, catalogOperationReason } from "./catalogOperationDecoding";
-import { decodeAgentContextState, type AgentContextState } from "./contextSelection";
+import { AgentCatalogDecodeError } from "./catalog.js";
+import { catalogObject } from "./catalog-decoding.js";
+import { agentSqlFence, catalogOperationBoolean, catalogOperationId, catalogOperationReason } from "./catalogOperationDecoding.js";
+import { decodeAgentContextState, type AgentContextState } from "./contextSelection.js";
 
 export const AGENT_CONTEXT_CONFIGURATION_SAVE_FAMILY = "agent.context.configuration.save";
 export interface AgentContextConfigurationSaveIntent {

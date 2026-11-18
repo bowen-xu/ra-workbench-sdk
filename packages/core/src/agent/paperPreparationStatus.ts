@@ -1,8 +1,8 @@
-import {agentSqlFence, catalogOperationId} from "./catalogOperationDecoding";
-import {decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic} from "./sqlImmediateDiagnostic";
+import {agentSqlFence, catalogOperationId} from "./catalogOperationDecoding.js";
+import {decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic} from "./sqlImmediateDiagnostic.js";
 import {AgentPaperSubmissionDecodeError, decodeAgentPaperSubmissionPrepareRequest, decodeAgentPaperSubmissionPreview,
-  type AgentPaperSubmissionPrepareRequest, type AgentPaperSubmissionPreview} from "./paperSubmission";
-import type {AgentUserInput} from "./userInput";
+  type AgentPaperSubmissionPrepareRequest, type AgentPaperSubmissionPreview} from "./paperSubmission.js";
+import type {AgentUserInput} from "./userInput.js";
 
 export const AGENT_PAPER_PREPARE_FAMILY = "agent.paper.submission.prepare";
 export interface AgentPaperPrepareProof {

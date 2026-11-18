@@ -8,7 +8,7 @@ export interface FoundationIdentity {
   readonly "label": string;
 }
 
-export const FoundationIdentitySerde = defineSerde<FoundationIdentity>({kind:'struct',denyUnknown:true,fields:{
+export const FoundationIdentitySerde: Serde<FoundationIdentity> = defineSerde<FoundationIdentity>({kind:'struct',denyUnknown:true,fields:{
   "revision": {shape: {kind: 'i64'}},
   "label": {shape: {kind: 'string'}}
 }});
@@ -18,7 +18,7 @@ export interface PaperFoundations {
   readonly "concepts": Readonly<Record<string, FoundationIdentity>>;
 }
 
-export const PaperFoundationsSerde = defineSerde<PaperFoundations>({kind:'struct',denyUnknown:true,fields:{
+export const PaperFoundationsSerde: Serde<PaperFoundations> = defineSerde<PaperFoundations>({kind:'struct',denyUnknown:true,fields:{
   "title": {shape: {kind: 'string'}},
   "concepts": {shape: {kind: 'map', item: {kind: 'ref', resolve: () => FoundationIdentitySerde.shape}}}
 }});
@@ -28,7 +28,7 @@ export interface FoundationInputV1 {
   readonly "papers": Readonly<Record<string, PaperFoundations>>;
 }
 
-export const FoundationInputV1Serde = defineSerde<FoundationInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const FoundationInputV1Serde: Serde<FoundationInputV1> = defineSerde<FoundationInputV1>({kind:'struct',denyUnknown:true,fields:{
   "paperIds": {shape: {kind: 'array', item: {kind: 'string'}}},
   "papers": {shape: {kind: 'map', item: {kind: 'ref', resolve: () => PaperFoundationsSerde.shape}}}
 }});
@@ -37,7 +37,7 @@ export type FoundationRejectionV1 =
   {readonly "kind": "notFound"}
   | {readonly "kind": "invalidInput"; readonly "message": string};
 
-export const FoundationRejectionV1Serde = defineSerde<FoundationRejectionV1>({kind:'enum',tag:"kind",variants:[
+export const FoundationRejectionV1Serde: Serde<FoundationRejectionV1> = defineSerde<FoundationRejectionV1>({kind:'enum',tag:"kind",denyUnknown:true,variants:[
 {name:"notFound",shape:{kind:'unit'},unit:true},
 {name:"invalidInput",shape:{kind:'struct',denyUnknown:true,fields:{
   "message": {shape: {kind: 'string'}}

@@ -2,8 +2,8 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {PreparedDoi, PreparedDoiSerde} from "./catalog-save.js";
-import {CatalogSaveOutcome, CatalogSaveOutcomeSerde} from "./catalog-save.js";
+import {type PreparedDoi, PreparedDoiSerde} from "./catalog-save.js";
+import {type CatalogSaveOutcome, CatalogSaveOutcomeSerde} from "./catalog-save.js";
 
 export const CAPABILITY_ID = "literature.browser-capture";
 
@@ -19,7 +19,7 @@ export interface PdfObservationV1 {
   readonly "sha256": string;
 }
 
-export const PdfObservationV1Serde = defineSerde<PdfObservationV1>({kind:'struct',denyUnknown:true,fields:{
+export const PdfObservationV1Serde: Serde<PdfObservationV1> = defineSerde<PdfObservationV1>({kind:'struct',denyUnknown:true,fields:{
   "byteSize": {shape: {kind: 'usize'}},
   "startsWithPdf": {shape: {kind: 'bool'}},
   "sha256": {shape: {kind: 'string'}}
@@ -39,7 +39,7 @@ export type BrowserCaptureInputV1 =
   | {readonly "kind": "attachmentResolvers"; }
   | {readonly "kind": "unsupported"; };
 
-export const BrowserCaptureInputV1Serde = defineSerde<BrowserCaptureInputV1>({kind:'enum',tag:"kind",variants:[
+export const BrowserCaptureInputV1Serde: Serde<BrowserCaptureInputV1> = defineSerde<BrowserCaptureInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"items",shape:{kind:'struct',denyUnknown:true,fields:{
   "scope": {shape: {kind: 'string'}},
   "payload": {shape: {kind: 'json'}},
@@ -94,7 +94,7 @@ export type CaptureRejectionV1 =
   "invalidInput"
   | "unsupported";
 
-export const CaptureRejectionV1Serde = defineSerde<CaptureRejectionV1>({kind:'enum',variants:[
+export const CaptureRejectionV1Serde: Serde<CaptureRejectionV1> = defineSerde<CaptureRejectionV1>({kind:'enum',variants:[
 {name:"invalidInput",shape:{kind:'unit'},unit:true},
 {name:"unsupported",shape:{kind:'unit'},unit:true}
 ]});
@@ -105,7 +105,7 @@ export interface CaptureIdentifierV1 {
   readonly "display": string;
 }
 
-export const CaptureIdentifierV1Serde = defineSerde<CaptureIdentifierV1>({kind:'struct',denyUnknown:true,fields:{
+export const CaptureIdentifierV1Serde: Serde<CaptureIdentifierV1> = defineSerde<CaptureIdentifierV1>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "normalized": {shape: {kind: 'string'}},
   "display": {shape: {kind: 'string'}}
@@ -120,7 +120,7 @@ export interface PreparedCaptureItemV1 {
   readonly "receipt": CaptureItemReceiptFieldsV1;
 }
 
-export const PreparedCaptureItemV1Serde = defineSerde<PreparedCaptureItemV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedCaptureItemV1Serde: Serde<PreparedCaptureItemV1> = defineSerde<PreparedCaptureItemV1>({kind:'struct',denyUnknown:true,fields:{
   "externalId": {shape: {kind: 'string'}},
   "raw": {shape: {kind: 'json'}},
   "save": {shape: {kind: 'ref', resolve: () => CatalogSaveOutcomeSerde.shape}},
@@ -136,7 +136,7 @@ export interface CaptureItemReceiptFieldsV1 {
   readonly "warnings": readonly (JsonValue)[];
 }
 
-export const CaptureItemReceiptFieldsV1Serde = defineSerde<CaptureItemReceiptFieldsV1>({kind:'struct',denyUnknown:true,fields:{
+export const CaptureItemReceiptFieldsV1Serde: Serde<CaptureItemReceiptFieldsV1> = defineSerde<CaptureItemReceiptFieldsV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'json'}},
   "itemType": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
@@ -151,7 +151,7 @@ export interface PreparedCaptureV1 {
   readonly "items": readonly (PreparedCaptureItemV1)[];
 }
 
-export const PreparedCaptureV1Serde = defineSerde<PreparedCaptureV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedCaptureV1Serde: Serde<PreparedCaptureV1> = defineSerde<PreparedCaptureV1>({kind:'struct',denyUnknown:true,fields:{
   "sessionId": {shape: {kind: 'string'}},
   "operation": {shape: {kind: 'string'}},
   "payloadJson": {shape: {kind: 'string'}},
@@ -170,7 +170,7 @@ export interface PreparedCaptureAttachmentV1 {
   readonly "sourceUrl": string;
 }
 
-export const PreparedCaptureAttachmentV1Serde = defineSerde<PreparedCaptureAttachmentV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedCaptureAttachmentV1Serde: Serde<PreparedCaptureAttachmentV1> = defineSerde<PreparedCaptureAttachmentV1>({kind:'struct',denyUnknown:true,fields:{
   "originalId": {shape: {kind: 'json'}},
   "sessionId": {shape: {kind: 'string'}},
   "externalId": {shape: {kind: 'string'}},
@@ -188,7 +188,7 @@ export interface PreparedStandaloneCaptureV1 {
   readonly "sourceReference": JsonValue;
 }
 
-export const PreparedStandaloneCaptureV1Serde = defineSerde<PreparedStandaloneCaptureV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedStandaloneCaptureV1Serde: Serde<PreparedStandaloneCaptureV1> = defineSerde<PreparedStandaloneCaptureV1>({kind:'struct',denyUnknown:true,fields:{
   "attachment": {shape: {kind: 'ref', resolve: () => PreparedCaptureAttachmentV1Serde.shape}},
   "save": {shape: {kind: 'ref', resolve: () => CatalogSaveOutcomeSerde.shape}},
   "raw": {shape: {kind: 'json'}},
@@ -200,7 +200,7 @@ export type SessionProjectionV1 =
   | "sessionId"
   | "null";
 
-export const SessionProjectionV1Serde = defineSerde<SessionProjectionV1>({kind:'enum',variants:[
+export const SessionProjectionV1Serde: Serde<SessionProjectionV1> = defineSerde<SessionProjectionV1>({kind:'enum',variants:[
 {name:"full",shape:{kind:'unit'},unit:true},
 {name:"sessionId",shape:{kind:'unit'},unit:true},
 {name:"null",shape:{kind:'unit'},unit:true}
@@ -214,7 +214,7 @@ export type BrowserCapturePreparationV1 =
   | {readonly "kind": "value"; readonly "value": JsonValue}
   | {readonly "kind": "rejected"; readonly "reason": CaptureRejectionV1};
 
-export const BrowserCapturePreparationV1Serde = defineSerde<BrowserCapturePreparationV1>({kind:'enum',tag:"kind",variants:[
+export const BrowserCapturePreparationV1Serde: Serde<BrowserCapturePreparationV1> = defineSerde<BrowserCapturePreparationV1>({kind:'enum',tag:"kind",variants:[
 {name:"capture",shape:{kind:'struct',denyUnknown:true,fields:{
   "plan": {shape: {kind: 'ref', resolve: () => PreparedCaptureV1Serde.shape}}
 }}},

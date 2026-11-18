@@ -1,4 +1,4 @@
-import type { CollectionMutation, CollectionState } from "./index";
+import type { CollectionMutation, CollectionState } from "./index.js";
 
 /** Pure preview-domain transaction. Browser and desktop enforce the same invariants. */
 export function applyCollectionMutation(state: CollectionState, mutation: CollectionMutation, expectedRevision: number): CollectionState {

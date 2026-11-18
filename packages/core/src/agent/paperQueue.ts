@@ -1,6 +1,6 @@
 import { AgentSubmissionDecodeError, decodeAgentQueueCommand, decodeAgentQueueState,
-  type AgentQueueCommand, type AgentQueueState } from "./submission";
-import { isAgentPaperQueueId } from "./paperQueueIdentity";
+  type AgentQueueCommand, type AgentQueueState } from "./submission.js";
+import { isAgentPaperQueueId } from "./paperQueueIdentity.js";
 
 export interface AgentPaperQueueScope {
   readonly conversationId: string;

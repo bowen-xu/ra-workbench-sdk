@@ -1,12 +1,12 @@
-import type { LlmReasoningEffort } from "./llmReasoning";
-import type { PaperAnalysisWorkflowStatus, PaperAnalysisTurnKind } from "./paperAnalysis";
-import type { PaperTemplateRef, PaperTemplateSnapshot } from "./paperTemplate";
-import type { OverviewFieldId } from "./schema";
-import type { AiSuggestionCandidateKind } from "./knowledgeCandidateSchema";
+import type { LlmReasoningEffort } from "./llmReasoning.js";
+import type { PaperAnalysisWorkflowStatus, PaperAnalysisTurnKind } from "./paperAnalysis.js";
+import type { PaperTemplateRef, PaperTemplateSnapshot } from "./paperTemplate.js";
+import type { OverviewFieldId } from "./schema.js";
+import type { AiSuggestionCandidateKind } from "./knowledgeCandidateSchema.js";
 import type {
   DerivedResearchViewKind,
   DerivedViewInputRef,
-} from "../synthesis";
+} from "../synthesis/index.js";
 
 export const AI_TASK_KINDS = [
   "provider_diagnostic",
@@ -98,7 +98,7 @@ export type LlmModelKind = "text" | "embedding" | "vision";
 export type LlmRouteKind = "default" | "use_case";
 export type LlmAuthMode = "api-key" | "chatgpt-login";
 export type LlmProtocol = "openai-compatible" | "codex-cli";
-export type { LlmReasoningEffort } from "./llmReasoning";
+export type { LlmReasoningEffort } from "./llmReasoning.js";
 export type LlmContextWindowSource = "provider_runtime" | "provider_catalog" | "models_dev";
 
 export interface LlmProviderConfigDraft {
@@ -362,10 +362,10 @@ export interface PaperAnalysisStartDraft {
   readonly imageAssets: readonly PaperAiReadingImageAssetDraft[];
   /** Explicit application skill source IDs frozen into this analysis submission. */
   readonly skillSourceIds?: readonly string[];
-  readonly resourceInputs?: readonly import("../agent/userInput").AgentReferenceInput[];
+  readonly resourceInputs?: readonly import("../agent/userInput.js").AgentReferenceInput[];
 }
 
-export type { PaperAnalysisWorkflowStatus, PaperAnalysisTurnKind, PaperAnalysisTurnStatus, PaperAnalysisMessageKind, PaperAnalysisMessage, PaperAnalysisAttempt, PaperAnalysisTurn, PaperAnalysisWorkflow } from "./paperAnalysis";
+export type { PaperAnalysisWorkflowStatus, PaperAnalysisTurnKind, PaperAnalysisTurnStatus, PaperAnalysisMessageKind, PaperAnalysisMessage, PaperAnalysisAttempt, PaperAnalysisTurn, PaperAnalysisWorkflow } from "./paperAnalysis.js";
 
 export interface ChatGptAccountStatus {
   readonly runtimeAvailable: boolean;

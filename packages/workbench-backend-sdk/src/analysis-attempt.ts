@@ -8,7 +8,7 @@ export interface AnalysisAttemptWorkflowObservation {
   readonly "turns": readonly (AnalysisAttemptTurnObservation)[];
 }
 
-export const AnalysisAttemptWorkflowObservationSerde = defineSerde<AnalysisAttemptWorkflowObservation>({kind:'struct',denyUnknown:true,fields:{
+export const AnalysisAttemptWorkflowObservationSerde: Serde<AnalysisAttemptWorkflowObservation> = defineSerde<AnalysisAttemptWorkflowObservation>({kind:'struct',denyUnknown:true,fields:{
   "status": {shape: {kind: 'string'}},
   "turns": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AnalysisAttemptTurnObservationSerde.shape}}}
 }});
@@ -20,7 +20,7 @@ export interface AnalysisAttemptTurnObservation {
   readonly "attemptNumbers": readonly (bigint)[];
 }
 
-export const AnalysisAttemptTurnObservationSerde = defineSerde<AnalysisAttemptTurnObservation>({kind:'struct',denyUnknown:true,fields:{
+export const AnalysisAttemptTurnObservationSerde: Serde<AnalysisAttemptTurnObservation> = defineSerde<AnalysisAttemptTurnObservation>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "kind": {shape: {kind: 'string'}},
   "status": {shape: {kind: 'string'}},
@@ -32,7 +32,7 @@ export interface AnalysisAttemptPlan {
   readonly "nextAttempt": bigint;
 }
 
-export const AnalysisAttemptPlanSerde = defineSerde<AnalysisAttemptPlan>({kind:'struct',denyUnknown:true,fields:{
+export const AnalysisAttemptPlanSerde: Serde<AnalysisAttemptPlan> = defineSerde<AnalysisAttemptPlan>({kind:'struct',denyUnknown:true,fields:{
   "turnId": {shape: {kind: 'string'}},
   "nextAttempt": {shape: {kind: 'i64'}}
 }});

@@ -1,6 +1,6 @@
 /// <reference path="./daff.d.ts" />
 import daff from "daff/lib/core.js";
-import { isObject } from "./structure/value";
+import { isObject } from "./structure/value.js";
 
 export interface TableRowPair { readonly before?: number; readonly after?: number }
 export interface TableRowComparison {

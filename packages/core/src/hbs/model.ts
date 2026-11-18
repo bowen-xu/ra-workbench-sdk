@@ -1,5 +1,5 @@
-import { mergeText, renderMerge, scopeReviewConflicts, textChanges, type ConflictChoice, type MergePart } from "./merge";
-import { positionMap, type HbsTextPolicy, type TextDiff } from "./textDiff";
+import { mergeText, renderMerge, scopeReviewConflicts, textChanges, type ConflictChoice, type MergePart } from "./merge.js";
+import { positionMap, type HbsTextPolicy, type TextDiff } from "./textDiff.js";
 
 export interface Paragraph { readonly id: string; readonly label: string; readonly text: string }
 export interface ModelSnapshot { readonly version: number; readonly baseline: readonly Paragraph[]; readonly saved: readonly Paragraph[] }

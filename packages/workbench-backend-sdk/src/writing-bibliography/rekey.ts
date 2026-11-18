@@ -1,14 +1,15 @@
+import {type Rejection as ProjectRejection, RejectionSerde as ProjectRejectionSerde} from '../writing-project.js';
 import {bibliographyErrorMessage} from '../writing-bibliography.js';
 import {rejectionMessage as projectRejectionMessage} from '../writing-project/operations.js';
 /** Migrated from packages/workbench-native-sdk/src/writing_bibliography/rekey.rs at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {ManuscriptFileContent, ManuscriptFileContentSerde} from "../writing-project.js";
-import {CheckpointRecord, CheckpointRecordSerde} from "../writing-checkpoint.js";
-import {BibliographyError, BibliographyErrorSerde} from "../writing-bibliography.js";
-import {ProjectBibliographyEntry, ProjectBibliographyEntrySerde} from "../writing-bibliography.js";
-import {DocumentCheckpoint, DocumentCheckpointSerde} from "../writing-checkpoint.js";
+import {type ManuscriptFileContent, ManuscriptFileContentSerde} from "../writing-project.js";
+import {type CheckpointRecord, CheckpointRecordSerde} from "../writing-checkpoint.js";
+import {type BibliographyError, BibliographyErrorSerde} from "../writing-bibliography.js";
+import {type ProjectBibliographyEntry, ProjectBibliographyEntrySerde} from "../writing-bibliography.js";
+import {type DocumentCheckpoint, DocumentCheckpointSerde} from "../writing-checkpoint.js";
 
 export interface Assignment {
   readonly "referenceId": string;
@@ -17,7 +18,7 @@ export interface Assignment {
   readonly "to": string;
 }
 
-export const AssignmentSerde = defineSerde<Assignment>({kind:'struct',denyUnknown:true,fields:{
+export const AssignmentSerde: Serde<Assignment> = defineSerde<Assignment>({kind:'struct',denyUnknown:true,fields:{
   "referenceId": {shape: {kind: 'string'}},
   "baseKey": {shape: {kind: 'string'}},
   "from": {shape: {kind: 'string'}},
@@ -30,7 +31,7 @@ export interface Migration {
   readonly "checkpoints": readonly (CheckpointRecord)[];
 }
 
-export const MigrationSerde = defineSerde<Migration>({kind:'struct',denyUnknown:false,fields:{
+export const MigrationSerde: Serde<Migration> = defineSerde<Migration>({kind:'struct',denyUnknown:false,fields:{
   "assignments": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AssignmentSerde.shape}}},
   "files": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ManuscriptFileContentSerde.shape}}},
   "checkpoints": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CheckpointRecordSerde.shape}}}
@@ -41,7 +42,7 @@ export type Rejection =
   | {readonly "kind": "project"; readonly "cause": ProjectRejection}
   | {readonly "kind": "citationSourceNotFound"};
 
-export const RejectionSerde = defineSerde<Rejection>({kind:'enum',tag:"kind",content:"cause",variants:[
+export const RejectionSerde: Serde<Rejection> = defineSerde<Rejection>({kind:'enum',tag:"kind",content:"cause",variants:[
 {name:"bibliography",shape:{kind: 'ref', resolve: () => BibliographyErrorSerde.shape}},
 {name:"project",shape:{kind: 'ref', resolve: () => ProjectRejectionSerde.shape}},
 {name:"citationSourceNotFound",shape:{kind:'unit'},unit:true}
@@ -54,7 +55,7 @@ export type Input =
   | {readonly "phase": "temporaryOwners"; readonly "keys": readonly (readonly [string, string])[]; readonly "mapping": Readonly<Record<string, string>>}
   | {readonly "phase": "canonical"; readonly "key": string; readonly "source": string; readonly "mapping": Readonly<Record<string, string>>};
 
-export const InputSerde = defineSerde<Input>({kind:'enum',tag:"phase",variants:[
+export const InputSerde: Serde<Input> = defineSerde<Input>({kind:'enum',tag:"phase",variants:[
 {name:"mapping",shape:{kind:'struct',denyUnknown:true,fields:{
   "assignments": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AssignmentSerde.shape}}},
   "entries": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ProjectBibliographyEntrySerde.shape}}}
@@ -91,7 +92,7 @@ export type Decision =
   | {readonly "kind": "canonical"; readonly "key": string; readonly "text": string}
   | {readonly "kind": "rejected"; readonly "reason": Rejection};
 
-export const DecisionSerde = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
+export const DecisionSerde: Serde<Decision> = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
 {name:"mapping",shape:{kind:'struct',denyUnknown:true,fields:{
   "mapping": {shape: {kind: 'map', item: {kind: 'string'}}}
 }}},

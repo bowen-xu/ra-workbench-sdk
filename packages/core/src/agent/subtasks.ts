@@ -1,4 +1,4 @@
-import { AgentSubmissionDecodeError } from "./submission";
+import { AgentSubmissionDecodeError } from "./submission.js";
 
 export type AgentChildTaskStatus = "running" | "completed" | "canceled" | "failed" | "recovery_required";
 export interface AgentChildTaskSummary {

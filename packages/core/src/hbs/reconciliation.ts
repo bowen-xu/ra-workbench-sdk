@@ -1,5 +1,5 @@
-import type { DocumentSnapshot, HbsDocumentAdapter } from "./document";
-import { changeAt } from "./structure/value";
+import type { DocumentSnapshot, HbsDocumentAdapter } from "./document.js";
+import { changeAt } from "./structure/value.js";
 
 /** Saving acknowledges a transmitted value, not the human review branch.
  * Remove already acknowledged local input from the incoming branch before

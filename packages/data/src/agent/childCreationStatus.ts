@@ -1,6 +1,6 @@
 import { AgentCatalogDecodeError, decodeAgentChildCreationStatusRequest, decodeAgentChildCreationStatusResponse,
   type AgentChildCreationStatusRequest, type AgentChildCreationStatusResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentChildCreationStatusGateway {
   /** Read original creation evidence only; this does not reconcile or restart a child. */

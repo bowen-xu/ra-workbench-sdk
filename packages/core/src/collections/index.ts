@@ -92,5 +92,5 @@ export function filterCollectionItems(state: CollectionState, itemIds: readonly 
     return selected.length === 0 || (query.match === "all" ? selected.every((r) => assigned.has(r)) : selected.some((r) => assigned.has(r)));
   });
 }
-export { applyCollectionMutation } from "./mutation";
-export { decodeCollectionState } from "./schema";
+export { applyCollectionMutation } from "./mutation.js";
+export { decodeCollectionState } from "./schema.js";

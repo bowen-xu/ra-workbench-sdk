@@ -3,17 +3,17 @@ import {rejectionCode as projectRejectionCode,rejectionMessage as projectRejecti
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {Rejection, RejectionSerde} from "./writing-project/operations.js";
-import {DataRows, DataRowsSerde} from "./data.js";
-import {Manuscript, ManuscriptSerde} from "./writing-project.js";
-import {WritingSessionDraft, WritingSessionDraftSerde} from "./writing-project.js";
-import {Metadata, MetadataSerde} from "./writing-project/operations.js";
+import {type Rejection, RejectionSerde} from "./writing-project/operations.js";
+import {type DataRows, DataRowsSerde} from "./data.js";
+import {type Manuscript, ManuscriptSerde} from "./writing-project.js";
+import {type WritingSessionDraft, WritingSessionDraftSerde} from "./writing-project.js";
+import {type Metadata, MetadataSerde} from "./writing-project/operations.js";
 
 export type DirectoryRequest =
   {readonly "kind": "rename"; readonly "manuscriptId": string; readonly "fromPath": string; readonly "toPath": string}
   | {readonly "kind": "delete"; readonly "manuscriptId": string; readonly "relativePath": string};
 
-export const DirectoryRequestSerde = defineSerde<DirectoryRequest>({kind:'enum',tag:"kind",variants:[
+export const DirectoryRequestSerde: Serde<DirectoryRequest> = defineSerde<DirectoryRequest>({kind:'enum',tag:"kind",variants:[
 {name:"rename",shape:{kind:'struct',denyUnknown:true,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "fromPath": {shape: {kind: 'string'}},
@@ -30,7 +30,7 @@ export type DirectoryRejection =
   | {readonly "kind": "storedJson"; readonly "message": string}
   | {readonly "kind": "inputInvalid"; readonly "message": string};
 
-export const DirectoryRejectionSerde = defineSerde<DirectoryRejection>({kind:'enum',tag:"kind",variants:[
+export const DirectoryRejectionSerde: Serde<DirectoryRejection> = defineSerde<DirectoryRejection>({kind:'enum',tag:"kind",variants:[
 {name:"domain",shape:{kind:'struct',denyUnknown:true,fields:{
   "reason": {shape: {kind: 'ref', resolve: () => RejectionSerde.shape}}
 }}},
@@ -63,7 +63,7 @@ export type DirectoryInput =
   {readonly "phase": "preflight"; readonly "request": DirectoryRequest; readonly "manuscript": (DataRows | null); readonly "files": (DataRows | null)}
   | {readonly "phase": "relations"; readonly "request": DirectoryRequest; readonly "manuscript": (DataRows | null); readonly "files": (DataRows | null); readonly "drafts": (DataRows | null); readonly "session": (DataRows | null)};
 
-export const DirectoryInputSerde = defineSerde<DirectoryInput>({kind:'enum',tag:"phase",variants:[
+export const DirectoryInputSerde: Serde<DirectoryInput> = defineSerde<DirectoryInput>({kind:'enum',tag:"phase",variants:[
 {name:"preflight",shape:{kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => DirectoryRequestSerde.shape}},
   "manuscript": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => DataRowsSerde.shape}}, required: true},
@@ -84,7 +84,7 @@ export interface DirectoryPathChange {
   readonly "rejection": (Rejection | null);
 }
 
-export const DirectoryPathChangeSerde = defineSerde<DirectoryPathChange>({kind:'struct',denyUnknown:true,fields:{
+export const DirectoryPathChangeSerde: Serde<DirectoryPathChange> = defineSerde<DirectoryPathChange>({kind:'struct',denyUnknown:true,fields:{
   "path": {shape: {kind: 'string'}},
   "target": {shape: {kind: 'option', item: {kind: 'string'}}, required: true},
   "rejection": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => RejectionSerde.shape}}, required: true}
@@ -100,7 +100,7 @@ export interface DirectoryPlan {
   readonly "onUnindexedFile": Rejection;
 }
 
-export const DirectoryPlanSerde = defineSerde<DirectoryPlan>({kind:'struct',denyUnknown:true,fields:{
+export const DirectoryPlanSerde: Serde<DirectoryPlan> = defineSerde<DirectoryPlan>({kind:'struct',denyUnknown:true,fields:{
   "paths": {shape: {kind: 'ref', resolve: () => DirectoryStageSerde({kind: 'unit'}).shape}},
   "manuscript": {shape: {kind: 'ref', resolve: () => DirectoryStageSerde({kind: 'ref', resolve: () => ManuscriptSerde.shape}).shape}},
   "files": {shape: {kind: 'ref', resolve: () => DirectoryStageSerde({kind: 'array', item: {kind: 'ref', resolve: () => DirectoryPathChangeSerde.shape}}).shape}},
@@ -114,7 +114,7 @@ export type DirectoryDecision =
   {readonly "phase": "preflight"; readonly "manuscript": DirectoryStage<null>; readonly "files": DirectoryStage<null>}
   | {readonly "phase": "relations"; readonly "plan": DirectoryPlan};
 
-export const DirectoryDecisionSerde = defineSerde<DirectoryDecision>({kind:'enum',tag:"phase",variants:[
+export const DirectoryDecisionSerde: Serde<DirectoryDecision> = defineSerde<DirectoryDecision>({kind:'enum',tag:"phase",variants:[
 {name:"preflight",shape:{kind:'struct',denyUnknown:true,fields:{
   "manuscript": {shape: {kind: 'ref', resolve: () => DirectoryStageSerde({kind: 'unit'}).shape}},
   "files": {shape: {kind: 'ref', resolve: () => DirectoryStageSerde({kind: 'unit'}).shape}}

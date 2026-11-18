@@ -1,6 +1,6 @@
-import type { DocumentConflict } from "../document";
-import { align, type Alignment } from "./alignment";
-import { cloneValue, equalValue } from "./value";
+import type { DocumentConflict } from "../document.js";
+import { align, type Alignment } from "./alignment.js";
+import { cloneValue, equalValue } from "./value.js";
 
 interface SequenceSide { readonly positions: ReadonlyMap<number, number>; readonly insertions: ReadonlyMap<number, readonly unknown[]> }
 function side(value: readonly unknown[], alignment: Alignment): SequenceSide {

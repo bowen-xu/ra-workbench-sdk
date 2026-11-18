@@ -1,6 +1,6 @@
-import { AgentCatalogDecodeError } from "./catalog";
-import { catalogObject } from "./catalog-decoding";
-import { catalogOperationId as uuid, agentSqlFence, catalogOperationBoolean as bool, catalogOperationReason } from "./catalogOperationDecoding";
+import { AgentCatalogDecodeError } from "./catalog.js";
+import { catalogObject } from "./catalog-decoding.js";
+import { catalogOperationId as uuid, agentSqlFence, catalogOperationBoolean as bool, catalogOperationReason } from "./catalogOperationDecoding.js";
 
 export const AGENT_DELETION_FAMILY = "agent.conversation.delete";
 /** SQL publication evidence; absence says nothing about external file cleanup. */

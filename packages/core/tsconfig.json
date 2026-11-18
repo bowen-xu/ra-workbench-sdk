@@ -1,11 +1,19 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "types": [],
-    "lib": ["ES2022"]
+    "lib": [
+      "ES2022",
+      "ESNext.Disposable"
+    ]
   },
-  "include": ["src"],
-  "exclude": ["**/*.test.ts", "**/*.testSupport.ts"]
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "**/*.test.ts",
+    "**/*.testSupport.ts"
+  ]
 }

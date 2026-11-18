@@ -10,7 +10,7 @@ export interface NoteDocument {
   readonly "blocks": readonly (NoteDocumentBlock)[];
 }
 
-export const NoteDocumentSerde = defineSerde<NoteDocument>({kind:'struct',denyUnknown:false,fields:{
+export const NoteDocumentSerde: Serde<NoteDocument> = defineSerde<NoteDocument>({kind:'struct',denyUnknown:false,fields:{
   "schemaVersion": {shape: {kind: 'i64'}},
   "pageId": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true, default: null},
@@ -25,7 +25,7 @@ export interface NoteDocumentBlock {
   readonly "children": readonly (NoteDocumentBlock)[];
 }
 
-export const NoteDocumentBlockSerde = defineSerde<NoteDocumentBlock>({kind:'struct',denyUnknown:false,fields:{
+export const NoteDocumentBlockSerde: Serde<NoteDocumentBlock> = defineSerde<NoteDocumentBlock>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "type": {shape: {kind: 'string'}},
   "props": {shape: {kind: 'json'}},
@@ -39,7 +39,7 @@ export interface NoteDocumentAnalysis {
   readonly "result": NoteDocumentAnalysisResult;
 }
 
-export const NoteDocumentAnalysisSerde = defineSerde<NoteDocumentAnalysis>({kind:'struct',denyUnknown:true,fields:{
+export const NoteDocumentAnalysisSerde: Serde<NoteDocumentAnalysis> = defineSerde<NoteDocumentAnalysis>({kind:'struct',denyUnknown:true,fields:{
   "document": {shape: {kind: 'ref', resolve: () => NoteDocumentSerde.shape}},
   "knownBlockTypes": {shape: {kind: 'array', item: {kind: 'string'}}},
   "result": {shape: {kind: 'ref', resolve: () => NoteDocumentAnalysisResultSerde.shape}}
@@ -49,7 +49,7 @@ export type NoteDocumentAnalysisResult =
   {readonly "kind": "ready"; readonly "text": string; readonly "foldedText": string}
   | {readonly "kind": "invalid"; readonly "cause": string};
 
-export const NoteDocumentAnalysisResultSerde = defineSerde<NoteDocumentAnalysisResult>({kind:'enum',tag:"kind",variants:[
+export const NoteDocumentAnalysisResultSerde: Serde<NoteDocumentAnalysisResult> = defineSerde<NoteDocumentAnalysisResult>({kind:'enum',tag:"kind",variants:[
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "text": {shape: {kind: 'string'}},
   "foldedText": {shape: {kind: 'string'}}

@@ -13,7 +13,7 @@ export interface AiEvidenceBundle {
   readonly "items": readonly (AiEvidenceItem)[];
 }
 
-export const AiEvidenceBundleSerde = defineSerde<AiEvidenceBundle>({kind:'struct',denyUnknown:false,fields:{
+export const AiEvidenceBundleSerde: Serde<AiEvidenceBundle> = defineSerde<AiEvidenceBundle>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "runId": {shape: {kind: 'string'}},
   "scopeHash": {shape: {kind: 'string'}},
@@ -44,7 +44,7 @@ export interface AiEvidenceItem {
   readonly "createdAt": string;
 }
 
-export const AiEvidenceItemSerde = defineSerde<AiEvidenceItem>({kind:'struct',denyUnknown:false,fields:{
+export const AiEvidenceItemSerde: Serde<AiEvidenceItem> = defineSerde<AiEvidenceItem>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "citationKey": {shape: {kind: 'string'}},
   "ordinal": {shape: {kind: 'i64'}},
@@ -78,7 +78,7 @@ export interface AiCitationAssessment {
   readonly "assessedAt": string;
 }
 
-export const AiCitationAssessmentSerde = defineSerde<AiCitationAssessment>({kind:'struct',denyUnknown:false,fields:{
+export const AiCitationAssessmentSerde: Serde<AiCitationAssessment> = defineSerde<AiCitationAssessment>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}},
@@ -102,7 +102,7 @@ export interface AiCitationAssessmentDraft {
   readonly "idempotencyKey": string;
 }
 
-export const AiCitationAssessmentDraftSerde = defineSerde<AiCitationAssessmentDraft>({kind:'struct',denyUnknown:false,fields:{
+export const AiCitationAssessmentDraftSerde: Serde<AiCitationAssessmentDraft> = defineSerde<AiCitationAssessmentDraft>({kind:'struct',denyUnknown:false,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}},
   "statementId": {shape: {kind: 'string'}},
@@ -125,7 +125,7 @@ export interface AiCandidateRevision {
   readonly "createdAt": string;
 }
 
-export const AiCandidateRevisionSerde = defineSerde<AiCandidateRevision>({kind:'struct',denyUnknown:false,fields:{
+export const AiCandidateRevisionSerde: Serde<AiCandidateRevision> = defineSerde<AiCandidateRevision>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "revision": {shape: {kind: 'i64'}},
   "payload": {shape: {kind: 'json'}},
@@ -150,7 +150,7 @@ export interface AiReviewDecision {
   readonly "createdAt": string;
 }
 
-export const AiReviewDecisionSerde = defineSerde<AiReviewDecision>({kind:'struct',denyUnknown:false,fields:{
+export const AiReviewDecisionSerde: Serde<AiReviewDecision> = defineSerde<AiReviewDecision>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}},
@@ -174,7 +174,7 @@ export interface AiAttentionFeedback {
   readonly "createdAt": string;
 }
 
-export const AiAttentionFeedbackSerde = defineSerde<AiAttentionFeedback>({kind:'struct',denyUnknown:false,fields:{
+export const AiAttentionFeedbackSerde: Serde<AiAttentionFeedback> = defineSerde<AiAttentionFeedback>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}},
@@ -200,7 +200,7 @@ export interface AiSuggestionItemDecision {
   readonly "createdAt": string;
 }
 
-export const AiSuggestionItemDecisionSerde = defineSerde<AiSuggestionItemDecision>({kind:'struct',denyUnknown:false,fields:{
+export const AiSuggestionItemDecisionSerde: Serde<AiSuggestionItemDecision> = defineSerde<AiSuggestionItemDecision>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}},
@@ -227,7 +227,7 @@ export interface AiCandidateSummaryVersion {
   readonly "discardedAt": (string | null);
 }
 
-export const AiCandidateSummaryVersionSerde = defineSerde<AiCandidateSummaryVersion>({kind:'struct',denyUnknown:false,fields:{
+export const AiCandidateSummaryVersionSerde: Serde<AiCandidateSummaryVersion> = defineSerde<AiCandidateSummaryVersion>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}},
@@ -263,7 +263,7 @@ export interface AiCandidate {
   readonly "summaryVersions": readonly (AiCandidateSummaryVersion)[];
 }
 
-export const AiCandidateSerde = defineSerde<AiCandidate>({kind:'struct',denyUnknown:false,fields:{
+export const AiCandidateSerde: Serde<AiCandidate> = defineSerde<AiCandidate>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "runId": {shape: {kind: 'string'}},
   "providerId": {shape: {kind: 'string'}},
@@ -303,7 +303,7 @@ export interface AiOverviewFieldConfirmation {
   readonly "reviewResetAt": (string | null);
 }
 
-export const AiOverviewFieldConfirmationSerde = defineSerde<AiOverviewFieldConfirmation>({kind:'struct',denyUnknown:false,fields:{
+export const AiOverviewFieldConfirmationSerde: Serde<AiOverviewFieldConfirmation> = defineSerde<AiOverviewFieldConfirmation>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "batchId": {shape: {kind: 'string'}},
   "candidateId": {shape: {kind: 'string'}},
@@ -326,7 +326,7 @@ export interface AiCandidateRevisionDraft {
   readonly "changeReason": string;
 }
 
-export const AiCandidateRevisionDraftSerde = defineSerde<AiCandidateRevisionDraft>({kind:'struct',denyUnknown:false,fields:{
+export const AiCandidateRevisionDraftSerde: Serde<AiCandidateRevisionDraft> = defineSerde<AiCandidateRevisionDraft>({kind:'struct',denyUnknown:false,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "expectedRevision": {shape: {kind: 'i64'}},
   "payload": {shape: {kind: 'json'}},
@@ -343,7 +343,7 @@ export interface AiReviewDecisionDraft {
   readonly "projectId": (string | null);
 }
 
-export const AiReviewDecisionDraftSerde = defineSerde<AiReviewDecisionDraft>({kind:'struct',denyUnknown:false,fields:{
+export const AiReviewDecisionDraftSerde: Serde<AiReviewDecisionDraft> = defineSerde<AiReviewDecisionDraft>({kind:'struct',denyUnknown:false,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}},
   "action": {shape: {kind: 'string'}},
@@ -362,7 +362,7 @@ export interface GenericCandidateObservation {
   readonly "currentEditorKind": (string | null);
 }
 
-export const GenericCandidateObservationSerde = defineSerde<GenericCandidateObservation>({kind:'struct',denyUnknown:true,fields:{
+export const GenericCandidateObservationSerde: Serde<GenericCandidateObservation> = defineSerde<GenericCandidateObservation>({kind:'struct',denyUnknown:true,fields:{
   "candidateKind": {shape: {kind: 'string'}},
   "currentRevision": {shape: {kind: 'i64'}},
   "reviewState": {shape: {kind: 'string'}},

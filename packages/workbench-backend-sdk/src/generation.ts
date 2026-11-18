@@ -2,7 +2,7 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {PaperTemplateRef, PaperTemplateRefSerde} from "./candidate-contracts/template.js";
+import {type PaperTemplateRef, PaperTemplateRefSerde} from "./candidate-contracts/template.js";
 
 export interface LlmModelSelectionDraft {
   readonly "providerId": string;
@@ -10,7 +10,7 @@ export interface LlmModelSelectionDraft {
   readonly "reasoningEffort": (string | null);
 }
 
-export const LlmModelSelectionDraftSerde = defineSerde<LlmModelSelectionDraft>({kind:'struct',denyUnknown:true,fields:{
+export const LlmModelSelectionDraftSerde: Serde<LlmModelSelectionDraft> = defineSerde<LlmModelSelectionDraft>({kind:'struct',denyUnknown:true,fields:{
   "providerId": {shape: {kind: 'string'}},
   "modelId": {shape: {kind: 'string'}},
   "reasoningEffort": {shape: {kind: 'option', item: {kind: 'string'}}}
@@ -23,7 +23,7 @@ export interface DerivedViewInputRef {
   readonly "selectionReason": string;
 }
 
-export const DerivedViewInputRefSerde = defineSerde<DerivedViewInputRef>({kind:'struct',denyUnknown:false,fields:{
+export const DerivedViewInputRefSerde: Serde<DerivedViewInputRef> = defineSerde<DerivedViewInputRef>({kind:'struct',denyUnknown:false,fields:{
   "objectKind": {shape: {kind: 'string'}},
   "objectId": {shape: {kind: 'string'}},
   "objectRevision": {shape: {kind: 'i64'}},
@@ -38,7 +38,7 @@ export interface AiScopeItemDraft {
   readonly "objectRevision": (bigint | null);
 }
 
-export const AiScopeItemDraftSerde = defineSerde<AiScopeItemDraft>({kind:'struct',denyUnknown:false,fields:{
+export const AiScopeItemDraftSerde: Serde<AiScopeItemDraft> = defineSerde<AiScopeItemDraft>({kind:'struct',denyUnknown:false,fields:{
   "itemKind": {shape: {kind: 'string'}},
   "objectId": {shape: {kind: 'string'}},
   "parentObjectId": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -69,7 +69,7 @@ export interface AiTaskSpecDraft {
   readonly "cloudConsentVersion": (string | null);
 }
 
-export const AiTaskSpecDraftSerde = defineSerde<AiTaskSpecDraft>({kind:'struct',denyUnknown:false,fields:{
+export const AiTaskSpecDraftSerde: Serde<AiTaskSpecDraft> = defineSerde<AiTaskSpecDraft>({kind:'struct',denyUnknown:false,fields:{
   "taskKind": {shape: {kind: 'string'}},
   "providerId": {shape: {kind: 'string'}},
   "modelSelection": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => LlmModelSelectionDraftSerde.shape}}},
@@ -102,7 +102,7 @@ export interface AiMatrixSynthesisContextDraft {
   readonly "inputs": readonly (DerivedViewInputRef)[];
 }
 
-export const AiMatrixSynthesisContextDraftSerde = defineSerde<AiMatrixSynthesisContextDraft>({kind:'struct',denyUnknown:true,fields:{
+export const AiMatrixSynthesisContextDraftSerde: Serde<AiMatrixSynthesisContextDraft> = defineSerde<AiMatrixSynthesisContextDraft>({kind:'struct',denyUnknown:true,fields:{
   "projectId": {shape: {kind: 'string'}},
   "matrixId": {shape: {kind: 'string'}},
   "matrixRevision": {shape: {kind: 'i64'}},
@@ -125,7 +125,7 @@ export interface AiMatrixSynthesisContext {
   readonly "evidenceAnchorIds": readonly (string)[];
 }
 
-export const AiMatrixSynthesisContextSerde = defineSerde<AiMatrixSynthesisContext>({kind:'struct',denyUnknown:false,fields:{
+export const AiMatrixSynthesisContextSerde: Serde<AiMatrixSynthesisContext> = defineSerde<AiMatrixSynthesisContext>({kind:'struct',denyUnknown:false,fields:{
   "projectId": {shape: {kind: 'string'}},
   "matrixId": {shape: {kind: 'string'}},
   "matrixRevision": {shape: {kind: 'i64'}},
@@ -136,5 +136,5 @@ export const AiMatrixSynthesisContextSerde = defineSerde<AiMatrixSynthesisContex
   "evidenceAnchorIds": {shape: {kind: 'array', item: {kind: 'string'}}}
 }});
 
-export * as evidence from "./evidence.js";
+export * as evidence from "./generation/evidence.js";
 export * as provider from "./generation/provider.js";

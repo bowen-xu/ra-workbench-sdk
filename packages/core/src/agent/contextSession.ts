@@ -1,5 +1,5 @@
-import { decodeAgentSubmissionInput, type AgentSubmissionInput, type AgentModelSelection } from "./submission";
-import { decodeAgentContextSelection, type AgentContextResource, type AgentContextSelection } from "./contextSelection";
+import { decodeAgentSubmissionInput, type AgentSubmissionInput, type AgentModelSelection } from "./submission.js";
+import { decodeAgentContextSelection, type AgentContextResource, type AgentContextSelection } from "./contextSelection.js";
 export interface AgentContextConversation {
     readonly conversationId: string;
     readonly title: string;
@@ -9,7 +9,7 @@ export interface AgentContextPrepareRequest {
     readonly requestId: string;
     readonly text: string;
     readonly resources: readonly AgentContextResource[];
-    readonly userInput?: readonly import("./userInput").AgentUserInput[];
+    readonly userInput?: readonly import("./userInput.js").AgentUserInput[];
     readonly retrieval?: {readonly traceId:string;readonly query:string};
     readonly model?: AgentModelSelection;
     readonly queue?: AgentContextQueueConfirmation;

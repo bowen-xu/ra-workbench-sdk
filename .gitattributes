@@ -1,5 +1,2 @@
-# Preserve these four source blobs from SDK 864a8e559bad8324e60bd030f61c1c7e3c06fc43.
-packages/core/src/agent/projectionState.ts whitespace=-blank-at-eof
-packages/core/src/ai/paperAnalysis.ts whitespace=-blank-at-eof
-packages/core/src/notes/links.ts whitespace=-blank-at-eof
-packages/core/src/notes/transfer.ts whitespace=-blank-at-eof
+# Unified patch context lines retain their mandatory leading space, even when blank.
+patches/*.patch -whitespace

@@ -16,7 +16,7 @@ export function reference(kind: string, id: string): string {
 }
 
 export function parse(source: string): string[] {
-  const fail = (message: string): never => {throw new SourceAddressError(message);};
+  function fail(message: string): never {throw new SourceAddressError(message);}
   if (!source.startsWith('source://')) fail('use a source:// address');
   const path = source.slice(9);
   if (new TextEncoder().encode(source).length > 8192 || path === '' || /[?#]/u.test(path)

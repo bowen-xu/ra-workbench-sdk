@@ -1,6 +1,6 @@
 import {decodeAgentPaperStartRequest, decodeAgentPaperStartStatusResponse, decodeAgentDeletionWriteOptions, sameAgentPaperStartRequest,
   type AgentPaperStartRequest, type AgentPaperStartStatusResponse} from "@research-assistant/core/agent";
-import type {AgentMetadataInvoke} from "./index";
+import type {AgentMetadataInvoke} from "./index.js";
 export interface AgentPaperStartStatusGateway {read(request: AgentPaperStartRequest, options?: {readonly expectedEpoch: string}): Promise<AgentPaperStartStatusResponse>}
 export function createAgentPaperStartStatusGateway(invoke: AgentMetadataInvoke): AgentPaperStartStatusGateway {
   return {async read(request, options) {

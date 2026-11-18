@@ -11,7 +11,7 @@ export interface ManuscriptDraft {
   readonly "rootPath": (string | null);
 }
 
-export const ManuscriptDraftSerde = defineSerde<ManuscriptDraft>({kind:'struct',denyUnknown:false,fields:{
+export const ManuscriptDraftSerde: Serde<ManuscriptDraft> = defineSerde<ManuscriptDraft>({kind:'struct',denyUnknown:false,fields:{
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "title": {shape: {kind: 'string'}},
   "rootPath": {shape: {kind: 'option', item: {kind: 'string'}}}
@@ -27,7 +27,7 @@ export interface Manuscript {
   readonly "updatedAt": string;
 }
 
-export const ManuscriptSerde = defineSerde<Manuscript>({kind:'struct',denyUnknown:false,fields:{
+export const ManuscriptSerde: Serde<Manuscript> = defineSerde<Manuscript>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "projectId": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
@@ -46,7 +46,7 @@ export interface ManuscriptFile {
   readonly "modifiedAt": string;
 }
 
-export const ManuscriptFileSerde = defineSerde<ManuscriptFile>({kind:'struct',denyUnknown:false,fields:{
+export const ManuscriptFileSerde: Serde<ManuscriptFile> = defineSerde<ManuscriptFile>({kind:'struct',denyUnknown:false,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "relativePath": {shape: {kind: 'string'}},
   "kind": {shape: {kind: 'string'}},
@@ -61,7 +61,7 @@ export interface ManuscriptFileContent {
   readonly "sha256": string;
 }
 
-export const ManuscriptFileContentSerde = defineSerde<ManuscriptFileContent>({kind:'struct',denyUnknown:false,fields:{
+export const ManuscriptFileContentSerde: Serde<ManuscriptFileContent> = defineSerde<ManuscriptFileContent>({kind:'struct',denyUnknown:false,fields:{
   "relativePath": {shape: {kind: 'string'}},
   "content": {shape: {kind: 'string'}},
   "sha256": {shape: {kind: 'string'}}
@@ -73,7 +73,7 @@ export interface HostResourceFile {
   readonly "sha256": string;
 }
 
-export const HostResourceFileSerde = defineSerde<HostResourceFile>({kind:'struct',denyUnknown:true,fields:{
+export const HostResourceFileSerde: Serde<HostResourceFile> = defineSerde<HostResourceFile>({kind:'struct',denyUnknown:true,fields:{
   "relativePath": {shape: {kind: 'string'}},
   "kind": {shape: {kind: 'string'}},
   "sha256": {shape: {kind: 'string'}}
@@ -89,7 +89,7 @@ export interface CitationBinding {
   readonly "updatedAt": string;
 }
 
-export const CitationBindingSerde = defineSerde<CitationBinding>({kind:'struct',denyUnknown:false,fields:{
+export const CitationBindingSerde: Serde<CitationBinding> = defineSerde<CitationBinding>({kind:'struct',denyUnknown:false,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "literatureItemId": {shape: {kind: 'string'}},
   "citationKey": {shape: {kind: 'string'}},
@@ -107,7 +107,7 @@ export interface BibliographyStatus {
   readonly "warnings": readonly (string)[];
 }
 
-export const BibliographyStatusSerde = defineSerde<BibliographyStatus>({kind:'struct',denyUnknown:false,fields:{
+export const BibliographyStatusSerde: Serde<BibliographyStatus> = defineSerde<BibliographyStatus>({kind:'struct',denyUnknown:false,fields:{
   "relativePath": {shape: {kind: 'string'}},
   "contentHash": {shape: {kind: 'option', item: {kind: 'string'}}},
   "generatedAt": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -119,7 +119,7 @@ export type CitationMetadataKind =
   "bindings"
   | "bibliographyStatus";
 
-export const CitationMetadataKindSerde = defineSerde<CitationMetadataKind>({kind:'enum',variants:[
+export const CitationMetadataKindSerde: Serde<CitationMetadataKind> = defineSerde<CitationMetadataKind>({kind:'enum',variants:[
 {name:"bindings",shape:{kind:'unit'},unit:true},
 {name:"bibliographyStatus",shape:{kind:'unit'},unit:true}
 ]});
@@ -128,7 +128,7 @@ export interface ManuscriptDirectory {
   readonly "relativePath": string;
 }
 
-export const ManuscriptDirectorySerde = defineSerde<ManuscriptDirectory>({kind:'struct',denyUnknown:false,fields:{
+export const ManuscriptDirectorySerde: Serde<ManuscriptDirectory> = defineSerde<ManuscriptDirectory>({kind:'struct',denyUnknown:false,fields:{
   "relativePath": {shape: {kind: 'string'}}
 }});
 
@@ -139,7 +139,7 @@ export interface SaveFileRequest {
   readonly "expectedSha256": (string | null);
 }
 
-export const SaveFileRequestSerde = defineSerde<SaveFileRequest>({kind:'struct',denyUnknown:false,fields:{
+export const SaveFileRequestSerde: Serde<SaveFileRequest> = defineSerde<SaveFileRequest>({kind:'struct',denyUnknown:false,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "relativePath": {shape: {kind: 'string'}},
   "content": {shape: {kind: 'string'}},
@@ -154,7 +154,7 @@ export interface WritingSessionDraft {
   readonly "layoutState": JsonValue;
 }
 
-export const WritingSessionDraftSerde = defineSerde<WritingSessionDraft>({kind:'struct',denyUnknown:false,fields:{
+export const WritingSessionDraftSerde: Serde<WritingSessionDraft> = defineSerde<WritingSessionDraft>({kind:'struct',denyUnknown:false,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "openPaths": {shape: {kind: 'array', item: {kind: 'string'}}},
   "activePath": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -171,7 +171,7 @@ export interface WritingSession {
   readonly "updatedAt": string;
 }
 
-export const WritingSessionSerde = defineSerde<WritingSession>({kind:'struct',denyUnknown:false,fields:{
+export const WritingSessionSerde: Serde<WritingSession> = defineSerde<WritingSession>({kind:'struct',denyUnknown:false,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "openPaths": {shape: {kind: 'array', item: {kind: 'string'}}},
   "activePath": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -187,7 +187,7 @@ export interface RecoveryDraftInput {
   readonly "content": string;
 }
 
-export const RecoveryDraftInputSerde = defineSerde<RecoveryDraftInput>({kind:'struct',denyUnknown:false,fields:{
+export const RecoveryDraftInputSerde: Serde<RecoveryDraftInput> = defineSerde<RecoveryDraftInput>({kind:'struct',denyUnknown:false,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "relativePath": {shape: {kind: 'string'}},
   "baseSha256": {shape: {kind: 'string'}},
@@ -202,7 +202,7 @@ export interface RecoveryDraft {
   readonly "updatedAt": string;
 }
 
-export const RecoveryDraftSerde = defineSerde<RecoveryDraft>({kind:'struct',denyUnknown:false,fields:{
+export const RecoveryDraftSerde: Serde<RecoveryDraft> = defineSerde<RecoveryDraft>({kind:'struct',denyUnknown:false,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "relativePath": {shape: {kind: 'string'}},
   "baseSha256": {shape: {kind: 'string'}},
@@ -216,7 +216,7 @@ export interface UpdateManuscriptRequest {
   readonly "rootPath": (string | null);
 }
 
-export const UpdateManuscriptRequestSerde = defineSerde<UpdateManuscriptRequest>({kind:'struct',denyUnknown:false,fields:{
+export const UpdateManuscriptRequestSerde: Serde<UpdateManuscriptRequest> = defineSerde<UpdateManuscriptRequest>({kind:'struct',denyUnknown:false,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'option', item: {kind: 'string'}}},
   "rootPath": {shape: {kind: 'option', item: {kind: 'string'}}}
@@ -227,7 +227,7 @@ export interface ManuscriptResourceImportResult {
   readonly "byteSize": bigint;
 }
 
-export const ManuscriptResourceImportResultSerde = defineSerde<ManuscriptResourceImportResult>({kind:'struct',denyUnknown:false,fields:{
+export const ManuscriptResourceImportResultSerde: Serde<ManuscriptResourceImportResult> = defineSerde<ManuscriptResourceImportResult>({kind:'struct',denyUnknown:false,fields:{
   "importedPaths": {shape: {kind: 'array', item: {kind: 'string'}}},
   "byteSize": {shape: {kind: 'u64'}}
 }});
@@ -238,7 +238,7 @@ export interface ManuscriptTransferResult {
   readonly "rootCandidates": readonly (string)[];
 }
 
-export const ManuscriptTransferResultSerde = defineSerde<ManuscriptTransferResult>({kind:'struct',denyUnknown:false,fields:{
+export const ManuscriptTransferResultSerde: Serde<ManuscriptTransferResult> = defineSerde<ManuscriptTransferResult>({kind:'struct',denyUnknown:false,fields:{
   "manuscript": {shape: {kind: 'ref', resolve: () => ManuscriptSerde.shape}},
   "fileCount": {shape: {kind: 'usize'}},
   "rootCandidates": {shape: {kind: 'array', item: {kind: 'string'}}}
@@ -250,7 +250,7 @@ export interface ManuscriptExportResult {
   readonly "byteSize": bigint;
 }
 
-export const ManuscriptExportResultSerde = defineSerde<ManuscriptExportResult>({kind:'struct',denyUnknown:false,fields:{
+export const ManuscriptExportResultSerde: Serde<ManuscriptExportResult> = defineSerde<ManuscriptExportResult>({kind:'struct',denyUnknown:false,fields:{
   "destinationPath": {shape: {kind: 'string'}},
   "fileCount": {shape: {kind: 'usize'}},
   "byteSize": {shape: {kind: 'u64'}}
@@ -282,3 +282,5 @@ export type {RecoveryRetention} from "./writing-project/operations.js";
 export {RecoveryRetentionSerde} from "./writing-project/operations.js";
 export type {Rejection} from "./writing-project/operations.js";
 export {RejectionSerde} from "./writing-project/operations.js";
+
+export {inputOperation, rejectionCode, rejectionMessage} from './writing-project/operations.js';

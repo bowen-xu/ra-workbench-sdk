@@ -1,5 +1,5 @@
 import {decodeAgentNoteReviewScope,decodeAgentNoteRejection,decodeAgentNoteDecisionId,decodeAgentNoteProposalId,type AgentNoteReviewScope,type AgentNoteRejection} from "@research-assistant/core/agent";
-import type {AgentMetadataInvoke} from "./index";
+import type {AgentMetadataInvoke} from "./index.js";
 export interface AgentNoteRejectionGateway {
   status(scope:AgentNoteReviewScope,proposalId:string):Promise<AgentNoteRejection|null>;
   reject(scope:AgentNoteReviewScope,requestId:string,proposalId:string):Promise<AgentNoteRejection>;

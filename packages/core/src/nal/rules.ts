@@ -1,4 +1,4 @@
-import { formatNalTerm, type NalVocabulary, type NalFormatOptions } from "./syntax";
+import { formatNalTerm, type NalVocabulary, type NalFormatOptions } from "./syntax.js";
 
 /** Rendering of the typed binary rule; this is not an arbitrary implication parser. */
 export function formatNalTransitivityRule(relationConceptId: string, vocabulary: readonly NalVocabulary[], options: NalFormatOptions = {}): string {

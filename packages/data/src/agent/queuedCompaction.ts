@@ -7,7 +7,7 @@ import {
   type AgentWritingQueuedCompactionReadRequest, type AgentWritingQueuedCompactionReadResponse,
   type AgentWritingQueuedCompactionSettleRequest, type AgentWritingQueuedCompactionSettleResponse,
 } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 /** Queued commands use the same native compaction task. These ports only bind
  * its immutable request to a queue claim and acknowledge a proven terminal. */

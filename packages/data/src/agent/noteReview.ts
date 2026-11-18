@@ -1,5 +1,5 @@
 import {decodeAgentNoteReviewScope,decodeAgentNoteRewriteReview,type AgentNoteReviewScope,type AgentNoteRewriteReview} from "@research-assistant/core/agent";
-import type {AgentMetadataInvoke} from "./index";
+import type {AgentMetadataInvoke} from "./index.js";
 
 export interface AgentNoteReviewGateway {
   review(scope:AgentNoteReviewScope):Promise<AgentNoteRewriteReview>;

@@ -1,5 +1,5 @@
-import type { AgentWorkspaceScope } from "./workspace";
-import { AgentWorkspaceDecodeError, row, id } from "./workspaceDecoding";
+import type { AgentWorkspaceScope } from "./workspace.js";
+import { AgentWorkspaceDecodeError, row, id } from "./workspaceDecoding.js";
 
 export interface AgentWritingFileDeliveryAdmission {
   readonly scope: AgentWorkspaceScope;

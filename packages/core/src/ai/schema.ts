@@ -13,35 +13,35 @@ import {
   type AiCandidateDecodeContext,
   type AiCandidateDecodeLimits,
   type AiEpistemicRole,
-} from "./schemaSupport";
+} from "./schemaSupport.js";
 import {
   decodeAiKnowledgeCandidatePayload,
   type AiKnowledgeCandidatePayloadV1,
-} from "./knowledgeCandidateSchema";
+} from "./knowledgeCandidateSchema.js";
 import {
   decodeAiResearchCandidatePayload,
   type AiResearchCandidatePayloadV1,
-} from "./researchCandidateSchema";
+} from "./researchCandidateSchema.js";
 import {
   decodePaperConceptMapCandidate,
   type PaperConceptMapCandidateV1,
-} from "./paperConceptMapSchema";
+} from "./paperConceptMapSchema.js";
 
-import { decodePaperTemplateSnapshot, type PaperTemplateSnapshot } from "./paperTemplate";
-import type { PortraitEvidence } from "./paperPortrait";
-import { decodePaperPortrait, type PaperPortraitCandidateV1 } from "./paperPortrait";
+import { decodePaperTemplateSnapshot, type PaperTemplateSnapshot } from "./paperTemplate.js";
+import type { PortraitEvidence } from "./paperPortrait.js";
+import { decodePaperPortrait, type PaperPortraitCandidateV1 } from "./paperPortrait.js";
 
 export {
   AI_CANDIDATE_SCHEMA_VERSION,
   AI_EPISTEMIC_ROLES,
   AiSchemaError,
-} from "./schemaSupport";
+} from "./schemaSupport.js";
 export type {
   AiCandidateDecodeContext,
   AiCandidateDecodeLimits,
   AiEpistemicRole,
   AiSchemaErrorCode,
-} from "./schemaSupport";
+} from "./schemaSupport.js";
 
 export const GENERIC_OVERVIEW_FIELDS = [
   "research_question",

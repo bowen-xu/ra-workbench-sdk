@@ -53,7 +53,8 @@ class TypedTokenizer extends Tokenizer {
 }
 
 export function decodeSerdeJson(bytes: Uint8Array): unknown {
-  const options = {allowBigInt: true, allowInfinity: false, tags: {[OBJECT_TAG]: decodeObject}};
+  const options = {allowBigInt: true, allowInfinity: false, rejectInvalidUtf8: true,
+    tags: {[OBJECT_TAG]: decodeObject}};
   // cborg handles JSON syntax, UTF-8, duplicate keys and exact EOF. The adapter
   // retains numeric token kinds so `1.0` cannot silently become a Rust u64.
   return decode(bytes, {...options, tokenizer: new TypedTokenizer(bytes, options)});

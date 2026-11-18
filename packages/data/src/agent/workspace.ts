@@ -1,5 +1,5 @@
 import { AgentWorkspaceDecodeError, decodeAgentWorkspacePreview, type AgentWorkspaceScope, type AgentWorkspacePrepare, type AgentWorkspaceConfirmation, type AgentWorkspacePreview } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentWorkspaceGateway {
   prepare(request: AgentWorkspacePrepare): Promise<AgentWorkspacePreview>;

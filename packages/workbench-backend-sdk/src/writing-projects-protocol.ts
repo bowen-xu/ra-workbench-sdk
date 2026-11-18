@@ -5,9 +5,9 @@ import {snapshotMatches} from './native-snapshot.js';
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {Operation, OperationSerde} from "./writing-project/operations.js";
-import {SnapshotRef, SnapshotRefSerde} from "./native-snapshot.js";
-import {PreviewOutcome, PreviewOutcomeSerde} from "./protocol.js";
+import {type Operation, OperationSerde} from "./writing-project/operations.js";
+import {type SnapshotRef, SnapshotRefSerde} from "./native-snapshot.js";
+import {type PreviewOutcome, PreviewOutcomeSerde} from "./protocol.js";
 
 export const PROTOCOL_VERSION = 2;
 
@@ -25,7 +25,7 @@ export type FailureKind =
   "inputInvalid"
   | "storedJson";
 
-export const FailureKindSerde = defineSerde<FailureKind>({kind:'enum',variants:[
+export const FailureKindSerde: Serde<FailureKind> = defineSerde<FailureKind>({kind:'enum',variants:[
 {name:"inputInvalid",shape:{kind:'unit'},unit:true},
 {name:"storedJson",shape:{kind:'unit'},unit:true}
 ]});
@@ -39,7 +39,7 @@ export interface Request {
   readonly "body": RequestBody;
 }
 
-export const RequestSerde = defineSerde<Request>({kind:'struct',denyUnknown:true,fields:{
+export const RequestSerde: Serde<Request> = defineSerde<Request>({kind:'struct',denyUnknown:true,fields:{
   "protocolVersion": {shape: {kind: 'u32'}},
   "pluginId": {shape: {kind: 'string'}},
   "packageKey": {shape: {kind: 'string'}},
@@ -54,7 +54,7 @@ export type RequestBody =
   | {readonly "kind": "previewImport"; readonly "sourcePath": string}
   | {readonly "kind": "shutdown"; };
 
-export const RequestBodySerde = defineSerde<RequestBody>({kind:'enum',tag:"kind",variants:[
+export const RequestBodySerde: Serde<RequestBody> = defineSerde<RequestBody>({kind:'enum',tag:"kind",variants:[
 {name:"initialize",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -79,7 +79,7 @@ export interface Response {
   readonly "body": ResponseBody;
 }
 
-export const ResponseSerde = defineSerde<Response>({kind:'struct',denyUnknown:true,fields:{
+export const ResponseSerde: Serde<Response> = defineSerde<Response>({kind:'struct',denyUnknown:true,fields:{
   "protocolVersion": {shape: {kind: 'u32'}},
   "pluginId": {shape: {kind: 'string'}},
   "packageKey": {shape: {kind: 'string'}},
@@ -95,7 +95,7 @@ export type ResponseBody =
   | {readonly "kind": "previewImportResult"; readonly "outcome": PreviewOutcome}
   | {readonly "kind": "shutdownComplete"; };
 
-export const ResponseBodySerde = defineSerde<ResponseBody>({kind:'enum',tag:"kind",variants:[
+export const ResponseBodySerde: Serde<ResponseBody> = defineSerde<ResponseBody>({kind:'enum',tag:"kind",variants:[
 {name:"initialized",shape:{kind:'struct',denyUnknown:true,fields:{
   "capability": {shape: {kind: 'string'}},
   "version": {shape: {kind: 'u32'}}

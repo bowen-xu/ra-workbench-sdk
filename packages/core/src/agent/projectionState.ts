@@ -1,4 +1,4 @@
-import type { AgentAssistantMessagePhase, AgentCanonicalItemSource, AgentFailureCategory, AgentItemKind, AgentModelIdentity, AgentTurnOutcome, AgentTurnPhase } from "./events";
+import type { AgentAssistantMessagePhase, AgentCanonicalItemSource, AgentFailureCategory, AgentItemKind, AgentModelIdentity, AgentTurnOutcome, AgentTurnPhase } from "./events.js";
 
 /** Presentation counterpart of agent-core/protocol/projection.rs. No effects or execution authority. */
 export interface AgentItemProjection {

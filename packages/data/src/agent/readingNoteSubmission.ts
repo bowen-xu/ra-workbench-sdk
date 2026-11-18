@@ -1,7 +1,7 @@
 import { decodeAgentReadingNoteReceipt, decodeAgentReadingNotePrepareRequest, decodeAgentReadingNoteSubmissionPreview, decodeAgentReadingNoteContextPreview,
   decodeAgentStartResponse, type AgentExecutionMode, type AgentStartResponse,
   type AgentReadingNoteReceipt, type AgentReadingNotePrepareRequest, type AgentReadingNoteSubmissionPreview } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentReadingNoteSubmissionGateway {
   prepare(request: AgentReadingNotePrepareRequest): Promise<AgentReadingNoteSubmissionPreview>;

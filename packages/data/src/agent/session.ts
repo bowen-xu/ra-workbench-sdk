@@ -3,7 +3,7 @@ import {
   type AgentHistoryRequest, type AgentHistoryResponse, type AgentSessionResponse,
   decodeAgentHistoryWaitResponse, type AgentHistoryWaitRequest, type AgentHistoryWaitResponse,
 } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentSessionGateway {
   create(conversationId: string): Promise<AgentSessionResponse>;

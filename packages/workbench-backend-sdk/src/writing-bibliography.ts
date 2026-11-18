@@ -3,17 +3,17 @@ import type {JsonOption} from './binary-serde.js';
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {CitationBinding, CitationBindingSerde} from "./writing-project.js";
-import {BibliographyError as EntryError, BibliographyErrorSerde as EntryErrorSerde} from "./writing-bibliography.js";
-import {ManuscriptFile, ManuscriptFileSerde} from "./writing-project.js";
-import {BibliographyStatus, BibliographyStatusSerde} from "./writing-project.js";
+import {type CitationBinding, CitationBindingSerde} from "./writing-project.js";
+import {type BibliographyError as EntryError, BibliographyErrorSerde as EntryErrorSerde} from "./writing-bibliography.js";
+import {type ManuscriptFile, ManuscriptFileSerde} from "./writing-project.js";
+import {type BibliographyStatus, BibliographyStatusSerde} from "./writing-project.js";
 
 export type BibliographyError =
   {readonly "kind": "invalidPath"}
   | {readonly "kind": "invalidBibtexEntry"}
   | {readonly "kind": "bibliographyImport"; readonly "cause": string};
 
-export const BibliographyErrorSerde = defineSerde<BibliographyError>({kind:'enum',tag:"kind",content:"cause",variants:[
+export const BibliographyErrorSerde: Serde<BibliographyError> = defineSerde<BibliographyError>({kind:'enum',tag:"kind",content:"cause",variants:[
 {name:"invalidPath",shape:{kind:'unit'},unit:true},
 {name:"invalidBibtexEntry",shape:{kind:'unit'},unit:true},
 {name:"bibliographyImport",shape:{kind: 'string'}}
@@ -32,7 +32,7 @@ export interface CitationCandidate {
   readonly "warnings": readonly (string)[];
 }
 
-export const CitationCandidateSerde = defineSerde<CitationCandidate>({kind:'struct',denyUnknown:true,fields:{
+export const CitationCandidateSerde: Serde<CitationCandidate> = defineSerde<CitationCandidate>({kind:'struct',denyUnknown:true,fields:{
   "literatureItemId": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
   "firstAuthor": {shape: {kind: 'string'}},
@@ -51,7 +51,7 @@ export interface BibliographyEntryInput {
   readonly "bibtexEntry": string;
 }
 
-export const BibliographyEntryInputSerde = defineSerde<BibliographyEntryInput>({kind:'struct',denyUnknown:false,fields:{
+export const BibliographyEntryInputSerde: Serde<BibliographyEntryInput> = defineSerde<BibliographyEntryInput>({kind:'struct',denyUnknown:false,fields:{
   "literatureItemId": {shape: {kind: 'string'}},
   "requestedKey": {shape: {kind: 'option', item: {kind: 'string'}}},
   "bibtexEntry": {shape: {kind: 'string'}}
@@ -72,7 +72,7 @@ export interface ProjectBibliographyEntry {
   readonly "paths": readonly (string)[];
 }
 
-export const ProjectBibliographyEntrySerde = defineSerde<ProjectBibliographyEntry>({kind:'struct',denyUnknown:true,fields:{
+export const ProjectBibliographyEntrySerde: Serde<ProjectBibliographyEntry> = defineSerde<ProjectBibliographyEntry>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "manuscriptId": {shape: {kind: 'string'}},
   "citationKey": {shape: {kind: 'string'}},
@@ -97,7 +97,7 @@ export interface ImportedRecord {
   readonly "libraryItemId": (string | null);
 }
 
-export const ImportedRecordSerde = defineSerde<ImportedRecord>({kind:'struct',denyUnknown:true,fields:{
+export const ImportedRecordSerde: Serde<ImportedRecord> = defineSerde<ImportedRecord>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "citationKey": {shape: {kind: 'string'}},
   "originalKey": {shape: {kind: 'string'}},
@@ -113,7 +113,7 @@ export interface PreparedImported {
   readonly "current": JsonOption;
 }
 
-export const PreparedImportedSerde = defineSerde<PreparedImported>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedImportedSerde: Serde<PreparedImported> = defineSerde<PreparedImported>({kind:'struct',denyUnknown:true,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "record": {shape: {kind: 'ref', resolve: () => ImportedRecordSerde.shape}},
   "current": {shape: {kind:'jsonOption',binaryTagged:false}, required: true}
@@ -127,7 +127,7 @@ export interface PreparedAutomatic {
   readonly "readLibrary": boolean;
 }
 
-export const PreparedAutomaticSerde = defineSerde<PreparedAutomatic>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedAutomaticSerde: Serde<PreparedAutomatic> = defineSerde<PreparedAutomatic>({kind:'struct',denyUnknown:true,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "referenceId": {shape: {kind: 'string'}},
   "binding": {shape: {kind: 'ref', resolve: () => CitationBindingSerde.shape}},
@@ -141,7 +141,7 @@ export type EntryInput =
   | {readonly "kind": "prepareAutomatic"; readonly "manuscriptId": string; readonly "binding": CitationBinding; readonly "occupiedKeys": readonly (string)[]}
   | {readonly "kind": "finishAutomatic"; readonly "entry": PreparedAutomatic; readonly "baseKey": (string | null); readonly "libraryItem": JsonOption};
 
-export const EntryInputSerde = defineSerde<EntryInput>({kind:'enum',tag:"kind",variants:[
+export const EntryInputSerde: Serde<EntryInput> = defineSerde<EntryInput>({kind:'enum',tag:"kind",variants:[
 {name:"prepareImported",shape:{kind:'struct',denyUnknown:true,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "rows": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ImportedRecordSerde.shape}}},
@@ -172,7 +172,7 @@ export type EntryDecision =
   | {readonly "kind": "entry"; readonly "entry": ProjectBibliographyEntry}
   | {readonly "kind": "rejected"; readonly "reason": EntryError};
 
-export const EntryDecisionSerde = defineSerde<EntryDecision>({kind:'enum',tag:"kind",variants:[
+export const EntryDecisionSerde: Serde<EntryDecision> = defineSerde<EntryDecision>({kind:'enum',tag:"kind",variants:[
 {name:"importedPrepared",shape:{kind:'struct',denyUnknown:true,fields:{
   "entries": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PreparedImportedSerde.shape}}}
 }}},
@@ -193,7 +193,7 @@ export interface AutomaticProjection {
   readonly "bindings": readonly (CitationBinding)[];
 }
 
-export const AutomaticProjectionSerde = defineSerde<AutomaticProjection>({kind:'struct',denyUnknown:true,fields:{
+export const AutomaticProjectionSerde: Serde<AutomaticProjection> = defineSerde<AutomaticProjection>({kind:'struct',denyUnknown:true,fields:{
   "importedKeys": {shape: {kind: 'array', item: {kind: 'string'}}},
   "retainedKeys": {shape: {kind: 'array', item: {kind: 'string'}}},
   "bindings": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CitationBindingSerde.shape}}}
@@ -204,7 +204,7 @@ export interface SupplementalEntry {
   readonly "memberPaths": readonly (string)[];
 }
 
-export const SupplementalEntrySerde = defineSerde<SupplementalEntry>({kind:'struct',denyUnknown:true,fields:{
+export const SupplementalEntrySerde: Serde<SupplementalEntry> = defineSerde<SupplementalEntry>({kind:'struct',denyUnknown:true,fields:{
   "bibtexEntry": {shape: {kind: 'string'}},
   "memberPaths": {shape: {kind: 'array', item: {kind: 'string'}}}
 }});
@@ -214,7 +214,7 @@ export interface SupplementalProjection {
   readonly "supportPaths": readonly (string)[];
 }
 
-export const SupplementalProjectionSerde = defineSerde<SupplementalProjection>({kind:'struct',denyUnknown:true,fields:{
+export const SupplementalProjectionSerde: Serde<SupplementalProjection> = defineSerde<SupplementalProjection>({kind:'struct',denyUnknown:true,fields:{
   "entries": {shape: {kind: 'array', item: {kind: 'string'}}},
   "supportPaths": {shape: {kind: 'array', item: {kind: 'string'}}}
 }});
@@ -229,7 +229,7 @@ export interface PublicationFile {
   readonly "automatic": (AutomaticProjection | null);
 }
 
-export const PublicationFileSerde = defineSerde<PublicationFile>({kind:'struct',denyUnknown:true,fields:{
+export const PublicationFileSerde: Serde<PublicationFile> = defineSerde<PublicationFile>({kind:'struct',denyUnknown:true,fields:{
   "path": {shape: {kind: 'string'}},
   "target": {shape: {kind: 'string'}},
   "support": {shape: {kind: 'string'}},
@@ -244,7 +244,7 @@ export interface PublicationContent {
   readonly "sha256": string;
 }
 
-export const PublicationContentSerde = defineSerde<PublicationContent>({kind:'struct',denyUnknown:true,fields:{
+export const PublicationContentSerde: Serde<PublicationContent> = defineSerde<PublicationContent>({kind:'struct',denyUnknown:true,fields:{
   "content": {shape: {kind: 'string'}},
   "sha256": {shape: {kind: 'string'}}
 }});
@@ -260,7 +260,7 @@ export interface SourceStat {
   readonly "ctimeNsec": bigint;
 }
 
-export const SourceStatSerde = defineSerde<SourceStat>({kind:'struct',denyUnknown:true,fields:{
+export const SourceStatSerde: Serde<SourceStat> = defineSerde<SourceStat>({kind:'struct',denyUnknown:true,fields:{
   "path": {shape: {kind: 'string'}},
   "dev": {shape: {kind: 'u64'}},
   "ino": {shape: {kind: 'u64'}},
@@ -276,7 +276,7 @@ export type SourceStats =
   | {readonly "kind": "missing"}
   | {readonly "kind": "ready"; readonly "values": readonly (SourceStat)[]};
 
-export const SourceStatsSerde = defineSerde<SourceStats>({kind:'enum',tag:"kind",variants:[
+export const SourceStatsSerde: Serde<SourceStats> = defineSerde<SourceStats>({kind:'enum',tag:"kind",variants:[
 {name:"unqueried",shape:{kind:'unit'},unit:true},
 {name:"missing",shape:{kind:'unit'},unit:true},
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
@@ -291,7 +291,7 @@ export interface PublicationProof {
   readonly "stats": SourceStats;
 }
 
-export const PublicationProofSerde = defineSerde<PublicationProof>({kind:'struct',denyUnknown:true,fields:{
+export const PublicationProofSerde: Serde<PublicationProof> = defineSerde<PublicationProof>({kind:'struct',denyUnknown:true,fields:{
   "root": {shape: {kind: 'string'}},
   "files": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ManuscriptFileSerde.shape}}},
   "rows": {shape: {kind: 'tuple', items: [{kind: 'array', item: {kind: 'array', item: {kind: 'option', item: {kind: 'string'}}}}, {kind: 'array', item: {kind: 'array', item: {kind: 'option', item: {kind: 'string'}}}}, {kind: 'array', item: {kind: 'array', item: {kind: 'option', item: {kind: 'string'}}}}, {kind: 'array', item: {kind: 'array', item: {kind: 'option', item: {kind: 'string'}}}}]}},
@@ -303,7 +303,7 @@ export type RegenerationPlan =
   | {readonly "kind": "conflict"; readonly "expected": (string | null)}
   | {readonly "kind": "register"};
 
-export const RegenerationPlanSerde = defineSerde<RegenerationPlan>({kind:'enum',tag:"kind",variants:[
+export const RegenerationPlanSerde: Serde<RegenerationPlan> = defineSerde<RegenerationPlan>({kind:'enum',tag:"kind",variants:[
 {name:"unchanged",shape:{kind:'unit'},unit:true},
 {name:"conflict",shape:{kind:'struct',denyUnknown:true,fields:{
   "expected": {shape: {kind: 'option', item: {kind: 'string'}}, required: true}
@@ -317,7 +317,7 @@ export type LegacyRecoveryPlan =
   | {readonly "kind": "needExists"; readonly "path": string}
   | {readonly "kind": "ready"; readonly "force": boolean; readonly "userPath": (string | null)};
 
-export const LegacyRecoveryPlanSerde = defineSerde<LegacyRecoveryPlan>({kind:'enum',tag:"kind",variants:[
+export const LegacyRecoveryPlanSerde: Serde<LegacyRecoveryPlan> = defineSerde<LegacyRecoveryPlan>({kind:'enum',tag:"kind",variants:[
 {name:"needIsFile",shape:{kind:'struct',denyUnknown:true,fields:{
   "path": {shape: {kind: 'string'}}
 }}},
@@ -338,7 +338,7 @@ export type FileComparison =
   | {readonly "kind": "conflict"}
   | {readonly "kind": "write"; readonly "expected": (string | null)};
 
-export const FileComparisonSerde = defineSerde<FileComparison>({kind:'enum',tag:"kind",variants:[
+export const FileComparisonSerde: Serde<FileComparison> = defineSerde<FileComparison>({kind:'enum',tag:"kind",variants:[
 {name:"current",shape:{kind:'unit'},unit:true},
 {name:"conflict",shape:{kind:'unit'},unit:true},
 {name:"write",shape:{kind:'struct',denyUnknown:true,fields:{
@@ -359,7 +359,7 @@ export type PublicationInput =
   | {readonly "kind": "content"; readonly "file": PublicationFile}
   | {readonly "kind": "compare"; readonly "previous": string; readonly "targetSha256": string; readonly "actualSha256": (string | null)};
 
-export const PublicationInputSerde = defineSerde<PublicationInput>({kind:'enum',tag:"kind",variants:[
+export const PublicationInputSerde: Serde<PublicationInput> = defineSerde<PublicationInput>({kind:'enum',tag:"kind",variants:[
 {name:"regeneration",shape:{kind:'struct',denyUnknown:true,fields:{
   "target": {shape: {kind: 'string'}},
   "previous": {shape: {kind: 'ref', resolve: () => BibliographyStatusSerde.shape}},
@@ -431,7 +431,7 @@ export type PublicationDecision =
   | {readonly "kind": "compared"; readonly "result": FileComparison}
   | {readonly "kind": "rejected"; readonly "reason": BibliographyError};
 
-export const PublicationDecisionSerde = defineSerde<PublicationDecision>({kind:'enum',tag:"kind",variants:[
+export const PublicationDecisionSerde: Serde<PublicationDecision> = defineSerde<PublicationDecision>({kind:'enum',tag:"kind",variants:[
 {name:"regeneration",shape:{kind:'struct',denyUnknown:true,fields:{
   "plan": {shape: {kind: 'ref', resolve: () => RegenerationPlanSerde.shape}}
 }}},

@@ -13,4 +13,4 @@ export function decodeAgentRetrievalSelection(value: unknown): AgentRetrievalSel
     || utf8Length(row.traceId) > 160 || utf8Length(row.query) > 16_384) throw new Error("Invalid retrieval selection");
   return { traceId: row.traceId, query: row.query };
 }
-import { utf8Length } from "./workspaceDecoding";
+import { utf8Length } from "./workspaceDecoding.js";

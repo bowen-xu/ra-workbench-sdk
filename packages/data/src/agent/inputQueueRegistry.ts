@@ -1,6 +1,6 @@
 import type { AgentQueueState } from "@research-assistant/core/agent";
-import { AgentInputQueueController, type AgentQueueGateway } from "./inputQueueController";
-import { PendingOperationRegistry } from "./pendingOperationRegistry";
+import { AgentInputQueueController, type AgentQueueGateway } from "./inputQueueController.js";
+import { PendingOperationRegistry } from "./pendingOperationRegistry.js";
 
 /** Scope keys include host kind, resource and conversation. Pending requests
  * never migrate to another host even when it can read the same durable queue. */

@@ -1,6 +1,6 @@
-import { decodeAgentContextText } from "./submission";
-import type { AgentNoteContextPreview } from "./noteContext";
-import { id, row } from "./workspaceDecoding";
+import { decodeAgentContextText } from "./submission.js";
+import type { AgentNoteContextPreview } from "./noteContext.js";
+import { id, row } from "./workspaceDecoding.js";
 
 export interface AgentReadingNoteContextRequest { readonly readingNoteId: string; readonly expectedRevision: number; }
 export function decodeAgentReadingNoteContextRequest(value: unknown): AgentReadingNoteContextRequest {

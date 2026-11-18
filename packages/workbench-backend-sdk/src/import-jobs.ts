@@ -2,10 +2,10 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {CatalogDraft, CatalogDraftSerde} from "./catalog-save.js";
-import {CatalogSaveInput, CatalogSaveInputSerde} from "./catalog-save.js";
-import {CatalogSaveOutcome, CatalogSaveOutcomeSerde} from "./catalog-save.js";
-import {DataRows, DataRowsSerde} from "./data.js";
+import {type CatalogDraft, CatalogDraftSerde} from "./catalog-save.js";
+import {type CatalogSaveInput, CatalogSaveInputSerde} from "./catalog-save.js";
+import {type CatalogSaveOutcome, CatalogSaveOutcomeSerde} from "./catalog-save.js";
+import {type DataRows, DataRowsSerde} from "./data.js";
 
 export const CAPABILITY_ID = "literature.import-jobs";
 
@@ -19,7 +19,7 @@ export interface ImportedResult {
   readonly "errorMessage": (string | null);
 }
 
-export const ImportedResultSerde = defineSerde<ImportedResult>({kind:'struct',denyUnknown:false,fields:{
+export const ImportedResultSerde: Serde<ImportedResult> = defineSerde<ImportedResult>({kind:'struct',denyUnknown:false,fields:{
   "inputLabel": {shape: {kind: 'string'}},
   "rawInput": {shape: {kind: 'string'}},
   "state": {shape: {kind: 'string'}},
@@ -39,7 +39,7 @@ export interface ImportedJob {
   readonly "updatedAt": string;
 }
 
-export const ImportedJobSerde = defineSerde<ImportedJob>({kind:'struct',denyUnknown:false,fields:{
+export const ImportedJobSerde: Serde<ImportedJob> = defineSerde<ImportedJob>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "state": {shape: {kind: 'string'}},
   "sourceKind": {shape: {kind: 'string'}},
@@ -57,7 +57,7 @@ export type ImportJobsRequestV1 =
   | {readonly "kind": "list"; }
   | {readonly "kind": "cancel"; readonly "id": string};
 
-export const ImportJobsRequestV1Serde = defineSerde<ImportJobsRequestV1>({kind:'enum',tag:"kind",variants:[
+export const ImportJobsRequestV1Serde: Serde<ImportJobsRequestV1> = defineSerde<ImportJobsRequestV1>({kind:'enum',tag:"kind",variants:[
 {name:"bibtex",shape:{kind:'struct',denyUnknown:true,fields:{
   "drafts": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CatalogDraftSerde.shape}}}
 }}},
@@ -77,7 +77,7 @@ export type ImportJobsResultV1 =
   | {readonly "kind": "jobs"; readonly "jobs": readonly (ImportedJob)[]}
   | {readonly "kind": "done"; };
 
-export const ImportJobsResultV1Serde = defineSerde<ImportJobsResultV1>({kind:'enum',tag:"kind",variants:[
+export const ImportJobsResultV1Serde: Serde<ImportJobsResultV1> = defineSerde<ImportJobsResultV1>({kind:'enum',tag:"kind",variants:[
 {name:"job",shape:{kind:'struct',denyUnknown:true,fields:{
   "job": {shape: {kind: 'ref', resolve: () => ImportedJobSerde.shape}}
 }}},
@@ -93,7 +93,7 @@ export interface PrepareBibtexInputV1 {
   readonly "inputs": readonly (CatalogSaveInput)[];
 }
 
-export const PrepareBibtexInputV1Serde = defineSerde<PrepareBibtexInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const PrepareBibtexInputV1Serde: Serde<PrepareBibtexInputV1> = defineSerde<PrepareBibtexInputV1>({kind:'struct',denyUnknown:true,fields:{
   "inputs": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CatalogSaveInputSerde.shape}}}
 }});
 
@@ -103,7 +103,7 @@ export interface PreparedBibtexEntryV1 {
   readonly "save": CatalogSaveOutcome;
 }
 
-export const PreparedBibtexEntryV1Serde = defineSerde<PreparedBibtexEntryV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedBibtexEntryV1Serde: Serde<PreparedBibtexEntryV1> = defineSerde<PreparedBibtexEntryV1>({kind:'struct',denyUnknown:true,fields:{
   "inputLabel": {shape: {kind: 'string'}},
   "rawInput": {shape: {kind: 'string'}},
   "save": {shape: {kind: 'ref', resolve: () => CatalogSaveOutcomeSerde.shape}}
@@ -115,7 +115,7 @@ export interface ImportFinishStatesV1 {
   readonly "mixed": string;
 }
 
-export const ImportFinishStatesV1Serde = defineSerde<ImportFinishStatesV1>({kind:'struct',denyUnknown:true,fields:{
+export const ImportFinishStatesV1Serde: Serde<ImportFinishStatesV1> = defineSerde<ImportFinishStatesV1>({kind:'struct',denyUnknown:true,fields:{
   "noFailed": {shape: {kind: 'string'}},
   "noImported": {shape: {kind: 'string'}},
   "mixed": {shape: {kind: 'string'}}
@@ -132,7 +132,7 @@ export interface ImportJobRulesV1 {
   readonly "databaseErrorPrefix": string;
 }
 
-export const ImportJobRulesV1Serde = defineSerde<ImportJobRulesV1>({kind:'struct',denyUnknown:true,fields:{
+export const ImportJobRulesV1Serde: Serde<ImportJobRulesV1> = defineSerde<ImportJobRulesV1>({kind:'struct',denyUnknown:true,fields:{
   "sourceKind": {shape: {kind: 'string'}},
   "importedState": {shape: {kind: 'string'}},
   "failedState": {shape: {kind: 'string'}},
@@ -148,7 +148,7 @@ export interface PreparedBibtexV1 {
   readonly "rules": ImportJobRulesV1;
 }
 
-export const PreparedBibtexV1Serde = defineSerde<PreparedBibtexV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedBibtexV1Serde: Serde<PreparedBibtexV1> = defineSerde<PreparedBibtexV1>({kind:'struct',denyUnknown:true,fields:{
   "entries": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PreparedBibtexEntryV1Serde.shape}}},
   "rules": {shape: {kind: 'ref', resolve: () => ImportJobRulesV1Serde.shape}}
 }});
@@ -156,7 +156,7 @@ export const PreparedBibtexV1Serde = defineSerde<PreparedBibtexV1>({kind:'struct
 export type ImportJobsRejectionV1 =
   {readonly "kind": "emptyTitle"; };
 
-export const ImportJobsRejectionV1Serde = defineSerde<ImportJobsRejectionV1>({kind:'enum',tag:"kind",variants:[
+export const ImportJobsRejectionV1Serde: Serde<ImportJobsRejectionV1> = defineSerde<ImportJobsRejectionV1>({kind:'enum',tag:"kind",variants:[
 {name:"emptyTitle",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}}
@@ -166,7 +166,7 @@ export type BibtexPreparationV1 =
   {readonly "status": "ready"; readonly "plan": PreparedBibtexV1}
   | {readonly "status": "rejected"; readonly "reason": ImportJobsRejectionV1; readonly "message": string};
 
-export const BibtexPreparationV1Serde = defineSerde<BibtexPreparationV1>({kind:'enum',tag:"status",variants:[
+export const BibtexPreparationV1Serde: Serde<BibtexPreparationV1> = defineSerde<BibtexPreparationV1>({kind:'enum',tag:"status",variants:[
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "plan": {shape: {kind: 'ref', resolve: () => PreparedBibtexV1Serde.shape}}
 }}},
@@ -181,7 +181,7 @@ export interface ImportJobRowsV1 {
   readonly "results": (DataRows | null);
 }
 
-export const ImportJobRowsV1Serde = defineSerde<ImportJobRowsV1>({kind:'struct',denyUnknown:true,fields:{
+export const ImportJobRowsV1Serde: Serde<ImportJobRowsV1> = defineSerde<ImportJobRowsV1>({kind:'struct',denyUnknown:true,fields:{
   "header": {shape: {kind: 'ref', resolve: () => DataRowsSerde.shape}},
   "results": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => DataRowsSerde.shape}}}
 }});
@@ -191,7 +191,7 @@ export type ImportJobsProjectionInputV1 =
   | {readonly "kind": "jobs"; readonly "expectedIds": readonly (string)[]; readonly "rows": readonly (ImportJobRowsV1)[]}
   | {readonly "kind": "cancel"; readonly "affectedRows": bigint};
 
-export const ImportJobsProjectionInputV1Serde = defineSerde<ImportJobsProjectionInputV1>({kind:'enum',tag:"kind",variants:[
+export const ImportJobsProjectionInputV1Serde: Serde<ImportJobsProjectionInputV1> = defineSerde<ImportJobsProjectionInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"job",shape:{kind:'struct',denyUnknown:true,fields:{
   "expectedId": {shape: {kind: 'string'}},
   "rows": {shape: {kind: 'ref', resolve: () => ImportJobRowsV1Serde.shape}}
@@ -209,7 +209,7 @@ export type ImportJobsProjectionOutcomeV1 =
   {readonly "status": "success"; readonly "result": ImportJobsResultV1}
   | {readonly "status": "notFound"; readonly "message": string};
 
-export const ImportJobsProjectionOutcomeV1Serde = defineSerde<ImportJobsProjectionOutcomeV1>({kind:'enum',tag:"status",variants:[
+export const ImportJobsProjectionOutcomeV1Serde: Serde<ImportJobsProjectionOutcomeV1> = defineSerde<ImportJobsProjectionOutcomeV1>({kind:'enum',tag:"status",variants:[
 {name:"success",shape:{kind:'struct',denyUnknown:true,fields:{
   "result": {shape: {kind: 'ref', resolve: () => ImportJobsResultV1Serde.shape}}
 }}},

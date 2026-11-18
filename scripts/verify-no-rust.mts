@@ -41,14 +41,16 @@ try {
   await run(['--test', 'packages/workbench-sdk/test/hbs-open-declaration.test.mjs',
     'packages/workbench-sdk/test/manifest.test.mjs',
     'packages/workbench-sdk/test/steering-declaration.test.mjs'], 'no-rust-node-contracts.log');
+  await run(['--test', 'tests/tooling/install-artifacts.test.mts'], 'no-rust-installer-contracts.log');
   const tests: {numPassedTests: number; numFailedTests: number; numPassedTestSuites: number} =
     JSON.parse(await readFile(path.join(evidence, 'vitest-result.json'), 'utf8'));
   assert.equal(tests.numFailedTests, 0);
   const result = {status: 'passed', platform: process.platform, arch: process.arch,
     node: process.version, unavailable: ['cargo', 'rustc', 'wasm-bindgen'],
     allowedPathExecutables: ['node', 'npm', 'pnpm', 'tar'],
-    passed: ['four package build', 'offline isolated package installation',
-      'external type and runtime consumers', 'original Vitest tests', '16 original Node contracts'],
+    passed: ['eight package build', 'offline isolated package installation',
+      'strict external type and runtime consumers', 'original Vitest tests', '16 original Node contracts',
+      '7 public installer contracts'],
     testCount: tests.numPassedTests};
   await writeFile(path.join(evidence, 'no-rust-result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));

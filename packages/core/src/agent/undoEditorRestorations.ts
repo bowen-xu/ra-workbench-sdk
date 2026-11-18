@@ -1,7 +1,7 @@
-import { AgentWorkspaceDecodeError, row } from "./workspaceDecoding";
-import { decodeAgentApplicationScope, type AgentApplicationScope } from "./proposalApplications";
+import { AgentWorkspaceDecodeError, row } from "./workspaceDecoding.js";
+import { decodeAgentApplicationScope, type AgentApplicationScope } from "./proposalApplications.js";
 import { decodeAgentEditorRestorationRequest, decodeAgentEditorRestorationResponse,
-  type AgentEditorRestorationRequest, type AgentEditorRestorationResponse } from "./editorRestorations";
+  type AgentEditorRestorationRequest, type AgentEditorRestorationResponse } from "./editorRestorations.js";
 
 export interface AgentUndoEditorRestorationRequest {
   readonly originalScope: AgentApplicationScope;

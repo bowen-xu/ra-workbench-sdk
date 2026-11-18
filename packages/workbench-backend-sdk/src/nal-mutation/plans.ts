@@ -2,18 +2,18 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {BootstrapInputV1, BootstrapInputV1Serde} from "../nal-bootstrap.js";
-import {BootstrapPreparationV1, BootstrapPreparationV1Serde} from "../nal-bootstrap/plans.js";
-import {NalRule, NalRuleSerde} from "../nal-state.js";
-import {NalAnnotation, NalAnnotationSerde} from "../nal-annotation.js";
-import {NalAnnotationLinkPreparation, NalAnnotationLinkPreparationSerde} from "../nal-annotation-prepare.js";
+import {type BootstrapInputV1, BootstrapInputV1Serde} from "../nal-bootstrap.js";
+import {type BootstrapPreparationV1, BootstrapPreparationV1Serde} from "../nal-bootstrap/plans.js";
+import {type NalRule, NalRuleSerde} from "../nal-state.js";
+import {type NalAnnotation, NalAnnotationSerde} from "../nal-annotation.js";
+import {type NalAnnotationLinkPreparation, NalAnnotationLinkPreparationSerde} from "../nal-annotation-prepare.js";
 
 export interface NalMutationPrepareInput {
   readonly "bootstrap": BootstrapInputV1;
   readonly "mutationJson": string;
 }
 
-export const NalMutationPrepareInputSerde = defineSerde<NalMutationPrepareInput>({kind:'struct',denyUnknown:true,fields:{
+export const NalMutationPrepareInputSerde: Serde<NalMutationPrepareInput> = defineSerde<NalMutationPrepareInput>({kind:'struct',denyUnknown:true,fields:{
   "bootstrap": {shape: {kind: 'ref', resolve: () => BootstrapInputV1Serde.shape}},
   "mutationJson": {shape: {kind: 'string'}}
 }});
@@ -24,7 +24,7 @@ export interface NalMutationPreparation {
   readonly "ruleProjection": readonly (NalRule)[];
 }
 
-export const NalMutationPreparationSerde = defineSerde<NalMutationPreparation>({kind:'struct',denyUnknown:true,fields:{
+export const NalMutationPreparationSerde: Serde<NalMutationPreparation> = defineSerde<NalMutationPreparation>({kind:'struct',denyUnknown:true,fields:{
   "bootstrap": {shape: {kind: 'ref', resolve: () => BootstrapPreparationV1Serde.shape}},
   "decision": {shape: {kind: 'ref', resolve: () => NalMutationDecisionSerde.shape}},
   "ruleProjection": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => NalRuleSerde.shape}}}
@@ -43,7 +43,7 @@ export type NalMutationRejection =
   | "missingConcept"
   | "missingStatement";
 
-export const NalMutationRejectionSerde = defineSerde<NalMutationRejection>({kind:'enum',variants:[
+export const NalMutationRejectionSerde: Serde<NalMutationRejection> = defineSerde<NalMutationRejection>({kind:'enum',variants:[
 {name:"termStructureTooLarge",shape:{kind:'unit'},unit:true},
 {name:"productArity",shape:{kind:'unit'},unit:true},
 {name:"invalidTermIdentity",shape:{kind:'unit'},unit:true},
@@ -61,7 +61,7 @@ export type NalMutationDecision =
   {readonly "kind": "deferredAfterBootstrap"; }
   | {readonly "kind": "prepared"; readonly "mutation": NalMutationPlan};
 
-export const NalMutationDecisionSerde = defineSerde<NalMutationDecision>({kind:'enum',tag:"kind",variants:[
+export const NalMutationDecisionSerde: Serde<NalMutationDecision> = defineSerde<NalMutationDecision>({kind:'enum',tag:"kind",variants:[
 {name:"deferredAfterBootstrap",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -79,7 +79,7 @@ export type NalMutationPlan =
   | {readonly "kind": "linkAnnotation"; readonly "annotation": NalAnnotation; readonly "link": NalAnnotationLinkPreparation}
   | {readonly "kind": "unlinkAnnotation"; readonly "id": string};
 
-export const NalMutationPlanSerde = defineSerde<NalMutationPlan>({kind:'enum',tag:"kind",variants:[
+export const NalMutationPlanSerde: Serde<NalMutationPlan> = defineSerde<NalMutationPlan>({kind:'enum',tag:"kind",variants:[
 {name:"deleteConcept",shape:{kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "missingRejection": {shape: {kind: 'ref', resolve: () => NalMutationRejectionSerde.shape}}
@@ -116,7 +116,7 @@ export type NalTermPreparation =
   | {readonly "kind": "concept"; readonly "id": string; readonly "missingRejection": NalMutationRejection}
   | {readonly "kind": "paper"; readonly "id": string; readonly "missingRejection": NalMutationRejection};
 
-export const NalTermPreparationSerde = defineSerde<NalTermPreparation>({kind:'enum',tag:"kind",variants:[
+export const NalTermPreparationSerde: Serde<NalTermPreparation> = defineSerde<NalTermPreparation>({kind:'enum',tag:"kind",variants:[
 {name:"rejected",shape:{kind:'struct',denyUnknown:true,fields:{
   "reason": {shape: {kind: 'ref', resolve: () => NalMutationRejectionSerde.shape}}
 }}},
@@ -137,7 +137,7 @@ export type NalConceptKindPreparation =
   {readonly "kind": "rejected"; readonly "reason": NalMutationRejection}
   | {readonly "kind": "readUsage"; readonly "conceptKind": string; readonly "onUsed": NalUsageCondition};
 
-export const NalConceptKindPreparationSerde = defineSerde<NalConceptKindPreparation>({kind:'enum',tag:"kind",variants:[
+export const NalConceptKindPreparationSerde: Serde<NalConceptKindPreparation> = defineSerde<NalConceptKindPreparation>({kind:'enum',tag:"kind",variants:[
 {name:"rejected",shape:{kind:'struct',denyUnknown:true,fields:{
   "reason": {shape: {kind: 'ref', resolve: () => NalMutationRejectionSerde.shape}}
 }}},
@@ -151,7 +151,7 @@ export type NalUsageCondition =
   {readonly "kind": "continue"; }
   | {readonly "kind": "reject"; readonly "reason": NalMutationRejection};
 
-export const NalUsageConditionSerde = defineSerde<NalUsageCondition>({kind:'enum',tag:"kind",variants:[
+export const NalUsageConditionSerde: Serde<NalUsageCondition> = defineSerde<NalUsageCondition>({kind:'enum',tag:"kind",variants:[
 {name:"continue",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -164,7 +164,7 @@ export type NalTransitivityAction =
   {readonly "kind": "enable"; readonly "missingRejection": NalMutationRejection}
   | {readonly "kind": "disable"; };
 
-export const NalTransitivityActionSerde = defineSerde<NalTransitivityAction>({kind:'enum',tag:"kind",variants:[
+export const NalTransitivityActionSerde: Serde<NalTransitivityAction> = defineSerde<NalTransitivityAction>({kind:'enum',tag:"kind",variants:[
 {name:"enable",shape:{kind:'struct',denyUnknown:true,fields:{
   "missingRejection": {shape: {kind: 'ref', resolve: () => NalMutationRejectionSerde.shape}}
 }}},
@@ -177,7 +177,7 @@ export type NalStatementBatchPreparation =
   {readonly "kind": "rejected"; readonly "reason": NalMutationRejection}
   | {readonly "kind": "prepared"; readonly "statements": readonly (NalStatementPreparation)[]};
 
-export const NalStatementBatchPreparationSerde = defineSerde<NalStatementBatchPreparation>({kind:'enum',tag:"kind",variants:[
+export const NalStatementBatchPreparationSerde: Serde<NalStatementBatchPreparation> = defineSerde<NalStatementBatchPreparation>({kind:'enum',tag:"kind",variants:[
 {name:"rejected",shape:{kind:'struct',denyUnknown:true,fields:{
   "reason": {shape: {kind: 'ref', resolve: () => NalMutationRejectionSerde.shape}}
 }}},
@@ -192,7 +192,7 @@ export type NalStatementPreparation =
   | {readonly "kind": "predicateRejected"; readonly "id": string; readonly "origin": string; readonly "subject": NalTermPreparation; readonly "predicate": NalTermPreparation}
   | {readonly "kind": "ready"; readonly "id": string; readonly "origin": string; readonly "subject": NalTermPreparation; readonly "predicate": NalTermPreparation; readonly "subjectJson": string; readonly "predicateJson": string};
 
-export const NalStatementPreparationSerde = defineSerde<NalStatementPreparation>({kind:'enum',tag:"kind",variants:[
+export const NalStatementPreparationSerde: Serde<NalStatementPreparation> = defineSerde<NalStatementPreparation>({kind:'enum',tag:"kind",variants:[
 {name:"rejectedIdentity",shape:{kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "origin": {shape: {kind: 'string'}},

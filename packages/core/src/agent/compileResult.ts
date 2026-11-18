@@ -1,4 +1,4 @@
-import { AgentSubmissionDecodeError } from "./submission";
+import { AgentSubmissionDecodeError } from "./submission.js";
 
 export interface AgentCompileResultIdentity {
   readonly conversationId: string;

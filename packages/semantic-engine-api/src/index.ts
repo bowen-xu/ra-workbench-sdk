@@ -58,6 +58,3 @@ export type EngineResponse = {readonly result: 'opened'}
 export interface EngineErrorResponse {readonly code: string; readonly message: string}
 export type EngineEnvelope = {readonly status: 'ok'; readonly payload: EngineResponse}
   | {readonly status: 'error'; readonly payload: EngineErrorResponse};
-
-/** Original SemanticNamespace::table_name; these exact identifiers are persisted. */
-export function semanticNamespaceTableName(namespace:SemanticNamespace):string{return namespace;}

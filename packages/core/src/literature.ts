@@ -224,5 +224,5 @@ export function emptyLiteratureDraft(): LiteratureDraft {
   };
 }
 
-export {applyLiteratureCreatorInput, createLiteratureCreatorInput, formatLiteratureCreators, updateLiteratureCreatorInput, primaryCreatorRoleForLiteratureType, LITERATURE_TYPE_OPTIONS} from "./literatureMetadataInput";
-export type {LiteratureCreatorInput} from "./literatureMetadataInput";
+export {applyLiteratureCreatorInput, createLiteratureCreatorInput, formatLiteratureCreators, updateLiteratureCreatorInput, primaryCreatorRoleForLiteratureType, LITERATURE_TYPE_OPTIONS} from "./literatureMetadataInput.js";
+export type {LiteratureCreatorInput} from "./literatureMetadataInput.js";

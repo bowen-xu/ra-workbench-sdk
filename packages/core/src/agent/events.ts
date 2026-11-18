@@ -1,5 +1,5 @@
-import { utf8Length } from "./workspaceDecoding";
-import { agentReasoningSummaryParts, decodeAgentReasoningSummaryIndex, decodeAgentReasoningSummaryParts, type AgentReasoningSummaryIndex, type AgentReasoningSummaryPart } from "./reasoningSummary";
+import { utf8Length } from "./workspaceDecoding.js";
+import { agentReasoningSummaryParts, decodeAgentReasoningSummaryIndex, decodeAgentReasoningSummaryParts, type AgentReasoningSummaryIndex, type AgentReasoningSummaryPart } from "./reasoningSummary.js";
 const MAX_NATIVE_ITEM_BYTES = 16 * 1024 * 1024;
 /** Wire contract owned by research-agent-core/protocol, checked with its exported fixture. */
 export type AgentTurnPhase = "preparing" | "runningModel" | "runningTools" | "awaitingInput" | "awaitingApproval";

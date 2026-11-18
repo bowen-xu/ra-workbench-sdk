@@ -1,5 +1,5 @@
-import { noteBlockId, type NoteBlockId, type NotePageId } from "./entities";
-import type { NoteBlockV1, NoteDocumentV1 } from "./document";
+import { noteBlockId, type NoteBlockId, type NotePageId } from "./entities.js";
+import type { NoteBlockV1, NoteDocumentV1 } from "./document.js";
 
 export interface NavigationPageLink {
   readonly blockId: NoteBlockId; readonly pageId: NotePageId; readonly label: string; readonly legacy: boolean;

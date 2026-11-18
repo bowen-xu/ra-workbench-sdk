@@ -14,7 +14,7 @@ export interface MergePrepareInputV1 {
   readonly "rightItemId": string;
 }
 
-export const MergePrepareInputV1Serde = defineSerde<MergePrepareInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const MergePrepareInputV1Serde: Serde<MergePrepareInputV1> = defineSerde<MergePrepareInputV1>({kind:'struct',denyUnknown:true,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "survivorItemId": {shape: {kind: 'string'}},
   "leftItemId": {shape: {kind: 'string'}},
@@ -24,7 +24,7 @@ export const MergePrepareInputV1Serde = defineSerde<MergePrepareInputV1>({kind:'
 export type MergeRejectionV1 =
   "notFound";
 
-export const MergeRejectionV1Serde = defineSerde<MergeRejectionV1>({kind:'enum',variants:[
+export const MergeRejectionV1Serde: Serde<MergeRejectionV1> = defineSerde<MergeRejectionV1>({kind:'enum',variants:[
 {name:"notFound",shape:{kind:'unit'},unit:true}
 ]});
 
@@ -32,7 +32,7 @@ export type MergePreparationV1 =
   {readonly "status": "ready"; readonly "input": MergePrepareInputV1; readonly "mergedItemId": string; readonly "operationState": string; readonly "createdReadingState": boolean}
   | {readonly "status": "rejected"; readonly "reason": MergeRejectionV1};
 
-export const MergePreparationV1Serde = defineSerde<MergePreparationV1>({kind:'enum',tag:"status",variants:[
+export const MergePreparationV1Serde: Serde<MergePreparationV1> = defineSerde<MergePreparationV1>({kind:'enum',tag:"status",variants:[
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => MergePrepareInputV1Serde.shape}},
   "mergedItemId": {shape: {kind: 'string'}},

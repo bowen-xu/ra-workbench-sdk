@@ -1,5 +1,5 @@
-import { AgentSteeringController } from "./steeringController";
-import { PendingOperationRegistry } from "./pendingOperationRegistry";
+import { AgentSteeringController } from "./steeringController.js";
+import { PendingOperationRegistry } from "./pendingOperationRegistry.js";
 
 /** Typed same-turn protocol; lifecycle is shared with queued edits. */
 export class AgentSteeringRegistry<S extends { conversationId: string; turnId: string }> {

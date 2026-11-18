@@ -2,13 +2,13 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {TemplateField, TemplateFieldSerde} from "./payloads.js";
+import {type TemplateField, TemplateFieldSerde} from "./payloads.js";
 
 export type PaperTemplateRef =
   {readonly "portraitCandidateId": string; readonly "portraitRevision": bigint}
   | {readonly "templateResourceId": string; readonly "templateResourceRevision": bigint};
 
-export const PaperTemplateRefSerde = defineSerde<PaperTemplateRef>({kind:'enum',untagged:true,variants:[
+export const PaperTemplateRefSerde: Serde<PaperTemplateRef> = defineSerde<PaperTemplateRef>({kind:'enum',untagged:true,variants:[
 {name:"Legacy",shape:{kind:'struct',denyUnknown:true,fields:{
   "portraitCandidateId": {shape: {kind: 'string'}},
   "portraitRevision": {shape: {kind: 'i64'}}
@@ -30,7 +30,7 @@ const templateWire:Shape={kind:'struct',denyUnknown:true,fields:{
  templateResourceId:{shape:{kind:'option',item:{kind:'string'}},skipNone:true},templateResourceRevision:{shape:{kind:'option',item:{kind:'i64'}},skipNone:true},
  fields:{shape:{kind:'array',item:{kind:'ref',resolve:()=>TemplateFieldSerde.shape}}}
 }};
-export const PaperTemplateSnapshotSerde=defineSerde<PaperTemplateSnapshot>({kind:'transform',shape:templateWire,
+export const PaperTemplateSnapshotSerde: Serde<PaperTemplateSnapshot> = defineSerde<PaperTemplateSnapshot>({kind:'transform',shape:templateWire,
  decode(value){const v=value as {portraitCandidateId:string|null;portraitRevision:bigint|null;templateResourceId:string|null;templateResourceRevision:bigint|null;fields:readonly TemplateField[]};
   if(v.portraitCandidateId!==null&&v.portraitRevision!==null&&v.templateResourceId===null&&v.templateResourceRevision===null)
    return {reference:{portraitCandidateId:v.portraitCandidateId,portraitRevision:v.portraitRevision},fields:v.fields};
@@ -47,7 +47,7 @@ export interface AiReadingProfileRef {
   readonly "profileVersion": bigint;
 }
 
-export const AiReadingProfileRefSerde = defineSerde<AiReadingProfileRef>({kind:'struct',denyUnknown:true,fields:{
+export const AiReadingProfileRefSerde: Serde<AiReadingProfileRef> = defineSerde<AiReadingProfileRef>({kind:'struct',denyUnknown:true,fields:{
   "profileId": {shape: {kind: 'string'}},
   "profileVersion": {shape: {kind: 'i64'}}
 }});
@@ -60,7 +60,7 @@ export interface AiOverviewProfileContext {
   readonly "fieldKinds": readonly (string)[];
 }
 
-export const AiOverviewProfileContextSerde = defineSerde<AiOverviewProfileContext>({kind:'struct',denyUnknown:false,fields:{
+export const AiOverviewProfileContextSerde: Serde<AiOverviewProfileContext> = defineSerde<AiOverviewProfileContext>({kind:'struct',denyUnknown:false,fields:{
   "paperTemplate": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => PaperTemplateSnapshotSerde.shape}}, skipNone: true},
   "paperId": {shape: {kind: 'string'}},
   "selectionRevision": {shape: {kind: 'i64'}},

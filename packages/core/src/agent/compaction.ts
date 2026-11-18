@@ -1,5 +1,5 @@
-import type { AgentModelIdentity } from "./events";
-import { decodeAgentSubmissionPreview, type AgentSubmissionPreview, type AgentWritingPrepareRequest } from "./submission";
+import type { AgentModelIdentity } from "./events.js";
+import { decodeAgentSubmissionPreview, type AgentSubmissionPreview, type AgentWritingPrepareRequest } from "./submission.js";
 
 /** Host disclosure scope accepted by native compaction_commands::StartRequest. */
 export type AgentCompactionHost =

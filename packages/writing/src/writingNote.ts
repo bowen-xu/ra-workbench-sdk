@@ -1,5 +1,5 @@
 import { decodeNoteBlocks, noteBlockId, type NoteBlockV1 } from "@research-assistant/core/notes";
-import { parseManuscriptPath } from "./manuscriptPath";
+import { parseManuscriptPath } from "./manuscriptPath.js";
 
 export interface WritingNoteFileV1 {
   readonly schemaVersion: 1;

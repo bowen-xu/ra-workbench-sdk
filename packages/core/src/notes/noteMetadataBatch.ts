@@ -1,5 +1,5 @@
-import type { NotePage, NotePageId } from "./entities";
-import type {PageEntryRemoval} from "./pageEntryHistory";
+import type { NotePage, NotePageId } from "./entities.js";
+import type {PageEntryRemoval} from "./pageEntryHistory.js";
 
 export interface NoteMetadataHistory {
   readonly statuses:readonly {readonly id:NotePageId;readonly status:NotePage["status"]}[];

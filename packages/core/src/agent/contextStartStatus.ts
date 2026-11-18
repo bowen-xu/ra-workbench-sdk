@@ -1,7 +1,7 @@
-import {catalogOperationId} from "./catalogOperationDecoding";
-import {decodeAgentContextPreview, decodeAgentContextQueueConfirmation, type AgentContextPreview, type AgentContextQueueConfirmation} from "./contextSession";
-import {decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic} from "./sqlImmediateDiagnostic";
-import {AgentSubmissionDecodeError, decodeAgentStartResponse, type AgentStartResponse} from "./submission";
+import {catalogOperationId} from "./catalogOperationDecoding.js";
+import {decodeAgentContextPreview, decodeAgentContextQueueConfirmation, type AgentContextPreview, type AgentContextQueueConfirmation} from "./contextSession.js";
+import {decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic} from "./sqlImmediateDiagnostic.js";
+import {AgentSubmissionDecodeError, decodeAgentStartResponse, type AgentStartResponse} from "./submission.js";
 
 export interface AgentContextStartRequest {
   readonly conversationId: string; readonly requestId: string; readonly contextSnapshotId: string;

@@ -1,4 +1,4 @@
-import type { ManuscriptPath } from "./manuscriptPath";
+import type { ManuscriptPath } from "./manuscriptPath.js";
 
 export type LatexEngine = "pdflatex" | "xelatex" | "lualatex";
 export interface CompileOptions {

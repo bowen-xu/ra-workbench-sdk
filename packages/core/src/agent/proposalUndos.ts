@@ -1,7 +1,7 @@
-import { AgentWorkspaceDecodeError, id, row, validPath } from "./workspaceDecoding";
+import { AgentWorkspaceDecodeError, id, row, validPath } from "./workspaceDecoding.js";
 import { decodeAgentApplicationResponse, decodeAgentApplicationScope, decodeAgentEditorObservation, decodeAgentCheckpointedBuffers,
-  type AgentApplicationResponse, type AgentApplicationScope, type AgentEditorObservation } from "./proposalApplications";
-import type { AgentWorkspaceBuffer, AgentWorkspaceCheckpointVersion } from "./workspace";
+  type AgentApplicationResponse, type AgentApplicationScope, type AgentEditorObservation } from "./proposalApplications.js";
+import type { AgentWorkspaceBuffer, AgentWorkspaceCheckpointVersion } from "./workspace.js";
 
 /** CAS evidence for the file-owned checkpoint, never a replacement editor receipt. */
 export type AgentUndoCheckpointVersion = AgentWorkspaceCheckpointVersion;

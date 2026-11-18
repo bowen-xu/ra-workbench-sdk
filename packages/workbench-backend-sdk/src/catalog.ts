@@ -2,7 +2,7 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {DataRows, DataRowsSerde} from "./data.js";
+import {type DataRows, DataRowsSerde} from "./data.js";
 
 export const CAPABILITY_ID = "literature.catalog-read";
 
@@ -57,7 +57,7 @@ export type CatalogOperation =
   | "projectReadingHistory"
   | "preparePaperConfirmation";
 
-export const CatalogOperationSerde = defineSerde<CatalogOperation>({kind:'enum',variants:[
+export const CatalogOperationSerde: Serde<CatalogOperation> = defineSerde<CatalogOperation>({kind:'enum',variants:[
 {name:"bibliographySearch",shape:{kind:'unit'},unit:true},
 {name:"planBibliographyCandidates",shape:{kind:'unit'},unit:true},
 {name:"plan",shape:{kind:'unit'},unit:true},
@@ -111,7 +111,7 @@ export type CatalogRequest =
   {readonly "kind": "list"; readonly "query": (string | null)}
   | {readonly "kind": "get"; readonly "id": string};
 
-export const CatalogRequestSerde = defineSerde<CatalogRequest>({kind:'enum',tag:"kind",variants:[
+export const CatalogRequestSerde: Serde<CatalogRequest> = defineSerde<CatalogRequest>({kind:'enum',tag:"kind",variants:[
 {name:"list",shape:{kind:'struct',denyUnknown:true,fields:{
   "query": {shape: {kind: 'option', item: {kind: 'string'}}}
 }}},
@@ -125,7 +125,7 @@ export type CatalogQueryPlan =
   | {readonly "kind": "search"; readonly "ftsQuery": string; readonly "year": (number | null)}
   | {readonly "kind": "get"; readonly "id": string};
 
-export const CatalogQueryPlanSerde = defineSerde<CatalogQueryPlan>({kind:'enum',tag:"kind",variants:[
+export const CatalogQueryPlanSerde: Serde<CatalogQueryPlan> = defineSerde<CatalogQueryPlan>({kind:'enum',tag:"kind",variants:[
 {name:"all",shape:{kind:'struct',denyUnknown:true,fields:{}}},
 {name:"search",shape:{kind:'struct',denyUnknown:true,fields:{
   "ftsQuery": {shape: {kind: 'string'}},
@@ -141,7 +141,7 @@ export interface CatalogSelectionRows {
   readonly "year": (DataRows | null);
 }
 
-export const CatalogSelectionRowsSerde = defineSerde<CatalogSelectionRows>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogSelectionRowsSerde: Serde<CatalogSelectionRows> = defineSerde<CatalogSelectionRows>({kind:'struct',denyUnknown:true,fields:{
   "primary": {shape: {kind: 'ref', resolve: () => DataRowsSerde.shape}},
   "year": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => DataRowsSerde.shape}}}
 }});
@@ -154,7 +154,7 @@ export interface CatalogRelatedRows {
   readonly "metadataSources": DataRows;
 }
 
-export const CatalogRelatedRowsSerde = defineSerde<CatalogRelatedRows>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogRelatedRowsSerde: Serde<CatalogRelatedRows> = defineSerde<CatalogRelatedRows>({kind:'struct',denyUnknown:true,fields:{
   "creators": {shape: {kind: 'ref', resolve: () => DataRowsSerde.shape}},
   "tags": {shape: {kind: 'ref', resolve: () => DataRowsSerde.shape}},
   "attachments": {shape: {kind: 'ref', resolve: () => DataRowsSerde.shape}},
@@ -167,7 +167,7 @@ export interface CatalogItemRows {
   readonly "related": (CatalogRelatedRows | null);
 }
 
-export const CatalogItemRowsSerde = defineSerde<CatalogItemRows>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogItemRowsSerde: Serde<CatalogItemRows> = defineSerde<CatalogItemRows>({kind:'struct',denyUnknown:true,fields:{
   "main": {shape: {kind: 'ref', resolve: () => DataRowsSerde.shape}},
   "related": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => CatalogRelatedRowsSerde.shape}}}
 }});
@@ -177,7 +177,7 @@ export interface CatalogProjectionInput {
   readonly "items": readonly (CatalogItemRows)[];
 }
 
-export const CatalogProjectionInputSerde = defineSerde<CatalogProjectionInput>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogProjectionInputSerde: Serde<CatalogProjectionInput> = defineSerde<CatalogProjectionInput>({kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => CatalogRequestSerde.shape}},
   "items": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CatalogItemRowsSerde.shape}}}
 }});
@@ -189,7 +189,7 @@ export interface CatalogCreator {
   readonly "role": string;
 }
 
-export const CatalogCreatorSerde = defineSerde<CatalogCreator>({kind:'struct',denyUnknown:false,fields:{
+export const CatalogCreatorSerde: Serde<CatalogCreator> = defineSerde<CatalogCreator>({kind:'struct',denyUnknown:false,fields:{
   "familyName": {shape: {kind: 'string'}},
   "givenName": {shape: {kind: 'string'}},
   "literalName": {shape: {kind: 'string'}, default: ''},
@@ -204,7 +204,7 @@ export interface CatalogAttachment {
   readonly "contentSha256": string;
 }
 
-export const CatalogAttachmentSerde = defineSerde<CatalogAttachment>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogAttachmentSerde: Serde<CatalogAttachment> = defineSerde<CatalogAttachment>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "displayName": {shape: {kind: 'string'}},
   "mimeType": {shape: {kind: 'string'}},
@@ -218,7 +218,7 @@ export interface CatalogMetadataSource {
   readonly "confirmedByUser": boolean;
 }
 
-export const CatalogMetadataSourceSerde = defineSerde<CatalogMetadataSource>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogMetadataSourceSerde: Serde<CatalogMetadataSource> = defineSerde<CatalogMetadataSource>({kind:'struct',denyUnknown:true,fields:{
   "fieldName": {shape: {kind: 'string'}},
   "sourceKind": {shape: {kind: 'string'}},
   "confirmedByUser": {shape: {kind: 'bool'}}
@@ -253,7 +253,7 @@ export interface CatalogItem {
   readonly "updatedAt": string;
 }
 
-export const CatalogItemSerde = defineSerde<CatalogItem>({kind:'struct',denyUnknown:true,fields:{
+export const CatalogItemSerde: Serde<CatalogItem> = defineSerde<CatalogItem>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "itemType": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
@@ -286,7 +286,7 @@ export type CatalogProjectionOutcome =
   {readonly "kind": "success"; readonly "items": readonly (CatalogItem)[]}
   | {readonly "kind": "notFound"};
 
-export const CatalogProjectionOutcomeSerde = defineSerde<CatalogProjectionOutcome>({kind:'enum',tag:"kind",variants:[
+export const CatalogProjectionOutcomeSerde: Serde<CatalogProjectionOutcome> = defineSerde<CatalogProjectionOutcome>({kind:'enum',tag:"kind",variants:[
 {name:"success",shape:{kind:'struct',denyUnknown:true,fields:{
   "items": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CatalogItemSerde.shape}}}
 }}},
@@ -298,3 +298,6 @@ export type {CatalogInput} from "./catalog/input.js";
 export {CatalogInputSerde} from "./catalog/input.js";
 export type {CatalogOutput} from "./catalog/output.js";
 export {CatalogOutputSerde} from "./catalog/output.js";
+
+export {catalogInputOperation} from './catalog/input.js';
+export {catalogOutputOperation} from './catalog/output.js';

@@ -1,4 +1,4 @@
-import { row, utf8Length } from "./workspaceDecoding";
+import { row, utf8Length } from "./workspaceDecoding.js";
 
 export interface AgentPaperReadingHistoryMigrationRequest { readonly paperId: string; }
 export interface AgentPaperReadingHistoryMigrationResult {

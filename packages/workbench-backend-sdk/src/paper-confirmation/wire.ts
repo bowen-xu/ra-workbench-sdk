@@ -3,18 +3,18 @@ import {unitMatchesDecision} from './unit.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {PaperConfirmationRequestV1, PaperConfirmationRequestV1Serde} from "../paper-confirmation.js";
-import {AiCandidate, AiCandidateSerde} from "../candidate-review/contracts.js";
-import {AiOverviewFieldConfirmationDraft, AiOverviewFieldConfirmationDraftSerde} from "./contracts.js";
-import {PaperOverviewPayload, PaperOverviewPayloadSerde} from "../candidate-contracts/payloads.js";
-import {AiOverviewFieldConfirmation, AiOverviewFieldConfirmationSerde} from "../candidate-review/contracts.js";
-import {PaperOverviewField, PaperOverviewFieldSerde} from "../candidate-contracts/payloads.js";
-import {AiOverviewConfirmationBatch, AiOverviewConfirmationBatchSerde} from "./contracts.js";
-import {UnitInputV1, UnitInputV1Serde} from "./unit.js";
-import {QualifiedOverviewV1, QualifiedOverviewV1Serde} from "./overview.js";
-import {FieldPlanV1, FieldPlanV1Serde} from "./field.js";
-import {UnitDecisionV1, UnitDecisionV1Serde} from "./unit.js";
-import {CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
+import {type PaperConfirmationRequestV1, PaperConfirmationRequestV1Serde} from "../paper-confirmation.js";
+import {type AiCandidate, AiCandidateSerde} from "../candidate-review/contracts.js";
+import {type AiOverviewFieldConfirmationDraft, AiOverviewFieldConfirmationDraftSerde} from "./contracts.js";
+import {type PaperOverviewPayload, PaperOverviewPayloadSerde} from "../candidate-contracts/payloads.js";
+import {type AiOverviewFieldConfirmation, AiOverviewFieldConfirmationSerde} from "../candidate-review/contracts.js";
+import {type PaperOverviewField, PaperOverviewFieldSerde} from "../candidate-contracts/payloads.js";
+import {type AiOverviewConfirmationBatch, AiOverviewConfirmationBatchSerde} from "./contracts.js";
+import {type UnitInputV1, UnitInputV1Serde} from "./unit.js";
+import {type QualifiedOverviewV1, QualifiedOverviewV1Serde} from "./overview.js";
+import {type FieldPlanV1, FieldPlanV1Serde} from "./field.js";
+import {type UnitDecisionV1, UnitDecisionV1Serde} from "./unit.js";
+import {type CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
 
 export const CAPABILITY_ID = "literature.paper-confirmation";
 
@@ -37,7 +37,7 @@ export type PaperConfirmationInputV1 =
   | {readonly "kind": "paperTarget"; readonly "candidate": AiCandidate; readonly "paperId": string}
   | {readonly "kind": "metadataSource"; readonly "fieldName": string; readonly "source": (readonly [boolean, string] | null)};
 
-export const PaperConfirmationInputV1Serde = defineSerde<PaperConfirmationInputV1>({kind:'enum',tag:"kind",variants:[
+export const PaperConfirmationInputV1Serde: Serde<PaperConfirmationInputV1> = defineSerde<PaperConfirmationInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"request",shape:{kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => PaperConfirmationRequestV1Serde.shape}}
 }}},
@@ -121,7 +121,7 @@ export type PaperConfirmationDecisionV1 =
   | {readonly "kind": "paperTarget"; }
   | {readonly "kind": "metadataSource"; readonly "apply": boolean};
 
-export const PaperConfirmationDecisionV1Serde = defineSerde<PaperConfirmationDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const PaperConfirmationDecisionV1Serde: Serde<PaperConfirmationDecisionV1> = defineSerde<PaperConfirmationDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"request",shape:{kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => PaperConfirmationRequestV1Serde.shape}}
 }}},
@@ -173,7 +173,7 @@ export interface PaperConfirmationWireInputV1 {
   readonly "cborBase64": string;
 }
 
-export const PaperConfirmationWireInputV1Serde = defineSerde<PaperConfirmationWireInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const PaperConfirmationWireInputV1Serde: Serde<PaperConfirmationWireInputV1> = defineSerde<PaperConfirmationWireInputV1>({kind:'struct',denyUnknown:true,fields:{
   "cborBase64": {shape: {kind: 'string'}}
 }});
 
@@ -182,14 +182,14 @@ export interface PaperConfirmationWireOutcomeV1 {
   readonly "resultCborBase64": string;
 }
 
-export const PaperConfirmationWireOutcomeV1Serde = defineSerde<PaperConfirmationWireOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
+export const PaperConfirmationWireOutcomeV1Serde: Serde<PaperConfirmationWireOutcomeV1> = defineSerde<PaperConfirmationWireOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => PaperConfirmationWireInputV1Serde.shape}},
   "resultCborBase64": {shape: {kind: 'string'}}
 }});
 
 export type PaperConfirmationResultV1 = SerdeResult<PaperConfirmationDecisionV1, CandidateValidationError>;
 
-export const PaperConfirmationResultV1Serde = defineSerde<PaperConfirmationResultV1>({kind:'enum',variants:[{name:'Ok',shape:{kind: 'ref', resolve: () => PaperConfirmationDecisionV1Serde.shape}},{name:'Err',shape:{kind: 'ref', resolve: () => CandidateValidationErrorSerde.shape}}]});
+export const PaperConfirmationResultV1Serde: Serde<PaperConfirmationResultV1> = defineSerde<PaperConfirmationResultV1>({kind:'enum',variants:[{name:'Ok',shape:{kind: 'ref', resolve: () => PaperConfirmationDecisionV1Serde.shape}},{name:'Err',shape:{kind: 'ref', resolve: () => CandidateValidationErrorSerde.shape}}]});
 
 
 /** Original PaperConfirmationInputV1::matches_result. */

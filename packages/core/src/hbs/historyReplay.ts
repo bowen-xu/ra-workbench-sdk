@@ -1,6 +1,6 @@
-import { mergeText, renderMerge } from "./merge";
-import { createDraft, paragraph, planSynchronization, type ModelSnapshot, type ParagraphUpdate, type SynchronizationPlan } from "./model";
-import type { HbsTextPolicy } from "./textDiff";
+import { mergeText, renderMerge } from "./merge.js";
+import { createDraft, paragraph, planSynchronization, type ModelSnapshot, type ParagraphUpdate, type SynchronizationPlan } from "./model.js";
+import type { HbsTextPolicy } from "./textDiff.js";
 
 export interface HistoryCommit { readonly before: ModelSnapshot; after: ModelSnapshot; applied: boolean }
 export type HistoryDirection = "before" | "after";

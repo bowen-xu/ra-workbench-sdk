@@ -1,6 +1,6 @@
-export type { ProjectDraft, ResearchProject } from "./project";
-export { normalizeProjectDraft } from "./project";
-export * from "./contentTrust";
+export type { ProjectDraft, ResearchProject } from "./project.js";
+export { normalizeProjectDraft } from "./project.js";
+export * from "./contentTrust.js";
 export type {
   Claim,
   ClaimDraft,
@@ -10,7 +10,7 @@ export type {
   EvidenceStance,
   NewEvidenceDraft,
   SourceAnchorSummary,
-} from "./evidence";
+} from "./evidence.js";
 export type {
   AnnotationDraft,
   AttachmentSummary,
@@ -31,18 +31,18 @@ export type {
   ReadingStatus,
   ReadingPosition,
   SourceRect,
-} from "./literature";
-export { emptyLiteratureDraft, LITERATURE_TYPES } from "./literature";
-export * from "./notes/index";
-export type { CitationStyle, StructuredExportFormat } from "./citation";
-export * from "./ai/index";
-export * from "./knowledge/index";
-export * from "./synthesis/index";
-export * from "./reader/index";
+} from "./literature.js";
+export { emptyLiteratureDraft, LITERATURE_TYPES } from "./literature.js";
+export * from "./notes/index.js";
+export type { CitationStyle, StructuredExportFormat } from "./citation.js";
+export * from "./ai/index.js";
+export * from "./knowledge/index.js";
+export * from "./synthesis/index.js";
+export * from "./reader/index.js";
 export {
   exportLiterature,
   formatBibliography,
   formatInTextCitation,
   literatureToCsl,
   parseBibtex,
-} from "./citation";
+} from "./citation.js";

@@ -4,7 +4,7 @@ import {
   type AgentPaperReadingHistoryMigrationRequest,
   type AgentPaperReadingHistoryMigrationResult,
 } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentPaperReadingHistoryMigrationGateway {
   migrate(request: AgentPaperReadingHistoryMigrationRequest): Promise<AgentPaperReadingHistoryMigrationResult>;

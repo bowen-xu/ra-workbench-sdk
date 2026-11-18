@@ -14,7 +14,7 @@ export interface ContextMetadataInputV1 {
   readonly "identifiers": readonly (readonly [string, string])[];
 }
 
-export const ContextMetadataInputV1Serde = defineSerde<ContextMetadataInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const ContextMetadataInputV1Serde: Serde<ContextMetadataInputV1> = defineSerde<ContextMetadataInputV1>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}},
   "base": {shape: {kind: 'json'}},
   "creators": {shape: {kind: 'array', item: {kind: 'tuple', items: [{kind: 'string'}, {kind: 'string'}]}}},
@@ -25,7 +25,7 @@ export interface ContextMetadataRequestV1 {
   readonly "cborBase64": string;
 }
 
-export const ContextMetadataRequestV1Serde = defineSerde<ContextMetadataRequestV1>({kind:'struct',denyUnknown:true,fields:{
+export const ContextMetadataRequestV1Serde: Serde<ContextMetadataRequestV1> = defineSerde<ContextMetadataRequestV1>({kind:'struct',denyUnknown:true,fields:{
   "cborBase64": {shape: {kind: 'string'}}
 }});
 
@@ -34,7 +34,7 @@ export interface ContextMetadataOutcomeV1 {
   readonly "decision": ContextMetadataDecisionV1;
 }
 
-export const ContextMetadataOutcomeV1Serde = defineSerde<ContextMetadataOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
+export const ContextMetadataOutcomeV1Serde: Serde<ContextMetadataOutcomeV1> = defineSerde<ContextMetadataOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => ContextMetadataRequestV1Serde.shape}},
   "decision": {shape: {kind: 'ref', resolve: () => ContextMetadataDecisionV1Serde.shape}}
 }});
@@ -43,7 +43,7 @@ export type ContextMetadataDecisionV1 =
   {readonly "status": "projected"; readonly "bodyJson": string}
   | {readonly "status": "rejected"; readonly "reason": ContextMetadataRejectionV1};
 
-export const ContextMetadataDecisionV1Serde = defineSerde<ContextMetadataDecisionV1>({kind:'enum',tag:"status",variants:[
+export const ContextMetadataDecisionV1Serde: Serde<ContextMetadataDecisionV1> = defineSerde<ContextMetadataDecisionV1>({kind:'enum',tag:"status",variants:[
 {name:"projected",shape:{kind:'struct',denyUnknown:true,fields:{
   "bodyJson": {shape: {kind: 'string'}}
 }}},
@@ -55,7 +55,7 @@ export const ContextMetadataDecisionV1Serde = defineSerde<ContextMetadataDecisio
 export type ContextMetadataRejectionV1 =
   "invalidBase";
 
-export const ContextMetadataRejectionV1Serde = defineSerde<ContextMetadataRejectionV1>({kind:'enum',variants:[
+export const ContextMetadataRejectionV1Serde: Serde<ContextMetadataRejectionV1> = defineSerde<ContextMetadataRejectionV1>({kind:'enum',variants:[
 {name:"invalidBase",shape:{kind:'unit'},unit:true}
 ]});
 

@@ -1,5 +1,5 @@
 import { restorePreservation, type HbsPreservation, type TextPatch } from "@research-assistant/core/hbs";
-import { decodeHbsSnapshot } from "./codec";
+import { decodeHbsSnapshot } from "./codec.js";
 
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("MODEL_RECOVERY_INVALID：恢复记录结构无效。");

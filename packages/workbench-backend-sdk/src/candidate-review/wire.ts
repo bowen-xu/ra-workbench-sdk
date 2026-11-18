@@ -5,17 +5,17 @@ import {genericPromotionIsBoundTo} from './generic.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {GenericPromotionInputV1, GenericPromotionInputV1Serde} from "./generic.js";
-import {AcceptedReadingUnitV1, AcceptedReadingUnitV1Serde} from "../reading-units/accepted.js";
-import {DerivedPromotionInputV1, DerivedPromotionInputV1Serde} from "./derived.js";
-import {DerivedValidationInputV1, DerivedValidationInputV1Serde} from "../derived-view.js";
-import {ReferencePromotionInputV1, ReferencePromotionInputV1Serde} from "./reference.js";
-import {AiReviewDecisionDraft, AiReviewDecisionDraftSerde} from "./contracts.js";
-import {GenericCandidateObservation, GenericCandidateObservationSerde} from "./contracts.js";
-import {GenericPromotionPlanV1, GenericPromotionPlanV1Serde} from "./generic.js";
-import {CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
-import {AcceptedDerivedViewV1, AcceptedDerivedViewV1Serde} from "../derived-view.js";
-import {ReferencePromotionPlanV1, ReferencePromotionPlanV1Serde} from "./reference.js";
+import {type GenericPromotionInputV1, GenericPromotionInputV1Serde} from "./generic.js";
+import {type AcceptedReadingUnitV1, AcceptedReadingUnitV1Serde} from "../reading-units/accepted.js";
+import {type DerivedPromotionInputV1, DerivedPromotionInputV1Serde} from "./derived.js";
+import {type DerivedValidationInputV1, DerivedValidationInputV1Serde} from "../derived-view.js";
+import {type ReferencePromotionInputV1, ReferencePromotionInputV1Serde} from "./reference.js";
+import {type AiReviewDecisionDraft, AiReviewDecisionDraftSerde} from "./contracts.js";
+import {type GenericCandidateObservation, GenericCandidateObservationSerde} from "./contracts.js";
+import {type GenericPromotionPlanV1, GenericPromotionPlanV1Serde} from "./generic.js";
+import {type CandidateValidationError, CandidateValidationErrorSerde} from "../candidate-contracts.js";
+import {type AcceptedDerivedViewV1, AcceptedDerivedViewV1Serde} from "../derived-view.js";
+import {type ReferencePromotionPlanV1, ReferencePromotionPlanV1Serde} from "./reference.js";
 
 export type ReviewInputV1 =
   {readonly "kind": "genericPromotion"; readonly "input": GenericPromotionInputV1}
@@ -29,7 +29,7 @@ export type ReviewInputV1 =
   | {readonly "kind": "inspection"; readonly "inspected": boolean}
   | {readonly "kind": "projectMembership"; readonly "contains": boolean};
 
-export const ReviewInputV1Serde = defineSerde<ReviewInputV1>({kind:'enum',tag:"kind",variants:[
+export const ReviewInputV1Serde: Serde<ReviewInputV1> = defineSerde<ReviewInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"genericPromotion",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => GenericPromotionInputV1Serde.shape}}
 }}},
@@ -74,7 +74,7 @@ export type ReviewDecisionV1 =
   | {readonly "kind": "validated"; readonly "rejection": (CandidateValidationError | null)}
   | {readonly "kind": "candidate"; readonly "result": SerdeResult<GenericReviewSemanticsV1, CandidateValidationError>};
 
-export const ReviewDecisionV1Serde = defineSerde<ReviewDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const ReviewDecisionV1Serde: Serde<ReviewDecisionV1> = defineSerde<ReviewDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"genericPromotion",shape:{kind:'struct',denyUnknown:true,fields:{
   "result": {shape: {kind:'enum',variants:[{name:'Ok',shape:{kind: 'ref', resolve: () => GenericPromotionPlanV1Serde.shape}},{name:'Err',shape:{kind: 'ref', resolve: () => CandidateValidationErrorSerde.shape}}]}}
 }}},
@@ -105,7 +105,7 @@ export interface GenericReviewSemanticsV1 {
   readonly "requiresCitations": boolean;
 }
 
-export const GenericReviewSemanticsV1Serde = defineSerde<GenericReviewSemanticsV1>({kind:'struct',denyUnknown:true,fields:{
+export const GenericReviewSemanticsV1Serde: Serde<GenericReviewSemanticsV1> = defineSerde<GenericReviewSemanticsV1>({kind:'struct',denyUnknown:true,fields:{
   "reviewState": {shape: {kind: 'string'}},
   "provenance": {shape: {kind: 'option', item: {kind: 'string'}}},
   "requiresInspection": {shape: {kind: 'bool'}},

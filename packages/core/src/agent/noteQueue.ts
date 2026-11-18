@@ -1,9 +1,9 @@
 import { AgentSubmissionDecodeError, decodeAgentQueueCommand, decodeAgentQueueState,
-  type AgentQueueCommand, type AgentQueueState, type AgentSubmissionInput } from "./submission";
-import { decodeAgentNotePrepareRequest, decodeAgentNoteSubmissionPreview, type AgentNotePrepareRequest } from "./noteSubmission";
-import { decodeAgentReadingNotePrepareRequest, decodeAgentReadingNoteSubmissionPreview, type AgentReadingNotePrepareRequest } from "./readingNoteSubmission";
+  type AgentQueueCommand, type AgentQueueState, type AgentSubmissionInput } from "./submission.js";
+import { decodeAgentNotePrepareRequest, decodeAgentNoteSubmissionPreview, type AgentNotePrepareRequest } from "./noteSubmission.js";
+import { decodeAgentReadingNotePrepareRequest, decodeAgentReadingNoteSubmissionPreview, type AgentReadingNotePrepareRequest } from "./readingNoteSubmission.js";
 
-import {decodeAgentNoteScope as decodeAgentNoteQueueScope,type AgentNoteScope} from "./noteScope";
+import {decodeAgentNoteScope as decodeAgentNoteQueueScope,type AgentNoteScope} from "./noteScope.js";
 export {decodeAgentNoteQueueScope};
 export type AgentNoteQueueScope=AgentNoteScope;
 export interface AgentNoteQueueResponse extends AgentNoteQueueScope,AgentQueueState {}

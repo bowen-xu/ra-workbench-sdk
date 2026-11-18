@@ -1,51 +1,52 @@
+import type {CatalogOperation} from '../catalog.js';
 /** Migrated from packages/workbench-native-sdk/src/catalog/input.rs at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {PaperConfirmationWireInputV1, PaperConfirmationWireInputV1Serde} from "../paper-confirmation/wire.js";
-import {ReadingHistoryInputV1, ReadingHistoryInputV1Serde} from "../reading-history.js";
-import {BrowserCaptureInputV1, BrowserCaptureInputV1Serde} from "../browser-capture.js";
-import {WorkflowWireInputV1, WorkflowWireInputV1Serde} from "../analysis-workflow/wire.js";
-import {HistoryWireInputV1, HistoryWireInputV1Serde} from "../analysis-history.js";
-import {SearchInput, SearchInputSerde} from "./bibliography.js";
-import {CandidatesInput, CandidatesInputSerde} from "./bibliography.js";
-import {CatalogRequest, CatalogRequestSerde} from "../catalog.js";
-import {CatalogSelectionRows, CatalogSelectionRowsSerde} from "../catalog.js";
-import {CatalogProjectionInput, CatalogProjectionInputSerde} from "../catalog.js";
-import {CatalogSaveInput, CatalogSaveInputSerde} from "../catalog-save.js";
-import {StoredRow, StoredRowSerde} from "../nal-query.js";
-import {SavePlan, SavePlanSerde} from "../nal-query.js";
-import {BootstrapSourceV1, BootstrapSourceV1Serde} from "../nal-bootstrap/source.js";
-import {BootstrapInputV1, BootstrapInputV1Serde} from "../nal-bootstrap.js";
-import {NalAnnotationRequest, NalAnnotationRequestSerde} from "../nal-annotation.js";
-import {NalAnnotationPrepareInput, NalAnnotationPrepareInputSerde} from "../nal-annotation-prepare.js";
-import {NalMutationPrepareInput, NalMutationPrepareInputSerde} from "../nal-mutation/plans.js";
-import {DataRows, DataRowsSerde} from "../data.js";
-import {DuplicateDecisionRequestV1, DuplicateDecisionRequestV1Serde} from "../duplicate-review.js";
-import {FinishDuplicateDecisionInputV1, FinishDuplicateDecisionInputV1Serde} from "../duplicate-review.js";
-import {UndoMergePrepareInputV1, UndoMergePrepareInputV1Serde} from "../duplicate-undo.js";
-import {MergePrepareInputV1, MergePrepareInputV1Serde} from "../duplicate-merge-prepare.js";
-import {LifecycleRequestV1, LifecycleRequestV1Serde} from "../literature-lifecycle.js";
-import {MetadataInputV1, MetadataInputV1Serde} from "../metadata/inputs.js";
-import {PrepareBibtexInputV1, PrepareBibtexInputV1Serde} from "../import-jobs.js";
-import {ImportJobsProjectionInputV1, ImportJobsProjectionInputV1Serde} from "../import-jobs.js";
-import {DoiPreviewInputV1, DoiPreviewInputV1Serde} from "../doi-metadata.js";
-import {EvidenceWriteInputV1, EvidenceWriteInputV1Serde} from "../evidence-write.js";
-import {DerivedViewInputV1, DerivedViewInputV1Serde} from "../derived-view/manual.js";
-import {MatrixValidationInputV1, MatrixValidationInputV1Serde} from "../evidence-matrix.js";
-import {ReferenceRecordPrepareInputV1, ReferenceRecordPrepareInputV1Serde} from "../reference-records.js";
-import {AttachmentPrepareInputV1, AttachmentPrepareInputV1Serde} from "../attachments.js";
-import {PdfImportCandidate, PdfImportCandidateSerde} from "../pdf-import.js";
-import {ConceptRequestV1, ConceptRequestV1Serde} from "../concepts.js";
-import {ReadingUnitRequestV1, ReadingUnitRequestV1Serde} from "../reading-units.js";
-import {StructuredValidationInputV1, StructuredValidationInputV1Serde} from "../structured-validation.js";
-import {UnreviewedSelectionInputV1, UnreviewedSelectionInputV1Serde} from "../review-selection.js";
-import {EditableTemplateInputV1, EditableTemplateInputV1Serde} from "../editable-template.js";
-import {PaperContextInputV1, PaperContextInputV1Serde} from "../paper-context-wire.js";
-import {PaperRetrievalInputV1, PaperRetrievalInputV1Serde} from "../paper-retrieval.js";
-import {IndexWireInputV1, IndexWireInputV1Serde} from "../semantic-index/rules.js";
-import {ConceptRetrievalWireInputV1, ConceptRetrievalWireInputV1Serde} from "../concept-retrieval.js";
-import {ContextMetadataRequestV1, ContextMetadataRequestV1Serde} from "../context-metadata.js";
+import {type PaperConfirmationWireInputV1, PaperConfirmationWireInputV1Serde} from "../paper-confirmation/wire.js";
+import {type ReadingHistoryInputV1, ReadingHistoryInputV1Serde} from "../reading-history.js";
+import {type BrowserCaptureInputV1, BrowserCaptureInputV1Serde} from "../browser-capture.js";
+import {type WorkflowWireInputV1, WorkflowWireInputV1Serde} from "../analysis-workflow/wire.js";
+import {type HistoryWireInputV1, HistoryWireInputV1Serde} from "../analysis-history.js";
+import {type SearchInput, SearchInputSerde} from "./bibliography.js";
+import {type CandidatesInput, CandidatesInputSerde} from "./bibliography.js";
+import {type CatalogRequest, CatalogRequestSerde} from "../catalog.js";
+import {type CatalogSelectionRows, CatalogSelectionRowsSerde} from "../catalog.js";
+import {type CatalogProjectionInput, CatalogProjectionInputSerde} from "../catalog.js";
+import {type CatalogSaveInput, CatalogSaveInputSerde} from "../catalog-save.js";
+import {type StoredRow, StoredRowSerde} from "../nal-query.js";
+import {type SavePlan, SavePlanSerde} from "../nal-query.js";
+import {type BootstrapSourceV1, BootstrapSourceV1Serde} from "../nal-bootstrap/source.js";
+import {type BootstrapInputV1, BootstrapInputV1Serde} from "../nal-bootstrap.js";
+import {type NalAnnotationRequest, NalAnnotationRequestSerde} from "../nal-annotation.js";
+import {type NalAnnotationPrepareInput, NalAnnotationPrepareInputSerde} from "../nal-annotation-prepare.js";
+import {type NalMutationPrepareInput, NalMutationPrepareInputSerde} from "../nal-mutation/plans.js";
+import {type DataRows, DataRowsSerde} from "../data.js";
+import {type DuplicateDecisionRequestV1, DuplicateDecisionRequestV1Serde} from "../duplicate-review.js";
+import {type FinishDuplicateDecisionInputV1, FinishDuplicateDecisionInputV1Serde} from "../duplicate-review.js";
+import {type UndoMergePrepareInputV1, UndoMergePrepareInputV1Serde} from "../duplicate-undo.js";
+import {type MergePrepareInputV1, MergePrepareInputV1Serde} from "../duplicate-merge-prepare.js";
+import {type LifecycleRequestV1, LifecycleRequestV1Serde} from "../literature-lifecycle.js";
+import {type MetadataInputV1, MetadataInputV1Serde} from "../metadata/inputs.js";
+import {type PrepareBibtexInputV1, PrepareBibtexInputV1Serde} from "../import-jobs.js";
+import {type ImportJobsProjectionInputV1, ImportJobsProjectionInputV1Serde} from "../import-jobs.js";
+import {type DoiPreviewInputV1, DoiPreviewInputV1Serde} from "../doi-metadata.js";
+import {type EvidenceWriteInputV1, EvidenceWriteInputV1Serde} from "../evidence-write.js";
+import {type DerivedViewInputV1, DerivedViewInputV1Serde} from "../derived-view/manual.js";
+import {type MatrixValidationInputV1, MatrixValidationInputV1Serde} from "../evidence-matrix.js";
+import {type ReferenceRecordPrepareInputV1, ReferenceRecordPrepareInputV1Serde} from "../reference-records.js";
+import {type AttachmentPrepareInputV1, AttachmentPrepareInputV1Serde} from "../attachments.js";
+import {type PdfImportCandidate, PdfImportCandidateSerde} from "../pdf-import.js";
+import {type ConceptRequestV1, ConceptRequestV1Serde} from "../concepts.js";
+import {type ReadingUnitRequestV1, ReadingUnitRequestV1Serde} from "../reading-units.js";
+import {type StructuredValidationInputV1, StructuredValidationInputV1Serde} from "../structured-validation.js";
+import {type UnreviewedSelectionInputV1, UnreviewedSelectionInputV1Serde} from "../review-selection.js";
+import {type EditableTemplateInputV1, EditableTemplateInputV1Serde} from "../editable-template.js";
+import {type PaperContextInputV1, PaperContextInputV1Serde} from "../paper-context-wire.js";
+import {type PaperRetrievalInputV1, PaperRetrievalInputV1Serde} from "../paper-retrieval.js";
+import {type IndexWireInputV1, IndexWireInputV1Serde} from "../semantic-index/rules.js";
+import {type ConceptRetrievalWireInputV1, ConceptRetrievalWireInputV1Serde} from "../concept-retrieval.js";
+import {type ContextMetadataRequestV1, ContextMetadataRequestV1Serde} from "../context-metadata.js";
 
 export type CatalogInput =
   {readonly "kind": "preparePaperConfirmation"; readonly "input": PaperConfirmationWireInputV1}
@@ -96,7 +97,7 @@ export type CatalogInput =
   | {readonly "kind": "prepareConceptRetrieval"; readonly "input": ConceptRetrievalWireInputV1}
   | {readonly "kind": "projectContextMetadata"; readonly "input": ContextMetadataRequestV1};
 
-export const CatalogInputSerde = defineSerde<CatalogInput>({kind:'enum',tag:"kind",variants:[
+export const CatalogInputSerde: Serde<CatalogInput> = defineSerde<CatalogInput>({kind:'enum',tag:"kind",variants:[
 {name:"preparePaperConfirmation",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => PaperConfirmationWireInputV1Serde.shape}}
 }}},
@@ -240,4 +241,4 @@ export const CatalogInputSerde = defineSerde<CatalogInput>({kind:'enum',tag:"kin
 }}}
 ]});
 
-export function catalogInputOperation(value:CatalogInput):CatalogOperation{return {"preparePaperConfirmation":"preparePaperConfirmation","prepareBrowserCapture":"prepareBrowserCapture","projectReadingHistory":"projectReadingHistory","decideAnalysisWorkflow":"decideAnalysisWorkflow","projectAnalysisHistory":"projectAnalysisHistory","planBibliographyCandidates":"planBibliographyCandidates","bibliographySearch":"bibliographySearch","plan":"plan","select":"select","project":"project","prepareSave":"prepareSave","readNalQueries":"readNalQueries","prepareNalQuerySave":"prepareNalQuerySave","prepareNalBootstrapProbes":"prepareNalBootstrapProbes","prepareNalBootstrap":"prepareNalBootstrap","validateNalAnnotation":"validateNalAnnotation","prepareNalAnnotation":"prepareNalAnnotation","prepareNalMutation":"prepareNalMutation","projectDuplicateCandidates":"projectDuplicateCandidates","projectMergeOperations":"projectMergeOperations","prepareDuplicateDecision":"prepareDuplicateDecision","finishDuplicateDecision":"finishDuplicateDecision","prepareDuplicateUndo":"prepareDuplicateUndo","prepareDuplicateMerge":"prepareDuplicateMerge","prepareLiteratureLifecycle":"prepareLiteratureLifecycle","prepareTrashCleanup":"prepareTrashCleanup","prepareMetadata":"prepareMetadata","prepareBibtex":"prepareBibtex","projectImportJobs":"projectImportJobs","doiPreview":"doiPreview","validateEvidenceWrite":"validateEvidenceWrite","decideDerivedView":"decideDerivedView","validateEvidenceMatrix":"validateEvidenceMatrix","prepareReferenceRecord":"prepareReferenceRecord","prepareLiteratureAttachment":"prepareLiteratureAttachment","preparePdfImportHeader":"preparePdfImportHeader","decodePdfImportCandidate":"decodePdfImportCandidate","prepareResearchConcept":"prepareResearchConcept","prepareReadingUnit":"prepareReadingUnit","validateStructured":"validateStructured","selectUnreviewedFields":"selectUnreviewedFields","validateEditableTemplate":"validateEditableTemplate","preparePaperContext":"preparePaperContext","decidePaperRetrievalTrace":"decidePaperRetrievalTrace","prepareSemanticIndex":"prepareSemanticIndex","prepareConceptRetrieval":"prepareConceptRetrieval","projectContextMetadata":"projectContextMetadata"}[value["kind"]];}
+export function catalogInputOperation(value:CatalogInput):CatalogOperation{return ({"preparePaperConfirmation":"preparePaperConfirmation","prepareBrowserCapture":"prepareBrowserCapture","projectReadingHistory":"projectReadingHistory","decideAnalysisWorkflow":"decideAnalysisWorkflow","projectAnalysisHistory":"projectAnalysisHistory","planBibliographyCandidates":"planBibliographyCandidates","bibliographySearch":"bibliographySearch","plan":"plan","select":"select","project":"project","prepareSave":"prepareSave","readNalQueries":"readNalQueries","prepareNalQuerySave":"prepareNalQuerySave","prepareNalBootstrapProbes":"prepareNalBootstrapProbes","prepareNalBootstrap":"prepareNalBootstrap","validateNalAnnotation":"validateNalAnnotation","prepareNalAnnotation":"prepareNalAnnotation","prepareNalMutation":"prepareNalMutation","projectDuplicateCandidates":"projectDuplicateCandidates","projectMergeOperations":"projectMergeOperations","prepareDuplicateDecision":"prepareDuplicateDecision","finishDuplicateDecision":"finishDuplicateDecision","prepareDuplicateUndo":"prepareDuplicateUndo","prepareDuplicateMerge":"prepareDuplicateMerge","prepareLiteratureLifecycle":"prepareLiteratureLifecycle","prepareTrashCleanup":"prepareTrashCleanup","prepareMetadata":"prepareMetadata","prepareBibtex":"prepareBibtex","projectImportJobs":"projectImportJobs","doiPreview":"doiPreview","validateEvidenceWrite":"validateEvidenceWrite","decideDerivedView":"decideDerivedView","validateEvidenceMatrix":"validateEvidenceMatrix","prepareReferenceRecord":"prepareReferenceRecord","prepareLiteratureAttachment":"prepareLiteratureAttachment","preparePdfImportHeader":"preparePdfImportHeader","decodePdfImportCandidate":"decodePdfImportCandidate","prepareResearchConcept":"prepareResearchConcept","prepareReadingUnit":"prepareReadingUnit","validateStructured":"validateStructured","selectUnreviewedFields":"selectUnreviewedFields","validateEditableTemplate":"validateEditableTemplate","preparePaperContext":"preparePaperContext","decidePaperRetrievalTrace":"decidePaperRetrievalTrace","prepareSemanticIndex":"prepareSemanticIndex","prepareConceptRetrieval":"prepareConceptRetrieval","projectContextMetadata":"projectContextMetadata"} as const)[value["kind"]];}

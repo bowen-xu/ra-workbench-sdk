@@ -1,6 +1,6 @@
 import {decodeAgentContextPrepareIntent, decodeAgentContextPrepareStatusResponse, decodeAgentDeletionWriteOptions,
   sameAgentContextPrepareIntent, type AgentContextPrepareIntent, type AgentContextPrepareRequest, type AgentContextPrepareStatusResponse} from "@research-assistant/core/agent";
-import type {AgentMetadataInvoke} from "./index";
+import type {AgentMetadataInvoke} from "./index.js";
 
 export interface AgentContextPrepareStatusGateway {
   read(request: AgentContextPrepareRequest | AgentContextPrepareIntent, options?: {readonly expectedEpoch: string}): Promise<AgentContextPrepareStatusResponse>;

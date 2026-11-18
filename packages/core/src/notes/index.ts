@@ -1,14 +1,14 @@
-export * from "./document";
-export * from "./draft";
-export * from "./entities";
-export * from "./links";
-export * from "./readingNote";
-export * from "./transfer";
-export * from "./noteIndex";
-export * from "./noteMetadataBatch";
-export * from "./noteAssetName";
+export * from "./document.js";
+export * from "./draft.js";
+export * from "./entities.js";
+export * from "./links.js";
+export * from "./readingNote.js";
+export * from "./transfer.js";
+export * from "./noteIndex.js";
+export * from "./noteMetadataBatch.js";
+export * from "./noteAssetName.js";
 
-export { blocksToEditor, editorToBlocks, type PortableEditorBlock } from "./blockEditorCodec";
-export * from "./noteNavigation";
-export * from "./pageEntries";
-export * from "./pageEntryHistory";
+export { blocksToEditor, editorToBlocks, type PortableEditorBlock } from "./blockEditorCodec.js";
+export * from "./noteNavigation.js";
+export * from "./pageEntries.js";
+export * from "./pageEntryHistory.js";

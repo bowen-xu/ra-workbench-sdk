@@ -1,6 +1,6 @@
 import {decodeAgentContextStartRequest, decodeAgentContextStartStatusResponse, decodeAgentDeletionWriteOptions, decodeAgentStartResponse,
   sameAgentContextStartRequest, type AgentContextStartRequest, type AgentContextStartStatusResponse, type AgentStartResponse} from "@research-assistant/core/agent";
-import type {AgentMetadataInvoke} from "./index";
+import type {AgentMetadataInvoke} from "./index.js";
 
 export interface AgentContextStartGateway {
   start(request: AgentContextStartRequest, expectedEpoch: string): Promise<AgentStartResponse>;

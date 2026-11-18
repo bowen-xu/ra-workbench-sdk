@@ -1,5 +1,5 @@
-import type { SourceRect } from "./literature";
-import type { KnowledgeEpistemicRole, KnowledgeProvenanceKind } from "./knowledge/model";
+import type { SourceRect } from "./literature.js";
+import type { KnowledgeEpistemicRole, KnowledgeProvenanceKind } from "./knowledge/model.js";
 
 export type ClaimOrigin = "user" | "ai";
 export type EvidenceStance = "supports" | "opposes" | "context";

@@ -11,7 +11,7 @@ export interface EditableTemplateInputV1 {
   readonly "candidateJson": string;
 }
 
-export const EditableTemplateInputV1Serde = defineSerde<EditableTemplateInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const EditableTemplateInputV1Serde: Serde<EditableTemplateInputV1> = defineSerde<EditableTemplateInputV1>({kind:'struct',denyUnknown:true,fields:{
   "candidateJson": {shape: {kind: 'string'}}
 }});
 
@@ -20,7 +20,7 @@ export interface EditableTemplateOutcomeV1 {
   readonly "decision": EditableTemplateDecisionV1;
 }
 
-export const EditableTemplateOutcomeV1Serde = defineSerde<EditableTemplateOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
+export const EditableTemplateOutcomeV1Serde: Serde<EditableTemplateOutcomeV1> = defineSerde<EditableTemplateOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => EditableTemplateInputV1Serde.shape}},
   "decision": {shape: {kind: 'ref', resolve: () => EditableTemplateDecisionV1Serde.shape}}
 }});
@@ -29,7 +29,7 @@ export type EditableTemplateDecisionV1 =
   {readonly "status": "validated"; readonly "canonicalJson": string}
   | {readonly "status": "rejected"; readonly "message": string};
 
-export const EditableTemplateDecisionV1Serde = defineSerde<EditableTemplateDecisionV1>({kind:'enum',tag:"status",variants:[
+export const EditableTemplateDecisionV1Serde: Serde<EditableTemplateDecisionV1> = defineSerde<EditableTemplateDecisionV1>({kind:'enum',tag:"status",variants:[
 {name:"validated",shape:{kind:'struct',denyUnknown:true,fields:{
   "canonicalJson": {shape: {kind: 'string'}}
 }}},

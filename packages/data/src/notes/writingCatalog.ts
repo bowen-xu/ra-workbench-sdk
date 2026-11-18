@@ -1,7 +1,7 @@
 import type {NoteIndexPage} from "@research-assistant/core/notes";
-import type {NotePageCatalogQuery} from "./catalog";
-import {decodeCatalogItems} from "./catalogItems";
-import {NotesGatewayError} from "./errors";
+import type {NotePageCatalogQuery} from "./catalog.js";
+import {decodeCatalogItems} from "./catalogItems.js";
+import {NotesGatewayError} from "./errors.js";
 
 export interface WritingNoteCatalogIssue {readonly manuscriptId: string; readonly path: string; readonly cause: string}
 export interface WritingNoteCatalogPage extends NoteIndexPage {

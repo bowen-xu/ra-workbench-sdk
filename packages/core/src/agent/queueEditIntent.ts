@@ -1,9 +1,9 @@
-import { catalogOperationId } from "./catalogOperationDecoding";
-import { decodeAgentNoteScope } from "./noteScope";
-import { decodeAgentPaperQueueScope } from "./paperQueue";
-import { decodeAgentRequestUserInput } from "./requestUserInput";
+import { catalogOperationId } from "./catalogOperationDecoding.js";
+import { decodeAgentNoteScope } from "./noteScope.js";
+import { decodeAgentPaperQueueScope } from "./paperQueue.js";
+import { decodeAgentRequestUserInput } from "./requestUserInput.js";
 import { AgentSubmissionDecodeError, decodeAgentQueueCommand, decodeAgentWritingQueueScope,
-  type AgentQueueCommand } from "./submission";
+  type AgentQueueCommand } from "./submission.js";
 
 export type AgentQueueEditScope = { readonly kind: "manuscript"; readonly manuscriptId: string }
   | { readonly kind: "paper"; readonly paperId: string }

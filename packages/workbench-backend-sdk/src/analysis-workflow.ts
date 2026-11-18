@@ -8,7 +8,7 @@ export interface SuggestionPromptV1 {
   readonly "userText": string;
 }
 
-export const SuggestionPromptV1Serde = defineSerde<SuggestionPromptV1>({kind:'struct',denyUnknown:true,fields:{
+export const SuggestionPromptV1Serde: Serde<SuggestionPromptV1> = defineSerde<SuggestionPromptV1>({kind:'struct',denyUnknown:true,fields:{
   "systemText": {shape: {kind: 'string'}},
   "userText": {shape: {kind: 'string'}}
 }});
@@ -22,7 +22,7 @@ export interface PaperAnalysisWorkflowDraft {
   readonly "promptSetVersion": string;
 }
 
-export const PaperAnalysisWorkflowDraftSerde = defineSerde<PaperAnalysisWorkflowDraft>({kind:'struct',denyUnknown:true,fields:{
+export const PaperAnalysisWorkflowDraftSerde: Serde<PaperAnalysisWorkflowDraft> = defineSerde<PaperAnalysisWorkflowDraft>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}},
   "contextSnapshotId": {shape: {kind: 'string'}},
   "providerId": {shape: {kind: 'string'}},
@@ -35,7 +35,7 @@ export type AnalysisWorkflowError =
   {readonly "kind": "invalidInput"; readonly "message": string}
   | {readonly "kind": "temporaryUnavailable"};
 
-export const AnalysisWorkflowErrorSerde = defineSerde<AnalysisWorkflowError>({kind:'enum',tag:"kind",content:"message",variants:[
+export const AnalysisWorkflowErrorSerde: Serde<AnalysisWorkflowError> = defineSerde<AnalysisWorkflowError>({kind:'enum',tag:"kind",content:"message",variants:[
 {name:"invalidInput",shape:{kind: 'string'}},
 {name:"temporaryUnavailable",shape:{kind:'unit'},unit:true}
 ]});
@@ -46,7 +46,7 @@ export interface FailureStatuses {
   readonly "workflow": string;
 }
 
-export const FailureStatusesSerde = defineSerde<FailureStatuses>({kind:'struct',denyUnknown:true,fields:{
+export const FailureStatusesSerde: Serde<FailureStatuses> = defineSerde<FailureStatuses>({kind:'struct',denyUnknown:true,fields:{
   "attempt": {shape: {kind: 'string'}},
   "turn": {shape: {kind: 'string'}},
   "workflow": {shape: {kind: 'string'}}
@@ -61,7 +61,7 @@ export * as recovery from "./analysis-workflow/recovery.js";
 export * as research from "./analysis-workflow/research.js";
 export * as submission from "./analysis-workflow/submission.js";
 export * as template from "./analysis-workflow/template.js";
-export * as wire from "./wire.js";
+export * as wire from "./analysis-workflow/wire.js";
 
 
 /** Original thiserror Display messages, without platform ownership. */

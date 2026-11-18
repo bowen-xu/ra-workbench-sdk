@@ -1,6 +1,6 @@
-import { AgentCatalogDecodeError } from "./catalog";
-import { catalogObject } from "./catalog-decoding";
-import { agentSqlFence, catalogOperationBoolean, catalogOperationId, catalogOperationReason } from "./catalogOperationDecoding";
+import { AgentCatalogDecodeError } from "./catalog.js";
+import { catalogObject } from "./catalog-decoding.js";
+import { agentSqlFence, catalogOperationBoolean, catalogOperationId, catalogOperationReason } from "./catalogOperationDecoding.js";
 
 export const AGENT_CONTEXT_CONFIGURATION_SEED_FAMILY = "agent.context.configuration.seed";
 export interface AgentContextConfigurationSeedIntent {

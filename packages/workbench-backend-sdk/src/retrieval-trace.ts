@@ -12,7 +12,7 @@ export type TraceRejection =
   | "expired"
   | "context_hash_mismatch";
 
-export const TraceRejectionSerde = defineSerde<TraceRejection>({kind:'enum',variants:[
+export const TraceRejectionSerde: Serde<TraceRejection> = defineSerde<TraceRejection>({kind:'enum',variants:[
 {name:"not_found",shape:{kind:'unit'},unit:true},
 {name:"query_mismatch",shape:{kind:'unit'},unit:true},
 {name:"already_consumed",shape:{kind:'unit'},unit:true},
@@ -25,7 +25,7 @@ export interface MarkSentCondition {
   readonly "onMismatch": TraceRejection;
 }
 
-export const MarkSentConditionSerde = defineSerde<MarkSentCondition>({kind:'struct',denyUnknown:true,fields:{
+export const MarkSentConditionSerde: Serde<MarkSentCondition> = defineSerde<MarkSentCondition>({kind:'struct',denyUnknown:true,fields:{
   "expectedRows": {shape: {kind: 'u64'}},
   "onMismatch": {shape: {kind: 'ref', resolve: () => TraceRejectionSerde.shape}}
 }});
@@ -39,7 +39,7 @@ export interface RetrievalTraceRow {
   readonly "expired": boolean;
 }
 
-export const RetrievalTraceRowSerde = defineSerde<RetrievalTraceRow>({kind:'struct',denyUnknown:true,fields:{
+export const RetrievalTraceRowSerde: Serde<RetrievalTraceRow> = defineSerde<RetrievalTraceRow>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "querySha256": {shape: {kind: 'string'}},
   "status": {shape: {kind: 'string'}},

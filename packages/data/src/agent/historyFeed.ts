@@ -1,5 +1,5 @@
 import { AgentSessionDecodeError, type AgentEvent } from "@research-assistant/core/agent";
-import type { AgentSessionGateway } from "./session";
+import type { AgentSessionGateway } from "./session.js";
 
 export interface AgentHistoryFeed {
   /** Highest sequence successfully accepted by onBatch, never just received. */

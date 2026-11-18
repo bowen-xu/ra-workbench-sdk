@@ -1,8 +1,8 @@
-import {catalogOperationId} from "./catalogOperationDecoding";
-import {decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic} from "./sqlImmediateDiagnostic";
-import {AgentPaperSubmissionDecodeError, decodeAgentPaperSubmissionReceipt} from "./paperSubmission";
-import {decodeAgentStartResponse, type AgentExecutionMode, type AgentStartResponse} from "./submission";
-import type {AgentModelIdentity} from "./events";
+import {catalogOperationId} from "./catalogOperationDecoding.js";
+import {decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic} from "./sqlImmediateDiagnostic.js";
+import {AgentPaperSubmissionDecodeError, decodeAgentPaperSubmissionReceipt} from "./paperSubmission.js";
+import {decodeAgentStartResponse, type AgentExecutionMode, type AgentStartResponse} from "./submission.js";
+import type {AgentModelIdentity} from "./events.js";
 
 export interface AgentPaperStartRequest {
   readonly conversationId: string; readonly requestId: string; readonly paperId: string; readonly paperContextSnapshotId: string;

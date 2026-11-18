@@ -22,7 +22,7 @@ export const MAX_FRAME_BYTES = 64 * 1024 * 1024;
 
 export const MAX_ERROR_BYTES = 16 * 1024;
 
-export const RequestSerde = defineSerde<Request>({kind:'struct',denyUnknown:true,fields:{
+export const RequestSerde: Serde<Request> = defineSerde<Request>({kind:'struct',denyUnknown:true,fields:{
   "protocolVersion": {shape: {kind: 'u32'}},
   "pluginId": {shape: {kind: 'string'}},
   "packageKey": {shape: {kind: 'string'}},
@@ -31,7 +31,7 @@ export const RequestSerde = defineSerde<Request>({kind:'struct',denyUnknown:true
   "body": {shape: {kind: 'ref', resolve: () => RequestBodySerde.shape}}
 }});
 
-export const RequestBodySerde = defineSerde<RequestBody>({kind:'enum',tag:"kind",variants:[
+export const RequestBodySerde: Serde<RequestBody> = defineSerde<RequestBody>({kind:'enum',denyUnknown:true,tag:"kind",variants:[
 {name:"initialize",shape:{kind:'unit'},unit:true},
 {name:"previewImport",shape:{kind:'struct',denyUnknown:true,fields:{
   "sourcePath": {shape: {kind: 'string'}}
@@ -39,7 +39,7 @@ export const RequestBodySerde = defineSerde<RequestBody>({kind:'enum',tag:"kind"
 {name:"shutdown",shape:{kind:'unit'},unit:true}
 ]});
 
-export const ResponseSerde = defineSerde<Response>({kind:'struct',denyUnknown:true,fields:{
+export const ResponseSerde: Serde<Response> = defineSerde<Response>({kind:'struct',denyUnknown:true,fields:{
   "protocolVersion": {shape: {kind: 'u32'}},
   "pluginId": {shape: {kind: 'string'}},
   "packageKey": {shape: {kind: 'string'}},
@@ -48,7 +48,7 @@ export const ResponseSerde = defineSerde<Response>({kind:'struct',denyUnknown:tr
   "body": {shape: {kind: 'ref', resolve: () => ResponseBodySerde.shape}}
 }});
 
-export const ResponseBodySerde = defineSerde<ResponseBody>({kind:'enum',tag:"kind",variants:[
+export const ResponseBodySerde: Serde<ResponseBody> = defineSerde<ResponseBody>({kind:'enum',denyUnknown:true,tag:"kind",variants:[
 {name:"initialized",shape:{kind:'struct',denyUnknown:true,fields:{
   "capability": {shape: {kind: 'string'}},
   "version": {shape: {kind: 'u32'}}
@@ -59,7 +59,7 @@ export const ResponseBodySerde = defineSerde<ResponseBody>({kind:'enum',tag:"kin
 {name:"shutdownComplete",shape:{kind:'unit'},unit:true}
 ]});
 
-export const PreviewOutcomeSerde = defineSerde<PreviewOutcome>({kind:'enum',tag:"status",variants:[
+export const PreviewOutcomeSerde: Serde<PreviewOutcome> = defineSerde<PreviewOutcome>({kind:'enum',tag:"status",variants:[
 {name:"success",shape:{kind:'struct',denyUnknown:true,fields:{
   "preview": {shape: {kind: 'ref', resolve: () => ImportPreviewSerde.shape}}
 }}},
@@ -68,25 +68,25 @@ export const PreviewOutcomeSerde = defineSerde<PreviewOutcome>({kind:'enum',tag:
 }}}
 ]});
 
-export const ImportPreviewSerde = defineSerde<ImportPreview>({kind:'struct',denyUnknown:true,fields:{
+export const ImportPreviewSerde: Serde<ImportPreview> = defineSerde<ImportPreview>({kind:'struct',denyUnknown:true,fields:{
   "fileCount": {shape: {kind: 'u64'}},
   "byteSize": {shape: {kind: 'u64'}},
   "rootCandidates": {shape: {kind: 'array', item: {kind: 'string'}}}
 }});
 
-export const PreviewFailureSerde = defineSerde<PreviewFailure>({kind:'struct',denyUnknown:true,fields:{
+export const PreviewFailureSerde: Serde<PreviewFailure> = defineSerde<PreviewFailure>({kind:'struct',denyUnknown:true,fields:{
   "code": {shape: {kind: 'ref', resolve: () => PreviewErrorCodeSerde.shape}},
   "message": {shape: {kind: 'string'}}
 }});
 
-export const PreviewErrorCodeSerde = defineSerde<PreviewErrorCode>({kind:'enum',variants:[
+export const PreviewErrorCodeSerde: Serde<PreviewErrorCode> = defineSerde<PreviewErrorCode>({kind:'enum',variants:[
 {name:"invalid_input",shape:{kind:'unit'},unit:true},
 {name:"unsafe_path",shape:{kind:'unit'},unit:true},
 {name:"file_too_large",shape:{kind:'unit'},unit:true},
 {name:"storage_error",shape:{kind:'unit'},unit:true}
 ]});
 
-export const ProtocolErrorSerde = defineSerde<ProtocolError>({kind:'enum',variants:[
+export const ProtocolErrorSerde: Serde<ProtocolError> = defineSerde<ProtocolError>({kind:'enum',variants:[
 {name:"FrameBudget",shape:{kind:'unit'},unit:true},
 {name:"InvalidFrame",shape:{kind:'unit'},unit:true},
 {name:"InvalidEnvelope",shape:{kind:'unit'},unit:true},

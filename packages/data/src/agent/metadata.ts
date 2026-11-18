@@ -1,5 +1,5 @@
 import { AgentCatalogDecodeError, decodeAgentRenameResponse, type AgentMetadataRequest, type AgentConversationSummary } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentMetadataGateway {
   read(request: AgentMetadataRequest): Promise<AgentConversationSummary>;

@@ -1,6 +1,6 @@
 import type {DocumentCommit, DocumentSnapshot} from "@research-assistant/core/hbs";
 import type {NoteDocumentV1} from "@research-assistant/core/notes";
-import type {NoteDocumentSaveRequest, NoteDocumentSnapshot} from "./contracts";
+import type {NoteDocumentSaveRequest, NoteDocumentSnapshot} from "./contracts.js";
 
 /** Initial canonical page creation (including empty pages), HBS baseline and
  * optional source entry commit atomically. The historical wire name is kept

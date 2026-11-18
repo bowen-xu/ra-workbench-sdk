@@ -1,5 +1,5 @@
 import { AgentCatalogDecodeError, decodeAgentSearchPage, type AgentSearchRequest, type AgentSearchPage } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentSearchGateway { search(request: AgentSearchRequest): Promise<AgentSearchPage> }
 export function createAgentSearchGateway(invoke: AgentMetadataInvoke): AgentSearchGateway {

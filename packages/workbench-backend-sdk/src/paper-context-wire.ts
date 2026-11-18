@@ -14,7 +14,7 @@ export type PaperContextInputV1 =
   | {readonly "operation": "preview"; readonly "cborBase64": string}
   | {readonly "operation": "prepare"; readonly "cborBase64": string};
 
-export const PaperContextInputV1Serde = defineSerde<PaperContextInputV1>({kind:'enum',tag:"operation",variants:[
+export const PaperContextInputV1Serde: Serde<PaperContextInputV1> = defineSerde<PaperContextInputV1>({kind:'enum',tag:"operation",variants:[
 {name:"build",shape:{kind:'struct',denyUnknown:true,fields:{
   "cborBase64": {shape: {kind: 'string'}}
 }}},
@@ -37,7 +37,7 @@ export interface PaperContextOutcomeV1 {
   readonly "decision": PaperContextDecisionV1;
 }
 
-export const PaperContextOutcomeV1Serde = defineSerde<PaperContextOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
+export const PaperContextOutcomeV1Serde: Serde<PaperContextOutcomeV1> = defineSerde<PaperContextOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => PaperContextInputV1Serde.shape}},
   "decision": {shape: {kind: 'ref', resolve: () => PaperContextDecisionV1Serde.shape}}
 }});
@@ -51,7 +51,7 @@ export type PaperContextDecisionV1 =
   | {readonly "status": "rejected"; readonly "message": string}
   | {readonly "status": "unavailable"; };
 
-export const PaperContextDecisionV1Serde = defineSerde<PaperContextDecisionV1>({kind:'enum',tag:"status",variants:[
+export const PaperContextDecisionV1Serde: Serde<PaperContextDecisionV1> = defineSerde<PaperContextDecisionV1>({kind:'enum',tag:"status",variants:[
 {name:"built",shape:{kind:'struct',denyUnknown:true,fields:{
   "preparedCborBase64": {shape: {kind: 'string'}}
 }}},

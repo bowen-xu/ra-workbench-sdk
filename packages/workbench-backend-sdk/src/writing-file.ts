@@ -2,18 +2,18 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {NoteDocument, NoteDocumentSerde} from "./note-document.js";
-import {SaveFileRequest, SaveFileRequestSerde} from "./writing-project.js";
-import {Rejection, RejectionSerde} from "./nal-query.js";
-import {MetadataDecision, MetadataDecisionSerde} from "./writing-project/operations.js";
-import {Manuscript, ManuscriptSerde} from "./writing-project.js";
+import {type NoteDocument, NoteDocumentSerde} from "./note-document.js";
+import {type SaveFileRequest, SaveFileRequestSerde} from "./writing-project.js";
+import {type Rejection, RejectionSerde} from "./nal-query.js";
+import {type MetadataDecision, MetadataDecisionSerde} from "./writing-project/operations.js";
+import {type Manuscript, ManuscriptSerde} from "./writing-project.js";
 
 export interface PreparedWritingNote {
   readonly "noteId": string;
   readonly "document": NoteDocument;
 }
 
-export const PreparedWritingNoteSerde = defineSerde<PreparedWritingNote>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedWritingNoteSerde: Serde<PreparedWritingNote> = defineSerde<PreparedWritingNote>({kind:'struct',denyUnknown:true,fields:{
   "noteId": {shape: {kind: 'string'}},
   "document": {shape: {kind: 'ref', resolve: () => NoteDocumentSerde.shape}}
 }});
@@ -23,7 +23,7 @@ export type WritingNotePreparation =
   | {readonly "kind": "invalid"; readonly "cause": string}
   | {readonly "kind": "document"; readonly "note": PreparedWritingNote};
 
-export const WritingNotePreparationSerde = defineSerde<WritingNotePreparation>({kind:'enum',tag:"kind",variants:[
+export const WritingNotePreparationSerde: Serde<WritingNotePreparation> = defineSerde<WritingNotePreparation>({kind:'enum',tag:"kind",variants:[
 {name:"ignored",shape:{kind:'unit'},unit:true},
 {name:"invalid",shape:{kind:'struct',denyUnknown:true,fields:{
   "cause": {shape: {kind: 'string'}}
@@ -39,7 +39,7 @@ export interface FileSavePreparation {
   readonly "note": WritingNotePreparation;
 }
 
-export const FileSavePreparationSerde = defineSerde<FileSavePreparation>({kind:'struct',denyUnknown:true,fields:{
+export const FileSavePreparationSerde: Serde<FileSavePreparation> = defineSerde<FileSavePreparation>({kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => SaveFileRequestSerde.shape}},
   "fileKind": {shape: {kind: 'string'}},
   "note": {shape: {kind: 'ref', resolve: () => WritingNotePreparationSerde.shape}}
@@ -50,7 +50,7 @@ export type WritingNoteCatalogProjection =
   | {readonly "kind": "invalid"; readonly "cause": string}
   | {readonly "kind": "ready"; readonly "noteId": string; readonly "text": string; readonly "foldedText": string};
 
-export const WritingNoteCatalogProjectionSerde = defineSerde<WritingNoteCatalogProjection>({kind:'enum',tag:"kind",variants:[
+export const WritingNoteCatalogProjectionSerde: Serde<WritingNoteCatalogProjection> = defineSerde<WritingNoteCatalogProjection>({kind:'enum',tag:"kind",variants:[
 {name:"ignored",shape:{kind:'unit'},unit:true},
 {name:"invalid",shape:{kind:'struct',denyUnknown:true,fields:{
   "cause": {shape: {kind: 'string'}}
@@ -68,7 +68,7 @@ export interface FileSavePlan {
   readonly "duplicateIdentityCause": string;
 }
 
-export const FileSavePlanSerde = defineSerde<FileSavePlan>({kind:'struct',denyUnknown:true,fields:{
+export const FileSavePlanSerde: Serde<FileSavePlan> = defineSerde<FileSavePlan>({kind:'struct',denyUnknown:true,fields:{
   "preparation": {shape: {kind: 'ref', resolve: () => FileSavePreparationSerde.shape}},
   "catalog": {shape: {kind: 'ref', resolve: () => WritingNoteCatalogProjectionSerde.shape}},
   "duplicateIdentityCause": {shape: {kind: 'string'}}
@@ -78,7 +78,7 @@ export type FileChangeRequest =
   {readonly "kind": "rename"; readonly "manuscriptId": string; readonly "fromPath": string; readonly "toPath": string}
   | {readonly "kind": "delete"; readonly "manuscriptId": string; readonly "relativePath": string};
 
-export const FileChangeRequestSerde = defineSerde<FileChangeRequest>({kind:'enum',tag:"kind",variants:[
+export const FileChangeRequestSerde: Serde<FileChangeRequest> = defineSerde<FileChangeRequest>({kind:'enum',tag:"kind",variants:[
 {name:"rename",shape:{kind:'struct',denyUnknown:true,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "fromPath": {shape: {kind: 'string'}},
@@ -94,7 +94,7 @@ export type FileChangeAction =
   {readonly "kind": "rename"; readonly "touchDestination": boolean; readonly "onUnindexed": Rejection; readonly "rootMetadata": (MetadataDecision | null)}
   | {readonly "kind": "delete"};
 
-export const FileChangeActionSerde = defineSerde<FileChangeAction>({kind:'enum',tag:"kind",variants:[
+export const FileChangeActionSerde: Serde<FileChangeAction> = defineSerde<FileChangeAction>({kind:'enum',tag:"kind",variants:[
 {name:"rename",shape:{kind:'struct',denyUnknown:true,fields:{
   "touchDestination": {shape: {kind: 'bool'}},
   "onUnindexed": {shape: {kind: 'ref', resolve: () => RejectionSerde.shape}},
@@ -109,7 +109,7 @@ export interface FileChangePlan {
   readonly "action": FileChangeAction;
 }
 
-export const FileChangePlanSerde = defineSerde<FileChangePlan>({kind:'struct',denyUnknown:true,fields:{
+export const FileChangePlanSerde: Serde<FileChangePlan> = defineSerde<FileChangePlan>({kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => FileChangeRequestSerde.shape}},
   "manuscript": {shape: {kind: 'ref', resolve: () => ManuscriptSerde.shape}},
   "action": {shape: {kind: 'ref', resolve: () => FileChangeActionSerde.shape}}
@@ -121,7 +121,7 @@ export interface AgentFilePolicy {
   readonly "editable": boolean;
 }
 
-export const AgentFilePolicySerde = defineSerde<AgentFilePolicy>({kind:'struct',denyUnknown:true,fields:{
+export const AgentFilePolicySerde: Serde<AgentFilePolicy> = defineSerde<AgentFilePolicy>({kind:'struct',denyUnknown:true,fields:{
   "relativePath": {shape: {kind: 'string'}},
   "fileKind": {shape: {kind: 'string'}},
   "editable": {shape: {kind: 'bool'}}
@@ -134,7 +134,7 @@ export interface FileKindPolicyV1 {
   readonly "fallbackKind": string;
 }
 
-export const FileKindPolicyV1Serde = defineSerde<FileKindPolicyV1>({kind:'struct',denyUnknown:true,fields:{
+export const FileKindPolicyV1Serde: Serde<FileKindPolicyV1> = defineSerde<FileKindPolicyV1>({kind:'struct',denyUnknown:true,fields:{
   "formatVersion": {shape: {kind: 'u32'}},
   "kinds": {shape: {kind: 'map', item: {kind: 'string'}}},
   "textKinds": {shape: {kind: 'array', item: {kind: 'string'}}},

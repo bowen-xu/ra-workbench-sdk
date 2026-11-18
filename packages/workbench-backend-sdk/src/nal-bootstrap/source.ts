@@ -2,9 +2,9 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {SourceProbe, SourceProbeSerde} from "../nal-bootstrap.js";
-import {NalConcept, NalConceptSerde} from "../nal-state.js";
-import {NalAnnotation, NalAnnotationSerde} from "../nal-annotation.js";
+import {type SourceProbe, SourceProbeSerde} from "../nal-bootstrap.js";
+import {type NalConcept, NalConceptSerde} from "../nal-state.js";
+import {type NalAnnotation, NalAnnotationSerde} from "../nal-annotation.js";
 
 export interface BootstrapSourceV1 {
   readonly "legacyImported": SourceProbe<boolean>;
@@ -22,7 +22,7 @@ export interface BootstrapSourceV1 {
   readonly "configuredEmbedding": SourceProbe<(ConfiguredEmbeddingV1 | null)>;
 }
 
-export const BootstrapSourceV1Serde = defineSerde<BootstrapSourceV1>({kind:'struct',denyUnknown:true,fields:{
+export const BootstrapSourceV1Serde: Serde<BootstrapSourceV1> = defineSerde<BootstrapSourceV1>({kind:'struct',denyUnknown:true,fields:{
   "legacyImported": {shape: {kind: 'ref', resolve: () => SourceProbeSerde({kind: 'bool'}).shape}},
   "collections": {shape: {kind: 'ref', resolve: () => SourceProbeSerde({kind: 'array', item: {kind: 'ref', resolve: () => LegacyCollectionV1Serde.shape}}).shape}},
   "relationTypes": {shape: {kind: 'ref', resolve: () => SourceProbeSerde({kind: 'array', item: {kind: 'ref', resolve: () => LegacyRelationTypeV1Serde.shape}}).shape}},
@@ -45,7 +45,7 @@ export interface LegacyCollectionV1 {
   readonly "conceptId": (string | null);
 }
 
-export const LegacyCollectionV1Serde = defineSerde<LegacyCollectionV1>({kind:'struct',denyUnknown:true,fields:{
+export const LegacyCollectionV1Serde: Serde<LegacyCollectionV1> = defineSerde<LegacyCollectionV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "name": {shape: {kind: 'string'}},
   "description": {shape: {kind: 'string'}},
@@ -59,7 +59,7 @@ export interface LegacyRelationTypeV1 {
   readonly "directed": boolean;
 }
 
-export const LegacyRelationTypeV1Serde = defineSerde<LegacyRelationTypeV1>({kind:'struct',denyUnknown:true,fields:{
+export const LegacyRelationTypeV1Serde: Serde<LegacyRelationTypeV1> = defineSerde<LegacyRelationTypeV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "name": {shape: {kind: 'string'}},
   "inverseName": {shape: {kind: 'string'}},
@@ -73,7 +73,7 @@ export interface LegacyRelationV1 {
   readonly "typeId": string;
 }
 
-export const LegacyRelationV1Serde = defineSerde<LegacyRelationV1>({kind:'struct',denyUnknown:true,fields:{
+export const LegacyRelationV1Serde: Serde<LegacyRelationV1> = defineSerde<LegacyRelationV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "sourceId": {shape: {kind: 'string'}},
   "targetId": {shape: {kind: 'string'}},
@@ -85,7 +85,7 @@ export interface LegacyMembershipV1 {
   readonly "collectionId": string;
 }
 
-export const LegacyMembershipV1Serde = defineSerde<LegacyMembershipV1>({kind:'struct',denyUnknown:true,fields:{
+export const LegacyMembershipV1Serde: Serde<LegacyMembershipV1> = defineSerde<LegacyMembershipV1>({kind:'struct',denyUnknown:true,fields:{
   "itemId": {shape: {kind: 'string'}},
   "collectionId": {shape: {kind: 'string'}}
 }});
@@ -95,7 +95,7 @@ export interface LegacyAssignmentV1 {
   readonly "relationId": string;
 }
 
-export const LegacyAssignmentV1Serde = defineSerde<LegacyAssignmentV1>({kind:'struct',denyUnknown:true,fields:{
+export const LegacyAssignmentV1Serde: Serde<LegacyAssignmentV1> = defineSerde<LegacyAssignmentV1>({kind:'struct',denyUnknown:true,fields:{
   "itemId": {shape: {kind: 'string'}},
   "relationId": {shape: {kind: 'string'}}
 }});
@@ -106,7 +106,7 @@ export interface RepairRecordV1 {
   readonly "predicateJson": string;
 }
 
-export const RepairRecordV1Serde = defineSerde<RepairRecordV1>({kind:'struct',denyUnknown:true,fields:{
+export const RepairRecordV1Serde: Serde<RepairRecordV1> = defineSerde<RepairRecordV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "subjectJson": {shape: {kind: 'string'}},
   "predicateJson": {shape: {kind: 'string'}}
@@ -117,7 +117,7 @@ export interface ConfiguredEmbeddingV1 {
   readonly "modelId": string;
 }
 
-export const ConfiguredEmbeddingV1Serde = defineSerde<ConfiguredEmbeddingV1>({kind:'struct',denyUnknown:true,fields:{
+export const ConfiguredEmbeddingV1Serde: Serde<ConfiguredEmbeddingV1> = defineSerde<ConfiguredEmbeddingV1>({kind:'struct',denyUnknown:true,fields:{
   "region": {shape: {kind: 'string'}},
   "modelId": {shape: {kind: 'string'}}
 }});
@@ -129,7 +129,7 @@ export interface RawNalStatementV1 {
   readonly "origin": string;
 }
 
-export const RawNalStatementV1Serde = defineSerde<RawNalStatementV1>({kind:'struct',denyUnknown:true,fields:{
+export const RawNalStatementV1Serde: Serde<RawNalStatementV1> = defineSerde<RawNalStatementV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "subjectJson": {shape: {kind: 'string'}},
   "predicateJson": {shape: {kind: 'string'}},
@@ -144,7 +144,7 @@ export interface RawNalStateV1 {
   readonly "relationConceptIds": readonly (string)[];
 }
 
-export const RawNalStateV1Serde = defineSerde<RawNalStateV1>({kind:'struct',denyUnknown:true,fields:{
+export const RawNalStateV1Serde: Serde<RawNalStateV1> = defineSerde<RawNalStateV1>({kind:'struct',denyUnknown:true,fields:{
   "revision": {shape: {kind: 'i64'}},
   "concepts": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => NalConceptSerde.shape}}},
   "statements": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => RawNalStatementV1Serde.shape}}},

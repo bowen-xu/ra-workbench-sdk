@@ -3,7 +3,7 @@ import {decodeFirst,encode,Tokenizer,Token,Type} from 'cborg';
 import type {DecodeOptions} from 'cborg';
 import type {Serde} from '../serde.js';
 import {readShape,writeShape} from '../serde.js';
-import {binaryShape} from '../binary-serde.js';
+import {binaryShape, retainedBinaryByteString} from '../binary-serde.js';
 import {decodeObject,retainedNumber} from '../serde-json.js';
 
 export type PaperContextCodecErrorKind='Base64'|'Encode'|'Syntax'|'Semantic'|'Depth'|'Truncated'|'Trailing';
@@ -42,7 +42,7 @@ class BoundedTokenizer extends Tokenizer{
 export function encodePayload<T>(value:T,codec:Serde<T>):string{
  try{const wire=writeShape(binaryShape(codec.shape),value);const bytes=encode(wire,{mapSorter:()=>0,typeEncoders:{number:(number:unknown)=>{
   if(typeof number!=='number')throw new PaperContextCodecError('Encode',null);return new Token(Type.float,number);
- }}});return encodeBase64(bytes);}catch{throw new PaperContextCodecError('Encode',null);}
+ },Array(value:unknown){const bytes=retainedBinaryByteString(value);return bytes===undefined?null:new Token(Type.bytes,bytes);}}});return encodeBase64(bytes);}catch{throw new PaperContextCodecError('Encode',null);}
 }
 export function decodePayload<T>(encoded:string,codec:Serde<T>):T{
  const bytes=decodeBase64(encoded);const tokenizer=new BoundedTokenizer(bytes,OPTIONS);

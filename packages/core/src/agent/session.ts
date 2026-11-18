@@ -1,4 +1,4 @@
-import { decodeAgentEvent, type AgentEvent } from "./events";
+import { decodeAgentEvent, type AgentEvent } from "./events.js";
 export interface AgentSessionResponse { readonly schemaVersion: 1; readonly conversationId: string; readonly watermark: number }
 export interface AgentHistoryResponse extends AgentSessionResponse {
   readonly afterSeq: number;

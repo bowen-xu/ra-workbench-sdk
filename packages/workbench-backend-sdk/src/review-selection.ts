@@ -15,7 +15,7 @@ export interface UnreviewedSelectionInputV1 {
   readonly "reviewedFieldIds": readonly (string)[];
 }
 
-export const UnreviewedSelectionInputV1Serde = defineSerde<UnreviewedSelectionInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const UnreviewedSelectionInputV1Serde: Serde<UnreviewedSelectionInputV1> = defineSerde<UnreviewedSelectionInputV1>({kind:'struct',denyUnknown:true,fields:{
   "resourceId": {shape: {kind: 'string'}},
   "resourceRevision": {shape: {kind: 'i64'}},
   "pendingFieldIds": {shape: {kind: 'array', item: {kind: 'string'}}},
@@ -28,7 +28,7 @@ export interface UnreviewedSelectionV1 {
   readonly "selectedFieldIds": readonly (string)[];
 }
 
-export const UnreviewedSelectionV1Serde = defineSerde<UnreviewedSelectionV1>({kind:'struct',denyUnknown:true,fields:{
+export const UnreviewedSelectionV1Serde: Serde<UnreviewedSelectionV1> = defineSerde<UnreviewedSelectionV1>({kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => UnreviewedSelectionInputV1Serde.shape}},
   "selectedFieldIds": {shape: {kind: 'array', item: {kind: 'string'}}}
 }});

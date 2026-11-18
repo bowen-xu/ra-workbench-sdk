@@ -6,8 +6,8 @@ import {writeShape} from '../serde.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {ReferenceRecordCandidatePayload, ReferenceRecordCandidatePayloadSerde} from "../candidate-contracts/payloads.js";
-import {ReferenceRecordPlanV1, ReferenceRecordPlanV1Serde} from "../reference-records.js";
+import {type ReferenceRecordCandidatePayload, ReferenceRecordCandidatePayloadSerde} from "../candidate-contracts/payloads.js";
+import {type ReferenceRecordPlanV1, ReferenceRecordPlanV1Serde} from "../reference-records.js";
 
 export interface ReferencePromotionSourceV1 {
   readonly "paperId": string;
@@ -15,7 +15,7 @@ export interface ReferencePromotionSourceV1 {
   readonly "relationKind": string;
 }
 
-export const ReferencePromotionSourceV1Serde = defineSerde<ReferencePromotionSourceV1>({kind:'struct',denyUnknown:true,fields:{
+export const ReferencePromotionSourceV1Serde: Serde<ReferencePromotionSourceV1> = defineSerde<ReferencePromotionSourceV1>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}},
   "anchorId": {shape: {kind: 'string'}},
   "relationKind": {shape: {kind: 'string'}}
@@ -29,7 +29,7 @@ export interface ReferencePromotionInputV1 {
   readonly "candidateRevision": bigint;
 }
 
-export const ReferencePromotionInputV1Serde = defineSerde<ReferencePromotionInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const ReferencePromotionInputV1Serde: Serde<ReferencePromotionInputV1> = defineSerde<ReferencePromotionInputV1>({kind:'struct',denyUnknown:true,fields:{
   "reference": {shape: {kind: 'ref', resolve: () => ReferenceRecordCandidatePayloadSerde.shape}},
   "sources": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ReferencePromotionSourceV1Serde.shape}}},
   "provenanceKind": {shape: {kind: 'string'}},
@@ -44,7 +44,7 @@ export interface ReferencePromotionPlanV1 {
   readonly "candidateRevision": bigint;
 }
 
-export const ReferencePromotionPlanV1Serde = defineSerde<ReferencePromotionPlanV1>({kind:'struct',denyUnknown:true,fields:{
+export const ReferencePromotionPlanV1Serde: Serde<ReferencePromotionPlanV1> = defineSerde<ReferencePromotionPlanV1>({kind:'struct',denyUnknown:true,fields:{
   "record": {shape: {kind: 'ref', resolve: () => ReferenceRecordPlanV1Serde.shape}},
   "provenanceKind": {shape: {kind: 'string'}},
   "candidateId": {shape: {kind: 'string'}},

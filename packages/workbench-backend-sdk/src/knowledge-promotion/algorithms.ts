@@ -7,7 +7,7 @@ export interface SharedFoundationsDraft {
   readonly "paperIds": readonly (string)[];
 }
 
-export const SharedFoundationsDraftSerde = defineSerde<SharedFoundationsDraft>({kind:'struct',denyUnknown:true,fields:{
+export const SharedFoundationsDraftSerde: Serde<SharedFoundationsDraft> = defineSerde<SharedFoundationsDraft>({kind:'struct',denyUnknown:true,fields:{
   "paperIds": {shape: {kind: 'array', item: {kind: 'string'}}}
 }});
 
@@ -28,7 +28,7 @@ export interface ConceptEvolutionEvent {
   readonly "evidenceAnchorId": (string | null);
 }
 
-export const ConceptEvolutionEventSerde = defineSerde<ConceptEvolutionEvent>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptEvolutionEventSerde: Serde<ConceptEvolutionEvent> = defineSerde<ConceptEvolutionEvent>({kind:'struct',denyUnknown:false,fields:{
   "ordinal": {shape: {kind: 'i64'}},
   "conceptId": {shape: {kind: 'string'}},
   "conceptRevision": {shape: {kind: 'i64'}},
@@ -52,7 +52,7 @@ export interface SharedFoundationConcept {
   readonly "weight": number;
 }
 
-export const SharedFoundationConceptSerde = defineSerde<SharedFoundationConcept>({kind:'struct',denyUnknown:false,fields:{
+export const SharedFoundationConceptSerde: Serde<SharedFoundationConcept> = defineSerde<SharedFoundationConcept>({kind:'struct',denyUnknown:false,fields:{
   "conceptId": {shape: {kind: 'string'}},
   "conceptRevision": {shape: {kind: 'i64'}},
   "label": {shape: {kind: 'string'}},
@@ -72,7 +72,7 @@ export interface PaperFoundationSimilarity {
   readonly "rightFoundationCount": bigint;
 }
 
-export const PaperFoundationSimilaritySerde = defineSerde<PaperFoundationSimilarity>({kind:'struct',denyUnknown:false,fields:{
+export const PaperFoundationSimilaritySerde: Serde<PaperFoundationSimilarity> = defineSerde<PaperFoundationSimilarity>({kind:'struct',denyUnknown:false,fields:{
   "ordinal": {shape: {kind: 'i64'}},
   "leftPaperId": {shape: {kind: 'string'}},
   "leftPaperTitle": {shape: {kind: 'string'}},
@@ -103,7 +103,7 @@ export interface ConceptAlgorithmRun {
   readonly "foundationSimilarities": readonly (PaperFoundationSimilarity)[];
 }
 
-export const ConceptAlgorithmRunSerde = defineSerde<ConceptAlgorithmRun>({kind:'struct',denyUnknown:false,fields:{
+export const ConceptAlgorithmRunSerde: Serde<ConceptAlgorithmRun> = defineSerde<ConceptAlgorithmRun>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "algorithmKind": {shape: {kind: 'string'}},
   "algorithmId": {shape: {kind: 'string'}},
@@ -125,7 +125,7 @@ export type AlgorithmIdKindV1 =
   "evolution"
   | "run";
 
-export const AlgorithmIdKindV1Serde = defineSerde<AlgorithmIdKindV1>({kind:'enum',variants:[
+export const AlgorithmIdKindV1Serde: Serde<AlgorithmIdKindV1> = defineSerde<AlgorithmIdKindV1>({kind:'enum',variants:[
 {name:"evolution",shape:{kind:'unit'},unit:true},
 {name:"run",shape:{kind:'unit'},unit:true}
 ]});
@@ -136,7 +136,7 @@ export type EvolutionEventKindV1 =
   | "reused"
   | "unclear";
 
-export const EvolutionEventKindV1Serde = defineSerde<EvolutionEventKindV1>({kind:'enum',variants:[
+export const EvolutionEventKindV1Serde: Serde<EvolutionEventKindV1> = defineSerde<EvolutionEventKindV1>({kind:'enum',variants:[
 {name:"introduced",shape:{kind:'unit'},unit:true},
 {name:"adapted",shape:{kind:'unit'},unit:true},
 {name:"reused",shape:{kind:'unit'},unit:true},

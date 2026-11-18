@@ -2,43 +2,43 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {ImportInput, ImportInputSerde} from "../writing-note-asset.js";
-import {AdoptionInput, AdoptionInputSerde} from "../writing-bibliography/adoption.js";
-import {PublicationInput, PublicationInputSerde} from "../writing-bibliography.js";
-import {EntryInput, EntryInputSerde} from "../writing-bibliography.js";
-import {DataRows, DataRowsSerde} from "../data.js";
-import {CitationMetadataKind, CitationMetadataKindSerde} from "../writing-project.js";
-import {ContextInput, ContextInputSerde} from "../writing-context.js";
-import {CheckpointInput, CheckpointInputSerde} from "../writing-checkpoint.js";
-import {QueryInput, QueryInputSerde} from "../writing-catalog-query.js";
-import {CatalogInput, CatalogInputSerde} from "../writing-catalog.js";
-import {DirectoryInput, DirectoryInputSerde} from "../writing-directory.js";
-import {FileChangeRequest, FileChangeRequestSerde} from "../writing-file.js";
-import {ManuscriptDraft, ManuscriptDraftSerde} from "../writing-project.js";
-import {UpdateManuscriptRequest, UpdateManuscriptRequestSerde} from "../writing-project.js";
-import {WritingSessionDraft, WritingSessionDraftSerde} from "../writing-project.js";
-import {RecoveryDraftInput, RecoveryDraftInputSerde} from "../writing-project.js";
-import {SaveFileRequest, SaveFileRequestSerde} from "../writing-project.js";
-import {FileSavePreparation, FileSavePreparationSerde} from "../writing-file.js";
-import {NoteDocumentAnalysis, NoteDocumentAnalysisSerde} from "../note-document.js";
-import {AgentFilePolicy, AgentFilePolicySerde} from "../writing-file.js";
-import {AdoptionDecision, AdoptionDecisionSerde} from "../writing-bibliography/adoption.js";
-import {PublicationDecision, PublicationDecisionSerde} from "../writing-bibliography.js";
-import {EntryDecision, EntryDecisionSerde} from "../writing-bibliography.js";
-import {HostResourceFile, HostResourceFileSerde} from "../writing-project.js";
-import {CitationBinding, CitationBindingSerde} from "../writing-project.js";
-import {BibliographyStatus, BibliographyStatusSerde} from "../writing-project.js";
-import {ContextDecision, ContextDecisionSerde} from "../writing-context.js";
-import {CheckpointDecision, CheckpointDecisionSerde} from "../writing-checkpoint.js";
-import {QueryDecision, QueryDecisionSerde} from "../writing-catalog-query.js";
-import {CatalogDecision, CatalogDecisionSerde} from "../writing-catalog.js";
-import {DirectoryDecision, DirectoryDecisionSerde} from "../writing-directory.js";
-import {FileChangePlan, FileChangePlanSerde} from "../writing-file.js";
-import {FileSavePlan, FileSavePlanSerde} from "../writing-file.js";
-import {Manuscript, ManuscriptSerde} from "../writing-project.js";
-import {ManuscriptFile, ManuscriptFileSerde} from "../writing-project.js";
-import {WritingSession, WritingSessionSerde} from "../writing-project.js";
-import {RecoveryDraft, RecoveryDraftSerde} from "../writing-project.js";
+import {type ImportInput, ImportInputSerde} from "../writing-note-asset.js";
+import {type AdoptionInput, AdoptionInputSerde} from "../writing-bibliography/adoption.js";
+import {type PublicationInput, PublicationInputSerde} from "../writing-bibliography.js";
+import {type EntryInput, EntryInputSerde} from "../writing-bibliography.js";
+import {type DataRows, DataRowsSerde} from "../data.js";
+import {type CitationMetadataKind, CitationMetadataKindSerde} from "../writing-project.js";
+import {type ContextInput, ContextInputSerde} from "../writing-context.js";
+import {type CheckpointInput, CheckpointInputSerde} from "../writing-checkpoint.js";
+import {type QueryInput, QueryInputSerde} from "../writing-catalog-query.js";
+import {type CatalogInput, CatalogInputSerde} from "../writing-catalog.js";
+import {type DirectoryInput, DirectoryInputSerde} from "../writing-directory.js";
+import {type FileChangeRequest, FileChangeRequestSerde} from "../writing-file.js";
+import {type ManuscriptDraft, ManuscriptDraftSerde} from "../writing-project.js";
+import {type UpdateManuscriptRequest, UpdateManuscriptRequestSerde} from "../writing-project.js";
+import {type WritingSessionDraft, WritingSessionDraftSerde} from "../writing-project.js";
+import {type RecoveryDraftInput, RecoveryDraftInputSerde} from "../writing-project.js";
+import {type SaveFileRequest, SaveFileRequestSerde} from "../writing-project.js";
+import {type FileSavePreparation, FileSavePreparationSerde} from "../writing-file.js";
+import {type NoteDocumentAnalysis, NoteDocumentAnalysisSerde} from "../note-document.js";
+import {type AgentFilePolicy, AgentFilePolicySerde} from "../writing-file.js";
+import {type AdoptionDecision, AdoptionDecisionSerde} from "../writing-bibliography/adoption.js";
+import {type PublicationDecision, PublicationDecisionSerde} from "../writing-bibliography.js";
+import {type EntryDecision, EntryDecisionSerde} from "../writing-bibliography.js";
+import {type HostResourceFile, HostResourceFileSerde} from "../writing-project.js";
+import {type CitationBinding, CitationBindingSerde} from "../writing-project.js";
+import {type BibliographyStatus, BibliographyStatusSerde} from "../writing-project.js";
+import {type ContextDecision, ContextDecisionSerde} from "../writing-context.js";
+import {type CheckpointDecision, CheckpointDecisionSerde} from "../writing-checkpoint.js";
+import {type QueryDecision, QueryDecisionSerde} from "../writing-catalog-query.js";
+import {type CatalogDecision, CatalogDecisionSerde} from "../writing-catalog.js";
+import {type DirectoryDecision, DirectoryDecisionSerde} from "../writing-directory.js";
+import {type FileChangePlan, FileChangePlanSerde} from "../writing-file.js";
+import {type FileSavePlan, FileSavePlanSerde} from "../writing-file.js";
+import {type Manuscript, ManuscriptSerde} from "../writing-project.js";
+import {type ManuscriptFile, ManuscriptFileSerde} from "../writing-project.js";
+import {type WritingSession, WritingSessionSerde} from "../writing-project.js";
+import {type RecoveryDraft, RecoveryDraftSerde} from "../writing-project.js";
 
 export type Rejection =
   "projectNotFound"
@@ -54,7 +54,7 @@ export type Rejection =
   | {readonly "managedBibliography": string}
   | "fileNotFound";
 
-export const RejectionSerde = defineSerde<Rejection>({kind:'enum',variants:[
+export const RejectionSerde: Serde<Rejection> = defineSerde<Rejection>({kind:'enum',variants:[
 {name:"projectNotFound",shape:{kind:'unit'},unit:true},
 {name:"manuscriptNotFound",shape:{kind:'unit'},unit:true},
 {name:"manuscriptMustBeArchived",shape:{kind:'unit'},unit:true},
@@ -73,7 +73,7 @@ export type ProjectScope =
   {readonly "kind": "existing"; readonly "projectId": string}
   | {readonly "kind": "standalone"; readonly "projectId": string};
 
-export const ProjectScopeSerde = defineSerde<ProjectScope>({kind:'enum',tag:"kind",variants:[
+export const ProjectScopeSerde: Serde<ProjectScope> = defineSerde<ProjectScope>({kind:'enum',tag:"kind",variants:[
 {name:"existing",shape:{kind:'struct',denyUnknown:true,fields:{
   "projectId": {shape: {kind: 'string'}}
 }}},
@@ -87,7 +87,7 @@ export interface Metadata {
   readonly "rootPath": string;
 }
 
-export const MetadataSerde = defineSerde<Metadata>({kind:'struct',denyUnknown:true,fields:{
+export const MetadataSerde: Serde<Metadata> = defineSerde<Metadata>({kind:'struct',denyUnknown:true,fields:{
   "title": {shape: {kind: 'string'}},
   "rootPath": {shape: {kind: 'string'}}
 }});
@@ -96,7 +96,7 @@ export type MetadataDecision =
   {readonly "kind": "ready"; readonly "metadata": Metadata}
   | {readonly "kind": "rejected"; readonly "reason": Rejection};
 
-export const MetadataDecisionSerde = defineSerde<MetadataDecision>({kind:'enum',tag:"kind",variants:[
+export const MetadataDecisionSerde: Serde<MetadataDecision> = defineSerde<MetadataDecision>({kind:'enum',tag:"kind",variants:[
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "metadata": {shape: {kind: 'ref', resolve: () => MetadataSerde.shape}}
 }}},
@@ -110,7 +110,7 @@ export interface InitialTemplate {
   readonly "content": string;
 }
 
-export const InitialTemplateSerde = defineSerde<InitialTemplate>({kind:'struct',denyUnknown:true,fields:{
+export const InitialTemplateSerde: Serde<InitialTemplate> = defineSerde<InitialTemplate>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "content": {shape: {kind: 'string'}}
 }});
@@ -120,7 +120,7 @@ export interface RecoveryRetention {
   readonly "total": bigint;
 }
 
-export const RecoveryRetentionSerde = defineSerde<RecoveryRetention>({kind:'struct',denyUnknown:true,fields:{
+export const RecoveryRetentionSerde: Serde<RecoveryRetention> = defineSerde<RecoveryRetention>({kind:'struct',denyUnknown:true,fields:{
   "perManuscript": {shape: {kind: 'u64'}},
   "total": {shape: {kind: 'u64'}}
 }});
@@ -131,7 +131,7 @@ export interface CitationKeyWrite {
   readonly "content": string;
 }
 
-export const CitationKeyWriteSerde = defineSerde<CitationKeyWrite>({kind:'struct',denyUnknown:false,fields:{
+export const CitationKeyWriteSerde: Serde<CitationKeyWrite> = defineSerde<CitationKeyWrite>({kind:'struct',denyUnknown:false,fields:{
   "path": {shape: {kind: 'string'}},
   "previous": {shape: {kind: 'string'}},
   "content": {shape: {kind: 'string'}}
@@ -142,7 +142,7 @@ export interface CitationKeyRecovery {
   readonly "fileKind": string;
 }
 
-export const CitationKeyRecoverySerde = defineSerde<CitationKeyRecovery>({kind:'struct',denyUnknown:true,fields:{
+export const CitationKeyRecoverySerde: Serde<CitationKeyRecovery> = defineSerde<CitationKeyRecovery>({kind:'struct',denyUnknown:true,fields:{
   "writes": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CitationKeyWriteSerde.shape}}},
   "fileKind": {shape: {kind: 'string'}}
 }});
@@ -154,7 +154,7 @@ export interface CreationPlan {
   readonly "initialTemplate": (InitialTemplate | null);
 }
 
-export const CreationPlanSerde = defineSerde<CreationPlan>({kind:'struct',denyUnknown:true,fields:{
+export const CreationPlanSerde: Serde<CreationPlan> = defineSerde<CreationPlan>({kind:'struct',denyUnknown:true,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "scope": {shape: {kind: 'ref', resolve: () => ProjectScopeSerde.shape}},
   "metadata": {shape: {kind: 'ref', resolve: () => MetadataDecisionSerde.shape}},
@@ -201,7 +201,7 @@ export type Operation =
   | "transfer"
   | "noteAsset";
 
-export const OperationSerde = defineSerde<Operation>({kind:'enum',variants:[
+export const OperationSerde: Serde<Operation> = defineSerde<Operation>({kind:'enum',variants:[
 {name:"prepareAgentFileChanges",shape:{kind:'unit'},unit:true},
 {name:"listProjects",shape:{kind:'unit'},unit:true},
 {name:"getProject",shape:{kind:'unit'},unit:true},
@@ -244,11 +244,11 @@ export const OperationSerde = defineSerde<Operation>({kind:'enum',variants:[
 
 export type Input =
   {readonly "kind": "noteAsset"; readonly "input": ImportInput}
-  | {readonly "kind": "transfer"; readonly "input": Input}
+  | {readonly "kind": "transfer"; readonly "input": TransferInput}
   | {readonly "kind": "prepareAgentFileChanges"; readonly "relativePaths": readonly (string)[]}
-  | {readonly "kind": "compile"; readonly "input": Input}
-  | {readonly "kind": "bibliographyMutation"; readonly "input": Input}
-  | {readonly "kind": "bibliographyRekey"; readonly "input": Input}
+  | {readonly "kind": "compile"; readonly "input": CompileInput}
+  | {readonly "kind": "bibliographyMutation"; readonly "input": BibliographyMutationInput}
+  | {readonly "kind": "bibliographyRekey"; readonly "input": BibliographyRekeyInput}
   | {readonly "kind": "bibliographyAdoption"; readonly "input": AdoptionInput}
   | {readonly "kind": "bibliographyPublication"; readonly "input": PublicationInput}
   | {readonly "kind": "bibliographyEntries"; readonly "input": EntryInput}
@@ -282,24 +282,24 @@ export type Input =
   | {readonly "kind": "prepareFileSave"; readonly "request": SaveFileRequest; readonly "noteTitle": string}
   | {readonly "kind": "finishFileSave"; readonly "preparation": FileSavePreparation; readonly "manuscript": DataRows; readonly "noteAnalysis": (NoteDocumentAnalysis | null)};
 
-export const InputSerde = defineSerde<Input>({kind:'enum',tag:"kind",variants:[
+export const InputSerde: Serde<Input> = defineSerde<Input>({kind:'enum',tag:"kind",variants:[
 {name:"noteAsset",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => ImportInputSerde.shape}}
 }}},
 {name:"transfer",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => InputSerde.shape}}
+  "input": {shape: {kind: 'ref', resolve: () => TransferInputSerde.shape}}
 }}},
 {name:"prepareAgentFileChanges",shape:{kind:'struct',denyUnknown:true,fields:{
   "relativePaths": {shape: {kind: 'array', item: {kind: 'string'}}}
 }}},
 {name:"compile",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => InputSerde.shape}}
+  "input": {shape: {kind: 'ref', resolve: () => CompileInputSerde.shape}}
 }}},
 {name:"bibliographyMutation",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => InputSerde.shape}}
+  "input": {shape: {kind: 'ref', resolve: () => BibliographyMutationInputSerde.shape}}
 }}},
 {name:"bibliographyRekey",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => InputSerde.shape}}
+  "input": {shape: {kind: 'ref', resolve: () => BibliographyRekeyInputSerde.shape}}
 }}},
 {name:"bibliographyAdoption",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => AdoptionInputSerde.shape}}
@@ -427,12 +427,12 @@ export const InputSerde = defineSerde<Input>({kind:'enum',tag:"kind",variants:[
 ]});
 
 export type Decision =
-  {readonly "kind": "noteAsset"; readonly "decision": Decision}
-  | {readonly "kind": "transfer"; readonly "decision": Decision}
+  {readonly "kind": "noteAsset"; readonly "decision": NoteAssetDecision}
+  | {readonly "kind": "transfer"; readonly "decision": TransferDecision}
   | {readonly "kind": "agentFileChangesPrepared"; readonly "policies": readonly (AgentFilePolicy)[]}
-  | {readonly "kind": "compile"; readonly "decision": Decision}
-  | {readonly "kind": "bibliographyMutation"; readonly "decision": Decision}
-  | {readonly "kind": "bibliographyRekey"; readonly "decision": Decision}
+  | {readonly "kind": "compile"; readonly "decision": CompileDecision}
+  | {readonly "kind": "bibliographyMutation"; readonly "decision": BibliographyMutationDecision}
+  | {readonly "kind": "bibliographyRekey"; readonly "decision": BibliographyRekeyDecision}
   | {readonly "kind": "bibliographyAdoption"; readonly "decision": AdoptionDecision}
   | {readonly "kind": "bibliographyPublication"; readonly "decision": PublicationDecision}
   | {readonly "kind": "bibliographyEntries"; readonly "decision": EntryDecision}
@@ -466,24 +466,24 @@ export type Decision =
   | {readonly "kind": "recoveryClearPrepared"; readonly "manuscriptId": string; readonly "relativePath": string}
   | {readonly "kind": "rejected"; readonly "reason": Rejection};
 
-export const DecisionSerde = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
+export const DecisionSerde: Serde<Decision> = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
 {name:"noteAsset",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => DecisionSerde.shape}}
+  "decision": {shape: {kind: 'ref', resolve: () => NoteAssetDecisionSerde.shape}}
 }}},
 {name:"transfer",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => DecisionSerde.shape}}
+  "decision": {shape: {kind: 'ref', resolve: () => TransferDecisionSerde.shape}}
 }}},
 {name:"agentFileChangesPrepared",shape:{kind:'struct',denyUnknown:true,fields:{
   "policies": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AgentFilePolicySerde.shape}}}
 }}},
 {name:"compile",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => DecisionSerde.shape}}
+  "decision": {shape: {kind: 'ref', resolve: () => CompileDecisionSerde.shape}}
 }}},
 {name:"bibliographyMutation",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => DecisionSerde.shape}}
+  "decision": {shape: {kind: 'ref', resolve: () => BibliographyMutationDecisionSerde.shape}}
 }}},
 {name:"bibliographyRekey",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => DecisionSerde.shape}}
+  "decision": {shape: {kind: 'ref', resolve: () => BibliographyRekeyDecisionSerde.shape}}
 }}},
 {name:"bibliographyAdoption",shape:{kind:'struct',denyUnknown:true,fields:{
   "decision": {shape: {kind: 'ref', resolve: () => AdoptionDecisionSerde.shape}}
@@ -592,7 +592,7 @@ export interface Output {
   readonly "decision": Decision;
 }
 
-export const OutputSerde = defineSerde<Output>({kind:'struct',denyUnknown:true,fields:{
+export const OutputSerde: Serde<Output> = defineSerde<Output>({kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => InputSerde.shape}},
   "decision": {shape: {kind: 'ref', resolve: () => DecisionSerde.shape}}
 }});
@@ -609,7 +609,6 @@ export function rejectionCode(value: Rejection): string {
 }
 export function inputOperation(value: Input): Operation { return value.kind; }
 
-export function inputOperation(value:Input):Operation{return {"noteAsset":"noteAsset","transfer":"transfer","prepareAgentFileChanges":"prepareAgentFileChanges","compile":"compile","bibliographyMutation":"bibliographyMutation","bibliographyRekey":"bibliographyRekey","bibliographyAdoption":"bibliographyAdoption","bibliographyPublication":"bibliographyPublication","bibliographyEntries":"bibliographyEntries","hostFiles":"hostFiles","citationMetadata":"citationMetadata","context":"context","checkpoint":"checkpoint","catalogQuery":"catalogQuery","directory":"directory","catalogPreparation":"catalogPreparation","prepareFileChange":"prepareFileChange","planFileChange":"planFileChange","listProjects":"listProjects","getProject":"getProject","prepareStatus":"prepareStatus","finishStatus":"finishStatus","checkRootKind":"checkRootKind","prepareCreation":"prepareCreation","verifyCreation":"verifyCreation","prepareUpdate":"prepareUpdate","prepareDeletion":"prepareDeletion","verifyDeletion":"verifyDeletion","listFiles":"listFiles","getSession":"getSession","prepareSession":"prepareSession","listRecoveryDrafts":"listRecoveryDrafts","prepareRecoveryDraft":"prepareRecoveryDraft","projectRecoveryDraft":"projectRecoveryDraft","prepareRecoveryClear":"prepareRecoveryClear","prepareFileRecovery":"prepareFileRecovery","prepareFileSave":"prepareFileSave","finishFileSave":"finishFileSave"}[value["kind"]];}
 
 
 /** Original thiserror Display messages, without platform ownership. */
@@ -628,3 +627,13 @@ export function rejectionMessage(value:Rejection):string{
  if(value==="fileNotFound")return "稿件文件不存在";
  throw new Error('invalid Rejection');
 }
+
+import {type Input as TransferInput, InputSerde as TransferInputSerde, type Decision as TransferDecision, DecisionSerde as TransferDecisionSerde} from '../writing-transfer.js';
+
+import {type Input as CompileInput, InputSerde as CompileInputSerde, type Decision as CompileDecision, DecisionSerde as CompileDecisionSerde} from '../writing-compile.js';
+
+import {type Input as BibliographyMutationInput, InputSerde as BibliographyMutationInputSerde, type Decision as BibliographyMutationDecision, DecisionSerde as BibliographyMutationDecisionSerde} from '../writing-bibliography/mutation.js';
+
+import {type Input as BibliographyRekeyInput, InputSerde as BibliographyRekeyInputSerde, type Decision as BibliographyRekeyDecision, DecisionSerde as BibliographyRekeyDecisionSerde} from '../writing-bibliography/rekey.js';
+
+import {type Decision as NoteAssetDecision, DecisionSerde as NoteAssetDecisionSerde} from '../writing-note-asset.js';

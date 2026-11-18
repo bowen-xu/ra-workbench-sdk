@@ -1,6 +1,6 @@
-import { AgentCatalogDecodeError, type AgentArchiveRequest } from "./catalog";
-import { catalogObject } from "./catalog-decoding";
-import { catalogOperationId as uuid, agentSqlFence, catalogOperationBoolean as bool, catalogOperationReason } from "./catalogOperationDecoding";
+import { AgentCatalogDecodeError, type AgentArchiveRequest } from "./catalog.js";
+import { catalogObject } from "./catalog-decoding.js";
+import { catalogOperationId as uuid, agentSqlFence, catalogOperationBoolean as bool, catalogOperationReason } from "./catalogOperationDecoding.js";
 
 export const AGENT_ARCHIVE_FAMILY = "agent.conversation.archive";
 

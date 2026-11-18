@@ -2,16 +2,16 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {DataRows, DataRowsSerde} from "./data.js";
-import {ManuscriptFile, ManuscriptFileSerde} from "./writing-project.js";
-import {ContextText, ContextTextSerde} from "./agent-shapes.js";
+import {type DataRows, DataRowsSerde} from "./data.js";
+import {type ManuscriptFile, ManuscriptFileSerde} from "./writing-project.js";
+import {type ContextText, ContextTextSerde} from "./agent-shapes.js";
 
 export interface WritingContextRequest {
   readonly "manuscriptId": string;
   readonly "files": readonly (WritingContextFile)[];
 }
 
-export const WritingContextRequestSerde = defineSerde<WritingContextRequest>({kind:'struct',denyUnknown:true,fields:{
+export const WritingContextRequestSerde: Serde<WritingContextRequest> = defineSerde<WritingContextRequest>({kind:'struct',denyUnknown:true,fields:{
   "manuscriptId": {shape: {kind: 'uuid'}},
   "files": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => WritingContextFileSerde.shape}}}
 }});
@@ -23,7 +23,7 @@ export interface WritingContextFile {
   readonly "selection": (WritingContextSelection | null);
 }
 
-export const WritingContextFileSerde = defineSerde<WritingContextFile>({kind:'struct',denyUnknown:true,fields:{
+export const WritingContextFileSerde: Serde<WritingContextFile> = defineSerde<WritingContextFile>({kind:'struct',denyUnknown:true,fields:{
   "relativePath": {shape: {kind: 'string'}},
   "expectedDiskSha256": {shape: {kind: 'string'}},
   "buffer": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => WritingContextBufferSerde.shape}}},
@@ -35,7 +35,7 @@ export interface WritingContextBuffer {
   readonly "text": string;
 }
 
-export const WritingContextBufferSerde = defineSerde<WritingContextBuffer>({kind:'struct',denyUnknown:true,fields:{
+export const WritingContextBufferSerde: Serde<WritingContextBuffer> = defineSerde<WritingContextBuffer>({kind:'struct',denyUnknown:true,fields:{
   "revision": {shape: {kind: 'uuid'}},
   "text": {shape: {kind: 'string'}}
 }});
@@ -45,7 +45,7 @@ export interface WritingContextSelection {
   readonly "endUtf16": bigint;
 }
 
-export const WritingContextSelectionSerde = defineSerde<WritingContextSelection>({kind:'struct',denyUnknown:true,fields:{
+export const WritingContextSelectionSerde: Serde<WritingContextSelection> = defineSerde<WritingContextSelection>({kind:'struct',denyUnknown:true,fields:{
   "startUtf16": {shape: {kind: 'usize'}},
   "endUtf16": {shape: {kind: 'usize'}}
 }});
@@ -56,7 +56,7 @@ export type WritingContextError =
   | "unavailable"
   | "budget";
 
-export const WritingContextErrorSerde = defineSerde<WritingContextError>({kind:'enum',variants:[
+export const WritingContextErrorSerde: Serde<WritingContextError> = defineSerde<WritingContextError>({kind:'enum',variants:[
 {name:"invalidInput",shape:{kind:'unit'},unit:true},
 {name:"conflict",shape:{kind:'unit'},unit:true},
 {name:"unavailable",shape:{kind:'unit'},unit:true},
@@ -70,7 +70,7 @@ export type ContextInput =
   | {readonly "phase": "registered"; readonly "relativePath": string; readonly "files": readonly (ManuscriptFile)[]}
   | {readonly "phase": "materialize"; readonly "manuscriptId": string; readonly "file": WritingContextFile; readonly "disk": string; readonly "diskHash": string; readonly "usedBytes": bigint};
 
-export const ContextInputSerde = defineSerde<ContextInput>({kind:'enum',tag:"phase",variants:[
+export const ContextInputSerde: Serde<ContextInput> = defineSerde<ContextInput>({kind:'enum',tag:"phase",variants:[
 {name:"validate",shape:{kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => WritingContextRequestSerde.shape}}
 }}},
@@ -104,7 +104,7 @@ export type ContextDecision =
   | {readonly "phase": "materialized"; readonly "source": ContextText; readonly "usedBytes": bigint}
   | {readonly "phase": "rejected"; readonly "reason": WritingContextError};
 
-export const ContextDecisionSerde = defineSerde<ContextDecision>({kind:'enum',tag:"phase",variants:[
+export const ContextDecisionSerde: Serde<ContextDecision> = defineSerde<ContextDecision>({kind:'enum',tag:"phase",variants:[
 {name:"validated",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},

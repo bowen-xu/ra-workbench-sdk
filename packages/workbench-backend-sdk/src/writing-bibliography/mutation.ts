@@ -3,10 +3,10 @@ import {bibliographyErrorMessage} from '../writing-bibliography.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {BibliographyError, BibliographyErrorSerde} from "../writing-bibliography.js";
-import {CitationSearchHit, CitationSearchHitSerde} from "../catalog/bibliography.js";
-import {ProjectBibliographyEntry, ProjectBibliographyEntrySerde} from "../writing-bibliography.js";
-import {CitationCandidate, CitationCandidateSerde} from "../writing-bibliography.js";
+import {type BibliographyError, BibliographyErrorSerde} from "../writing-bibliography.js";
+import {type CitationSearchHit, CitationSearchHitSerde} from "../catalog/bibliography.js";
+import {type ProjectBibliographyEntry, ProjectBibliographyEntrySerde} from "../writing-bibliography.js";
+import {type CitationCandidate, CitationCandidateSerde} from "../writing-bibliography.js";
 
 export type Rejection =
   {readonly "kind": "invalidManuscript"}
@@ -16,7 +16,7 @@ export type Rejection =
   | {readonly "kind": "citationSourceNotFound"}
   | {readonly "kind": "literatureUnavailable"};
 
-export const RejectionSerde = defineSerde<Rejection>({kind:'enum',tag:"kind",content:"cause",variants:[
+export const RejectionSerde: Serde<Rejection> = defineSerde<Rejection>({kind:'enum',tag:"kind",content:"cause",variants:[
 {name:"invalidManuscript",shape:{kind:'unit'},unit:true},
 {name:"bibliography",shape:{kind: 'ref', resolve: () => BibliographyErrorSerde.shape}},
 {name:"managedBibliography",shape:{kind: 'string'}},
@@ -30,12 +30,12 @@ export type Input =
   | {readonly "phase": "projectSearch"; readonly "hits": readonly (CitationSearchHit)[]}
   | {readonly "phase": "validateDraft"; readonly "draft": JsonValue}
   | {readonly "phase": "selectUpdate"; readonly "entryId": string; readonly "entries": readonly (ProjectBibliographyEntry)[]; readonly "draft": JsonValue; readonly "libraryAvailable": boolean}
-  | {readonly "phase": "update"; readonly "key": string; readonly "current": string; readonly "linked": (string | null); readonly "expected": string; readonly "selected": JsonValue; readonly "patch": Map<string, JsonValue>}
+  | {readonly "phase": "update"; readonly "key": string; readonly "current": string; readonly "linked": (string | null); readonly "expected": string; readonly "selected": JsonValue; readonly "patch": Readonly<Record<string, JsonValue>>}
   | {readonly "phase": "selectLink"; readonly "entryId": string; readonly "itemId": string}
   | {readonly "phase": "bindKey"; readonly "requested": (string | null); readonly "imported": (string | null); readonly "pinned": (string | null); readonly "occupied": readonly (string)[]}
   | {readonly "phase": "removeKeys"; readonly "keys": readonly (string)[]; readonly "used": readonly (string)[]};
 
-export const InputSerde = defineSerde<Input>({kind:'enum',tag:"phase",variants:[
+export const InputSerde: Serde<Input> = defineSerde<Input>({kind:'enum',tag:"phase",variants:[
 {name:"prepareSearch",shape:{kind:'struct',denyUnknown:true,fields:{
   "scope": {shape: {kind: 'string'}},
   "libraryAvailable": {shape: {kind: 'bool'}}
@@ -58,7 +58,7 @@ export const InputSerde = defineSerde<Input>({kind:'enum',tag:"phase",variants:[
   "linked": {shape: {kind: 'option', item: {kind: 'string'}}, required: true},
   "expected": {shape: {kind: 'string'}},
   "selected": {shape: {kind: 'json'}},
-  "patch": {shape: {kind: 'ref', resolve: () => MapSerde({kind: 'string'}, {kind: 'json'}).shape}}
+  "patch": {shape: {kind: 'map', item: {kind: 'json'}}}
 }}},
 {name:"selectLink",shape:{kind:'struct',denyUnknown:true,fields:{
   "entryId": {shape: {kind: 'string'}},
@@ -80,14 +80,14 @@ export type Decision =
   {readonly "kind": "searchScope"; readonly "projectOnly": boolean}
   | {readonly "kind": "candidates"; readonly "items": readonly (CitationCandidate)[]}
   | {readonly "kind": "accepted"}
-  | {readonly "kind": "updateSelection"; readonly "selected": JsonValue; readonly "patch": Map<string, JsonValue>}
+  | {readonly "kind": "updateSelection"; readonly "selected": JsonValue; readonly "patch": Readonly<Record<string, JsonValue>>}
   | {readonly "kind": "text"; readonly "text": string}
   | {readonly "kind": "link"; readonly "source": (string | null)}
   | {readonly "kind": "key"; readonly "key": string}
   | {readonly "kind": "remove"; readonly "keys": readonly (string)[]}
   | {readonly "kind": "rejected"; readonly "reason": Rejection};
 
-export const DecisionSerde = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
+export const DecisionSerde: Serde<Decision> = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
 {name:"searchScope",shape:{kind:'struct',denyUnknown:true,fields:{
   "projectOnly": {shape: {kind: 'bool'}}
 }}},
@@ -97,7 +97,7 @@ export const DecisionSerde = defineSerde<Decision>({kind:'enum',tag:"kind",varia
 {name:"accepted",shape:{kind:'unit'},unit:true},
 {name:"updateSelection",shape:{kind:'struct',denyUnknown:true,fields:{
   "selected": {shape: {kind: 'json'}},
-  "patch": {shape: {kind: 'ref', resolve: () => MapSerde({kind: 'string'}, {kind: 'json'}).shape}}
+  "patch": {shape: {kind: 'map', item: {kind: 'json'}}}
 }}},
 {name:"text",shape:{kind:'struct',denyUnknown:true,fields:{
   "text": {shape: {kind: 'string'}}

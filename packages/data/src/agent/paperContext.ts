@@ -2,7 +2,7 @@ import { decodeAgentPaperContextPrepareRequest, decodeAgentPaperContextPreparati
   decodeAgentPaperContextRequest, decodeAgentPaperContextPreview,
   type AgentPaperContextPrepareRequest, type AgentPaperContextPreparation,
   type AgentPaperContextRequest, type AgentPaperContextPreview } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentPaperContextGateway {
   /** Freeze the current parsed paper inputs into a versioned snapshot without starting inference. */

@@ -1,5 +1,5 @@
-import { nalAtoms, nalTermKey, validateNalQuery, type NalPattern, type NalQuery, type NalState } from "./index";
-import { inferNal } from "./inference";
+import { nalAtoms, nalTermKey, validateNalQuery, type NalPattern, type NalQuery, type NalState } from "./index.js";
+import { inferNal } from "./inference.js";
 
 export interface NalQuerySource extends NalQuery {
   readonly id:string; readonly statementIds:readonly string[]; readonly ruleIds:readonly string[]; readonly derived:boolean;

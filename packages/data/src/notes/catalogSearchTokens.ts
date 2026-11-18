@@ -1,5 +1,5 @@
-import {NotesGatewayError} from "./errors";
-import {invalidNotePosting,validatePostingValues} from "./catalogPostingValidation";
+import {NotesGatewayError} from "./errors.js";
+import {invalidNotePosting,validatePostingValues} from "./catalogPostingValidation.js";
 
 /** Derived-index format, independent of note identity, permissions and HBS versions. */
 export const NOTE_SEARCH_GRAM_VERSION = "literal-codepoint-grams-v1";

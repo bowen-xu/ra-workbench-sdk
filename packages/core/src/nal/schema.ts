@@ -1,4 +1,4 @@
-import { validateNalTerm, normalizeNalConceptKinds, type NalState, type NalAnnotation } from "./index";
+import { validateNalTerm, normalizeNalConceptKinds, type NalState, type NalAnnotation } from "./index.js";
 export function decodeNalAnnotation(value: unknown): NalAnnotation {
   if(!value || typeof value !== "object")throw new Error("笔记关联格式无效");
   const a=value as NalAnnotation;

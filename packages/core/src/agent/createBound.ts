@@ -1,6 +1,6 @@
-import { AgentCatalogDecodeError, type AgentConversationBinding } from "./catalog";
-import { catalogBinding, catalogObject } from "./catalog-decoding";
-import { catalogOperationId as id, agentSqlFence, catalogOperationBoolean as bool, catalogOperationReason } from "./catalogOperationDecoding";
+import { AgentCatalogDecodeError, type AgentConversationBinding } from "./catalog.js";
+import { catalogBinding, catalogObject } from "./catalog-decoding.js";
+import { catalogOperationId as id, agentSqlFence, catalogOperationBoolean as bool, catalogOperationReason } from "./catalogOperationDecoding.js";
 
 export const AGENT_CREATE_BOUND_FAMILY = "agent.conversation.create_bound";
 /** A metadata operation distinct from initial binding-only and model request IDs. */

@@ -1,6 +1,6 @@
-import { catalogOperationId } from "./catalogOperationDecoding";
-import { decodeAgentUserInput } from "./userInput";
-import { AgentSubmissionDecodeError } from "./submission";
+import { catalogOperationId } from "./catalogOperationDecoding.js";
+import { decodeAgentUserInput } from "./userInput.js";
+import { AgentSubmissionDecodeError } from "./submission.js";
 
 function fail(): never { throw new AgentSubmissionDecodeError(); }
 function id(value: unknown): string { try {return catalogOperationId(value);} catch {return fail();} }

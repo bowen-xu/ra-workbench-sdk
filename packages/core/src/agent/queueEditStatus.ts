@@ -1,7 +1,7 @@
-import { agentSqlFence, catalogOperationId } from "./catalogOperationDecoding";
-import { agentQueueEditIntentFromRequest, decodeAgentQueueEditIntent, type AgentQueueEditIntent } from "./queueEditIntent";
-import { decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic } from "./sqlImmediateDiagnostic";
-import { AgentSubmissionDecodeError, decodeAgentQueueState, type AgentQueueState } from "./submission";
+import { agentSqlFence, catalogOperationId } from "./catalogOperationDecoding.js";
+import { agentQueueEditIntentFromRequest, decodeAgentQueueEditIntent, type AgentQueueEditIntent } from "./queueEditIntent.js";
+import { decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic } from "./sqlImmediateDiagnostic.js";
+import { AgentSubmissionDecodeError, decodeAgentQueueState, type AgentQueueState } from "./submission.js";
 
 export const AGENT_INPUT_QUEUE_EDIT_FAMILY = "agent.input_queue.edit";
 export interface AgentQueueEditProof {

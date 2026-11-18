@@ -13,7 +13,7 @@ export type CandidateValidationError =
   {readonly "kind": "invalidInput"; readonly "detail": string}
   | {readonly "kind": "validation"; readonly "detail": {readonly "path": string; readonly "message": string}};
 
-export const CandidateValidationErrorSerde = defineSerde<CandidateValidationError>({kind:'enum',tag:"kind",content:"detail",variants:[
+export const CandidateValidationErrorSerde: Serde<CandidateValidationError> = defineSerde<CandidateValidationError>({kind:'enum',denyUnknown:true,tag:"kind",content:"detail",variants:[
 {name:"invalidInput",shape:{kind: 'string'}},
 {name:"validation",shape:{kind:'struct',denyUnknown:true,fields:{
   "path": {shape: {kind: 'string'}},
@@ -26,7 +26,7 @@ export interface EvidenceQuote {
   readonly "quoteExact": string;
 }
 
-export const EvidenceQuoteSerde = defineSerde<EvidenceQuote>({kind:'struct',denyUnknown:true,fields:{
+export const EvidenceQuoteSerde: Serde<EvidenceQuote> = defineSerde<EvidenceQuote>({kind:'struct',denyUnknown:true,fields:{
   "citationKey": {shape: {kind: 'string'}},
   "quoteExact": {shape: {kind: 'string'}}
 }});
@@ -99,12 +99,6 @@ export type {PaperTemplateRef} from "./candidate-contracts/template.js";
 export {PaperTemplateRefSerde} from "./candidate-contracts/template.js";
 export type {PaperTemplateSnapshot} from "./candidate-contracts/template.js";
 export {PaperTemplateSnapshotSerde} from "./candidate-contracts/template.js";
-export type {template_field_identity} from "./candidate-contracts/template-wire.js";
-export {template_field_identitySerde} from "./candidate-contracts/template-wire.js";
-export type {valid_template_color} from "./candidate-contracts/template-wire.js";
-export {valid_template_colorSerde} from "./candidate-contracts/template-wire.js";
-export type {valid_template_snapshot} from "./candidate-contracts/template-wire.js";
-export {valid_template_snapshotSerde} from "./candidate-contracts/template-wire.js";
 
 
 /** Original thiserror Display messages, without platform ownership. */
@@ -113,3 +107,7 @@ export function candidateValidationErrorMessage(value:CandidateValidationError):
  if(value["kind"]==="validation")return ""+String(value["detail"]["path"])+": "+String(value["detail"]["message"])+"";
  throw new Error('invalid CandidateValidationError');
 }
+
+export {templateFieldIdentity, validTemplateColor, validTemplateSnapshot} from './candidate-contracts/template-wire.js';
+export {paperTemplateRefId, paperTemplateRefRevision} from './candidate-contracts/template.js';
+export {candidatePayloadKind, candidatePayloadCitationReferences, citationReference} from './candidate-contracts/payloads.js';

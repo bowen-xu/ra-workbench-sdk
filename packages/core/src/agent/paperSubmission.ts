@@ -1,10 +1,10 @@
-import {decodeAgentUserInput, type AgentUserInput} from "./userInput";
-import { row, utf8Length } from "./workspaceDecoding";
-import { validateApplicationSkills } from "./skills";
-import { decodeAgentRetrievalSelection, type AgentRetrievalSelection } from "./retrieval";
+import {decodeAgentUserInput, type AgentUserInput} from "./userInput.js";
+import { row, utf8Length } from "./workspaceDecoding.js";
+import { validateApplicationSkills } from "./skills.js";
+import { decodeAgentRetrievalSelection, type AgentRetrievalSelection } from "./retrieval.js";
 import { decodeAgentModelSelection, decodeAgentSubmissionInput, decodeAgentSubmissionText,
   decodeAgentQueuedText, decodeAgentSteerResponse,
-  decodeAgentInstructionConfigOverride, type AgentInstructionConfigOverride, type AgentModelSelection, type AgentSubmissionInput, type AgentSteerResponse } from "./submission";
+  decodeAgentInstructionConfigOverride, type AgentInstructionConfigOverride, type AgentModelSelection, type AgentSubmissionInput, type AgentSteerResponse } from "./submission.js";
 
 export interface AgentPaperSubmissionReceipt {
   readonly conversationId: string;

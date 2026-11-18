@@ -1,6 +1,6 @@
 import { AgentWorkspaceDecodeError, decodeAgentApplicationScope, decodeAgentUndoRequest, decodeAgentUndoResponse,
   type AgentApplicationScope, type AgentUndoRequest, type AgentUndoResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 /** Only the manuscript coordinator invokes undo while holding its complete lease. */
 export function createAgentUndoGateway(invoke: AgentMetadataInvoke) {

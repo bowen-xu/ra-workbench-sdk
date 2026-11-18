@@ -1,5 +1,5 @@
 import { AgentSubmissionDecodeError, decodeAgentCompileResult, type AgentCompileResult } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 export interface AgentSynctexPdfLocation { readonly page: number; readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 export interface AgentSynctexSourceLocation { readonly relativePath: string; readonly line: number; readonly column: number | null }
 

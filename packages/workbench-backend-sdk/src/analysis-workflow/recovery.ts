@@ -11,7 +11,7 @@ export interface CandidateRecoveryInputV1 {
   readonly "payloadJson": string;
 }
 
-export const CandidateRecoveryInputV1Serde = defineSerde<CandidateRecoveryInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const CandidateRecoveryInputV1Serde: Serde<CandidateRecoveryInputV1> = defineSerde<CandidateRecoveryInputV1>({kind:'struct',denyUnknown:true,fields:{
   "taskKind": {shape: {kind: 'string'}},
   "candidateKind": {shape: {kind: 'string'}},
   "originalPayloadHash": {shape: {kind: 'string'}},
@@ -27,7 +27,7 @@ export interface CandidateRecoveryPolicyV1 {
   readonly "recoveryReasons": readonly [string, string, string];
 }
 
-export const CandidateRecoveryPolicyV1Serde = defineSerde<CandidateRecoveryPolicyV1>({kind:'struct',denyUnknown:true,fields:{
+export const CandidateRecoveryPolicyV1Serde: Serde<CandidateRecoveryPolicyV1> = defineSerde<CandidateRecoveryPolicyV1>({kind:'struct',denyUnknown:true,fields:{
   "expectedWorkflowStatus": {shape: {kind: 'string'}},
   "runningWorkflowStatus": {shape: {kind: 'string'}},
   "completionWithConcept": {shape: {kind: 'string'}},

@@ -17,7 +17,7 @@ export class F64BitsV1 {
  asString():string{return this.value;}
  toF64():number{const view=new DataView(new ArrayBuffer(8));view.setBigUint64(0,BigInt('0x'+this.value),false);return view.getFloat64(0,false);}
 }
-export const F64BitsV1Serde=defineSerde<F64BitsV1>({kind:'transform',shape:{kind:'string'},decode:value=>F64BitsV1.parse(value as string),encode:value=>(value as F64BitsV1).asString()});
+export const F64BitsV1Serde: Serde<F64BitsV1> = defineSerde<F64BitsV1>({kind:'transform',shape:{kind:'string'},decode:value=>F64BitsV1.parse(value as string),encode:value=>(value as F64BitsV1).asString()});
 
 export interface DuplicateCandidate {
   readonly "id": string;
@@ -29,7 +29,7 @@ export interface DuplicateCandidate {
   readonly "confidence": number;
 }
 
-export const DuplicateCandidateSerde = defineSerde<DuplicateCandidate>({kind:'struct',denyUnknown:false,fields:{
+export const DuplicateCandidateSerde: Serde<DuplicateCandidate> = defineSerde<DuplicateCandidate>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "leftItemId": {shape: {kind: 'string'}},
   "leftTitle": {shape: {kind: 'string'}},
@@ -49,7 +49,7 @@ export interface DuplicateCandidateBitsV1 {
   readonly "confidenceBits": F64BitsV1;
 }
 
-export const DuplicateCandidateBitsV1Serde = defineSerde<DuplicateCandidateBitsV1>({kind:'struct',denyUnknown:true,fields:{
+export const DuplicateCandidateBitsV1Serde: Serde<DuplicateCandidateBitsV1> = defineSerde<DuplicateCandidateBitsV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "leftItemId": {shape: {kind: 'string'}},
   "leftTitle": {shape: {kind: 'string'}},
@@ -69,7 +69,7 @@ export interface MergeOperation {
   readonly "createdAt": string;
 }
 
-export const MergeOperationSerde = defineSerde<MergeOperation>({kind:'struct',denyUnknown:true,fields:{
+export const MergeOperationSerde: Serde<MergeOperation> = defineSerde<MergeOperation>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "survivorItemId": {shape: {kind: 'string'}},
   "survivorTitle": {shape: {kind: 'string'}},
@@ -84,7 +84,7 @@ export interface DuplicateDecisionRequestV1 {
   readonly "decision": string;
 }
 
-export const DuplicateDecisionRequestV1Serde = defineSerde<DuplicateDecisionRequestV1>({kind:'struct',denyUnknown:true,fields:{
+export const DuplicateDecisionRequestV1Serde: Serde<DuplicateDecisionRequestV1> = defineSerde<DuplicateDecisionRequestV1>({kind:'struct',denyUnknown:true,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "decision": {shape: {kind: 'string'}}
 }});
@@ -94,7 +94,7 @@ export interface FinishDuplicateDecisionInputV1 {
   readonly "affectedRows": bigint;
 }
 
-export const FinishDuplicateDecisionInputV1Serde = defineSerde<FinishDuplicateDecisionInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const FinishDuplicateDecisionInputV1Serde: Serde<FinishDuplicateDecisionInputV1> = defineSerde<FinishDuplicateDecisionInputV1>({kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => DuplicateDecisionRequestV1Serde.shape}},
   "affectedRows": {shape: {kind: 'u64'}}
 }});
@@ -103,7 +103,7 @@ export type DuplicateRejectionCodeV1 =
   "invalid_input"
   | "not_found";
 
-export const DuplicateRejectionCodeV1Serde = defineSerde<DuplicateRejectionCodeV1>({kind:'enum',variants:[
+export const DuplicateRejectionCodeV1Serde: Serde<DuplicateRejectionCodeV1> = defineSerde<DuplicateRejectionCodeV1>({kind:'enum',variants:[
 {name:"invalid_input",shape:{kind:'unit'},unit:true},
 {name:"not_found",shape:{kind:'unit'},unit:true}
 ]});
@@ -113,7 +113,7 @@ export interface DuplicateRejectionV1 {
   readonly "message": string;
 }
 
-export const DuplicateRejectionV1Serde = defineSerde<DuplicateRejectionV1>({kind:'struct',denyUnknown:true,fields:{
+export const DuplicateRejectionV1Serde: Serde<DuplicateRejectionV1> = defineSerde<DuplicateRejectionV1>({kind:'struct',denyUnknown:true,fields:{
   "code": {shape: {kind: 'ref', resolve: () => DuplicateRejectionCodeV1Serde.shape}},
   "message": {shape: {kind: 'string'}}
 }});
@@ -122,7 +122,7 @@ export type DuplicateDecisionPreparationV1 =
   {readonly "kind": "ready"; readonly "request": DuplicateDecisionRequestV1}
   | {readonly "kind": "rejected"; readonly "error": DuplicateRejectionV1};
 
-export const DuplicateDecisionPreparationV1Serde = defineSerde<DuplicateDecisionPreparationV1>({kind:'enum',tag:"kind",variants:[
+export const DuplicateDecisionPreparationV1Serde: Serde<DuplicateDecisionPreparationV1> = defineSerde<DuplicateDecisionPreparationV1>({kind:'enum',tag:"kind",variants:[
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => DuplicateDecisionRequestV1Serde.shape}}
 }}},
@@ -135,7 +135,7 @@ export type DuplicateDecisionCompletionV1 =
   {readonly "kind": "applied"; }
   | {readonly "kind": "rejected"; readonly "error": DuplicateRejectionV1};
 
-export const DuplicateDecisionCompletionV1Serde = defineSerde<DuplicateDecisionCompletionV1>({kind:'enum',tag:"kind",variants:[
+export const DuplicateDecisionCompletionV1Serde: Serde<DuplicateDecisionCompletionV1> = defineSerde<DuplicateDecisionCompletionV1>({kind:'enum',tag:"kind",variants:[
 {name:"applied",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},

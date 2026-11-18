@@ -2,10 +2,10 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {CatalogDraft, CatalogDraftSerde} from "./catalog-save.js";
-import {MetadataFieldDiff, MetadataFieldDiffSerde} from "./metadata.js";
-import {CatalogItemRows, CatalogItemRowsSerde} from "./catalog.js";
-import {ImportFinishStatesV1, ImportFinishStatesV1Serde} from "./import-jobs.js";
+import {type CatalogDraft, CatalogDraftSerde} from "./catalog-save.js";
+import {type MetadataFieldDiff, MetadataFieldDiffSerde} from "./metadata.js";
+import {type CatalogItemRows, CatalogItemRowsSerde} from "./catalog.js";
+import {type ImportFinishStatesV1, ImportFinishStatesV1Serde} from "./import-jobs.js";
 
 export const CAPABILITY_ID = "literature.doi-preview";
 
@@ -17,7 +17,7 @@ export interface DoiHttpBodyV1 {
   readonly "finalHttps": boolean;
 }
 
-export const DoiHttpBodyV1Serde = defineSerde<DoiHttpBodyV1>({kind:'struct',denyUnknown:true,fields:{
+export const DoiHttpBodyV1Serde: Serde<DoiHttpBodyV1> = defineSerde<DoiHttpBodyV1>({kind:'struct',denyUnknown:true,fields:{
   "contentType": {shape: {kind: 'string'}},
   "body": {shape: {kind: 'string'}},
   "finalHttps": {shape: {kind: 'bool'}}
@@ -33,7 +33,7 @@ export type DoiHttpErrorV1 =
   | {readonly "kind": "read"; readonly "status": number; readonly "cause": string}
   | {readonly "kind": "utf8"; readonly "status": number; readonly "cause": string};
 
-export const DoiHttpErrorV1Serde = defineSerde<DoiHttpErrorV1>({kind:'enum',tag:"kind",variants:[
+export const DoiHttpErrorV1Serde: Serde<DoiHttpErrorV1> = defineSerde<DoiHttpErrorV1>({kind:'enum',tag:"kind",variants:[
 {name:"invalidResolver",shape:{kind:'struct',denyUnknown:true,fields:{
   "cause": {shape: {kind: 'string'}}
 }}},
@@ -47,18 +47,18 @@ export const DoiHttpErrorV1Serde = defineSerde<DoiHttpErrorV1>({kind:'enum',tag:
 
 }}},
 {name:"status",shape:{kind:'struct',denyUnknown:true,fields:{
-  "status": {shape: {kind: 'ref', resolve: () => u16Serde.shape}},
+  "status": {shape: {kind: 'u16'}},
   "cause": {shape: {kind: 'string'}}
 }}},
 {name:"tooLarge",shape:{kind:'struct',denyUnknown:true,fields:{
-  "status": {shape: {kind: 'ref', resolve: () => u16Serde.shape}}
+  "status": {shape: {kind: 'u16'}}
 }}},
 {name:"read",shape:{kind:'struct',denyUnknown:true,fields:{
-  "status": {shape: {kind: 'ref', resolve: () => u16Serde.shape}},
+  "status": {shape: {kind: 'u16'}},
   "cause": {shape: {kind: 'string'}}
 }}},
 {name:"utf8",shape:{kind:'struct',denyUnknown:true,fields:{
-  "status": {shape: {kind: 'ref', resolve: () => u16Serde.shape}},
+  "status": {shape: {kind: 'u16'}},
   "cause": {shape: {kind: 'string'}}
 }}}
 ]});
@@ -74,7 +74,7 @@ export interface MetadataPreviewV1 {
   readonly "warnings": readonly (string)[];
 }
 
-export const MetadataPreviewV1Serde = defineSerde<MetadataPreviewV1>({kind:'struct',denyUnknown:false,fields:{
+export const MetadataPreviewV1Serde: Serde<MetadataPreviewV1> = defineSerde<MetadataPreviewV1>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "importJobId": {shape: {kind: 'string'}},
   "itemId": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -82,7 +82,7 @@ export const MetadataPreviewV1Serde = defineSerde<MetadataPreviewV1>({kind:'stru
   "sourceReference": {shape: {kind: 'string'}},
   "draft": {shape: {kind: 'ref', resolve: () => CatalogDraftSerde.shape}},
   "diffs": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => MetadataFieldDiffSerde.shape}}},
-  "warnings": {shape: {kind: 'array', item: {kind: 'string'}}, skipNone: true, default: []}
+  "warnings": {shape: {kind: 'array', item: {kind: 'string'}}, skipEmpty: true, default: []}
 }});
 
 export interface DoiTranslationV1 {
@@ -92,7 +92,7 @@ export interface DoiTranslationV1 {
   readonly "warnings": readonly (string)[];
 }
 
-export const DoiTranslationV1Serde = defineSerde<DoiTranslationV1>({kind:'struct',denyUnknown:true,fields:{
+export const DoiTranslationV1Serde: Serde<DoiTranslationV1> = defineSerde<DoiTranslationV1>({kind:'struct',denyUnknown:true,fields:{
   "draft": {shape: {kind: 'ref', resolve: () => CatalogDraftSerde.shape}},
   "rawPayload": {shape: {kind: 'string'}},
   "sourceKind": {shape: {kind: 'string'}},
@@ -104,7 +104,7 @@ export type DoiPreviewInputV1 =
   | {readonly "kind": "translate"; readonly "normalizedDoi": string; readonly "resolver": SerdeResult<DoiHttpBodyV1, DoiHttpErrorV1>; readonly "publisher": (SerdeResult<DoiHttpBodyV1, DoiHttpErrorV1> | null)}
   | {readonly "kind": "candidate"; readonly "id": string; readonly "importJobId": string; readonly "itemId": (string | null); readonly "normalizedDoi": string; readonly "translation": DoiTranslationV1; readonly "current": (CatalogItemRows | null); readonly "currentNormalizedDoi": string};
 
-export const DoiPreviewInputV1Serde = defineSerde<DoiPreviewInputV1>({kind:'enum',tag:"kind",variants:[
+export const DoiPreviewInputV1Serde: Serde<DoiPreviewInputV1> = defineSerde<DoiPreviewInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"start",shape:{kind:'struct',denyUnknown:true,fields:{
   "rawInput": {shape: {kind: 'string'}},
   "normalizedDoi": {shape: {kind: 'option', item: {kind: 'string'}}}
@@ -132,7 +132,7 @@ export type DoiPreviewOutcomeV1 =
   | {readonly "status": "candidate"; readonly "preview": MetadataPreviewV1; readonly "rawPayload": string}
   | {readonly "status": "rejected"; readonly "code": string; readonly "message": string};
 
-export const DoiPreviewOutcomeV1Serde = defineSerde<DoiPreviewOutcomeV1>({kind:'enum',tag:"status",variants:[
+export const DoiPreviewOutcomeV1Serde: Serde<DoiPreviewOutcomeV1> = defineSerde<DoiPreviewOutcomeV1>({kind:'enum',tag:"status",variants:[
 {name:"started",shape:{kind:'struct',denyUnknown:true,fields:{
   "normalizedDoi": {shape: {kind: 'string'}},
   "sourceKind": {shape: {kind: 'string'}},

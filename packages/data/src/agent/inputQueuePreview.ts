@@ -8,7 +8,7 @@ import { AgentSubmissionDecodeError, decodeAgentWritingQueuePreviewRequest, deco
   type AgentWritingQueuedStartRequest, type AgentWritingStartResponse,
   type AgentWritingQueuePreviewRequest, type AgentWritingQueuePreviewResponse,
   type AgentWritingQueueCancelRequest, type AgentWritingQueueResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 export interface AgentInputQueuePreviewGateway {
   recover(request: AgentWritingQueueScope): Promise<AgentWritingQueuePreviewResponse | null>;
   start(request: AgentWritingQueuedStartRequest): Promise<AgentWritingStartResponse>;

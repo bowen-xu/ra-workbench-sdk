@@ -1,4 +1,4 @@
-import { noteBlockId, notePageId, type NoteBlockId, type NotePageId } from "./entities";
+import { noteBlockId, notePageId, type NoteBlockId, type NotePageId } from "./entities.js";
 
 export const NOTE_DOCUMENT_SCHEMA_VERSION = 1 as const;
 export const MAX_NOTE_BLOCKS = 20_000;

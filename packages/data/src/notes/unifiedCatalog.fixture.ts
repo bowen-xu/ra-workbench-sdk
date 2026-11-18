@@ -1,9 +1,9 @@
 import {vi} from "vitest";
 import {notePageId, noteBlockId, filterNoteIndexRecords, orderNoteIndexItems, type NoteIndexItem, type NoteIndexQuery, type NoteIndexRecord} from "@research-assistant/core/notes";
-import {UnifiedNoteCatalog} from "./unifiedCatalog";
-import {NOTE_CATALOG_COLLATION_VERSION, type NoteCatalogRuntime} from "./catalogRuntime";
-import type {NotePageCatalogPage} from "./catalog";
-import type {WritingNoteCatalogPage} from "./writingCatalog";
+import {UnifiedNoteCatalog} from "./unifiedCatalog.js";
+import {NOTE_CATALOG_COLLATION_VERSION, type NoteCatalogRuntime} from "./catalogRuntime.js";
+import type {NotePageCatalogPage} from "./catalog.js";
+import type {WritingNoteCatalogPage} from "./writingCatalog.js";
 
 // Adapter stubs exercise merge ownership only. Real persistent source ordering,
 // Wasm parity and record counts have separate browser/native acceptance tests.

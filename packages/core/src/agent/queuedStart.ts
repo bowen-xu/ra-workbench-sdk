@@ -1,8 +1,8 @@
-import {catalogOperationId} from "./catalogOperationDecoding";
-import {decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic} from "./sqlImmediateDiagnostic";
-import {decodeAgentWritingStartRequest} from "./writingStartStatus";
+import {catalogOperationId} from "./catalogOperationDecoding.js";
+import {decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic} from "./sqlImmediateDiagnostic.js";
+import {decodeAgentWritingStartRequest} from "./writingStartStatus.js";
 import {AgentSubmissionDecodeError, decodeAgentSubmissionPreview, decodeAgentWritingStartResponse,
-  type AgentSubmissionPreview, type AgentWritingQueuedStartRequest, type AgentWritingStartResponse} from "./submission";
+  type AgentSubmissionPreview, type AgentWritingQueuedStartRequest, type AgentWritingStartResponse} from "./submission.js";
 
 export interface AgentWritingQueuedStartDiagnostic extends AgentSqlImmediateDiagnostic {
   readonly operationId: string; readonly phase: string; readonly safeCause: string;

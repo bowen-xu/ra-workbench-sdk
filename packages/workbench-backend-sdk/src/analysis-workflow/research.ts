@@ -2,7 +2,7 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {AiMatrixSynthesisContext, AiMatrixSynthesisContextSerde} from "../generation.js";
+import {type AiMatrixSynthesisContext, AiMatrixSynthesisContextSerde} from "../generation.js";
 
 export interface ResearchPromptInputV1 {
   readonly "taskKind": string;
@@ -12,7 +12,7 @@ export interface ResearchPromptInputV1 {
   readonly "items": readonly (ResearchEvidenceItemV1)[];
 }
 
-export const ResearchPromptInputV1Serde = defineSerde<ResearchPromptInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const ResearchPromptInputV1Serde: Serde<ResearchPromptInputV1> = defineSerde<ResearchPromptInputV1>({kind:'struct',denyUnknown:true,fields:{
   "taskKind": {shape: {kind: 'string'}},
   "userGoal": {shape: {kind: 'string'}},
   "matrixContext": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => AiMatrixSynthesisContextSerde.shape}}},
@@ -31,7 +31,7 @@ export interface ResearchEvidenceItemV1 {
   readonly "validationStatus": string;
 }
 
-export const ResearchEvidenceItemV1Serde = defineSerde<ResearchEvidenceItemV1>({kind:'struct',denyUnknown:true,fields:{
+export const ResearchEvidenceItemV1Serde: Serde<ResearchEvidenceItemV1> = defineSerde<ResearchEvidenceItemV1>({kind:'struct',denyUnknown:true,fields:{
   "citationKey": {shape: {kind: 'string'}},
   "paperId": {shape: {kind: 'string'}},
   "paperTitle": {shape: {kind: 'string'}},
@@ -47,7 +47,7 @@ export interface ResearchPromptV1 {
   readonly "userText": string;
 }
 
-export const ResearchPromptV1Serde = defineSerde<ResearchPromptV1>({kind:'struct',denyUnknown:true,fields:{
+export const ResearchPromptV1Serde: Serde<ResearchPromptV1> = defineSerde<ResearchPromptV1>({kind:'struct',denyUnknown:true,fields:{
   "systemText": {shape: {kind: 'string'}},
   "userText": {shape: {kind: 'string'}}
 }});

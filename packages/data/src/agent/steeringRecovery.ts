@@ -1,6 +1,6 @@
 import { decodeAgentWritingRecoveryResponse, AgentSubmissionDecodeError,
   type AgentWritingRecoveryRequest, type AgentWritingRecoveryResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentSteeringRecoveryGateway {
   readWritingRecovery(request: AgentWritingRecoveryRequest): Promise<AgentWritingRecoveryResponse>;

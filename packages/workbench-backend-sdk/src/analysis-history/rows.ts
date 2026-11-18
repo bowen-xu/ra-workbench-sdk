@@ -2,7 +2,7 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {PaperAnalysisMessage, PaperAnalysisMessageSerde} from "./contracts.js";
+import {type PaperAnalysisMessage, PaperAnalysisMessageSerde} from "./contracts.js";
 
 export interface WorkflowRowV1 {
   readonly "id": string;
@@ -22,7 +22,7 @@ export interface WorkflowRowV1 {
   readonly "completedAt": (string | null);
 }
 
-export const WorkflowRowV1Serde = defineSerde<WorkflowRowV1>({kind:'struct',denyUnknown:true,fields:{
+export const WorkflowRowV1Serde: Serde<WorkflowRowV1> = defineSerde<WorkflowRowV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "conversationId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "paperId": {shape: {kind: 'string'}},
@@ -51,7 +51,7 @@ export interface TurnRowV1 {
   readonly "finishedAt": (string | null);
 }
 
-export const TurnRowV1Serde = defineSerde<TurnRowV1>({kind:'struct',denyUnknown:true,fields:{
+export const TurnRowV1Serde: Serde<TurnRowV1> = defineSerde<TurnRowV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "workflowId": {shape: {kind: 'string'}},
   "ordinal": {shape: {kind: 'i64'}},
@@ -94,7 +94,7 @@ export interface AttemptRowV1 {
   readonly "recoveredAt": (string | null);
 }
 
-export const AttemptRowV1Serde = defineSerde<AttemptRowV1>({kind:'struct',denyUnknown:true,fields:{
+export const AttemptRowV1Serde: Serde<AttemptRowV1> = defineSerde<AttemptRowV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "turnId": {shape: {kind: 'string'}},
   "sharedConversationId": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -131,7 +131,7 @@ export interface CapturedWorkflowV1 {
   readonly "turns": readonly (CapturedTurnV1)[];
 }
 
-export const CapturedWorkflowV1Serde = defineSerde<CapturedWorkflowV1>({kind:'struct',denyUnknown:true,fields:{
+export const CapturedWorkflowV1Serde: Serde<CapturedWorkflowV1> = defineSerde<CapturedWorkflowV1>({kind:'struct',denyUnknown:true,fields:{
   "row": {shape: {kind: 'ref', resolve: () => WorkflowRowV1Serde.shape}},
   "turns": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CapturedTurnV1Serde.shape}}}
 }});
@@ -141,7 +141,7 @@ export interface CapturedTurnV1 {
   readonly "attempts": readonly (AttemptRowV1)[];
 }
 
-export const CapturedTurnV1Serde = defineSerde<CapturedTurnV1>({kind:'struct',denyUnknown:true,fields:{
+export const CapturedTurnV1Serde: Serde<CapturedTurnV1> = defineSerde<CapturedTurnV1>({kind:'struct',denyUnknown:true,fields:{
   "row": {shape: {kind: 'ref', resolve: () => TurnRowV1Serde.shape}},
   "attempts": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AttemptRowV1Serde.shape}}}
 }});

@@ -10,13 +10,13 @@ import type {TextElement} from "@research-assistant/agent-api";
 import type {MentionTarget} from "@research-assistant/agent-api";
 import type {EvidenceImage} from "@research-assistant/agent-api";
 
-export const SkillIdentitySerde = defineSerde<SkillIdentity>({kind:'struct',denyUnknown:true,fields:{
+export const SkillIdentitySerde: Serde<SkillIdentity> = defineSerde<SkillIdentity>({kind:'struct',denyUnknown:true,fields:{
   "environment_id": {shape: {kind: 'string'}},
   "source_id": {shape: {kind: 'string'}},
   "revision": {shape: {kind: 'string'}}
 }});
 
-export const ContextSourceKindSerde = defineSerde<ContextSourceKind>({kind:'enum',variants:[
+export const ContextSourceKindSerde: Serde<ContextSourceKind> = defineSerde<ContextSourceKind>({kind:'enum',variants:[
 {name:"manuscript",shape:{kind:'unit'},unit:true},
 {name:"paper",shape:{kind:'unit'},unit:true},
 {name:"note",shape:{kind:'unit'},unit:true},
@@ -24,7 +24,7 @@ export const ContextSourceKindSerde = defineSerde<ContextSourceKind>({kind:'enum
 {name:"userResource",shape:{kind:'unit'},unit:true}
 ]});
 
-export const ContextTextSerde = defineSerde<ContextText>({kind:'struct',denyUnknown:true,fields:{
+export const ContextTextSerde: Serde<ContextText> = defineSerde<ContextText>({kind:'struct',denyUnknown:true,fields:{
   "sourceId": {shape: {kind: 'string'}},
   "kind": {shape: {kind: 'ref', resolve: () => ContextSourceKindSerde.shape}},
   "resourceId": {shape: {kind: 'string'}},
@@ -33,7 +33,7 @@ export const ContextTextSerde = defineSerde<ContextText>({kind:'struct',denyUnkn
   "text": {shape: {kind: 'string'}}
 }});
 
-export const UserInputSerde = defineSerde<UserInput>({kind:'enum',tag:"type",variants:[
+export const UserInputSerde: Serde<UserInput> = defineSerde<UserInput>({kind:'enum',tag:"type",variants:[
 {name:"text",shape:{kind:'struct',denyUnknown:true,fields:{
   "text": {shape: {kind: 'string'}},
   "textElements": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => TextElementSerde.shape}}, default: []}
@@ -56,13 +56,13 @@ export const UserInputSerde = defineSerde<UserInput>({kind:'enum',tag:"type",var
 }},aliases:["selection"]}
 ]});
 
-export const TextElementSerde = defineSerde<TextElement>({kind:'struct',denyUnknown:true,fields:{
+export const TextElementSerde: Serde<TextElement> = defineSerde<TextElement>({kind:'struct',denyUnknown:true,fields:{
   "startUtf16": {shape: {kind: 'usize'}},
   "endUtf16": {shape: {kind: 'usize'}},
   "itemIndex": {shape: {kind: 'usize'}}
 }});
 
-export const MentionTargetSerde = defineSerde<MentionTarget>({kind:'enum',tag:"kind",variants:[
+export const MentionTargetSerde: Serde<MentionTarget> = defineSerde<MentionTarget>({kind:'enum',tag:"kind",variants:[
 {name:"tool",shape:{kind:'struct',denyUnknown:true,fields:{
   "serverId": {shape: {kind: 'string'}},
   "environmentId": {shape: {kind: 'string'}},
@@ -76,9 +76,11 @@ export const MentionTargetSerde = defineSerde<MentionTarget>({kind:'enum',tag:"k
 }}}
 ]});
 
-export const EvidenceImageSerde = defineSerde<EvidenceImage>({kind:'struct',denyUnknown:true,fields:{
+export const EvidenceImageSerde: Serde<EvidenceImage> = defineSerde<EvidenceImage>({kind:'struct',denyUnknown:true,fields:{
   "mediaType": {shape: {kind: 'string'}},
   "assetId": {shape: {kind: 'string'}},
   "captureId": {shape: {kind: 'uuid'}},
   "byteSize": {shape: {kind: 'usize'}}
 }});
+
+export type {SkillIdentity, ContextSourceKind, ContextText, UserInput, TextElement, MentionTarget, EvidenceImage} from '@research-assistant/agent-api';

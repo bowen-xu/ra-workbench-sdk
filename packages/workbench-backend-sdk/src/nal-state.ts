@@ -2,14 +2,14 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {NalAnnotation, NalAnnotationSerde} from "./nal-annotation.js";
+import {type NalAnnotation, NalAnnotationSerde} from "./nal-annotation.js";
 
 export type NalTerm =
   {readonly "kind": "concept"; readonly "id": string}
   | {readonly "kind": "paper"; readonly "id": string}
   | {readonly "kind": "product"; readonly "terms": readonly (NalTerm)[]};
 
-export const NalTermSerde = defineSerde<NalTerm>({kind:'enum',tag:"kind",variants:[
+export const NalTermSerde: Serde<NalTerm> = defineSerde<NalTerm>({kind:'enum',tag:"kind",variants:[
 {name:"concept",shape:{kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}}
 }}},
@@ -29,7 +29,7 @@ export interface NalConcept {
   readonly "conceptKind": string;
 }
 
-export const NalConceptSerde = defineSerde<NalConcept>({kind:'struct',denyUnknown:true,fields:{
+export const NalConceptSerde: Serde<NalConcept> = defineSerde<NalConcept>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "label": {shape: {kind: 'string'}},
   "explanation": {shape: {kind: 'string'}},
@@ -44,7 +44,7 @@ export interface NalStatement {
   readonly "origin": string;
 }
 
-export const NalStatementSerde = defineSerde<NalStatement>({kind:'struct',denyUnknown:true,fields:{
+export const NalStatementSerde: Serde<NalStatement> = defineSerde<NalStatement>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "subject": {shape: {kind: 'ref', resolve: () => NalTermSerde.shape}},
   "predicate": {shape: {kind: 'ref', resolve: () => NalTermSerde.shape}},
@@ -59,7 +59,7 @@ export interface NalState {
   readonly "rules": readonly (NalRule)[];
 }
 
-export const NalStateSerde = defineSerde<NalState>({kind:'struct',denyUnknown:true,fields:{
+export const NalStateSerde: Serde<NalState> = defineSerde<NalState>({kind:'struct',denyUnknown:true,fields:{
   "revision": {shape: {kind: 'i64'}},
   "concepts": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => NalConceptSerde.shape}}},
   "statements": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => NalStatementSerde.shape}}},
@@ -73,7 +73,7 @@ export interface NalRule {
   readonly "relationConceptId": string;
 }
 
-export const NalRuleSerde = defineSerde<NalRule>({kind:'struct',denyUnknown:true,fields:{
+export const NalRuleSerde: Serde<NalRule> = defineSerde<NalRule>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "kind": {shape: {kind: 'string'}},
   "relationConceptId": {shape: {kind: 'string'}}

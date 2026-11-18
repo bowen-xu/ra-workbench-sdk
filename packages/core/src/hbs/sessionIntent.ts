@@ -1,5 +1,5 @@
-import type { DocumentChange, DocumentConflict, DocumentSnapshot, HbsDocumentAdapter } from "./document";
-import { containsPath, equalValue } from "./structure/value";
+import type { DocumentChange, DocumentConflict, DocumentSnapshot, HbsDocumentAdapter } from "./document.js";
+import { containsPath, equalValue } from "./structure/value.js";
 
 export interface HbsHistoryPoint<D> {
   readonly content: D; readonly baseline: D; readonly ancestor: D;

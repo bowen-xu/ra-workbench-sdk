@@ -1,6 +1,6 @@
 import type {JsonOption} from './binary-serde.js';
 import {decodeJsonValue,encodeJsonValue} from './json-wire.js';
-import type {JsonOption} from './binary-serde.js';
+
 /** Migrated from packages/workbench-native-sdk/src/nal_query.rs at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
@@ -19,7 +19,7 @@ export type Pattern =
   | {readonly "kind": "disjunction"; readonly "terms": readonly (Pattern)[]}
   | {readonly "kind": "statement"; readonly "copula": Copula; readonly "subject": Pattern; readonly "predicate": Pattern};
 
-export const PatternSerde = defineSerde<Pattern>({kind:'enum',tag:"kind",variants:[
+export const PatternSerde: Serde<Pattern> = defineSerde<Pattern>({kind:'enum',tag:"kind",variants:[
 {name:"concept",shape:{kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}}
 }}},
@@ -49,7 +49,7 @@ export type Copula =
   "inheritance"
   | "implication";
 
-export const CopulaSerde = defineSerde<Copula>({kind:'enum',variants:[
+export const CopulaSerde: Serde<Copula> = defineSerde<Copula>({kind:'enum',variants:[
 {name:"inheritance",shape:{kind:'unit'},unit:true},
 {name:"implication",shape:{kind:'unit'},unit:true}
 ]});
@@ -60,7 +60,7 @@ export interface StatementCondition {
   readonly "predicate": Pattern;
 }
 
-export const StatementConditionSerde = defineSerde<StatementCondition>({kind:'struct',denyUnknown:true,fields:{
+export const StatementConditionSerde: Serde<StatementCondition> = defineSerde<StatementCondition>({kind:'struct',denyUnknown:true,fields:{
   "copula": {shape: {kind: 'ref', resolve: () => CopulaSerde.shape}, default: 'inheritance'},
   "subject": {shape: {kind: 'ref', resolve: () => PatternSerde.shape}},
   "predicate": {shape: {kind: 'ref', resolve: () => PatternSerde.shape}}
@@ -70,7 +70,7 @@ export type Condition =
   StatementCondition
   | GroupCondition;
 
-export const ConditionSerde = defineSerde<Condition>({kind:'enum',untagged:true,variants:[
+export const ConditionSerde: Serde<Condition> = defineSerde<Condition>({kind:'enum',untagged:true,variants:[
 {name:"Statement",shape:{kind: 'ref', resolve: () => StatementConditionSerde.shape}},
 {name:"Group",shape:{kind: 'ref', resolve: () => GroupConditionSerde.shape}}
 ]});
@@ -78,7 +78,7 @@ export const ConditionSerde = defineSerde<Condition>({kind:'enum',untagged:true,
 export type GroupKind =
   "group";
 
-export const GroupKindSerde = defineSerde<GroupKind>({kind:'enum',variants:[
+export const GroupKindSerde: Serde<GroupKind> = defineSerde<GroupKind>({kind:'enum',variants:[
 {name:"group",shape:{kind:'unit'},unit:true}
 ]});
 
@@ -86,7 +86,7 @@ export type GroupConnector =
   "conjunction"
   | "disjunction";
 
-export const GroupConnectorSerde = defineSerde<GroupConnector>({kind:'enum',variants:[
+export const GroupConnectorSerde: Serde<GroupConnector> = defineSerde<GroupConnector>({kind:'enum',variants:[
 {name:"conjunction",shape:{kind:'unit'},unit:true},
 {name:"disjunction",shape:{kind:'unit'},unit:true}
 ]});
@@ -97,7 +97,7 @@ export interface GroupCondition {
   readonly "children": readonly (Condition)[];
 }
 
-export const GroupConditionSerde = defineSerde<GroupCondition>({kind:'struct',denyUnknown:true,fields:{
+export const GroupConditionSerde: Serde<GroupCondition> = defineSerde<GroupCondition>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'ref', resolve: () => GroupKindSerde.shape}},
   "connector": {shape: {kind: 'ref', resolve: () => GroupConnectorSerde.shape}},
   "children": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => ConditionSerde.shape}}}
@@ -112,7 +112,7 @@ export interface Definition {
   readonly "outputMode": (OutputMode | null);
 }
 
-export const DefinitionSerde = defineSerde<Definition>({kind:'struct',denyUnknown:true,fields:{
+export const DefinitionSerde: Serde<Definition> = defineSerde<Definition>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "name": {shape: {kind: 'string'}},
   "parentId": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true, default: null},
@@ -124,7 +124,7 @@ export const DefinitionSerde = defineSerde<Definition>({kind:'struct',denyUnknow
 export type OutputMode =
   "all";
 
-export const OutputModeSerde = defineSerde<OutputMode>({kind:'enum',variants:[
+export const OutputModeSerde: Serde<OutputMode> = defineSerde<OutputMode>({kind:'enum',variants:[
 {name:"all",shape:{kind:'unit'},unit:true}
 ]});
 
@@ -134,7 +134,7 @@ export interface Content {
   readonly "legacyImported": boolean;
 }
 
-export const ContentSerde = defineSerde<Content>({kind:'struct',denyUnknown:true,fields:{
+export const ContentSerde: Serde<Content> = defineSerde<Content>({kind:'struct',denyUnknown:true,fields:{
   "definitions": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => DefinitionSerde.shape}}},
   "cache": {shape: {kind:'jsonOption',binaryTagged:false}},
   "legacyImported": {shape: {kind: 'bool'}}
@@ -146,7 +146,7 @@ export interface Stored {
 }
 
 const StoredWireSerde=defineSerde<{revision:bigint;definitions:readonly Definition[];cache:JsonOption;legacyImported:boolean}>({kind:'struct',denyUnknown:true,fields:{revision:{shape:{kind:'i64'}},definitions:{shape:{kind:'array',item:{kind:'ref',resolve:()=>DefinitionSerde.shape}}},cache:{shape:{kind:'jsonOption',binaryTagged:false}},legacyImported:{shape:{kind:'bool'}}}});
-export const StoredSerde=defineSerde<Stored>({kind:'transform',shape:StoredWireSerde.shape,
+export const StoredSerde: Serde<Stored> = defineSerde<Stored>({kind:'transform',shape:StoredWireSerde.shape,
  decode(value){const stored=value as {revision:bigint;definitions:readonly Definition[];cache:JsonOption;legacyImported:boolean};return {revision:stored.revision,content:{definitions:stored.definitions,cache:stored.cache,legacyImported:stored.legacyImported}};},
  encode(value){const stored=value as Stored;return{revision:stored.revision,...stored.content};}});
 
@@ -158,7 +158,7 @@ export interface StoredRow {
   readonly "legacyImported": boolean;
 }
 
-export const StoredRowSerde = defineSerde<StoredRow>({kind:'struct',denyUnknown:true,fields:{
+export const StoredRowSerde: Serde<StoredRow> = defineSerde<StoredRow>({kind:'struct',denyUnknown:true,fields:{
   "revision": {shape: {kind: 'i64'}},
   "definitionsJson": {shape: {kind: 'string'}},
   "cacheJson": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -171,7 +171,7 @@ export interface SavePlan {
   readonly "legacyImported": boolean;
 }
 
-export const SavePlanSerde = defineSerde<SavePlan>({kind:'struct',denyUnknown:true,fields:{
+export const SavePlanSerde: Serde<SavePlan> = defineSerde<SavePlan>({kind:'struct',denyUnknown:true,fields:{
   "definitionsJson": {shape: {kind: 'string'}},
   "cacheJson": {shape: {kind: 'option', item: {kind: 'string'}}},
   "legacyImported": {shape: {kind: 'bool'}}
@@ -185,7 +185,7 @@ export type Rejection =
   | {readonly "kind": "invalidOutputVariables"}
   | {readonly "kind": "invalidStructure"};
 
-export const RejectionSerde = defineSerde<Rejection>({kind:'enum',tag:"kind",variants:[
+export const RejectionSerde: Serde<Rejection> = defineSerde<Rejection>({kind:'enum',tag:"kind",variants:[
 {name:"tooLarge",shape:{kind:'struct',denyUnknown:true,fields:{}}},
 {name:"invalidDefinition",shape:{kind:'struct',denyUnknown:true,fields:{}}},
 {name:"invalidHierarchy",shape:{kind:'struct',denyUnknown:true,fields:{}}},
@@ -198,7 +198,7 @@ export type PrepareOutcome =
   {readonly "status": "planned"; readonly "plan": SavePlan}
   | {readonly "status": "rejected"; readonly "reason": Rejection};
 
-export const PrepareOutcomeSerde = defineSerde<PrepareOutcome>({kind:'enum',tag:"status",variants:[
+export const PrepareOutcomeSerde: Serde<PrepareOutcome> = defineSerde<PrepareOutcome>({kind:'enum',tag:"status",variants:[
 {name:"planned",shape:{kind:'struct',denyUnknown:true,fields:{
   "plan": {shape: {kind: 'ref', resolve: () => SavePlanSerde.shape}}
 }}},
@@ -211,7 +211,7 @@ export type ProjectionOutcome =
   {readonly "status": "success"; readonly "row": StoredRow}
   | {readonly "status": "rejected"; readonly "reason": Rejection};
 
-export const ProjectionOutcomeSerde = defineSerde<ProjectionOutcome>({kind:'enum',tag:"status",variants:[
+export const ProjectionOutcomeSerde: Serde<ProjectionOutcome> = defineSerde<ProjectionOutcome>({kind:'enum',tag:"status",variants:[
 {name:"success",shape:{kind:'struct',denyUnknown:true,fields:{
   "row": {shape: {kind: 'ref', resolve: () => StoredRowSerde.shape}}
 }}},

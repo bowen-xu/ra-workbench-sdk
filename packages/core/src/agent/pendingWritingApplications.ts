@@ -1,5 +1,5 @@
-import { AgentWorkspaceDecodeError, id, row } from "./workspaceDecoding";
-import { decodeAgentApplicationResponse, type AgentApplicationState } from "./proposalApplications";
+import { AgentWorkspaceDecodeError, id, row } from "./workspaceDecoding.js";
+import { decodeAgentApplicationResponse, type AgentApplicationState } from "./proposalApplications.js";
 
 export interface AgentPendingWritingApplicationRequest {
   readonly manuscriptId: string;

@@ -1,4 +1,4 @@
-import type { CollectionState } from "./index";
+import type { CollectionState } from "./index.js";
 function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("分类数据格式无效");
   return value as Record<string, unknown>;

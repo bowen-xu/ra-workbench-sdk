@@ -1,9 +1,9 @@
 import { AgentSubmissionDecodeError, decodeAgentContextQueueScope, decodeAgentContextQueueEditRequest,
   decodeAgentQueueState, type AgentContextQueueScope, type AgentContextQueueEditRequest,
   type AgentQueueState } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
-import type { AgentQueueGateway } from "./inputQueueController";
-import { freezeQueueEditRequest, inspectQueueEdit, type AgentQueueEditInspection } from "./queueEditInspection";
+import type { AgentMetadataInvoke } from "./index.js";
+import type { AgentQueueGateway } from "./inputQueueController.js";
+import { freezeQueueEditRequest, inspectQueueEdit, type AgentQueueEditInspection } from "./queueEditInspection.js";
 
 export type AgentContextQueueGateway = Omit<AgentQueueGateway<AgentContextQueueScope, AgentQueueState>, "edit"> & {
   edit(request: AgentContextQueueEditRequest): Promise<AgentQueueState>;

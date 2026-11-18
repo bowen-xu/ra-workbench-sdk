@@ -1,11 +1,11 @@
-import { agentWritingCompactionStartRequest } from "./compaction";
-import { decodeAgentWritingPrepareRequest } from "./queuePreviewPreparation";
-import { decodeAgentWritingQueueCancelStatusResponse, type AgentWritingQueueCancelStatusResponse } from "./queuePreviewCancellation";
+import { agentWritingCompactionStartRequest } from "./compaction.js";
+import { decodeAgentWritingPrepareRequest } from "./queuePreviewPreparation.js";
+import { decodeAgentWritingQueueCancelStatusResponse, type AgentWritingQueueCancelStatusResponse } from "./queuePreviewCancellation.js";
 import {
   AgentSubmissionDecodeError, decodeAgentSubmissionPreview, decodeAgentWritingQueuePreview,
   decodeAgentWritingQueueResponse, type AgentSubmissionPreview, type AgentWritingPrepareRequest,
   type AgentWritingQueuePreviewResponse, type AgentWritingQueueResponse, type AgentWritingQueueScope,
-} from "./submission";
+} from "./submission.js";
 
 export type AgentQueuedCompactionOutcome = "completed" | "failed" | "canceled" | "interrupted";
 export type AgentWritingQueuedCompactionRetirement = AgentWritingQueueCancelStatusResponse & {

@@ -3,7 +3,7 @@ import {
   decodeAgentNoteProposalId, decodeAgentNoteReviewScope,
   type AgentNoteApplication, type AgentNoteReviewScope,
 } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentNoteApplicationGateway {
   status(scope: AgentNoteReviewScope, proposalId: string): Promise<AgentNoteApplication | null>;

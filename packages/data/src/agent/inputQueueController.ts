@@ -1,7 +1,7 @@
 import { decodeAgentQueueEditStatusResponse, decodeAgentQueueStorageFailure, type AgentQueueEditStatusResponse,
   type AgentQueueStorageFailure, type AgentQueueEdit, type AgentQueueCommand,
   type AgentQueueState, type AgentWritingQueueResponse, type AgentWritingQueueScope } from "@research-assistant/core/agent";
-import { queueEditFailureMessage } from "./queueEditFailureMessage";
+import { queueEditFailureMessage } from "./queueEditFailureMessage.js";
 export interface AgentQueueGateway<S,Q extends AgentQueueState> {
   read(scope:S):Promise<Q>;
   edit(request:S & AgentQueueCommand):Promise<Q>;

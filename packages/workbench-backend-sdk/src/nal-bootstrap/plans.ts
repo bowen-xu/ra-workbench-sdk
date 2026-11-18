@@ -2,14 +2,14 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {BootstrapPhaseV1, BootstrapPhaseV1Serde} from "../nal-bootstrap.js";
-import {ConceptCallKeyV1, ConceptCallKeyV1Serde} from "./probes.js";
-import {KnowledgeTerm, KnowledgeTermSerde} from "../knowledge-snapshot.js";
-import {PreparedSemanticSpaceV1, PreparedSemanticSpaceV1Serde} from "./probes.js";
-import {SourceProbe, SourceProbeSerde} from "../nal-bootstrap.js";
-import {RawNalStatementV1, RawNalStatementV1Serde} from "./source.js";
-import {RawNalStateV1, RawNalStateV1Serde} from "./source.js";
-import {NalRule, NalRuleSerde} from "../nal-state.js";
+import {type BootstrapPhaseV1, BootstrapPhaseV1Serde} from "../nal-bootstrap.js";
+import {type ConceptCallKeyV1, ConceptCallKeyV1Serde} from "./probes.js";
+import {type KnowledgeTerm, KnowledgeTermSerde} from "../knowledge-snapshot.js";
+import {type PreparedSemanticSpaceV1, PreparedSemanticSpaceV1Serde} from "./probes.js";
+import {type SourceProbe, SourceProbeSerde} from "../nal-bootstrap.js";
+import {type RawNalStatementV1, RawNalStatementV1Serde} from "./source.js";
+import {type RawNalStateV1, RawNalStateV1Serde} from "./source.js";
+import {type NalRule, NalRuleSerde} from "../nal-state.js";
 
 export type BootstrapRejectionV1 =
   "emptyTerm"
@@ -20,7 +20,7 @@ export type BootstrapRejectionV1 =
   | "nameUnavailable"
   | "invalidStructure";
 
-export const BootstrapRejectionV1Serde = defineSerde<BootstrapRejectionV1>({kind:'enum',variants:[
+export const BootstrapRejectionV1Serde: Serde<BootstrapRejectionV1> = defineSerde<BootstrapRejectionV1>({kind:'enum',variants:[
 {name:"emptyTerm",shape:{kind:'unit'},unit:true},
 {name:"termTooLong",shape:{kind:'unit'},unit:true},
 {name:"invalidNameLength",shape:{kind:'unit'},unit:true},
@@ -35,7 +35,7 @@ export type BootstrapStopReasonV1 =
   | {readonly "kind": "rejected"; readonly "reason": BootstrapRejectionV1}
   | {readonly "kind": "invalidBinding"; };
 
-export const BootstrapStopReasonV1Serde = defineSerde<BootstrapStopReasonV1>({kind:'enum',tag:"kind",variants:[
+export const BootstrapStopReasonV1Serde: Serde<BootstrapStopReasonV1> = defineSerde<BootstrapStopReasonV1>({kind:'enum',tag:"kind",variants:[
 {name:"deferred",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -54,7 +54,7 @@ export interface BootstrapStopV1 {
   readonly "reason": BootstrapStopReasonV1;
 }
 
-export const BootstrapStopV1Serde = defineSerde<BootstrapStopV1>({kind:'struct',denyUnknown:true,fields:{
+export const BootstrapStopV1Serde: Serde<BootstrapStopV1> = defineSerde<BootstrapStopV1>({kind:'struct',denyUnknown:true,fields:{
   "phase": {shape: {kind: 'ref', resolve: () => BootstrapPhaseV1Serde.shape}},
   "conceptKey": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => ConceptCallKeyV1Serde.shape}}},
   "statementId": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -66,7 +66,7 @@ export type TermResolutionV1 =
   | {readonly "kind": "create"; readonly "id": string; readonly "text": string; readonly "normalizedText": string; readonly "language": string; readonly "revisionId": string}
   | {readonly "kind": "planned"; readonly "id": string; readonly "text": string; readonly "normalizedText": string; readonly "language": string};
 
-export const TermResolutionV1Serde = defineSerde<TermResolutionV1>({kind:'enum',tag:"kind",variants:[
+export const TermResolutionV1Serde: Serde<TermResolutionV1> = defineSerde<TermResolutionV1>({kind:'enum',tag:"kind",variants:[
 {name:"existing",shape:{kind:'struct',denyUnknown:true,fields:{
   "term": {shape: {kind: 'ref', resolve: () => KnowledgeTermSerde.shape}}
 }}},
@@ -96,7 +96,7 @@ export interface PreparedConceptDetailsV1 {
   readonly "available": boolean;
 }
 
-export const PreparedConceptDetailsV1Serde = defineSerde<PreparedConceptDetailsV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedConceptDetailsV1Serde: Serde<PreparedConceptDetailsV1> = defineSerde<PreparedConceptDetailsV1>({kind:'struct',denyUnknown:true,fields:{
   "label": {shape: {kind: 'string'}},
   "explanation": {shape: {kind: 'string'}},
   "disambiguation": {shape: {kind: 'string'}},
@@ -116,7 +116,7 @@ export interface PreparedRepresentationV1 {
   readonly "language": string;
 }
 
-export const PreparedRepresentationV1Serde = defineSerde<PreparedRepresentationV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedRepresentationV1Serde: Serde<PreparedRepresentationV1> = defineSerde<PreparedRepresentationV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "existing": {shape: {kind: 'bool'}},
   "renderedText": {shape: {kind: 'string'}},
@@ -133,7 +133,7 @@ export interface PreparedGenerationV1 {
   readonly "relativeDatabasePath": string;
 }
 
-export const PreparedGenerationV1Serde = defineSerde<PreparedGenerationV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedGenerationV1Serde: Serde<PreparedGenerationV1> = defineSerde<PreparedGenerationV1>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "embeddingSpaceId": {shape: {kind: 'string'}},
   "generation": {shape: {kind: 'i64'}},
@@ -145,7 +145,7 @@ export type QueueResolutionV1 =
   {readonly "kind": "existing"; readonly "jobId": string}
   | {readonly "kind": "create"; readonly "recordId": string; readonly "jobId": string; readonly "rowId": string; readonly "idempotencyKey": string};
 
-export const QueueResolutionV1Serde = defineSerde<QueueResolutionV1>({kind:'enum',tag:"kind",variants:[
+export const QueueResolutionV1Serde: Serde<QueueResolutionV1> = defineSerde<QueueResolutionV1>({kind:'enum',tag:"kind",variants:[
 {name:"existing",shape:{kind:'struct',denyUnknown:true,fields:{
   "jobId": {shape: {kind: 'string'}}
 }}},
@@ -163,7 +163,7 @@ export interface PreparedSemanticQueueV1 {
   readonly "job": QueueResolutionV1;
 }
 
-export const PreparedSemanticQueueV1Serde = defineSerde<PreparedSemanticQueueV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedSemanticQueueV1Serde: Serde<PreparedSemanticQueueV1> = defineSerde<PreparedSemanticQueueV1>({kind:'struct',denyUnknown:true,fields:{
   "space": {shape: {kind: 'ref', resolve: () => PreparedSemanticSpaceV1Serde.shape}},
   "generation": {shape: {kind: 'ref', resolve: () => PreparedGenerationV1Serde.shape}},
   "job": {shape: {kind: 'ref', resolve: () => QueueResolutionV1Serde.shape}}
@@ -181,7 +181,7 @@ export interface PreparedConceptV1 {
   readonly "semanticQueue": SourceProbe<(PreparedSemanticQueueV1 | null)>;
 }
 
-export const PreparedConceptV1Serde = defineSerde<PreparedConceptV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedConceptV1Serde: Serde<PreparedConceptV1> = defineSerde<PreparedConceptV1>({kind:'struct',denyUnknown:true,fields:{
   "key": {shape: {kind: 'ref', resolve: () => ConceptCallKeyV1Serde.shape}},
   "term": {shape: {kind: 'ref', resolve: () => SourceProbeSerde({kind: 'ref', resolve: () => TermResolutionV1Serde.shape}).shape}},
   "conceptId": {shape: {kind: 'string'}},
@@ -198,7 +198,7 @@ export interface NameCheckV1 {
   readonly "exists": boolean;
 }
 
-export const NameCheckV1Serde = defineSerde<NameCheckV1>({kind:'struct',denyUnknown:true,fields:{
+export const NameCheckV1Serde: Serde<NameCheckV1> = defineSerde<NameCheckV1>({kind:'struct',denyUnknown:true,fields:{
   "candidate": {shape: {kind: 'string'}},
   "exists": {shape: {kind: 'bool'}}
 }});
@@ -208,7 +208,7 @@ export interface CollectionBindingV1 {
   readonly "conceptId": string;
 }
 
-export const CollectionBindingV1Serde = defineSerde<CollectionBindingV1>({kind:'struct',denyUnknown:true,fields:{
+export const CollectionBindingV1Serde: Serde<CollectionBindingV1> = defineSerde<CollectionBindingV1>({kind:'struct',denyUnknown:true,fields:{
   "sourceId": {shape: {kind: 'string'}},
   "conceptId": {shape: {kind: 'string'}}
 }});
@@ -219,7 +219,7 @@ export interface TypePredicateBindingV1 {
   readonly "directed": boolean;
 }
 
-export const TypePredicateBindingV1Serde = defineSerde<TypePredicateBindingV1>({kind:'struct',denyUnknown:true,fields:{
+export const TypePredicateBindingV1Serde: Serde<TypePredicateBindingV1> = defineSerde<TypePredicateBindingV1>({kind:'struct',denyUnknown:true,fields:{
   "sourceId": {shape: {kind: 'string'}},
   "conceptId": {shape: {kind: 'string'}},
   "directed": {shape: {kind: 'bool'}}
@@ -229,7 +229,7 @@ export type ImportPreparationV1 =
   {readonly "kind": "skipped"; }
   | (PreparedImportV1 & {readonly "kind": "prepared"});
 
-export const ImportPreparationV1Serde = defineSerde<ImportPreparationV1>({kind:'enum',tag:"kind",variants:[
+export const ImportPreparationV1Serde: Serde<ImportPreparationV1> = defineSerde<ImportPreparationV1>({kind:'enum',tag:"kind",variants:[
 {name:"skipped",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -250,7 +250,7 @@ export interface PreparedImportV1 {
   readonly "assignmentStatements": readonly (PreparedNalStatementV1)[];
 }
 
-export const PreparedImportV1Serde = defineSerde<PreparedImportV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedImportV1Serde: Serde<PreparedImportV1> = defineSerde<PreparedImportV1>({kind:'struct',denyUnknown:true,fields:{
   "membership": {shape: {kind: 'option', item: {kind: 'string'}}},
   "tagged": {shape: {kind: 'option', item: {kind: 'string'}}},
   "collections": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CollectionBindingV1Serde.shape}}},
@@ -269,7 +269,7 @@ export interface RelatedFieldProbeV1 {
   readonly "result": SourceProbe<boolean>;
 }
 
-export const RelatedFieldProbeV1Serde = defineSerde<RelatedFieldProbeV1>({kind:'struct',denyUnknown:true,fields:{
+export const RelatedFieldProbeV1Serde: Serde<RelatedFieldProbeV1> = defineSerde<RelatedFieldProbeV1>({kind:'struct',denyUnknown:true,fields:{
   "sourceId": {shape: {kind: 'string'}},
   "result": {shape: {kind: 'ref', resolve: () => SourceProbeSerde({kind: 'bool'}).shape}}
 }});
@@ -279,7 +279,7 @@ export interface PreparedNalStatementV1 {
   readonly "relationConceptId": (string | null);
 }
 
-export const PreparedNalStatementV1Serde = defineSerde<PreparedNalStatementV1>({kind:'struct',denyUnknown:true,fields:{
+export const PreparedNalStatementV1Serde: Serde<PreparedNalStatementV1> = defineSerde<PreparedNalStatementV1>({kind:'struct',denyUnknown:true,fields:{
   "statement": {shape: {kind: 'ref', resolve: () => RawNalStatementV1Serde.shape}},
   "relationConceptId": {shape: {kind: 'option', item: {kind: 'string'}}}
 }});
@@ -288,7 +288,7 @@ export type RepairPreparationV1 =
   {readonly "kind": "skipped"; }
   | {readonly "kind": "prepared"; readonly "relation": (string | null); readonly "rewrites": readonly (RawNalStatementV1)[]};
 
-export const RepairPreparationV1Serde = defineSerde<RepairPreparationV1>({kind:'enum',tag:"kind",variants:[
+export const RepairPreparationV1Serde: Serde<RepairPreparationV1> = defineSerde<RepairPreparationV1>({kind:'enum',tag:"kind",variants:[
 {name:"skipped",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -304,7 +304,7 @@ export type CleanupPreparationV1 =
   | {readonly "kind": "decodeAtOriginalPoint"; }
   | {readonly "kind": "deferred"; };
 
-export const CleanupPreparationV1Serde = defineSerde<CleanupPreparationV1>({kind:'enum',tag:"kind",variants:[
+export const CleanupPreparationV1Serde: Serde<CleanupPreparationV1> = defineSerde<CleanupPreparationV1>({kind:'enum',tag:"kind",variants:[
 {name:"skipped",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -325,7 +325,7 @@ export type StateProjectionV1 =
   | {readonly "kind": "decodeAtOriginalPoint"; }
   | {readonly "kind": "deferred"; };
 
-export const StateProjectionV1Serde = defineSerde<StateProjectionV1>({kind:'enum',tag:"kind",variants:[
+export const StateProjectionV1Serde: Serde<StateProjectionV1> = defineSerde<StateProjectionV1>({kind:'enum',tag:"kind",variants:[
 {name:"prepared",shape:{kind:'struct',denyUnknown:true,fields:{
   "rawState": {shape: {kind: 'ref', resolve: () => RawNalStateV1Serde.shape}},
   "rules": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => NalRuleSerde.shape}}}
@@ -347,7 +347,7 @@ export interface BootstrapPreparationV1 {
   readonly "terminal": (BootstrapStopV1 | null);
 }
 
-export const BootstrapPreparationV1Serde = defineSerde<BootstrapPreparationV1>({kind:'struct',denyUnknown:true,fields:{
+export const BootstrapPreparationV1Serde: Serde<BootstrapPreparationV1> = defineSerde<BootstrapPreparationV1>({kind:'struct',denyUnknown:true,fields:{
   "concepts": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PreparedConceptV1Serde.shape}}},
   "import": {shape: {kind: 'ref', resolve: () => ImportPreparationV1Serde.shape}},
   "repair": {shape: {kind: 'ref', resolve: () => RepairPreparationV1Serde.shape}},

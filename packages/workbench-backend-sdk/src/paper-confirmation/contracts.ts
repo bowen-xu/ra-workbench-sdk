@@ -2,8 +2,8 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {AiOverviewFieldConfirmation, AiOverviewFieldConfirmationSerde} from "../candidate-review/contracts.js";
-import {AiCandidate, AiCandidateSerde} from "../candidate-review/contracts.js";
+import {type AiOverviewFieldConfirmation, AiOverviewFieldConfirmationSerde} from "../candidate-review/contracts.js";
+import {type AiCandidate, AiCandidateSerde} from "../candidate-review/contracts.js";
 
 export interface AiOverviewConfirmationBatch {
   readonly "id": string;
@@ -19,7 +19,7 @@ export interface AiOverviewConfirmationBatch {
   readonly "undoneAt": (string | null);
 }
 
-export const AiOverviewConfirmationBatchSerde = defineSerde<AiOverviewConfirmationBatch>({kind:'struct',denyUnknown:false,fields:{
+export const AiOverviewConfirmationBatchSerde: Serde<AiOverviewConfirmationBatch> = defineSerde<AiOverviewConfirmationBatch>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}},
@@ -42,7 +42,7 @@ export interface AiOverviewFieldConfirmationDraft {
   readonly "idempotencyKey": string;
 }
 
-export const AiOverviewFieldConfirmationDraftSerde = defineSerde<AiOverviewFieldConfirmationDraft>({kind:'struct',denyUnknown:false,fields:{
+export const AiOverviewFieldConfirmationDraftSerde: Serde<AiOverviewFieldConfirmationDraft> = defineSerde<AiOverviewFieldConfirmationDraft>({kind:'struct',denyUnknown:false,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}},
   "fieldKinds": {shape: {kind: 'array', item: {kind: 'string'}}},
@@ -57,7 +57,7 @@ export interface AiOverviewConfirmationUndoDraft {
   readonly "fieldKind": (string | null);
 }
 
-export const AiOverviewConfirmationUndoDraftSerde = defineSerde<AiOverviewConfirmationUndoDraft>({kind:'struct',denyUnknown:false,fields:{
+export const AiOverviewConfirmationUndoDraftSerde: Serde<AiOverviewConfirmationUndoDraft> = defineSerde<AiOverviewConfirmationUndoDraft>({kind:'struct',denyUnknown:false,fields:{
   "batchId": {shape: {kind: 'string'}},
   "idempotencyKey": {shape: {kind: 'string'}},
   "fieldKind": {shape: {kind: 'option', item: {kind: 'string'}}}
@@ -68,7 +68,7 @@ export interface AiOverviewConfirmationResult {
   readonly "batch": AiOverviewConfirmationBatch;
 }
 
-export const AiOverviewConfirmationResultSerde = defineSerde<AiOverviewConfirmationResult>({kind:'struct',denyUnknown:false,fields:{
+export const AiOverviewConfirmationResultSerde: Serde<AiOverviewConfirmationResult> = defineSerde<AiOverviewConfirmationResult>({kind:'struct',denyUnknown:false,fields:{
   "candidate": {shape: {kind: 'ref', resolve: () => AiCandidateSerde.shape}},
   "batch": {shape: {kind: 'ref', resolve: () => AiOverviewConfirmationBatchSerde.shape}}
 }});
@@ -79,7 +79,7 @@ export interface AiPaperReviewOverviewTargetDraft {
   readonly "fieldKinds": readonly (string)[];
 }
 
-export const AiPaperReviewOverviewTargetDraftSerde = defineSerde<AiPaperReviewOverviewTargetDraft>({kind:'struct',denyUnknown:false,fields:{
+export const AiPaperReviewOverviewTargetDraftSerde: Serde<AiPaperReviewOverviewTargetDraft> = defineSerde<AiPaperReviewOverviewTargetDraft>({kind:'struct',denyUnknown:false,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}},
   "fieldKinds": {shape: {kind: 'array', item: {kind: 'string'}}}
@@ -93,7 +93,7 @@ export interface AiPaperReviewConfirmationDraft {
   readonly "idempotencyKey": string;
 }
 
-export const AiPaperReviewConfirmationDraftSerde = defineSerde<AiPaperReviewConfirmationDraft>({kind:'struct',denyUnknown:false,fields:{
+export const AiPaperReviewConfirmationDraftSerde: Serde<AiPaperReviewConfirmationDraft> = defineSerde<AiPaperReviewConfirmationDraft>({kind:'struct',denyUnknown:false,fields:{
   "paperId": {shape: {kind: 'string'}},
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "metadataFieldNames": {shape: {kind: 'array', item: {kind: 'string'}}},
@@ -106,7 +106,7 @@ export interface AiPaperReviewConfirmationUndoDraft {
   readonly "idempotencyKey": string;
 }
 
-export const AiPaperReviewConfirmationUndoDraftSerde = defineSerde<AiPaperReviewConfirmationUndoDraft>({kind:'struct',denyUnknown:false,fields:{
+export const AiPaperReviewConfirmationUndoDraftSerde: Serde<AiPaperReviewConfirmationUndoDraft> = defineSerde<AiPaperReviewConfirmationUndoDraft>({kind:'struct',denyUnknown:false,fields:{
   "batchId": {shape: {kind: 'string'}},
   "idempotencyKey": {shape: {kind: 'string'}}
 }});
@@ -119,7 +119,7 @@ export interface AiPaperReviewMetadataConfirmation {
   readonly "undoneAt": (string | null);
 }
 
-export const AiPaperReviewMetadataConfirmationSerde = defineSerde<AiPaperReviewMetadataConfirmation>({kind:'struct',denyUnknown:false,fields:{
+export const AiPaperReviewMetadataConfirmationSerde: Serde<AiPaperReviewMetadataConfirmation> = defineSerde<AiPaperReviewMetadataConfirmation>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "fieldName": {shape: {kind: 'string'}},
   "active": {shape: {kind: 'bool'}},
@@ -139,7 +139,7 @@ export interface AiPaperReviewConfirmationBatch {
   readonly "undoneAt": (string | null);
 }
 
-export const AiPaperReviewConfirmationBatchSerde = defineSerde<AiPaperReviewConfirmationBatch>({kind:'struct',denyUnknown:false,fields:{
+export const AiPaperReviewConfirmationBatchSerde: Serde<AiPaperReviewConfirmationBatch> = defineSerde<AiPaperReviewConfirmationBatch>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "paperId": {shape: {kind: 'string'}},
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
@@ -157,7 +157,7 @@ export interface AiPaperReviewConfirmationResult {
   readonly "moduleFailures": readonly (string)[];
 }
 
-export const AiPaperReviewConfirmationResultSerde = defineSerde<AiPaperReviewConfirmationResult>({kind:'struct',denyUnknown:false,fields:{
+export const AiPaperReviewConfirmationResultSerde: Serde<AiPaperReviewConfirmationResult> = defineSerde<AiPaperReviewConfirmationResult>({kind:'struct',denyUnknown:false,fields:{
   "batch": {shape: {kind: 'ref', resolve: () => AiPaperReviewConfirmationBatchSerde.shape}},
   "candidates": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AiCandidateSerde.shape}}},
   "moduleFailures": {shape: {kind: 'array', item: {kind: 'string'}}}

@@ -1,7 +1,7 @@
 import { AgentWorkspaceDecodeError, decodeAgentApplicationScope, decodeAgentUndoEditorRestorationRequest,
   decodeAgentUndoEditorRestorationResponse, type AgentApplicationScope } from "@research-assistant/core/agent";
-import { createAgentEditorRestorationGateway } from "./editorRestorations";
-import type { AgentMetadataInvoke } from "./index";
+import { createAgentEditorRestorationGateway } from "./editorRestorations.js";
+import type { AgentMetadataInvoke } from "./index.js";
 
 /** Keep the existing restoration command/receipt checks and editor controller.
  * Only transport and the original-application binding differ for undo. */

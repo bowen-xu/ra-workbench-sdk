@@ -1,6 +1,6 @@
 import { decodeAgentContextConfigurationSeedIntent, decodeAgentContextConfigurationSeedProof, decodeAgentContextConfigurationSeedStatus,
   type AgentContextConfigurationSeedIntent, type AgentContextConfigurationSeedProof, type AgentContextConfigurationSeedStatus } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentContextConfigurationSeedGateway {
   seed(intent: AgentContextConfigurationSeedIntent): Promise<AgentContextConfigurationSeedProof>;

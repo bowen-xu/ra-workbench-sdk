@@ -1,16 +1,14 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile} from 'node:fs/promises';
-import {createRequire} from 'node:module';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {rewriteEsmImports} from './rewrite-esm-imports.mts';
+import {compilerExecutable} from './typescript-compiler.mts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const require = createRequire(import.meta.url);
-const compiler = require.resolve('typescript/bin/tsc');
+const compiler = compilerExecutable();
 const names = ['core', 'writing', 'data', 'workbench-sdk', 'agent-api',
-  'semantic-engine-api', 'workbench-backend-sdk'] as const;
+  'semantic-engine-api', 'workbench-backend-sdk', 'note-query'] as const;
 
 interface PackageMetadata {
   name: string;
@@ -55,20 +53,19 @@ try {
     const configuration = {
       extends: path.join(source, 'tsconfig.json'),
       compilerOptions: {noEmit: false, declaration: true, declarationMap: false, composite: false,
-        module: 'ESNext', moduleResolution: 'Bundler',
+        module: 'NodeNext', moduleResolution: 'NodeNext',
         strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true,
-        skipLibCheck: name === 'workbench-sdk', types: [],
-        lib: name === 'core' || name === 'writing' ? ['ES2022'] : ['ES2022', 'DOM'],
+        skipLibCheck: false, types: [],
+        lib: name === 'core' || name === 'writing' ? ['ES2022', 'ESNext.Disposable'] : ['ES2022', 'DOM', 'ESNext.Disposable'],
         rootDir: path.join(source, 'src'), outDir: path.join(stage, 'lib')},
       include: [path.join(source, 'src')],
       exclude: ['**/*.test.ts', '**/*.test.tsx', '**/*.testSupport.ts'].map(pattern => path.join(source, pattern)),
     };
     const configFile = path.join(stage, 'tsconfig.json');
     await writeFile(configFile, JSON.stringify(configuration, null, 2) + '\n');
-    run(process.execPath, [compiler, '-p', configFile]);
+    run(compiler, ['-p', configFile]);
     await cp(path.join(source, 'src'), path.join(stage, 'lib'), {recursive: true,
       filter: async file => (await stat(file)).isDirectory() || /(?:\.json|\.d\.ts)$/u.test(file)});
-    await rewriteEsmImports(path.join(stage, 'lib'));
     await rm(path.join(source, 'lib'), {recursive: true, force: true});
     await cp(path.join(stage, 'lib'), path.join(source, 'lib'), {recursive: true});
     metadata.exports = artifactExports(metadata.exports) as Record<string, unknown>;
@@ -98,6 +95,7 @@ try {
     artifacts.push({file: filename, name: metadata.name, version: metadata.version,
       sha256: createHash('sha256').update(archive).digest('hex')});
   }
+  await cp(path.join(root, 'scripts/install-artifacts.mts'), path.join(output, 'install-sdk.mts'));
   await writeFile(path.join(output, 'sdk-artifacts.json'), JSON.stringify({formatVersion: 1,
     version: '0.1.0', artifacts}, null, 2) + '\n');
   console.log(JSON.stringify({status: 'passed', output, artifacts}));

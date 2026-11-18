@@ -11,11 +11,12 @@ export interface Field {
   readonly aliases?: readonly string[];
   readonly default?: JsonValue;
   readonly skipNone?: boolean;
+  readonly skipEmpty?: boolean;
   readonly skipSerialize?: boolean;
   readonly required?: boolean;
   readonly flatten?: boolean;
 }
-export type Shape = {readonly kind: 'string' | 'uuid' | 'bool' | 'i64' | 'u64' | 'usize' | 'i32' | 'u32' | 'u8' | 'f64' | 'f32' | 'json' | 'unit'}
+export type Shape = {readonly kind: 'string' | 'uuid' | 'bool' | 'i64' | 'u64' | 'usize' | 'i32' | 'u32' | 'u16' | 'u8' | 'f64' | 'f32' | 'json' | 'unit'}
   | {readonly kind: 'validated';readonly shape:Shape;readonly validate:(value:unknown)=>void}
   | {readonly kind:'transform';readonly shape:Shape;readonly decode:(value:unknown)=>unknown;readonly encode:(value:unknown)=>unknown}
   | {readonly kind:'mode';readonly human:Shape;readonly binary:Shape}
@@ -68,6 +69,7 @@ export function readShape(shape: Shape, value: unknown): unknown {
     case 'u64': case 'usize': return readU64(value);
     case 'u32': return readU32(value);
     case 'i32': {const n = readI64(value); if (n < -2147483648n || n > 2147483647n) throw new SerdeError(); return Number(n);}
+    case 'u16': {const n = readU32(value); if (n > 65535) throw new SerdeError(); return n;}
     case 'u8': {const n = readU32(value); if (n > 255) throw new SerdeError(); return n;}
     case 'f32': return readF32(value);
     case 'f64': return readFloat64(value);
@@ -104,7 +106,14 @@ function readStruct(shape: Extract<Shape, {kind: 'struct'}>, value: unknown): ob
   const declared=Object.entries(shape.fields);
   const direct=declared.filter(([,field])=>!field.flatten).flatMap(([key,field])=>[key,...(field.aliases??[])]);
   const keys=declared.flatMap(([key,field])=>field.flatten?flattenedKeys(field.shape):[key,...(field.aliases??[])]);
-  const object=serdeObject(value,keys,[]);
+  // Derived Serde structs accept their original field sequence as well as maps.
+  // Flattened structs retain the original map-only boundary.
+  let input=value;
+  if(Array.isArray(value)&&!declared.some(([,field])=>field.flatten)){
+    if(value.length>declared.length)throw new SerdeError();
+    input=safeObject(value.map((item,index)=>{const field=declared[index];if(field===undefined)throw new SerdeError();return[field[0],item];}));
+  }
+  const object=serdeObject(input,keys,[]);
   if(shape.denyUnknown&&Object.keys(object).some(key=>!keys.includes(key)))throw new SerdeError();
   const result:[string,unknown][]=[];
   for(const [key,field] of declared){
@@ -139,7 +148,7 @@ function readEnum(shape: Extract<Shape, {kind: 'enum'}>, value: unknown): unknow
       return variant.unit ? safeObject([[shape.tag, variant.name]])
         : safeObject([[shape.tag, variant.name], [shape.content, decoded]]);
     }
-    if (variant.unit) return safeObject([[shape.tag, variant.name]]);
+    if (variant.unit) {if(shape.denyUnknown&&Object.keys(tagged).some(key=>key!==shape.tag))throw new SerdeError();return safeObject([[shape.tag, variant.name]]);}
     const payload=resolvedShape(variant.shape);
     if(payload.kind!=='struct')throw new SerdeError();
     const withTag:Shape={kind:'struct',denyUnknown:payload.denyUnknown,
@@ -180,10 +189,10 @@ export function writeShape(shape: Shape, value: unknown): JsonValue {
     case 'bool': if (typeof value !== 'boolean') throw new SerdeError(); return value;
     case 'i64': if (!isIntegerInput(value)) throw new SerdeError(); return toI64(value);
     case 'u64': case 'usize': if (!isIntegerInput(value)) throw new SerdeError(); return toU64(value);
-    case 'u32': case 'i32': case 'u8': {
+    case 'u32': case 'i32': case 'u16': case 'u8': {
       if (typeof value !== 'number' || !Number.isSafeInteger(value) || Object.is(value, -0)) throw new SerdeError();
       const low = shape.kind === 'i32' ? -2147483648 : 0;
-      const high = shape.kind === 'i32' ? 2147483647 : shape.kind === 'u8' ? 255 : 4294967295;
+      const high = shape.kind === 'i32' ? 2147483647 : shape.kind === 'u8' ? 255 : shape.kind === 'u16' ? 65535 : 4294967295;
       if (value < low || value > high) throw new SerdeError(); return BigInt(value);
     }
     case 'f64': case 'f32': {
@@ -211,6 +220,7 @@ export function writeShape(shape: Shape, value: unknown): JsonValue {
       for (const [key, field] of Object.entries(shape.fields)) {
         if (field.skipSerialize || (field.skipNone && (object[key] === null || object[key] === undefined))) continue;
         const encoded=writeShape(field.shape,object[key]);
+        if(field.skipEmpty&&((typeof encoded==='string'||Array.isArray(encoded))?encoded.length===0:encoded!==null&&typeof encoded==='object'&&Object.keys(encoded).length===0))continue;
         if(field.flatten){if(encoded===null||typeof encoded!=='object'||Array.isArray(encoded))throw new SerdeError();entries.push(...Object.entries(encoded));}
         else entries.push([key,encoded]);
       }

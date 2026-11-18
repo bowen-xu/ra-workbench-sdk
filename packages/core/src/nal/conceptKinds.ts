@@ -1,4 +1,4 @@
-import type { NalConcept, NalConceptKind, NalState } from "./index";
+import type { NalConcept, NalConceptKind, NalState } from "./index.js";
 
 /** Compatibility for untyped records only; explicit user classifications always win. */
 export function nalConceptKind(concept: NalConcept, state: Pick<NalState,"statements"|"rules">): NalConceptKind {

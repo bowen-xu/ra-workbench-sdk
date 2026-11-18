@@ -1,4 +1,4 @@
-import { nalAtoms, nalTermKey, type NalRule, type NalState, type NalStatement, type NalTerm, type NalQuery } from "./index";
+import { nalAtoms, nalTermKey, type NalRule, type NalState, type NalStatement, type NalTerm, type NalQuery } from "./index.js";
 
 export interface NalFact {
   readonly id: string;

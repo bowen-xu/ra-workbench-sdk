@@ -14,7 +14,7 @@ export interface ReadingPosition {
   readonly "viewStateJson": (string | null);
 }
 
-export const ReadingPositionSerde = defineSerde<ReadingPosition>({kind:'struct',denyUnknown:false,fields:{
+export const ReadingPositionSerde: Serde<ReadingPosition> = defineSerde<ReadingPosition>({kind:'struct',denyUnknown:false,fields:{
   "pageIndex": {shape: {kind: 'i32'}},
   "zoom": {shape: {kind: 'f64'}},
   "viewStateJson": {shape: {kind: 'option', item: {kind: 'string'}}}
@@ -25,7 +25,7 @@ export interface PageText {
   readonly "text": string;
 }
 
-export const PageTextSerde = defineSerde<PageText>({kind:'struct',denyUnknown:false,fields:{
+export const PageTextSerde: Serde<PageText> = defineSerde<PageText>({kind:'struct',denyUnknown:false,fields:{
   "pageIndex": {shape: {kind: 'i32'}},
   "text": {shape: {kind: 'string'}}
 }});
@@ -35,7 +35,7 @@ export interface AttachmentRemovalResult {
   readonly "warning": (string | null);
 }
 
-export const AttachmentRemovalResultSerde = defineSerde<AttachmentRemovalResult>({kind:'struct',denyUnknown:false,fields:{
+export const AttachmentRemovalResultSerde: Serde<AttachmentRemovalResult> = defineSerde<AttachmentRemovalResult>({kind:'struct',denyUnknown:false,fields:{
   "fileStatus": {shape: {kind: 'string'}},
   "warning": {shape: {kind: 'option', item: {kind: 'string'}}}
 }});
@@ -46,7 +46,7 @@ export interface RenameAttachmentInputV1 {
   readonly "displayName": string;
 }
 
-export const RenameAttachmentInputV1Serde = defineSerde<RenameAttachmentInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const RenameAttachmentInputV1Serde: Serde<RenameAttachmentInputV1> = defineSerde<RenameAttachmentInputV1>({kind:'struct',denyUnknown:true,fields:{
   "itemId": {shape: {kind: 'string'}},
   "attachmentId": {shape: {kind: 'string'}},
   "displayName": {shape: {kind: 'string'}}
@@ -60,7 +60,7 @@ export interface SaveReadingStateInputV1 {
   readonly "viewStateJson": (string | null);
 }
 
-export const SaveReadingStateInputV1Serde = defineSerde<SaveReadingStateInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const SaveReadingStateInputV1Serde: Serde<SaveReadingStateInputV1> = defineSerde<SaveReadingStateInputV1>({kind:'struct',denyUnknown:true,fields:{
   "itemId": {shape: {kind: 'string'}},
   "attachmentId": {shape: {kind: 'string'}},
   "pageIndex": {shape: {kind: 'i32'}},
@@ -72,7 +72,7 @@ export type AttachmentPrepareInputV1 =
   {readonly "kind": "rename"; readonly "request": RenameAttachmentInputV1}
   | {readonly "kind": "saveReadingState"; readonly "request": SaveReadingStateInputV1};
 
-export const AttachmentPrepareInputV1Serde = defineSerde<AttachmentPrepareInputV1>({kind:'enum',tag:"kind",variants:[
+export const AttachmentPrepareInputV1Serde: Serde<AttachmentPrepareInputV1> = defineSerde<AttachmentPrepareInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"rename",shape:{kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => RenameAttachmentInputV1Serde.shape}}
 }}},
@@ -85,7 +85,7 @@ export type AttachmentPlanV1 =
   {readonly "kind": "rename"; readonly "request": RenameAttachmentInputV1; readonly "displayName": string}
   | {readonly "kind": "saveReadingState"; readonly "request": SaveReadingStateInputV1; readonly "boundedZoom": F64BitsV1};
 
-export const AttachmentPlanV1Serde = defineSerde<AttachmentPlanV1>({kind:'enum',tag:"kind",variants:[
+export const AttachmentPlanV1Serde: Serde<AttachmentPlanV1> = defineSerde<AttachmentPlanV1>({kind:'enum',tag:"kind",variants:[
 {name:"rename",shape:{kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => RenameAttachmentInputV1Serde.shape}},
   "displayName": {shape: {kind: 'string'}}
@@ -100,7 +100,7 @@ export type AttachmentRejectionV1 =
   "invalidAttachmentName"
   | "invalidReaderViewState";
 
-export const AttachmentRejectionV1Serde = defineSerde<AttachmentRejectionV1>({kind:'stringEnum',shape:{kind:'enum',variants:[
+export const AttachmentRejectionV1Serde: Serde<AttachmentRejectionV1> = defineSerde<AttachmentRejectionV1>({kind:'stringEnum',shape:{kind:'enum',variants:[
 {name:"invalidAttachmentName",shape:{kind:'unit'},unit:true},
 {name:"invalidReaderViewState",shape:{kind:'unit'},unit:true}
 ]}});
@@ -109,7 +109,7 @@ export type AttachmentPreparationV1 =
   {readonly "status": "ready"; readonly "plan": AttachmentPlanV1}
   | {readonly "status": "rejected"; readonly "input": AttachmentPrepareInputV1; readonly "reason": AttachmentRejectionV1};
 
-export const AttachmentPreparationV1Serde = defineSerde<AttachmentPreparationV1>({kind:'enum',tag:"status",variants:[
+export const AttachmentPreparationV1Serde: Serde<AttachmentPreparationV1> = defineSerde<AttachmentPreparationV1>({kind:'enum',tag:"status",variants:[
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "plan": {shape: {kind: 'ref', resolve: () => AttachmentPlanV1Serde.shape}}
 }}},

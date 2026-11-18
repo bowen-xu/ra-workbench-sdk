@@ -1,10 +1,11 @@
+import type {AcceptedDerivedViewV1} from '../derived-view.js';
 import {rustEqual,rustTrim,jsonField} from '../rust-values.js';
 /** Migrated from packages/workbench-native-sdk/src/candidate_review/derived.rs at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {DerivedResearchViewCandidatePayload, DerivedResearchViewCandidatePayloadSerde} from "../candidate-contracts/payloads.js";
-import {AiMatrixSynthesisContext, AiMatrixSynthesisContextSerde} from "../generation.js";
+import {type DerivedResearchViewCandidatePayload, DerivedResearchViewCandidatePayloadSerde} from "../candidate-contracts/payloads.js";
+import {type AiMatrixSynthesisContext, AiMatrixSynthesisContextSerde} from "../generation.js";
 
 export interface DerivedPromotionInputV1 {
   readonly "view": DerivedResearchViewCandidatePayload;
@@ -19,7 +20,7 @@ export interface DerivedPromotionInputV1 {
   readonly "candidateRevision": bigint;
 }
 
-export const DerivedPromotionInputV1Serde = defineSerde<DerivedPromotionInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const DerivedPromotionInputV1Serde: Serde<DerivedPromotionInputV1> = defineSerde<DerivedPromotionInputV1>({kind:'struct',denyUnknown:true,fields:{
   "view": {shape: {kind: 'ref', resolve: () => DerivedResearchViewCandidatePayloadSerde.shape}},
   "context": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => AiMatrixSynthesisContextSerde.shape}}},
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},

@@ -13,7 +13,7 @@ export type {
   PaperOverviewUnitCandidateV1,
   ProfiledOverviewField,
   SelectionExplanationCandidateV1,
-} from "./schema";
+} from "./schema.js";
 export {
   AI_CANDIDATE_SCHEMA_VERSION,
   AI_EPISTEMIC_ROLES,
@@ -21,7 +21,7 @@ export {
   decodeAiCandidatePayload,
   GENERIC_OVERVIEW_FIELDS,
   PROFILED_OVERVIEW_FIELDS,
-} from "./schema";
+} from "./schema.js";
 export type {
   AiAttentionSuggestionCandidateV1,
   AiAttentionSuggestionV1,
@@ -33,8 +33,8 @@ export type {
   AiRelationSuggestionCandidateV1,
   AiRelationSuggestionV1,
   AiSuggestionCandidateKind,
-} from "./knowledgeCandidateSchema";
-export { AI_SUGGESTION_CANDIDATE_KINDS } from "./knowledgeCandidateSchema";
+} from "./knowledgeCandidateSchema.js";
+export { AI_SUGGESTION_CANDIDATE_KINDS } from "./knowledgeCandidateSchema.js";
 export type {
   AiDerivedResearchViewCandidateV1,
   AiDerivedResearchViewItemV1,
@@ -43,8 +43,8 @@ export type {
   AiReferenceRecordCandidateV1,
   AiResearchCandidateKind,
   AiResearchCandidatePayloadV1,
-} from "./researchCandidateSchema";
-export { AI_RESEARCH_CANDIDATE_KINDS } from "./researchCandidateSchema";
+} from "./researchCandidateSchema.js";
+export { AI_RESEARCH_CANDIDATE_KINDS } from "./researchCandidateSchema.js";
 export type {
   PaperConceptCandidateV1,
   PaperConceptExplanationStatus,
@@ -58,24 +58,24 @@ export type {
   PaperConceptSurfaceRelation,
   PaperDefinitionCandidateV1,
   PaperReferenceMentionV1,
-} from "./paperConceptMapSchema";
+} from "./paperConceptMapSchema.js";
 export {
   PAPER_CONCEPT_EXPLANATION_STATUSES,
   PAPER_CONCEPT_FUNCTIONS,
   PAPER_CONCEPT_NOVELTY_STATUSES,
   PAPER_CONCEPT_RELATION_KINDS,
   PAPER_CONCEPT_SURFACE_RELATIONS,
-} from "./paperConceptMapSchema";
+} from "./paperConceptMapSchema.js";
 export type {
   AiCandidateCitationMetrics,
   AiCandidateInspection,
-} from "./evaluation";
-export { calculateCitationMetrics, inspectAiCandidatePayload } from "./evaluation";
+} from "./evaluation.js";
+export { calculateCitationMetrics, inspectAiCandidatePayload } from "./evaluation.js";
 export {
   AI_RUN_STATUSES,
   AI_STAGE_KINDS,
   AI_TASK_KINDS,
-} from "./runtime";
+} from "./runtime.js";
 export type {
   AiCandidate,
   AiAnchorStatus,
@@ -115,7 +115,7 @@ export type {
   AiReviewAction,
   AiReviewDecision,
   AiReviewDecisionDraft,
-} from "./review";
+} from "./review.js";
 export type {
   AiCredentialUpdate,
   AiCredentialSummary,
@@ -188,17 +188,17 @@ export type {
   PaperReadingStructuredHistoryOption,
   ChatGptAccountStatus,
   ChatGptLoginStart,
-} from "./runtime";
+} from "./runtime.js";
 export type {
   ConceptRetrievalEdge,
   ConceptRetrievalPreview,
   ConceptRetrievalPreviewDraft,
   ConceptRetrievalSeed,
   ConceptRetrievalSource,
-} from "./conceptRetrieval";
+} from "./conceptRetrieval.js";
 
-export * from "./paperPortrait";
+export * from "./paperPortrait.js";
 
-export { decodePaperTemplateSnapshot, paperTemplateIdentity, paperTemplateRevision, overviewFieldTitle, selectPaperPortraitTemplate } from "./paperTemplate";
-export type { PaperTemplateRef, PaperTemplateSnapshot } from "./paperTemplate";
-export * from "./portraitCatalog";
+export { decodePaperTemplateSnapshot, paperTemplateIdentity, paperTemplateRevision, overviewFieldTitle, selectPaperPortraitTemplate } from "./paperTemplate.js";
+export type { PaperTemplateRef, PaperTemplateSnapshot } from "./paperTemplate.js";
+export * from "./portraitCatalog.js";

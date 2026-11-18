@@ -3,9 +3,9 @@ import {rustEqual} from '../rust-values.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {SemanticIndexSpaceStatus, SemanticIndexSpaceStatusSerde} from "../semantic-index.js";
-import {EmbeddingJobSummary, EmbeddingJobSummarySerde} from "../semantic-index.js";
-import {ReconciliationRecord, ReconciliationRecordSerde} from "../semantic-index.js";
+import {type SemanticIndexSpaceStatus, SemanticIndexSpaceStatusSerde} from "../semantic-index.js";
+import {type EmbeddingJobSummary, EmbeddingJobSummarySerde} from "../semantic-index.js";
+import {type ReconciliationRecord, ReconciliationRecordSerde} from "../semantic-index.js";
 
 export const CAPABILITY_ID = "literature.semantic-index";
 
@@ -21,7 +21,7 @@ export type IndexInputV1 =
   | {readonly "stage": "repairState"; readonly "status": string}
   | {readonly "stage": "reconcileRecord"; readonly "record": ReconciliationRecord; readonly "stored": (StoredIndexRowV1 | null)};
 
-export const IndexInputV1Serde = defineSerde<IndexInputV1>({kind:'enum',tag:"stage",variants:[
+export const IndexInputV1Serde: Serde<IndexInputV1> = defineSerde<IndexInputV1>({kind:'enum',tag:"stage",variants:[
 {name:"status",shape:{kind:'struct',denyUnknown:true,fields:{
   "spaces": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => SemanticIndexSpaceStatusSerde.shape}}}
 }}},
@@ -57,7 +57,7 @@ export interface StoredIndexRowV1 {
   readonly "vectorNormBits": number;
 }
 
-export const StoredIndexRowV1Serde = defineSerde<StoredIndexRowV1>({kind:'struct',denyUnknown:true,fields:{
+export const StoredIndexRowV1Serde: Serde<StoredIndexRowV1> = defineSerde<StoredIndexRowV1>({kind:'struct',denyUnknown:true,fields:{
   "inputSha256": {shape: {kind: 'string'}},
   "datasetVersion": {shape: {kind: 'u64'}},
   "vectorNormBits": {shape: {kind: 'u32'}}
@@ -71,7 +71,7 @@ export type IndexDecisionV1 =
   | {readonly "kind": "queueJob"}
   | {readonly "kind": "reconcile"; readonly "action": ReconcileActionV1};
 
-export const IndexDecisionV1Serde = defineSerde<IndexDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const IndexDecisionV1Serde: Serde<IndexDecisionV1> = defineSerde<IndexDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"flag",shape:{kind:'struct',denyUnknown:true,fields:{
   "value": {shape: {kind: 'bool'}}
 }}},
@@ -95,7 +95,7 @@ export type ReconcileActionV1 =
   | {readonly "kind": "replace"}
   | {readonly "kind": "missing"; readonly "count_repaired": boolean};
 
-export const ReconcileActionV1Serde = defineSerde<ReconcileActionV1>({kind:'enum',tag:"kind",variants:[
+export const ReconcileActionV1Serde: Serde<ReconcileActionV1> = defineSerde<ReconcileActionV1>({kind:'enum',tag:"kind",variants:[
 {name:"keep",shape:{kind:'unit'},unit:true},
 {name:"complete",shape:{kind:'struct',denyUnknown:true,fields:{
   "dataset_version": {shape: {kind: 'u64'}},
@@ -111,7 +111,7 @@ export interface IndexWireInputV1 {
   readonly "cborBase64": string;
 }
 
-export const IndexWireInputV1Serde = defineSerde<IndexWireInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const IndexWireInputV1Serde: Serde<IndexWireInputV1> = defineSerde<IndexWireInputV1>({kind:'struct',denyUnknown:true,fields:{
   "cborBase64": {shape: {kind: 'string'}}
 }});
 
@@ -120,7 +120,7 @@ export interface IndexWireOutcomeV1 {
   readonly "decisionCborBase64": string;
 }
 
-export const IndexWireOutcomeV1Serde = defineSerde<IndexWireOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
+export const IndexWireOutcomeV1Serde: Serde<IndexWireOutcomeV1> = defineSerde<IndexWireOutcomeV1>({kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => IndexWireInputV1Serde.shape}},
   "decisionCborBase64": {shape: {kind: 'string'}}
 }});

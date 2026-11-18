@@ -1,4 +1,4 @@
-import type { ManuscriptPath } from "./manuscriptPath";
+import type { ManuscriptPath } from "./manuscriptPath.js";
 import type { LiteratureDraft, LiteratureItem } from "@research-assistant/core/literature";
 
 export interface ProjectBibliographyEntry {

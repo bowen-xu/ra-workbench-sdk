@@ -4,7 +4,7 @@ import {
   type AgentExecutionMode, type AgentNotePrepareRequest, type AgentNoteReceipt,
   type AgentNoteSubmissionPreview, type AgentStartResponse,
 } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentNoteSubmissionGateway {
   prepare(request: AgentNotePrepareRequest): Promise<AgentNoteSubmissionPreview>;

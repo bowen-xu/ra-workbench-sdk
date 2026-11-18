@@ -1,4 +1,4 @@
-import type {NoteBlockV1,NoteDocumentV1} from "./document";
+import type {NoteBlockV1,NoteDocumentV1} from "./document.js";
 
 /** A creation receipt proves an older auto-inserted entry's exact block identity.
  * Ordinary page links and inline mentions never become owned entries by title. */

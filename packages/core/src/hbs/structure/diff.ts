@@ -1,6 +1,6 @@
-import type { DocumentChange, DocumentPath } from "../document";
-import { align } from "./alignment";
-import { changeAt, equalValue, identity, isObject } from "./value";
+import type { DocumentChange, DocumentPath } from "../document.js";
+import { align } from "./alignment.js";
+import { changeAt, equalValue, identity, isObject } from "./value.js";
 
 export interface StructurePolicy {
   atom(value: unknown): boolean;

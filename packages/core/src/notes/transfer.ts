@@ -1,7 +1,7 @@
-import type { NoteDocumentV1 } from "./document";
-import type { NotePage, NotePageId } from "./entities";
-import type { NoteLink } from "./links";
-import type { ReadingNoteBlock } from "./readingNote";
+import type { NoteDocumentV1 } from "./document.js";
+import type { NotePage, NotePageId } from "./entities.js";
+import type { NoteLink } from "./links.js";
+import type { ReadingNoteBlock } from "./readingNote.js";
 
 export const NOTE_EXPORT_SCHEMA_VERSION = 1 as const;
 

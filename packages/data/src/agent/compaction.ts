@@ -7,8 +7,8 @@ import {
   type AgentCompactionStartRequest, type AgentStartResponse, type AgentWritingCompactionPrepareRequest,
   type AgentWritingCompactionPreview, type AgentWritingReceipt,
 } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
-import { createAgentWritingQueuedCompactionGateway, type AgentWritingQueuedCompactionGateway } from "./queuedCompaction";
+import type { AgentMetadataInvoke } from "./index.js";
+import { createAgentWritingQueuedCompactionGateway, type AgentWritingQueuedCompactionGateway } from "./queuedCompaction.js";
 
 /** Native owns execution after admission; completion comes from durable history. */
 export interface AgentCompactionGateway {

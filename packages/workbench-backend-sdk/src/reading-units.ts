@@ -22,7 +22,7 @@ export interface StructuredReadingUnitDraft {
   readonly "changeReason": (string | null);
 }
 
-export const StructuredReadingUnitDraftSerde = defineSerde<StructuredReadingUnitDraft>({kind:'struct',denyUnknown:false,fields:{
+export const StructuredReadingUnitDraftSerde: Serde<StructuredReadingUnitDraft> = defineSerde<StructuredReadingUnitDraft>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'option', item: {kind: 'string'}}},
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "paperId": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -55,7 +55,7 @@ export interface StructuredReadingUnit {
   readonly "updatedAt": string;
 }
 
-export const StructuredReadingUnitSerde = defineSerde<StructuredReadingUnit>({kind:'struct',denyUnknown:false,fields:{
+export const StructuredReadingUnitSerde: Serde<StructuredReadingUnit> = defineSerde<StructuredReadingUnit>({kind:'struct',denyUnknown:false,fields:{
   "templateField": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => ReadingUnitTemplateFieldSerde.shape}}, skipNone: true},
   "id": {shape: {kind: 'string'}},
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
@@ -78,7 +78,7 @@ export interface ReadingUnitTemplateField {
   readonly "fieldId": string;
 }
 
-export const ReadingUnitTemplateFieldSerde = defineSerde<ReadingUnitTemplateField>({kind:'struct',denyUnknown:true,fields:{
+export const ReadingUnitTemplateFieldSerde: Serde<ReadingUnitTemplateField> = defineSerde<ReadingUnitTemplateField>({kind:'struct',denyUnknown:true,fields:{
   "portraitCandidateId": {shape: {kind: 'string'}},
   "fieldId": {shape: {kind: 'string'}}
 }});
@@ -87,7 +87,7 @@ export type ReadingUnitRequestV1 =
   {readonly "kind": "list"; readonly "projectId": (string | null); readonly "paperId": (string | null)}
   | {readonly "kind": "save"; readonly "draft": StructuredReadingUnitDraft};
 
-export const ReadingUnitRequestV1Serde = defineSerde<ReadingUnitRequestV1>({kind:'enum',tag:"kind",variants:[
+export const ReadingUnitRequestV1Serde: Serde<ReadingUnitRequestV1> = defineSerde<ReadingUnitRequestV1>({kind:'enum',tag:"kind",variants:[
 {name:"list",shape:{kind:'struct',denyUnknown:true,fields:{
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "paperId": {shape: {kind: 'option', item: {kind: 'string'}}}
@@ -105,7 +105,7 @@ export type ReadingUnitRejectionV1 =
   | "evidenceStance"
   | "newExpectedRevision";
 
-export const ReadingUnitRejectionV1Serde = defineSerde<ReadingUnitRejectionV1>({kind:'stringEnum',shape:{kind:'enum',variants:[
+export const ReadingUnitRejectionV1Serde: Serde<ReadingUnitRejectionV1> = defineSerde<ReadingUnitRejectionV1>({kind:'stringEnum',shape:{kind:'enum',variants:[
 {name:"emptyBody",shape:{kind:'unit'},unit:true},
 {name:"titleTooLong",shape:{kind:'unit'},unit:true},
 {name:"unitKind",shape:{kind:'unit'},unit:true},
@@ -123,7 +123,7 @@ export interface ReadingUnitRulesV1 {
   readonly "newExpectedRejection": (ReadingUnitRejectionV1 | null);
 }
 
-export const ReadingUnitRulesV1Serde = defineSerde<ReadingUnitRulesV1>({kind:'struct',denyUnknown:true,fields:{
+export const ReadingUnitRulesV1Serde: Serde<ReadingUnitRulesV1> = defineSerde<ReadingUnitRulesV1>({kind:'struct',denyUnknown:true,fields:{
   "provenanceKind": {shape: {kind: 'string'}},
   "objectKind": {shape: {kind: 'string'}},
   "editorKind": {shape: {kind: 'string'}},
@@ -136,7 +136,7 @@ export type ReadingUnitPlanV1 =
   {readonly "kind": "list"; readonly "projectId": (string | null); readonly "paperId": (string | null)}
   | {readonly "kind": "save"; readonly "draft": StructuredReadingUnitDraft; readonly "title": string; readonly "body": string; readonly "evidenceStance": string; readonly "evidenceRationale": string; readonly "rules": ReadingUnitRulesV1};
 
-export const ReadingUnitPlanV1Serde = defineSerde<ReadingUnitPlanV1>({kind:'enum',tag:"kind",variants:[
+export const ReadingUnitPlanV1Serde: Serde<ReadingUnitPlanV1> = defineSerde<ReadingUnitPlanV1>({kind:'enum',tag:"kind",variants:[
 {name:"list",shape:{kind:'struct',denyUnknown:true,fields:{
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "paperId": {shape: {kind: 'option', item: {kind: 'string'}}}
@@ -155,7 +155,7 @@ export type ReadingUnitPreparationV1 =
   {readonly "status": "ready"; readonly "plan": ReadingUnitPlanV1}
   | {readonly "status": "rejected"; readonly "input": ReadingUnitRequestV1; readonly "reason": ReadingUnitRejectionV1};
 
-export const ReadingUnitPreparationV1Serde = defineSerde<ReadingUnitPreparationV1>({kind:'enum',tag:"status",variants:[
+export const ReadingUnitPreparationV1Serde: Serde<ReadingUnitPreparationV1> = defineSerde<ReadingUnitPreparationV1>({kind:'enum',tag:"status",variants:[
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "plan": {shape: {kind: 'ref', resolve: () => ReadingUnitPlanV1Serde.shape}}
 }}},

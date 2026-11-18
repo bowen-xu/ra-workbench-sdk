@@ -1,6 +1,6 @@
 import { AgentWorkspaceDecodeError, decodeAgentWorkspaceDiscardRecovery, decodeAgentWorkspaceDiscardPreview, type AgentWorkspaceScope,
   type AgentWorkspaceDiscardRecovery, type AgentWorkspaceDiscardPreview, type AgentWorkspaceDiscardConfirmation } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentWorkspaceDiscardGateway {
   find(request: AgentWorkspaceScope): Promise<AgentWorkspaceDiscardRecovery | null>;

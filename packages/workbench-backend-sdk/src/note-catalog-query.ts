@@ -12,7 +12,7 @@ export interface PageCatalogQuery {
   readonly "sort": (PageCatalogSort | null);
 }
 
-export const PageCatalogQuerySerde = defineSerde<PageCatalogQuery>({kind:'struct',denyUnknown:true,fields:{
+export const PageCatalogQuerySerde: Serde<PageCatalogQuery> = defineSerde<PageCatalogQuery>({kind:'struct',denyUnknown:true,fields:{
   "category": {shape: {kind: 'string'}},
   "view": {shape: {kind: 'string'}},
   "limit": {shape: {kind: 'option', item: {kind: 'usize'}}},
@@ -26,7 +26,7 @@ export interface PageCatalogSort {
   readonly "direction": string;
 }
 
-export const PageCatalogSortSerde = defineSerde<PageCatalogSort>({kind:'struct',denyUnknown:true,fields:{
+export const PageCatalogSortSerde: Serde<PageCatalogSort> = defineSerde<PageCatalogSort>({kind:'struct',denyUnknown:true,fields:{
   "field": {shape: {kind: 'string'}},
   "direction": {shape: {kind: 'string'}}
 }});

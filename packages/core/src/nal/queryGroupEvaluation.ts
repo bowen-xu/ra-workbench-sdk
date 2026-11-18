@@ -1,6 +1,6 @@
-import { isNalQueryGroup, nalAtoms, nalTermKey, type NalPattern, type NalQueryBlock } from "./index";
-import { nalFactKey } from "./inference";
-import type { NalMatch } from "./query";
+import { isNalQueryGroup, nalAtoms, nalTermKey, type NalPattern, type NalQueryBlock } from "./index.js";
+import { nalFactKey } from "./inference.js";
+import type { NalMatch } from "./query.js";
 
 interface Row {
   readonly bindings:Readonly<Record<string,NalPattern>>;

@@ -1,10 +1,10 @@
-import { catalogBinding } from "./catalog-decoding";
-import { catalogOperationId, agentSqlFence } from "./catalogOperationDecoding";
-import { decodeAgentQueueEditScope, type AgentQueueEditScope } from "./queueEditIntent";
-import { decodeAgentRequestUserInput } from "./requestUserInput";
-import { AgentSubmissionDecodeError, decodeAgentQueuedText } from "./submission";
-import type { AgentConversationBinding } from "./catalog";
-import type { AgentUserInput } from "./userInput";
+import { catalogBinding } from "./catalog-decoding.js";
+import { catalogOperationId, agentSqlFence } from "./catalogOperationDecoding.js";
+import { decodeAgentQueueEditScope, type AgentQueueEditScope } from "./queueEditIntent.js";
+import { decodeAgentRequestUserInput } from "./requestUserInput.js";
+import { AgentSubmissionDecodeError, decodeAgentQueuedText } from "./submission.js";
+import type { AgentConversationBinding } from "./catalog.js";
+import type { AgentUserInput } from "./userInput.js";
 
 export type AgentSteeringHandoffFamily = "agent.steering.handoff.prepare" | "agent.steering.handoff.finish" | "agent.steering.handoff.release" | "agent.steering.handoff.cancel";
 export interface AgentSteeringHandoffIntent {

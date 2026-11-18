@@ -1,5 +1,5 @@
 // Shared strict primitives for catalog identity, host scope and versioned commands.
-import { AgentCatalogDecodeError, type AgentConversationBinding } from "./catalog";
+import { AgentCatalogDecodeError, type AgentConversationBinding } from "./catalog.js";
 
 export function catalogObject(value: unknown, keys: readonly string[]): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value) || Object.keys(value).some((key) => !keys.includes(key))) throw new AgentCatalogDecodeError();

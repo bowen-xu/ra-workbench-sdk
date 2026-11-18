@@ -1,9 +1,9 @@
-import {decodeAgentUserInput, type AgentUserInput} from "./userInput";
-import { decodeAgentNoteContextPreview, decodeAgentNoteContextRequest, type AgentNoteContextRequest } from "./noteContext";
-import { validateNoteInstructionProfile } from "./noteInstructionProfile";
-import { decodeAgentRetrievalSelection, type AgentRetrievalSelection } from "./retrieval";
+import {decodeAgentUserInput, type AgentUserInput} from "./userInput.js";
+import { decodeAgentNoteContextPreview, decodeAgentNoteContextRequest, type AgentNoteContextRequest } from "./noteContext.js";
+import { validateNoteInstructionProfile } from "./noteInstructionProfile.js";
+import { decodeAgentRetrievalSelection, type AgentRetrievalSelection } from "./retrieval.js";
 import { decodeAgentModelSelection, decodeAgentSubmissionInput, decodeAgentSubmissionText,
-  decodeAgentInstructionConfigOverride, type AgentInstructionConfigOverride, type AgentModelSelection, type AgentSubmissionInput } from "./submission";
+  decodeAgentInstructionConfigOverride, type AgentInstructionConfigOverride, type AgentModelSelection, type AgentSubmissionInput } from "./submission.js";
 
 export interface AgentNoteReceipt {
   readonly conversationId: string;

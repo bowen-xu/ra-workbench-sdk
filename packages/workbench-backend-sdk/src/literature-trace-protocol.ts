@@ -6,11 +6,11 @@ import {rustEqual} from './rust-values.js';
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {SnapshotRef, SnapshotRefSerde} from "./native-snapshot.js";
-import {CatalogOperation, CatalogOperationSerde} from "./catalog.js";
-import {RetrievalTraceRow, RetrievalTraceRowSerde} from "./retrieval-trace.js";
-import {MarkSentCondition, MarkSentConditionSerde} from "./retrieval-trace.js";
-import {TraceRejection, TraceRejectionSerde} from "./retrieval-trace.js";
+import {type SnapshotRef, SnapshotRefSerde} from "./native-snapshot.js";
+import {type CatalogOperation, CatalogOperationSerde} from "./catalog.js";
+import {type RetrievalTraceRow, RetrievalTraceRowSerde} from "./retrieval-trace.js";
+import {type MarkSentCondition, MarkSentConditionSerde} from "./retrieval-trace.js";
+import {type TraceRejection, TraceRejectionSerde} from "./retrieval-trace.js";
 
 export const PROTOCOL_VERSION = 2;
 
@@ -31,7 +31,7 @@ export interface Request {
   readonly "body": RequestBody;
 }
 
-export const RequestSerde = defineSerde<Request>({kind:'struct',denyUnknown:true,fields:{
+export const RequestSerde: Serde<Request> = defineSerde<Request>({kind:'struct',denyUnknown:true,fields:{
   "protocolVersion": {shape: {kind: 'u32'}},
   "pluginId": {shape: {kind: 'string'}},
   "packageKey": {shape: {kind: 'string'}},
@@ -46,7 +46,7 @@ export type RequestBody =
   | {readonly "kind": "catalog"; readonly "operation": CatalogOperation; readonly "snapshot": SnapshotRef}
   | {readonly "kind": "shutdown"};
 
-export const RequestBodySerde = defineSerde<RequestBody>({kind:'enum',tag:"kind",variants:[
+export const RequestBodySerde: Serde<RequestBody> = defineSerde<RequestBody>({kind:'enum',tag:"kind",variants:[
 {name:"initialize",shape:{kind:'struct',denyUnknown:true,fields:{}}},
 {name:"decideNoteTrace",shape:{kind:'struct',denyUnknown:true,fields:{
   "snapshot": {shape: {kind: 'ref', resolve: () => SnapshotRefSerde.shape}}
@@ -63,7 +63,7 @@ export interface SnapshotInput {
   readonly "row": (RetrievalTraceRow | null);
 }
 
-export const SnapshotInputSerde = defineSerde<SnapshotInput>({kind:'struct',denyUnknown:true,fields:{
+export const SnapshotInputSerde: Serde<SnapshotInput> = defineSerde<SnapshotInput>({kind:'struct',denyUnknown:true,fields:{
   "query": {shape: {kind: 'string'}},
   "row": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => RetrievalTraceRowSerde.shape}}, required: true}
 }});
@@ -77,7 +77,7 @@ export interface Response {
   readonly "body": ResponseBody;
 }
 
-export const ResponseSerde = defineSerde<Response>({kind:'struct',denyUnknown:true,fields:{
+export const ResponseSerde: Serde<Response> = defineSerde<Response>({kind:'struct',denyUnknown:true,fields:{
   "protocolVersion": {shape: {kind: 'u32'}},
   "pluginId": {shape: {kind: 'string'}},
   "packageKey": {shape: {kind: 'string'}},
@@ -92,7 +92,7 @@ export type ResponseBody =
   | {readonly "kind": "catalogResult"; readonly "payload": SnapshotRef}
   | {readonly "kind": "shutdownComplete"};
 
-export const ResponseBodySerde = defineSerde<ResponseBody>({kind:'enum',tag:"kind",variants:[
+export const ResponseBodySerde: Serde<ResponseBody> = defineSerde<ResponseBody>({kind:'enum',tag:"kind",variants:[
 {name:"initialized",shape:{kind:'struct',denyUnknown:true,fields:{
   "capability": {shape: {kind: 'string'}},
   "version": {shape: {kind: 'u32'}}
@@ -110,7 +110,7 @@ export type TraceDecision =
   {readonly "status": "ready"; readonly "markSent": MarkSentCondition}
   | {readonly "status": "rejected"; readonly "reason": TraceRejection};
 
-export const TraceDecisionSerde = defineSerde<TraceDecision>({kind:'enum',tag:"status",variants:[
+export const TraceDecisionSerde: Serde<TraceDecision> = defineSerde<TraceDecision>({kind:'enum',tag:"status",variants:[
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "markSent": {shape: {kind: 'ref', resolve: () => MarkSentConditionSerde.shape}}
 }}},

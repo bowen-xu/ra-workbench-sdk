@@ -12,11 +12,11 @@ test('typed_metadata_payload_preserves_original_values_and_pair_order',()=>{
 });
 test('original_graph_and_encoded_result_keep_exact_types',()=>{
  const {foundations,algorithms}=sdk.knowledge_promotion;
- const graph:foundations.FoundationInputV1={paperIds:['left','right'],papers:{left:{title:'Title Ω',concepts:{concept:{revision:3n,label:'Label Ω'}}}}};
+ const graph:sdk.knowledge_promotion.foundations.FoundationInputV1={paperIds:['left','right'],papers:{left:{title:'Title Ω',concepts:{concept:{revision:3n,label:'Label Ω'}}}}};
  expect(decodePayload(encodePayload(graph,foundations.FoundationInputV1Serde),foundations.FoundationInputV1Serde)).toEqual(graph);
  const result=defineSerde({kind:'enum',variants:[{name:'Ok',shape:{kind:'array',item:algorithms.PaperFoundationSimilaritySerde.shape}},{name:'Err',shape:foundations.FoundationRejectionV1Serde.shape}]});
  const input:sdk.knowledge_promotion.KnowledgeValidationInputV1={kind:'foundationComparison',input:graph};
- expect(sdk.knowledge_promotion.knowledgeValidationMatchesDecision(input,{kind:'foundationComparison',result:{Ok:encodePayload({Err:'notFound'},result)}})).toBe(true);
+ expect(sdk.knowledge_promotion.knowledgeValidationMatchesDecision(input,{kind:'foundationComparison',result:{Ok:encodePayload({Err:{kind:'notFound'}},result)}})).toBe(true);
  expect(sdk.knowledge_promotion.knowledgeValidationMatchesDecision(input,{kind:'foundationComparison',result:{Ok:encodePayload(['invalid row'],valueCodec)}})).toBe(false);
  expect(sdk.knowledge_promotion.knowledgeValidationMatchesDecision(input,{kind:'checked',rejection:null})).toBe(false);
 });

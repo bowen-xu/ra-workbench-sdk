@@ -1,7 +1,7 @@
 import {
   RELATION_PREDICATE_KINDS,
   type RelationPredicateKind,
-} from "../knowledge";
+} from "../knowledge/index.js";
 import {
   AI_CANDIDATE_SCHEMA_VERSION,
   AI_EPISTEMIC_ROLES,
@@ -15,7 +15,7 @@ import {
   expectString,
   type AiCandidateDecodeContext,
   type AiEpistemicRole,
-} from "./schemaSupport";
+} from "./schemaSupport.js";
 
 interface AiGroundedSuggestionV1 {
   readonly id: string;

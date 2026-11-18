@@ -1,10 +1,10 @@
-import type { DocumentChange, DocumentConflict, DocumentPath, HbsDocumentAdapter } from "../document";
-import type { TextDiff } from "../textDiff";
-import { structuralDiff, type StructurePolicy } from "./diff";
-import { align } from "./alignment";
-import { changeAt, cloneValue, containsPath, equalValue, identity, isObject, replaceAt, valueAt } from "./value";
-import { mapTextPosition, mergeTextValue, selectedText, textChangesAt } from "./text";
-import { mergeCompatibleSequence } from "./sequence";
+import type { DocumentChange, DocumentConflict, DocumentPath, HbsDocumentAdapter } from "../document.js";
+import type { TextDiff } from "../textDiff.js";
+import { structuralDiff, type StructurePolicy } from "./diff.js";
+import { align } from "./alignment.js";
+import { changeAt, cloneValue, containsPath, equalValue, identity, isObject, replaceAt, valueAt } from "./value.js";
+import { mapTextPosition, mergeTextValue, selectedText, textChangesAt } from "./text.js";
+import { mergeCompatibleSequence } from "./sequence.js";
 
 export function createStructuralAdapter<D>(kind: string, decode: (value: unknown) => D, calculate: TextDiff,
   policy: StructurePolicy): HbsDocumentAdapter<D> {

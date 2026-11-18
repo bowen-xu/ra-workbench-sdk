@@ -1,6 +1,6 @@
 import { AgentCatalogDecodeError, decodeAgentArchiveRequest, decodeAgentArchiveProof, decodeAgentArchiveStatus,
   type AgentArchiveRequest, type AgentArchiveProof, type AgentArchiveStatusResponse } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentArchiveGateway {
   setArchived(request: AgentArchiveRequest): Promise<AgentArchiveProof>;

@@ -1,6 +1,6 @@
 import { AgentCatalogDecodeError, decodeAgentDeletionBatchRequests, decodeAgentDeletionBatchResponse,
   type AgentDeletionBatchResponse, type AgentDeletionRequest } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentDeletionBatchGateway {
   deleteBatch(requests: readonly AgentDeletionRequest[]): Promise<AgentDeletionBatchResponse>;

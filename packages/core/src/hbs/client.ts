@@ -1,13 +1,13 @@
 import { conflictingParagraphs, createDraft, finishPlan, finishSynchronization, paragraph, planSave, planSynchronization, stageSynchronization, acknowledgedDraft, planBaselineSynchronization, acknowledgedBaselineDraft,
-  type ModelDraft, type ModelSnapshot, type ParagraphUpdate, type SavePlan, type SynchronizationPlan } from "./model";
-import type { ConflictChoice } from "./merge";
-import { HbsCommitError, type HbsClientPort, type HbsCommitReceipt } from "./ports";
-import { applyParagraphUpdates, changedUpdates } from "./patch";
-import type { HbsTextPolicy, TextDiff } from "./textDiff";
-import { incomingEdits, incomingPartId, reconciledAncestor, type IncomingChoice, type IncomingEdit } from "./incoming";
-import { mergeText, renderMerge } from "./merge";
-import { planHistoryReplay, type HistoryCommit, type HistoryDirection } from "./historyReplay";
-import { capturePreservation, restorePreservation, MemoryHbsPreservationStore, HbsCheckpointWriter, type HbsPreservationStore, type HbsPreservation } from "./preservation";
+  type ModelDraft, type ModelSnapshot, type ParagraphUpdate, type SavePlan, type SynchronizationPlan } from "./model.js";
+import type { ConflictChoice } from "./merge.js";
+import { HbsCommitError, type HbsClientPort, type HbsCommitReceipt } from "./ports.js";
+import { applyParagraphUpdates, changedUpdates } from "./patch.js";
+import type { HbsTextPolicy, TextDiff } from "./textDiff.js";
+import { incomingEdits, incomingPartId, reconciledAncestor, type IncomingChoice, type IncomingEdit } from "./incoming.js";
+import { mergeText, renderMerge } from "./merge.js";
+import { planHistoryReplay, type HistoryCommit, type HistoryDirection } from "./historyReplay.js";
+import { capturePreservation, restorePreservation, MemoryHbsPreservationStore, HbsCheckpointWriter, type HbsPreservationStore, type HbsPreservation } from "./preservation.js";
 
 interface ReviewIntent { readonly source: ModelSnapshot; readonly content: string; readonly baseline: string; readonly history?: HistoryAction;readonly origin?:ModelDraft }
 type Operation = { readonly kind: "save"; readonly plan: SavePlan }

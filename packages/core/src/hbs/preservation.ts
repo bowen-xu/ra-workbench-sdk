@@ -1,7 +1,7 @@
-import { applyTextPatch, createTextPatch, type TextPatch } from "./patch";
-import { createDraft, paragraph, type ModelDraft, type ModelSnapshot } from "./model";
-import type { TextDiff } from "./textDiff";
-import type { MaybePromise } from "./ports";
+import { applyTextPatch, createTextPatch, type TextPatch } from "./patch.js";
+import { createDraft, paragraph, type ModelDraft, type ModelSnapshot } from "./model.js";
+import type { TextDiff } from "./textDiff.js";
+import type { MaybePromise } from "./ports.js";
 
 export interface HbsPreservation {
   readonly content: string;

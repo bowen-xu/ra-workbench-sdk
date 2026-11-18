@@ -15,7 +15,7 @@ export type LifecycleRequestV1 =
   | {readonly "kind": "trashMany"; readonly "itemIds": readonly (string)[]}
   | {readonly "kind": "setProjects"; readonly "itemId": string; readonly "projectIds": readonly (string)[]};
 
-export const LifecycleRequestV1Serde = defineSerde<LifecycleRequestV1>({kind:'enum',tag:"kind",variants:[
+export const LifecycleRequestV1Serde: Serde<LifecycleRequestV1> = defineSerde<LifecycleRequestV1>({kind:'enum',tag:"kind",variants:[
 {name:"archive",shape:{kind:'struct',denyUnknown:true,fields:{
   "itemId": {shape: {kind: 'string'}}
 }}},
@@ -40,7 +40,7 @@ export const LifecycleRequestV1Serde = defineSerde<LifecycleRequestV1>({kind:'en
 export type LifecycleRejectionCodeV1 =
   "not_found";
 
-export const LifecycleRejectionCodeV1Serde = defineSerde<LifecycleRejectionCodeV1>({kind:'enum',variants:[
+export const LifecycleRejectionCodeV1Serde: Serde<LifecycleRejectionCodeV1> = defineSerde<LifecycleRejectionCodeV1>({kind:'enum',variants:[
 {name:"not_found",shape:{kind:'unit'},unit:true}
 ]});
 
@@ -49,7 +49,7 @@ export interface LifecycleRejectionV1 {
   readonly "message": string;
 }
 
-export const LifecycleRejectionV1Serde = defineSerde<LifecycleRejectionV1>({kind:'struct',denyUnknown:true,fields:{
+export const LifecycleRejectionV1Serde: Serde<LifecycleRejectionV1> = defineSerde<LifecycleRejectionV1>({kind:'struct',denyUnknown:true,fields:{
   "code": {shape: {kind: 'ref', resolve: () => LifecycleRejectionCodeV1Serde.shape}},
   "message": {shape: {kind: 'string'}}
 }});
@@ -58,7 +58,7 @@ export type LifecyclePreparationV1 =
   {readonly "status": "ready"; readonly "request": LifecycleRequestV1; readonly "trashItemIds": readonly (string)[]}
   | {readonly "status": "rejected"; readonly "error": LifecycleRejectionV1};
 
-export const LifecyclePreparationV1Serde = defineSerde<LifecyclePreparationV1>({kind:'enum',tag:"status",variants:[
+export const LifecyclePreparationV1Serde: Serde<LifecyclePreparationV1> = defineSerde<LifecyclePreparationV1>({kind:'enum',tag:"status",variants:[
 {name:"ready",shape:{kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => LifecycleRequestV1Serde.shape}},
   "trashItemIds": {shape: {kind: 'array', item: {kind: 'string'}}}

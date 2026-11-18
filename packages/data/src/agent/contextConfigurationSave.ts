@@ -1,6 +1,6 @@
 import { decodeAgentContextConfigurationEnvironment, decodeAgentContextConfigurationEnvironmentRequest, decodeAgentContextConfigurationSaveIntent, decodeAgentContextConfigurationSaveProof, decodeAgentContextConfigurationSaveStatus,
   type AgentContextConfigurationEnvironment, type AgentContextConfigurationEnvironmentRequest, type AgentContextConfigurationSaveIntent, type AgentContextConfigurationSaveProof, type AgentContextConfigurationSaveStatus } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentContextConfigurationSaveGateway {
   environment(request:AgentContextConfigurationEnvironmentRequest):Promise<AgentContextConfigurationEnvironment>;

@@ -1,6 +1,6 @@
 import { applyParagraphUpdates, applyTextPatch, changedUpdates, createTextPatch, HbsCommitError, paragraph,
   type HbsClientPort, type HbsCommitRequest, type HbsCommitReceipt, type HbsRepository, type HbsSnapshot, type HbsUnitUpdate, type TextDiff } from "@research-assistant/core/hbs";
-import { decodeClientMessage, decodeServerMessage, type ServerMessage } from "./codec";
+import { decodeClientMessage, decodeServerMessage, type ServerMessage } from "./codec.js";
 
 export type HbsWireEncoding = { readonly type: "snapshot" } | { readonly type: "patch"; readonly calculate: TextDiff };
 export interface HbsWireChannel {

@@ -3,7 +3,7 @@ import {rustEqual,rustTrim,jsonField} from '../rust-values.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {AcceptedReadingUnitV1, AcceptedReadingUnitV1Serde} from "../reading-units/accepted.js";
+import {type AcceptedReadingUnitV1, AcceptedReadingUnitV1Serde} from "../reading-units/accepted.js";
 
 export interface GenericPromotionInputV1 {
   readonly "payload": JsonValue;
@@ -16,7 +16,7 @@ export interface GenericPromotionInputV1 {
   readonly "candidateRevision": bigint;
 }
 
-export const GenericPromotionInputV1Serde = defineSerde<GenericPromotionInputV1>({kind:'struct',denyUnknown:true,fields:{
+export const GenericPromotionInputV1Serde: Serde<GenericPromotionInputV1> = defineSerde<GenericPromotionInputV1>({kind:'struct',denyUnknown:true,fields:{
   "payload": {shape: {kind: 'json'}},
   "readingUnitTitle": {shape: {kind: 'option', item: {kind: 'string'}}},
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -31,7 +31,7 @@ export type GenericPromotionPlanV1 =
   {readonly "kind": "portrait"; readonly "candidateId": string; readonly "candidateRevision": bigint}
   | {readonly "kind": "readingUnits"; readonly "units": readonly (AcceptedReadingUnitV1)[]};
 
-export const GenericPromotionPlanV1Serde = defineSerde<GenericPromotionPlanV1>({kind:'enum',tag:"kind",variants:[
+export const GenericPromotionPlanV1Serde: Serde<GenericPromotionPlanV1> = defineSerde<GenericPromotionPlanV1>({kind:'enum',tag:"kind",variants:[
 {name:"portrait",shape:{kind:'struct',denyUnknown:true,fields:{
   "candidateId": {shape: {kind: 'string'}},
   "candidateRevision": {shape: {kind: 'i64'}}

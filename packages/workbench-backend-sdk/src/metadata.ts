@@ -2,7 +2,7 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {CatalogCreator, CatalogCreatorSerde} from "./catalog.js";
+import {type CatalogCreator, CatalogCreatorSerde} from "./catalog.js";
 
 export const CAPABILITY_ID = "literature.metadata";
 
@@ -15,7 +15,7 @@ export interface MetadataFieldDiff {
   readonly "userConfirmed": boolean;
 }
 
-export const MetadataFieldDiffSerde = defineSerde<MetadataFieldDiff>({kind:'struct',denyUnknown:false,fields:{
+export const MetadataFieldDiffSerde: Serde<MetadataFieldDiff> = defineSerde<MetadataFieldDiff>({kind:'struct',denyUnknown:false,fields:{
   "fieldName": {shape: {kind: 'string'}},
   "currentValue": {shape: {kind: 'string'}},
   "candidateValue": {shape: {kind: 'string'}},
@@ -41,7 +41,7 @@ export type LiteratureMetadataPatch =
   | {readonly "fieldName": "creators"; readonly "value": readonly (CatalogCreator)[]}
   | {readonly "fieldName": "tags"; readonly "value": readonly (string)[]};
 
-export const LiteratureMetadataPatchSerde = defineSerde<LiteratureMetadataPatch>({kind:'enum',tag:"fieldName",content:"value",variants:[
+export const LiteratureMetadataPatchSerde: Serde<LiteratureMetadataPatch> = defineSerde<LiteratureMetadataPatch>({kind:'enum',tag:"fieldName",content:"value",variants:[
 {name:"itemType",shape:{kind: 'string'}},
 {name:"title",shape:{kind: 'string'}},
 {name:"abstractText",shape:{kind: 'string'}},
@@ -65,7 +65,7 @@ export type MetadataCandidateChoice =
   "candidate"
   | "current";
 
-export const MetadataCandidateChoiceSerde = defineSerde<MetadataCandidateChoice>({kind:'enum',variants:[
+export const MetadataCandidateChoiceSerde: Serde<MetadataCandidateChoice> = defineSerde<MetadataCandidateChoice>({kind:'enum',variants:[
 {name:"candidate",shape:{kind:'unit'},unit:true},
 {name:"current",shape:{kind:'unit'},unit:true}
 ]});
@@ -74,7 +74,7 @@ export type MetadataCandidateTrust =
   "reviewable"
   | "trusted";
 
-export const MetadataCandidateTrustSerde = defineSerde<MetadataCandidateTrust>({kind:'enum',variants:[
+export const MetadataCandidateTrustSerde: Serde<MetadataCandidateTrust> = defineSerde<MetadataCandidateTrust>({kind:'enum',variants:[
 {name:"reviewable",shape:{kind:'unit'},unit:true},
 {name:"trusted",shape:{kind:'unit'},unit:true}
 ]});
@@ -84,9 +84,10 @@ export interface MetadataCandidateFieldDecision {
   readonly "choice": MetadataCandidateChoice;
 }
 
-export const MetadataCandidateFieldDecisionSerde = defineSerde<MetadataCandidateFieldDecision>({kind:'struct',denyUnknown:false,fields:{
+export const MetadataCandidateFieldDecisionSerde: Serde<MetadataCandidateFieldDecision> = defineSerde<MetadataCandidateFieldDecision>({kind:'struct',denyUnknown:false,fields:{
   "fieldName": {shape: {kind: 'string'}},
   "choice": {shape: {kind: 'ref', resolve: () => MetadataCandidateChoiceSerde.shape}}
 }});
 
-export * from "./metadata.js";
+export * from "./metadata/inputs.js";
+export * from "./metadata/plans.js";

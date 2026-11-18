@@ -1,6 +1,6 @@
 import { AgentSubmissionDecodeError, decodeAgentQueueAdmissionsRequest, decodeAgentQueueAdmissionsPage,
   type AgentQueueAdmissionsRequest, type AgentQueueAdmissionsPage } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 export interface AgentQueueAdmissionsGateway {
   list(request: AgentQueueAdmissionsRequest): Promise<AgentQueueAdmissionsPage>;
 }

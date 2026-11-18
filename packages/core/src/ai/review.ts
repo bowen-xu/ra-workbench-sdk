@@ -1,4 +1,4 @@
-import type { AiCandidatePayloadV1 } from "./schema";
+import type { AiCandidatePayloadV1 } from "./schema.js";
 
 export type AiCandidateReviewState =
   | "unreviewed"

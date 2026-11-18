@@ -11,7 +11,7 @@ export interface PdfLocationBits {
   readonly "heightBits": bigint;
 }
 
-export const PdfLocationBitsSerde = defineSerde<PdfLocationBits>({kind:'struct',denyUnknown:true,fields:{
+export const PdfLocationBitsSerde: Serde<PdfLocationBits> = defineSerde<PdfLocationBits>({kind:'struct',denyUnknown:true,fields:{
   "page": {shape: {kind: 'u32'}},
   "xBits": {shape: {kind: 'u64'}},
   "yBits": {shape: {kind: 'u64'}},
@@ -25,7 +25,7 @@ export interface InverseCandidate {
   readonly "column": (number | null);
 }
 
-export const InverseCandidateSerde = defineSerde<InverseCandidate>({kind:'struct',denyUnknown:true,fields:{
+export const InverseCandidateSerde: Serde<InverseCandidate> = defineSerde<InverseCandidate>({kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'string'}},
   "line": {shape: {kind: 'u32'}},
   "column": {shape: {kind: 'option', item: {kind: 'u32'}}}
@@ -36,7 +36,7 @@ export interface InverseCandidates {
   readonly "generatedInput": boolean;
 }
 
-export const InverseCandidatesSerde = defineSerde<InverseCandidates>({kind:'struct',denyUnknown:true,fields:{
+export const InverseCandidatesSerde: Serde<InverseCandidates> = defineSerde<InverseCandidates>({kind:'struct',denyUnknown:true,fields:{
   "items": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => InverseCandidateSerde.shape}}},
   "generatedInput": {shape: {kind: 'bool'}}
 }});

@@ -2,8 +2,8 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {PageCatalogQuery, PageCatalogQuerySerde} from "./note-catalog-query.js";
-import {DataRows, DataRowsSerde} from "./data.js";
+import {type PageCatalogQuery, PageCatalogQuerySerde} from "./note-catalog-query.js";
+import {type DataRows, DataRowsSerde} from "./data.js";
 
 export interface CatalogPage {
   readonly "items": readonly (CatalogItem)[];
@@ -14,7 +14,7 @@ export interface CatalogPage {
   readonly "issues": readonly (CatalogIssue)[];
 }
 
-export const CatalogPageSerde = defineSerde<CatalogPage>({kind:'struct',denyUnknown:false,fields:{
+export const CatalogPageSerde: Serde<CatalogPage> = defineSerde<CatalogPage>({kind:'struct',denyUnknown:false,fields:{
   "items": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => CatalogItemSerde.shape}}},
   "revision": {shape: {kind: 'i64'}},
   "nextCursor": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
@@ -29,7 +29,7 @@ export interface CatalogIssue {
   readonly "cause": string;
 }
 
-export const CatalogIssueSerde = defineSerde<CatalogIssue>({kind:'struct',denyUnknown:false,fields:{
+export const CatalogIssueSerde: Serde<CatalogIssue> = defineSerde<CatalogIssue>({kind:'struct',denyUnknown:false,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
   "path": {shape: {kind: 'string'}},
   "cause": {shape: {kind: 'string'}}
@@ -47,7 +47,7 @@ export interface CatalogItem {
   readonly "target": CatalogTarget;
 }
 
-export const CatalogItemSerde = defineSerde<CatalogItem>({kind:'struct',denyUnknown:false,fields:{
+export const CatalogItemSerde: Serde<CatalogItem> = defineSerde<CatalogItem>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "title": {shape: {kind: 'string'}},
   "snippet": {shape: {kind: 'string'}},
@@ -65,7 +65,7 @@ export interface CatalogOwner {
   readonly "label": string;
 }
 
-export const CatalogOwnerSerde = defineSerde<CatalogOwner>({kind:'struct',denyUnknown:false,fields:{
+export const CatalogOwnerSerde: Serde<CatalogOwner> = defineSerde<CatalogOwner>({kind:'struct',denyUnknown:false,fields:{
   "kind": {shape: {kind: 'string'}},
   "id": {shape: {kind: 'string'}},
   "label": {shape: {kind: 'string'}}
@@ -77,7 +77,7 @@ export interface CatalogTarget {
   readonly "path": string;
 }
 
-export const CatalogTargetSerde = defineSerde<CatalogTarget>({kind:'struct',denyUnknown:false,fields:{
+export const CatalogTargetSerde: Serde<CatalogTarget> = defineSerde<CatalogTarget>({kind:'struct',denyUnknown:false,fields:{
   "kind": {shape: {kind: 'string'}},
   "manuscriptId": {shape: {kind: 'string'}},
   "path": {shape: {kind: 'string'}}
@@ -90,7 +90,7 @@ export interface Cursor {
   readonly "id": string;
 }
 
-export const CursorSerde = defineSerde<Cursor>({kind:'struct',denyUnknown:true,fields:{
+export const CursorSerde: Serde<Cursor> = defineSerde<Cursor>({kind:'struct',denyUnknown:true,fields:{
   "schema": {shape: {kind: 'u8'}},
   "revision": {shape: {kind: 'i64'}},
   "scope": {shape: {kind: 'string'}},
@@ -106,7 +106,7 @@ export type QueryOrder =
   | "time-up"
   | "time-down";
 
-export const QueryOrderSerde = defineSerde<QueryOrder>({kind:'enum',variants:[
+export const QueryOrderSerde: Serde<QueryOrder> = defineSerde<QueryOrder>({kind:'enum',variants:[
 {name:"title-up",shape:{kind:'unit'},unit:true},
 {name:"title-down",shape:{kind:'unit'},unit:true},
 {name:"source-up",shape:{kind:'unit'},unit:true},
@@ -121,7 +121,7 @@ export type QueryProblem =
   | {readonly "kind": "indexFailed"; readonly "cause": string}
   | {readonly "kind": "catalogChanged"; readonly "currentRevision": bigint};
 
-export const QueryProblemSerde = defineSerde<QueryProblem>({kind:'enum',tag:"kind",variants:[
+export const QueryProblemSerde: Serde<QueryProblem> = defineSerde<QueryProblem>({kind:'enum',tag:"kind",variants:[
 {name:"invalidInput",shape:{kind:'struct',denyUnknown:true,fields:{
   "cause": {shape: {kind: 'string'}}
 }}},
@@ -138,7 +138,7 @@ export type QueryCursor =
   | {readonly "kind": "ready"; readonly "cursor": Cursor}
   | {readonly "kind": "rejected"; readonly "problem": QueryProblem};
 
-export const QueryCursorSerde = defineSerde<QueryCursor>({kind:'enum',tag:"kind",variants:[
+export const QueryCursorSerde: Serde<QueryCursor> = defineSerde<QueryCursor>({kind:'enum',tag:"kind",variants:[
 {name:"absent",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -162,7 +162,7 @@ export interface QueryPlan {
   readonly "versions": readonly [string, string, string];
 }
 
-export const QueryPlanSerde = defineSerde<QueryPlan>({kind:'struct',denyUnknown:true,fields:{
+export const QueryPlanSerde: Serde<QueryPlan> = defineSerde<QueryPlan>({kind:'struct',denyUnknown:true,fields:{
   "query": {shape: {kind: 'ref', resolve: () => PageCatalogQuerySerde.shape}},
   "terms": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => QueryTermSerde.shape}}},
   "order": {shape: {kind: 'ref', resolve: () => QueryOrderSerde.shape}},
@@ -180,7 +180,7 @@ export interface QueryTerm {
   readonly "scan": boolean;
 }
 
-export const QueryTermSerde = defineSerde<QueryTerm>({kind:'struct',denyUnknown:true,fields:{
+export const QueryTermSerde: Serde<QueryTerm> = defineSerde<QueryTerm>({kind:'struct',denyUnknown:true,fields:{
   "raw": {shape: {kind: 'string'}},
   "parameter": {shape: {kind: 'string'}},
   "scan": {shape: {kind: 'bool'}}
@@ -194,7 +194,7 @@ export type QueryRead =
   | {readonly "stage": "cursorMissing"; }
   | {readonly "stage": "ready"; readonly "counts": DataRows; readonly "issues": DataRows; readonly "items": DataRows};
 
-export const QueryReadSerde = defineSerde<QueryRead>({kind:'enum',tag:"stage",variants:[
+export const QueryReadSerde: Serde<QueryRead> = defineSerde<QueryRead>({kind:'enum',tag:"stage",variants:[
 {name:"cursorBoundary",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},
@@ -223,7 +223,7 @@ export interface QuerySnapshot {
   readonly "read": QueryRead;
 }
 
-export const QuerySnapshotSerde = defineSerde<QuerySnapshot>({kind:'struct',denyUnknown:true,fields:{
+export const QuerySnapshotSerde: Serde<QuerySnapshot> = defineSerde<QuerySnapshot>({kind:'struct',denyUnknown:true,fields:{
   "revision": {shape: {kind: 'i64'}},
   "read": {shape: {kind: 'ref', resolve: () => QueryReadSerde.shape}}
 }});
@@ -232,7 +232,7 @@ export type QueryInput =
   {readonly "phase": "prepare"; readonly "query": PageCatalogQuery}
   | {readonly "phase": "project"; readonly "plan": QueryPlan; readonly "snapshot": QuerySnapshot};
 
-export const QueryInputSerde = defineSerde<QueryInput>({kind:'enum',tag:"phase",variants:[
+export const QueryInputSerde: Serde<QueryInput> = defineSerde<QueryInput>({kind:'enum',tag:"phase",variants:[
 {name:"prepare",shape:{kind:'struct',denyUnknown:true,fields:{
   "query": {shape: {kind: 'ref', resolve: () => PageCatalogQuerySerde.shape}}
 }}},
@@ -247,7 +247,7 @@ export type QueryDecision =
   | {readonly "phase": "page"; readonly "page": CatalogPage}
   | {readonly "phase": "rejected"; readonly "problem": QueryProblem};
 
-export const QueryDecisionSerde = defineSerde<QueryDecision>({kind:'enum',tag:"phase",variants:[
+export const QueryDecisionSerde: Serde<QueryDecision> = defineSerde<QueryDecision>({kind:'enum',tag:"phase",variants:[
 {name:"prepared",shape:{kind:'struct',denyUnknown:true,fields:{
   "plan": {shape: {kind: 'ref', resolve: () => QueryPlanSerde.shape}}
 }}},
@@ -261,12 +261,12 @@ export const QueryDecisionSerde = defineSerde<QueryDecision>({kind:'enum',tag:"p
 
 /** Original QueryOrder::asset_key literal mapping. */
 export function queryOrderAssetKey(value: QueryOrder): string {
-  if (value === "TitleUp") return "title-up";
-  if (value === "TitleDown") return "title-down";
-  if (value === "SourceUp") return "source-up";
-  if (value === "SourceDown") return "source-down";
-  if (value === "Category") return "category";
-  if (value === "TimeUp") return "time-up";
-  if (value === "TimeDown") return "time-down";
+  if (value === "title-up") return "title-up";
+  if (value === "title-down") return "title-down";
+  if (value === "source-up") return "source-up";
+  if (value === "source-down") return "source-down";
+  if (value === "category") return "category";
+  if (value === "time-up") return "time-up";
+  if (value === "time-down") return "time-down";
   throw new Error('invalid QueryOrder');
 }

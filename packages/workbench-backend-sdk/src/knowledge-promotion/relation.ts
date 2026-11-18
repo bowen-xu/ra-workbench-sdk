@@ -3,14 +3,14 @@ import {rustEqual,rustTrim,jsonField} from '../rust-values.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {RelationNodeSummary, RelationNodeSummarySerde} from "./models.js";
+import {type RelationNodeSummary, RelationNodeSummarySerde} from "./models.js";
 
 export interface RelationNodeRef {
   readonly "kind": string;
   readonly "id": string;
 }
 
-export const RelationNodeRefSerde = defineSerde<RelationNodeRef>({kind:'struct',denyUnknown:false,fields:{
+export const RelationNodeRefSerde: Serde<RelationNodeRef> = defineSerde<RelationNodeRef>({kind:'struct',denyUnknown:false,fields:{
   "kind": {shape: {kind: 'string'}},
   "id": {shape: {kind: 'string'}}
 }});
@@ -29,7 +29,7 @@ export interface RelationAssertionDraft {
   readonly "changeReason": (string | null);
 }
 
-export const RelationAssertionDraftSerde = defineSerde<RelationAssertionDraft>({kind:'struct',denyUnknown:false,fields:{
+export const RelationAssertionDraftSerde: Serde<RelationAssertionDraft> = defineSerde<RelationAssertionDraft>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'option', item: {kind: 'string'}}},
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "subject": {shape: {kind: 'ref', resolve: () => RelationNodeRefSerde.shape}},
@@ -59,7 +59,7 @@ export interface RelationAssertion {
   readonly "updatedAt": string;
 }
 
-export const RelationAssertionSerde = defineSerde<RelationAssertion>({kind:'struct',denyUnknown:false,fields:{
+export const RelationAssertionSerde: Serde<RelationAssertion> = defineSerde<RelationAssertion>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
   "projectTitle": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true},
@@ -82,7 +82,7 @@ export type RelationNodeKindV1 =
   | "paper"
   | "note_page";
 
-export const RelationNodeKindV1Serde = defineSerde<RelationNodeKindV1>({kind:'enum',variants:[
+export const RelationNodeKindV1Serde: Serde<RelationNodeKindV1> = defineSerde<RelationNodeKindV1>({kind:'enum',variants:[
 {name:"concept",shape:{kind:'unit'},unit:true},
 {name:"definition_claim",shape:{kind:'unit'},unit:true},
 {name:"reading_unit",shape:{kind:'unit'},unit:true},
@@ -100,7 +100,7 @@ export interface RelationDraftFactsV1 {
   readonly "rationaleIsEmpty": boolean;
 }
 
-export const RelationDraftFactsV1Serde = defineSerde<RelationDraftFactsV1>({kind:'struct',denyUnknown:true,fields:{
+export const RelationDraftFactsV1Serde: Serde<RelationDraftFactsV1> = defineSerde<RelationDraftFactsV1>({kind:'struct',denyUnknown:true,fields:{
   "predicateKind": {shape: {kind: 'string'}},
   "scopeCharacters": {shape: {kind: 'usize'}},
   "reasonCharacters": {shape: {kind: 'option', item: {kind: 'usize'}}},
@@ -115,7 +115,7 @@ export interface RelationSearchPlanV1 {
   readonly "finalLimit": bigint;
 }
 
-export const RelationSearchPlanV1Serde = defineSerde<RelationSearchPlanV1>({kind:'struct',denyUnknown:true,fields:{
+export const RelationSearchPlanV1Serde: Serde<RelationSearchPlanV1> = defineSerde<RelationSearchPlanV1>({kind:'struct',denyUnknown:true,fields:{
   "kinds": {shape: {kind: 'tuple', items: [{kind: 'ref', resolve: () => RelationNodeKindV1Serde.shape}, {kind: 'ref', resolve: () => RelationNodeKindV1Serde.shape}, {kind: 'ref', resolve: () => RelationNodeKindV1Serde.shape}, {kind: 'ref', resolve: () => RelationNodeKindV1Serde.shape}, {kind: 'ref', resolve: () => RelationNodeKindV1Serde.shape}]}},
   "finalLimit": {shape: {kind: 'usize'}}
 }});
@@ -125,7 +125,7 @@ export type RelationRevisionRejectionV1 =
   | {readonly "kind": "missingExpectedRevision"}
   | {readonly "kind": "conflict"; readonly "currentRevision": bigint};
 
-export const RelationRevisionRejectionV1Serde = defineSerde<RelationRevisionRejectionV1>({kind:'enum',tag:"kind",variants:[
+export const RelationRevisionRejectionV1Serde: Serde<RelationRevisionRejectionV1> = defineSerde<RelationRevisionRejectionV1>({kind:'enum',tag:"kind",variants:[
 {name:"newExpectedRevision",shape:{kind:'unit'},unit:true},
 {name:"missingExpectedRevision",shape:{kind:'unit'},unit:true},
 {name:"conflict",shape:{kind:'struct',denyUnknown:true,fields:{

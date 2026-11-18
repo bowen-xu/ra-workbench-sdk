@@ -1,5 +1,5 @@
-import { textChanges, type TextDiff } from "./textDiff";
-import { paragraph, type ModelSnapshot, type ParagraphUpdate } from "./model";
+import { textChanges, type TextDiff } from "./textDiff.js";
+import { paragraph, type ModelSnapshot, type ParagraphUpdate } from "./model.js";
 
 export interface TextPatch { readonly from: number; readonly to: number; readonly insert: string }
 export interface ParagraphPatch { readonly id: string; readonly saved?: readonly TextPatch[]; readonly baseline?: readonly TextPatch[] }

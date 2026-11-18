@@ -1,5 +1,5 @@
-import type { AgentReferenceInput } from "./userInput";
-import {parseSourceLink, sourcePath} from "../sourceNavigation";
+import type { AgentReferenceInput } from "./userInput.js";
+import {parseSourceLink, sourcePath} from "../sourceNavigation.js";
 export interface SystemDocument {
     readonly id: string;
     readonly name: string;

@@ -25,7 +25,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "sonner": "2.0.7",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "vitest": "4.1.10",
     "@research-assistant/agent-api": "workspace:*",
     "@research-assistant/workbench-backend-sdk": "workspace:*",

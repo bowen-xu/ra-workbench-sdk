@@ -1,5 +1,5 @@
 import { AgentExportDecodeError, decodeAgentConversationExport, decodeAgentConversationDownload, type AgentConversationExport, type AgentConversationDownload } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentConversationExportGateway {
   snapshot(conversationId: string): Promise<AgentConversationExport>;

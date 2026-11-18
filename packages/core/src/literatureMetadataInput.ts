@@ -1,4 +1,4 @@
-import type {LiteratureDraft, LiteratureType} from "./literature";
+import type {LiteratureDraft, LiteratureType} from "./literature.js";
 
 const PRIMARY_CREATOR_ROLE_BY_TYPE: Readonly<Record<LiteratureType, string>> = {
   journalArticle: "author",

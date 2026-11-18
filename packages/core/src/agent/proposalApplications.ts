@@ -1,5 +1,5 @@
-import { AgentWorkspaceDecodeError, id, row, utf8Length, validPath } from "./workspaceDecoding";
-import type { AgentWorkspaceBuffer, AgentWorkspaceCheckpointVersion } from "./workspace";
+import { AgentWorkspaceDecodeError, id, row, utf8Length, validPath } from "./workspaceDecoding.js";
+import type { AgentWorkspaceBuffer, AgentWorkspaceCheckpointVersion } from "./workspace.js";
 
 export interface AgentApplicationScope {
   readonly conversationId: string; readonly manuscriptId: string;

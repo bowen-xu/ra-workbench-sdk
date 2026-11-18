@@ -1,11 +1,12 @@
+import {paperTemplateRefRevision} from '../candidate-contracts/template.js';
 import {rustEqual,rustTrim,jsonField} from '../rust-values.js';
 /** Migrated from packages/workbench-native-sdk/src/analysis_workflow/template.rs at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {PaperTemplateRef, PaperTemplateRefSerde} from "../candidate-contracts/template.js";
-import {AiOverviewProfileContext, AiOverviewProfileContextSerde} from "../candidate-contracts/template.js";
-import {AnalysisWorkflowError, AnalysisWorkflowErrorSerde} from "../analysis-workflow.js";
+import {type PaperTemplateRef, PaperTemplateRefSerde} from "../candidate-contracts/template.js";
+import {type AiOverviewProfileContext, AiOverviewProfileContextSerde} from "../candidate-contracts/template.js";
+import {type AnalysisWorkflowError, AnalysisWorkflowErrorSerde} from "../analysis-workflow.js";
 
 export type TemplateInputV1 =
   {readonly "kind": "legacyAvailability"; readonly "managedResources": boolean}
@@ -14,7 +15,7 @@ export type TemplateInputV1 =
   | {readonly "kind": "resourceBinding"; readonly "reference": PaperTemplateRef; readonly "selectionRevision": bigint; readonly "binding": (readonly [string, bigint] | null)}
   | {readonly "kind": "resourceContent"; readonly "paperId": string; readonly "reference": PaperTemplateRef; readonly "selectionRevision": bigint; readonly "raw": string};
 
-export const TemplateInputV1Serde = defineSerde<TemplateInputV1>({kind:'enum',tag:"kind",variants:[
+export const TemplateInputV1Serde: Serde<TemplateInputV1> = defineSerde<TemplateInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"legacyAvailability",shape:{kind:'struct',denyUnknown:true,fields:{
   "managedResources": {shape: {kind: 'bool'}}
 }}},
@@ -47,7 +48,7 @@ export interface TemplateEvidenceV1 {
   readonly "currentAnchorStatus": string;
 }
 
-export const TemplateEvidenceV1Serde = defineSerde<TemplateEvidenceV1>({kind:'struct',denyUnknown:true,fields:{
+export const TemplateEvidenceV1Serde: Serde<TemplateEvidenceV1> = defineSerde<TemplateEvidenceV1>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}},
   "currentAnchorStatus": {shape: {kind: 'string'}}
 }});
@@ -57,7 +58,7 @@ export interface TemplateRevisionV1 {
   readonly "payload": JsonValue;
 }
 
-export const TemplateRevisionV1Serde = defineSerde<TemplateRevisionV1>({kind:'struct',denyUnknown:true,fields:{
+export const TemplateRevisionV1Serde: Serde<TemplateRevisionV1> = defineSerde<TemplateRevisionV1>({kind:'struct',denyUnknown:true,fields:{
   "revision": {shape: {kind: 'i64'}},
   "payload": {shape: {kind: 'json'}}
 }});
@@ -67,7 +68,7 @@ export type TemplateDecisionV1 =
   | {readonly "kind": "resolved"; readonly "profile": AiOverviewProfileContext}
   | {readonly "kind": "rejected"; readonly "error": AnalysisWorkflowError};
 
-export const TemplateDecisionV1Serde = defineSerde<TemplateDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const TemplateDecisionV1Serde: Serde<TemplateDecisionV1> = defineSerde<TemplateDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"verified",shape:{kind:'struct',denyUnknown:true,fields:{
 
 }}},

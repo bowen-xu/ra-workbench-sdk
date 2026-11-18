@@ -9,7 +9,7 @@ export type UnitInputV1 =
   | {readonly "kind": "revision"; readonly "previousSnapshot": JsonOption; readonly "currentRevision": (bigint | null); readonly "expectedRevision": bigint}
   | {readonly "kind": "restore"; readonly "snapshot": JsonValue};
 
-export const UnitInputV1Serde = defineSerde<UnitInputV1>({kind:'enum',tag:"kind",variants:[
+export const UnitInputV1Serde: Serde<UnitInputV1> = defineSerde<UnitInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"validate",shape:{kind:'struct',denyUnknown:true,fields:{
   "title": {shape: {kind: 'string'}},
   "body": {shape: {kind: 'string'}},
@@ -33,7 +33,7 @@ export type UnitProblemV1 =
   | {readonly "kind": "notFound"; }
   | {readonly "kind": "revisionConflict"; readonly "currentRevision": bigint};
 
-export const UnitProblemV1Serde = defineSerde<UnitProblemV1>({kind:'enum',tag:"kind",variants:[
+export const UnitProblemV1Serde: Serde<UnitProblemV1> = defineSerde<UnitProblemV1>({kind:'enum',tag:"kind",variants:[
 {name:"invalidInput",shape:{kind:'struct',denyUnknown:true,fields:{
   "message": {shape: {kind: 'string'}}
 }}},
@@ -55,7 +55,7 @@ export interface RestoredUnitV1 {
   readonly "epistemicRole": string;
 }
 
-export const RestoredUnitV1Serde = defineSerde<RestoredUnitV1>({kind:'struct',denyUnknown:true,fields:{
+export const RestoredUnitV1Serde: Serde<RestoredUnitV1> = defineSerde<RestoredUnitV1>({kind:'struct',denyUnknown:true,fields:{
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "paperId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "unitKind": {shape: {kind: 'string'}},
@@ -71,7 +71,7 @@ export interface RestoredEvidenceV1 {
   readonly "rationale": string;
 }
 
-export const RestoredEvidenceV1Serde = defineSerde<RestoredEvidenceV1>({kind:'struct',denyUnknown:true,fields:{
+export const RestoredEvidenceV1Serde: Serde<RestoredEvidenceV1> = defineSerde<RestoredEvidenceV1>({kind:'struct',denyUnknown:true,fields:{
   "anchorId": {shape: {kind: 'string'}},
   "stance": {shape: {kind: 'string'}},
   "rationale": {shape: {kind: 'string'}}
@@ -82,7 +82,7 @@ export type UnitDecisionV1 =
   | {readonly "kind": "revision"; readonly "result": SerdeResult<bigint, UnitProblemV1>}
   | {readonly "kind": "restore"; readonly "header": SerdeResult<RestoredUnitV1, UnitProblemV1>; readonly "links": SerdeResult<readonly (SerdeResult<RestoredEvidenceV1, UnitProblemV1>)[], UnitProblemV1>};
 
-export const UnitDecisionV1Serde = defineSerde<UnitDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const UnitDecisionV1Serde: Serde<UnitDecisionV1> = defineSerde<UnitDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"validated",shape:{kind:'struct',denyUnknown:true,fields:{
   "rejection": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => UnitProblemV1Serde.shape}}}
 }}},

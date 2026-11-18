@@ -1,5 +1,5 @@
-import type { AgentEventPayload } from "./events";
-import { AgentProjectionError, agentConversationRequiresToolRecovery, type AgentConversationProjection } from "./projectionState";
+import type { AgentEventPayload } from "./events.js";
+import { AgentProjectionError, agentConversationRequiresToolRecovery, type AgentConversationProjection } from "./projectionState.js";
 
 /** Mirrors Rust projection_rollback.rs: count user-containing turns, including
  * steers within one turn once, and hide their suffix without changing facts. */

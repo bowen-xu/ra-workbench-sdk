@@ -1,6 +1,6 @@
-import {decodeAgentUserInput,type AgentUserInput} from "./userInput";
-import {AgentSubmissionDecodeError,decodeAgentQueuedText,decodeAgentSteerResponse,type AgentSteerResponse} from "./submission";
-import {decodeAgentNoteScope,type AgentNoteScope} from "./noteScope";
+import {decodeAgentUserInput,type AgentUserInput} from "./userInput.js";
+import {AgentSubmissionDecodeError,decodeAgentQueuedText,decodeAgentSteerResponse,type AgentSteerResponse} from "./submission.js";
+import {decodeAgentNoteScope,type AgentNoteScope} from "./noteScope.js";
 
 export interface AgentNoteSteeringScope extends AgentNoteScope {readonly turnId:string;}
 export interface AgentNoteSteerRequest extends AgentNoteSteeringScope {readonly inputId:string;readonly text:string;readonly userInput?:readonly AgentUserInput[];}

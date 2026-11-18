@@ -1,7 +1,7 @@
 import { EMPTY_AGENT_CONTEXT, decodeAgentContextConfigurationSaveIntent, decodeAgentContextState,
   type AgentContextConfigurationSaveIntent, type AgentContextState } from "@research-assistant/core/agent";
 import { DocumentVersionConflict, type DocumentCommit, type DocumentPort, type DocumentSnapshot } from "@research-assistant/core/hbs";
-import type { AgentContextConfigurationSaveGateway } from "./contextConfigurationSave";
+import type { AgentContextConfigurationSaveGateway } from "./contextConfigurationSave.js";
 
 /** The host owns durable scoped storage and its cross-window lock. `write`
  * resolves only after persistence; on failure the host must retain the prior

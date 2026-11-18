@@ -1,5 +1,5 @@
-import type {NoteBlockV1,NoteDocumentV1} from "./document";
-import {isPageEntry,type PageEntryProofs} from "./pageEntries";
+import type {NoteBlockV1,NoteDocumentV1} from "./document.js";
+import {isPageEntry,type PageEntryProofs} from "./pageEntries.js";
 
 /** Only the removed entrance and stable sibling identities are retained. Never
  * replay a whole source document over edits made after the deletion. */

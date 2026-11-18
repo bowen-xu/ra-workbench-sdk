@@ -7,7 +7,7 @@ import {
   expectRecord,
   expectRequiredString,
   type AiCandidateDecodeContext,
-} from "./schemaSupport";
+} from "./schemaSupport.js";
 
 export const PAPER_CONCEPT_FUNCTIONS = ["foundational", "prerequisite", "focal"] as const;
 export const PAPER_CONCEPT_NOVELTY_STATUSES = [

@@ -1,4 +1,4 @@
-import type { ReaderLifecycleState } from "./lifecycle";
+import type { ReaderLifecycleState } from "./lifecycle.js";
 
 export type ReaderCommand =
   | "reader.find.open"

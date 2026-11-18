@@ -1,5 +1,5 @@
-import type { AgentEventPayload } from "./events";
-import { AgentProjectionError, type AgentTurnProjection } from "./projectionState";
+import type { AgentEventPayload } from "./events.js";
+import { AgentProjectionError, type AgentTurnProjection } from "./projectionState.js";
 
 function requireValid(condition: unknown): asserts condition {
   if (!condition) throw new AgentProjectionError("invalidTransition");

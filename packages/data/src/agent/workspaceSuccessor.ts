@@ -1,6 +1,6 @@
 import { AgentWorkspaceDecodeError, decodeAgentWorkspaceConfirmation,
   type AgentWorkspaceBuffer, type AgentWorkspaceConfirmation, type AgentWorkspaceScope } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 /** Original operation identity, retained even if preparation's response is lost. */
 export interface AgentWorkspaceSuccessorIdentity {

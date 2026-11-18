@@ -1,4 +1,4 @@
-import type { DocumentChange, DocumentPath } from "../document";
+import type { DocumentChange, DocumentPath } from "../document.js";
 
 export function equalValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;

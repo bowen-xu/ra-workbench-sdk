@@ -1,5 +1,5 @@
 import { decodeAgentChildTaskSummaries, decodeAgentChildTaskSummary, type AgentChildTaskSummary } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentSubtaskGateway {
   list(parentConversationId: string, limit?: number): Promise<readonly AgentChildTaskSummary[]>;

@@ -1,6 +1,6 @@
 import { decodeAgentNoteContextPreview, decodeAgentNoteContextRequest,
   type AgentNoteContextPreview, type AgentNoteContextRequest } from "@research-assistant/core/agent";
-import type { AgentMetadataInvoke } from "./index";
+import type { AgentMetadataInvoke } from "./index.js";
 
 export interface AgentNoteContextGateway {
   /** Local saved-note preview only; this never grants model disclosure. */

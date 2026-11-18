@@ -3,7 +3,7 @@ import type {JsonOption} from '../binary-serde.js';
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {PaperAiReadingSessionSummary, PaperAiReadingSessionSummarySerde} from "../paper-context-prepare.js";
+import {type PaperAiReadingSessionSummary, PaperAiReadingSessionSummarySerde} from "../paper-context-prepare.js";
 
 export interface PaperAiReadingMessage {
   readonly "id": string;
@@ -11,7 +11,7 @@ export interface PaperAiReadingMessage {
   readonly "content": string;
 }
 
-export const PaperAiReadingMessageSerde = defineSerde<PaperAiReadingMessage>({kind:'struct',denyUnknown:true,fields:{
+export const PaperAiReadingMessageSerde: Serde<PaperAiReadingMessage> = defineSerde<PaperAiReadingMessage>({kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}},
   "role": {shape: {kind: 'string'}},
   "content": {shape: {kind: 'string'}}
@@ -42,7 +42,7 @@ export interface PaperAiReadingTurn {
   readonly "finishedAt": (string | null);
 }
 
-export const PaperAiReadingTurnSerde = defineSerde<PaperAiReadingTurn>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAiReadingTurnSerde: Serde<PaperAiReadingTurn> = defineSerde<PaperAiReadingTurn>({kind:'struct',denyUnknown:false,fields:{
   "id": {shape: {kind: 'string'}},
   "sessionId": {shape: {kind: 'string'}},
   "ordinal": {shape: {kind: 'i64'}},
@@ -73,7 +73,7 @@ export interface PaperAiReadingTurnDebugData {
   readonly "rawResponse": JsonOption;
 }
 
-export const PaperAiReadingTurnDebugDataSerde = defineSerde<PaperAiReadingTurnDebugData>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAiReadingTurnDebugDataSerde: Serde<PaperAiReadingTurnDebugData> = defineSerde<PaperAiReadingTurnDebugData>({kind:'struct',denyUnknown:false,fields:{
   "turnId": {shape: {kind: 'string'}},
   "rawRequest": {shape: {kind:'jsonOption',binaryTagged:false}},
   "rawResponse": {shape: {kind:'jsonOption',binaryTagged:false}}
@@ -84,7 +84,7 @@ export interface PaperAiReadingSessionDetail {
   readonly "turns": readonly (PaperAiReadingTurn)[];
 }
 
-export const PaperAiReadingSessionDetailSerde = defineSerde<PaperAiReadingSessionDetail>({kind:'struct',denyUnknown:false,fields:{
+export const PaperAiReadingSessionDetailSerde: Serde<PaperAiReadingSessionDetail> = defineSerde<PaperAiReadingSessionDetail>({kind:'struct',denyUnknown:false,fields:{
   "summary": {shape: {kind: 'ref', resolve: () => PaperAiReadingSessionSummarySerde.shape}, flatten: true},
   "turns": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => PaperAiReadingTurnSerde.shape}}}
 }});
@@ -100,7 +100,7 @@ export interface PaperReadingStructuredHistoryOption {
   readonly "updatedAt": string;
 }
 
-export const PaperReadingStructuredHistoryOptionSerde = defineSerde<PaperReadingStructuredHistoryOption>({kind:'struct',denyUnknown:false,fields:{
+export const PaperReadingStructuredHistoryOptionSerde: Serde<PaperReadingStructuredHistoryOption> = defineSerde<PaperReadingStructuredHistoryOption>({kind:'struct',denyUnknown:false,fields:{
   "workflowId": {shape: {kind: 'string'}},
   "workflowRevision": {shape: {kind: 'i64'}},
   "workflowStatus": {shape: {kind: 'string'}},
@@ -117,7 +117,7 @@ export interface PaperReadingBootstrapOptions {
   readonly "unavailableReason": (string | null);
 }
 
-export const PaperReadingBootstrapOptionsSerde = defineSerde<PaperReadingBootstrapOptions>({kind:'struct',denyUnknown:false,fields:{
+export const PaperReadingBootstrapOptionsSerde: Serde<PaperReadingBootstrapOptions> = defineSerde<PaperReadingBootstrapOptions>({kind:'struct',denyUnknown:false,fields:{
   "defaultKind": {shape: {kind: 'string'}},
   "structuredHistory": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => PaperReadingStructuredHistoryOptionSerde.shape}}, skipNone: true},
   "unavailableReason": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true}

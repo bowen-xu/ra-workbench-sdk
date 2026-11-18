@@ -6,27 +6,27 @@ import {decodePayload} from './paper-context-wire/codec.js';
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {AiPaperConceptPromotion, AiPaperConceptPromotionSerde} from "./knowledge-promotion/paper.js";
-import {FoundationInputV1, FoundationInputV1Serde} from "./knowledge-promotion/foundations.js";
-import {AlgorithmIdKindV1, AlgorithmIdKindV1Serde} from "./knowledge-promotion/algorithms.js";
-import {RelationDraftFactsV1, RelationDraftFactsV1Serde} from "./knowledge-promotion/relation.js";
-import {ConceptCaptureDraft, ConceptCaptureDraftSerde} from "./knowledge-promotion/capture.js";
-import {NewConceptDetails, NewConceptDetailsSerde} from "./concepts.js";
-import {EvolutionEventKindV1, EvolutionEventKindV1Serde} from "./knowledge-promotion/algorithms.js";
-import {RelationNodeKindV1, RelationNodeKindV1Serde} from "./knowledge-promotion/relation.js";
-import {RelationRevisionRejectionV1, RelationRevisionRejectionV1Serde} from "./knowledge-promotion/relation.js";
-import {RelationSearchPlanV1, RelationSearchPlanV1Serde} from "./knowledge-promotion/relation.js";
-import {DefinitionRevisionRejectionV1, DefinitionRevisionRejectionV1Serde} from "./knowledge-promotion/manual.js";
-import {ConceptCapturePlanV1, ConceptCapturePlanV1Serde} from "./knowledge-promotion/capture.js";
-import {PaperConceptPreparationV1, PaperConceptPreparationV1Serde} from "./knowledge-promotion/paper.js";
-import {ConceptTermPlanV1, ConceptTermPlanV1Serde} from "./concepts.js";
+import {type AiPaperConceptPromotion, AiPaperConceptPromotionSerde} from "./knowledge-promotion/paper.js";
+import {type FoundationInputV1, FoundationInputV1Serde} from "./knowledge-promotion/foundations.js";
+import {type AlgorithmIdKindV1, AlgorithmIdKindV1Serde} from "./knowledge-promotion/algorithms.js";
+import {type RelationDraftFactsV1, RelationDraftFactsV1Serde} from "./knowledge-promotion/relation.js";
+import {type ConceptCaptureDraft, ConceptCaptureDraftSerde} from "./knowledge-promotion/capture.js";
+import {type NewConceptDetails, NewConceptDetailsSerde} from "./concepts.js";
+import {type EvolutionEventKindV1, EvolutionEventKindV1Serde} from "./knowledge-promotion/algorithms.js";
+import {type RelationNodeKindV1, RelationNodeKindV1Serde} from "./knowledge-promotion/relation.js";
+import {type RelationRevisionRejectionV1, RelationRevisionRejectionV1Serde} from "./knowledge-promotion/relation.js";
+import {type RelationSearchPlanV1, RelationSearchPlanV1Serde} from "./knowledge-promotion/relation.js";
+import {type DefinitionRevisionRejectionV1, DefinitionRevisionRejectionV1Serde} from "./knowledge-promotion/manual.js";
+import {type ConceptCapturePlanV1, ConceptCapturePlanV1Serde} from "./knowledge-promotion/capture.js";
+import {type PaperConceptPreparationV1, PaperConceptPreparationV1Serde} from "./knowledge-promotion/paper.js";
+import {type ConceptTermPlanV1, ConceptTermPlanV1Serde} from "./concepts.js";
 
 export type AiConceptResolution =
   "createNew"
   | {readonly "linkExisting": string}
   | "unresolved";
 
-export const AiConceptResolutionSerde = defineSerde<AiConceptResolution>({kind:'enum',variants:[
+export const AiConceptResolutionSerde: Serde<AiConceptResolution> = defineSerde<AiConceptResolution>({kind:'enum',variants:[
 {name:"createNew",shape:{kind:'unit'},unit:true},
 {name:"linkExisting",shape:{kind: 'string'}},
 {name:"unresolved",shape:{kind:'unit'},unit:true}
@@ -44,7 +44,7 @@ export interface AiConceptPromotion {
   readonly "anchorIds": readonly (string)[];
 }
 
-export const AiConceptPromotionSerde = defineSerde<AiConceptPromotion>({kind:'struct',denyUnknown:false,fields:{
+export const AiConceptPromotionSerde: Serde<AiConceptPromotion> = defineSerde<AiConceptPromotion>({kind:'struct',denyUnknown:false,fields:{
   "term": {shape: {kind: 'string'}},
   "language": {shape: {kind: 'option', item: {kind: 'string'}}},
   "explanation": {shape: {kind: 'string'}},
@@ -63,7 +63,7 @@ export interface AiDefinitionPromotion {
   readonly "anchorIds": readonly (string)[];
 }
 
-export const AiDefinitionPromotionSerde = defineSerde<AiDefinitionPromotion>({kind:'struct',denyUnknown:false,fields:{
+export const AiDefinitionPromotionSerde: Serde<AiDefinitionPromotion> = defineSerde<AiDefinitionPromotion>({kind:'struct',denyUnknown:false,fields:{
   "conceptId": {shape: {kind: 'string'}},
   "statement": {shape: {kind: 'string'}},
   "scopeNote": {shape: {kind: 'option', item: {kind: 'string'}}},
@@ -79,7 +79,7 @@ export interface AiRelationPromotion {
   readonly "anchorIds": readonly (string)[];
 }
 
-export const AiRelationPromotionSerde = defineSerde<AiRelationPromotion>({kind:'struct',denyUnknown:false,fields:{
+export const AiRelationPromotionSerde: Serde<AiRelationPromotion> = defineSerde<AiRelationPromotion>({kind:'struct',denyUnknown:false,fields:{
   "projectId": {shape: {kind: 'option', item: {kind: 'string'}}},
   "subjectConceptId": {shape: {kind: 'string'}},
   "predicateKind": {shape: {kind: 'string'}},
@@ -94,7 +94,7 @@ export type KnowledgePromotionV1 =
   | (AiDefinitionPromotion & {readonly "kind": "definition"})
   | (AiRelationPromotion & {readonly "kind": "relation"});
 
-export const KnowledgePromotionV1Serde = defineSerde<KnowledgePromotionV1>({kind:'enum',tag:"kind",variants:[
+export const KnowledgePromotionV1Serde: Serde<KnowledgePromotionV1> = defineSerde<KnowledgePromotionV1>({kind:'enum',tag:"kind",variants:[
 {name:"paperConcept",shape:{kind: 'ref', resolve: () => AiPaperConceptPromotionSerde.shape}},
 {name:"concept",shape:{kind: 'ref', resolve: () => AiConceptPromotionSerde.shape}},
 {name:"definition",shape:{kind: 'ref', resolve: () => AiDefinitionPromotionSerde.shape}},
@@ -133,7 +133,7 @@ export type KnowledgeValidationInputV1 =
   | {readonly "kind": "differentConcepts"; readonly "same": boolean}
   | {readonly "kind": "node"; readonly "id": string};
 
-export const KnowledgeValidationInputV1Serde = defineSerde<KnowledgeValidationInputV1>({kind:'enum',tag:"kind",variants:[
+export const KnowledgeValidationInputV1Serde: Serde<KnowledgeValidationInputV1> = defineSerde<KnowledgeValidationInputV1>({kind:'enum',tag:"kind",variants:[
 {name:"foundationScope",shape:{kind:'struct',denyUnknown:true,fields:{
   "invalidId": {shape: {kind: 'bool'}},
   "uniquePapers": {shape: {kind: 'usize'}}
@@ -265,7 +265,7 @@ export type KnowledgeValidationDecisionV1 =
   | {readonly "kind": "details"; readonly "result": SerdeResult<readonly [NewConceptDetails, string], string>}
   | {readonly "kind": "definition"; readonly "result": SerdeResult<readonly [string, string], string>};
 
-export const KnowledgeValidationDecisionV1Serde = defineSerde<KnowledgeValidationDecisionV1>({kind:'enum',tag:"kind",variants:[
+export const KnowledgeValidationDecisionV1Serde: Serde<KnowledgeValidationDecisionV1> = defineSerde<KnowledgeValidationDecisionV1>({kind:'enum',tag:"kind",variants:[
 {name:"foundationComparison",shape:{kind:'struct',denyUnknown:true,fields:{
   "result": {shape: {kind:'enum',variants:[{name:'Ok',shape:{kind: 'string'}},{name:'Err',shape:{kind: 'string'}}]}}
 }}},

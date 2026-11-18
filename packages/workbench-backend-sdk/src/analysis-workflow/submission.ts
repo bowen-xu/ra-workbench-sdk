@@ -11,7 +11,7 @@ export interface SubmissionScopeV1 {
   readonly "systemText": string;
 }
 
-export const SubmissionScopeV1Serde = defineSerde<SubmissionScopeV1>({kind:'struct',denyUnknown:true,fields:{
+export const SubmissionScopeV1Serde: Serde<SubmissionScopeV1> = defineSerde<SubmissionScopeV1>({kind:'struct',denyUnknown:true,fields:{
   "paperId": {shape: {kind: 'string'}},
   "kind": {shape: {kind: 'string'}},
   "attachmentIds": {shape: {kind: 'array', item: {kind: 'string'}}},
@@ -24,7 +24,7 @@ export interface CompletionProjectionV1 {
   readonly "template": CompletionTemplateV1;
 }
 
-export const CompletionProjectionV1Serde = defineSerde<CompletionProjectionV1>({kind:'struct',denyUnknown:true,fields:{
+export const CompletionProjectionV1Serde: Serde<CompletionProjectionV1> = defineSerde<CompletionProjectionV1>({kind:'struct',denyUnknown:true,fields:{
   "kind": {shape: {kind: 'string'}},
   "content": {shape: {kind: 'json'}},
   "template": {shape: {kind: 'ref', resolve: () => CompletionTemplateV1Serde.shape}}
@@ -34,7 +34,7 @@ export type CompletionTemplateV1 =
   {readonly "kind": "notRequired"}
   | {readonly "kind": "required"; readonly "content": JsonOption};
 
-export const CompletionTemplateV1Serde = defineSerde<CompletionTemplateV1>({kind:'enum',tag:"kind",variants:[
+export const CompletionTemplateV1Serde: Serde<CompletionTemplateV1> = defineSerde<CompletionTemplateV1>({kind:'enum',tag:"kind",variants:[
 {name:"notRequired",shape:{kind:'unit'},unit:true},
 {name:"required",shape:{kind:'struct',denyUnknown:true,fields:{
   "content": {shape: {kind:'jsonOption',binaryTagged:false}}

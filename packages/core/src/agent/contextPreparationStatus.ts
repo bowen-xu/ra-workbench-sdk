@@ -1,12 +1,12 @@
-import {agentSqlFence, catalogOperationId} from "./catalogOperationDecoding";
-import {decodeNativeAgentContextResource} from "./queuePreviewPreparation";
-import {decodeAgentRequestUserInput} from "./requestUserInput";
-import {decodeAgentRetrievalSelection, type AgentRetrievalSelection} from "./retrieval";
-import {decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic} from "./sqlImmediateDiagnostic";
-import {AgentSubmissionDecodeError, decodeAgentSubmissionText, type AgentModelSelection} from "./submission";
-import {decodeAgentContextPreview, decodeAgentContextQueueConfirmation, type AgentContextPrepareRequest, type AgentContextPreview, type AgentContextQueueConfirmation} from "./contextSession";
-import type {AgentContextResource} from "./contextSelection";
-import type {AgentUserInput} from "./userInput";
+import {agentSqlFence, catalogOperationId} from "./catalogOperationDecoding.js";
+import {decodeNativeAgentContextResource} from "./queuePreviewPreparation.js";
+import {decodeAgentRequestUserInput} from "./requestUserInput.js";
+import {decodeAgentRetrievalSelection, type AgentRetrievalSelection} from "./retrieval.js";
+import {decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic} from "./sqlImmediateDiagnostic.js";
+import {AgentSubmissionDecodeError, decodeAgentSubmissionText, type AgentModelSelection} from "./submission.js";
+import {decodeAgentContextPreview, decodeAgentContextQueueConfirmation, type AgentContextPrepareRequest, type AgentContextPreview, type AgentContextQueueConfirmation} from "./contextSession.js";
+import type {AgentContextResource} from "./contextSelection.js";
+import type {AgentUserInput} from "./userInput.js";
 
 export const AGENT_CONTEXT_PREPARE_FAMILY = "agent.context.submission.prepare";
 export interface AgentContextPrepareIntent {

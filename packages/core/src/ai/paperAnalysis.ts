@@ -1,4 +1,4 @@
-import type { LlmReasoningEffort } from "./llmReasoning";
+import type { LlmReasoningEffort } from "./llmReasoning.js";
 
 export type PaperAnalysisWorkflowStatus =
   | "preparing" | "overview_running" | "overview_ready" | "concepts_running"

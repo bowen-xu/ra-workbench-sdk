@@ -1,5 +1,5 @@
 import type {AgentExecutionMode,AgentStartResponse,AgentTurnOutcome} from "@research-assistant/core/agent";
-import type {AgentTurnGateway} from "./turn";
+import type {AgentTurnGateway} from "./turn.js";
 
 export interface SubmissionReviewAdapter<Request, Receipt> {
   readonly conversationId:string;

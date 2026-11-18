@@ -1,7 +1,7 @@
 import type {NoteIndexItem, NoteIndexQuery, NoteLink, NotePage, NoteReadingSource} from "@research-assistant/core/notes";
 import {isDependentReadingNote} from "@research-assistant/core/notes";
-import {NotesGatewayError} from "./errors";
-import type {NoteCatalogRuntime} from "./catalogRuntime";
+import {NotesGatewayError} from "./errors.js";
+import type {NoteCatalogRuntime} from "./catalogRuntime.js";
 
 /** Short persisted metadata only: the body search projection is a separate row. */
 export interface NoteCatalogHeader {

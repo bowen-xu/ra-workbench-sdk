@@ -7,7 +7,7 @@ export type BinaryValueRef =
   "Absent"
   | {readonly "Present": JsonValue};
 
-export const BinaryValueRefSerde = defineSerde<BinaryValueRef>({kind:'enum',variants:[
+export const BinaryValueRefSerde: Serde<BinaryValueRef> = defineSerde<BinaryValueRef>({kind:'enum',variants:[
 {name:"Absent",shape:{kind:'unit'},unit:true},
 {name:"Present",shape:{kind: 'json'}}
 ]});
@@ -16,7 +16,7 @@ export type BinaryValue =
   "Absent"
   | {readonly "Present": JsonValue};
 
-export const BinaryValueSerde = defineSerde<BinaryValue>({kind:'enum',variants:[
+export const BinaryValueSerde: Serde<BinaryValue> = defineSerde<BinaryValue>({kind:'enum',variants:[
 {name:"Absent",shape:{kind:'unit'},unit:true},
 {name:"Present",shape:{kind: 'json'}}
 ]});

@@ -14,3 +14,14 @@ overrides:
   '@tiptap/extensions': 3.29.2
   '@tiptap/pm': 3.29.2
   '@tiptap/react': 3.29.2
+  # Keep offline public consumers on the verified dependency version.
+  prosemirror-transform: 1.12.5
+  csstype: 3.2.3
+  style-mod: 4.1.4
+
+patchedDependencies:
+  'icu@2.4.0': patches/icu@2.4.0.patch
+  '@ariakit/components@0.1.8': patches/ariakit__components@0.1.8.patch
+  '@ariakit/react-components@0.3.4': patches/ariakit__react-components@0.3.4.patch
+  '@blocknote/core@0.52.1': patches/blocknote__core@0.52.1.patch
+  '@blocknote/react@0.52.1': patches/blocknote__react@0.52.1.patch

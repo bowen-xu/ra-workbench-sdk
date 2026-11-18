@@ -1,7 +1,8 @@
 # Research Assistant SDK
 
 独立 TypeScript SDK 工程，已恢复 Core、Data、Writing 和 Workbench SDK 的既有公共包，
-提供独立 ESM／声明产物、原合同测试与外部消费者验证。后端 Rust DTO 与执行协议继续迁移。
+八个公共包现已生成独立 ESM／声明产物。原后端 Rust DTO、编码器与执行协议已完成首轮
+源码转写，并通过已列合同测试；完整产品接线与逐功能一致性验收仍按父仓计划推进。
 
 | 目录 | 职责 |
 |---|---|
@@ -26,20 +27,27 @@
 pnpm install --frozen-lockfile --ignore-scripts
 node scripts/build.mts
 node scripts/verify-consumer.mts
-node node_modules/typescript/bin/tsc -p tsconfig.scripts.json
+pnpm exec tsc -p tsconfig.scripts.json
 node node_modules/vitest/vitest.mjs run
 node --test packages/workbench-sdk/test/*.test.mjs
 node scripts/verify-no-rust.mts
 ```
 
-四包产物与完整性清单位于 `.tmp/artifacts/`。外部消费者在独立临时目录离线安装四个
-tarball，检查 33 个领域类型入口、67 个 SDK 类型入口和 38 个独立运行入口及资源。
+八包产物、`install-sdk.mts` 与完整性清单位于 `.tmp/artifacts/`。外部消费者在独立
+临时目录离线安装八个 tarball，检查 164 个纯类型入口、67 个 UI 类型入口、
+169 个独立运行入口及资源，公开消费者不读取本工程私有源码。
 `verify-no-rust.mts` 使用仅提供 Node、npm、pnpm 和 tar 的 PATH，再次执行构建、
 独立安装、原测试和消费者验证，回执位于 `.tmp/stages-3/`。
 
-本项目源码保持严格检查。Workbench SDK 的第三方 UI 声明沿用归档的
-`skipLibCheck=true` 边界，Core、Writing、Data 与纯领域外部消费者仍为 false。
-固定 peer 的诊断依据和恢复范围见父仓 `docs/migration/stages-3/sdk-task.md`。
+本项目固定官方 TypeScript 7.0.2 原生 CLI，使用 NodeNext 和显式 ESM 导入路径。
+八包及纯领域／UI 外部消费者均保留 `skipLibCheck=false` 和严格选项。
+`patches/` 中的 ICU、Ariakit、BlockNote 补丁只修声明，运行文件字节保持不变。
+对应来源与验证见父仓 `docs/migration/stages-3/sdk-backend-repair-task.md` 和
+`sdk-ui-declaration-repair-task.md`。
+
+Workbench 在自身目录执行 `pnpm sdk:install -- <本目录的绝对路径>/.tmp/artifacts`，
+使用独立产物提供的原安装器。安装保留版本 pin、逐文件完整性、复用与 mtime、
+原子切换和回滚；不从 SDK 私有源码建立运行依赖。
 
 ## 迁移验证
 

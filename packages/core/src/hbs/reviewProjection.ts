@@ -1,5 +1,5 @@
-import type { DocumentChange, DocumentPath } from "./document";
-import { equalValue, identity } from "./structure/value";
+import type { DocumentChange, DocumentPath } from "./document.js";
+import { equalValue, identity } from "./structure/value.js";
 
 type MemberIdentity = { readonly key: string; readonly value: string };
 

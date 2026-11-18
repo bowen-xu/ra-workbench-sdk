@@ -12,7 +12,7 @@ export interface SnapshotRef {
   readonly "requestId": string;
 }
 
-export const SnapshotRefSerde = defineSerde<SnapshotRef>({kind:'struct',denyUnknown:true,fields:{
+export const SnapshotRefSerde: Serde<SnapshotRef> = defineSerde<SnapshotRef>({kind:'struct',denyUnknown:true,fields:{
   "relativeHandle": {shape: {kind: 'string'}},
   "byteSize": {shape: {kind: 'u64'}},
   "sha256": {shape: {kind: 'string'}},

@@ -9,7 +9,7 @@ export type RejectionCode =
   | "unsafe_path"
   | "storage_error";
 
-export const RejectionCodeSerde = defineSerde<RejectionCode>({kind:'enum',variants:[
+export const RejectionCodeSerde: Serde<RejectionCode> = defineSerde<RejectionCode>({kind:'enum',variants:[
 {name:"invalid_input",shape:{kind:'unit'},unit:true},
 {name:"file_too_large",shape:{kind:'unit'},unit:true},
 {name:"unsafe_path",shape:{kind:'unit'},unit:true},
@@ -22,7 +22,7 @@ export interface SourceInspection {
   readonly "rootCandidates": readonly (string)[];
 }
 
-export const SourceInspectionSerde = defineSerde<SourceInspection>({kind:'struct',denyUnknown:true,fields:{
+export const SourceInspectionSerde: Serde<SourceInspection> = defineSerde<SourceInspection>({kind:'struct',denyUnknown:true,fields:{
   "files": {shape: {kind: 'array', item: {kind: 'string'}}},
   "byteSize": {shape: {kind: 'u64'}},
   "rootCandidates": {shape: {kind: 'array', item: {kind: 'string'}}}
@@ -34,7 +34,7 @@ export interface ZipEntry {
   readonly "byteSize": bigint;
 }
 
-export const ZipEntrySerde = defineSerde<ZipEntry>({kind:'struct',denyUnknown:true,fields:{
+export const ZipEntrySerde: Serde<ZipEntry> = defineSerde<ZipEntry>({kind:'struct',denyUnknown:true,fields:{
   "archiveIndex": {shape: {kind: 'usize'}},
   "relativePath": {shape: {kind: 'string'}},
   "byteSize": {shape: {kind: 'u64'}}
@@ -51,7 +51,7 @@ export interface ZipHeader {
   readonly "encrypted": boolean;
 }
 
-export const ZipHeaderSerde = defineSerde<ZipHeader>({kind:'struct',denyUnknown:true,fields:{
+export const ZipHeaderSerde: Serde<ZipHeader> = defineSerde<ZipHeader>({kind:'struct',denyUnknown:true,fields:{
   "name": {shape: {kind: 'string'}},
   "size": {shape: {kind: 'u64'}},
   "compressedSize": {shape: {kind: 'u64'}},
@@ -69,7 +69,7 @@ export type Input =
   | {readonly "kind": "selectRoot"; readonly "candidates": readonly (string)[]; readonly "requested": (string | null)}
   | {readonly "kind": "duplicateTitle"; readonly "title": string};
 
-export const InputSerde = defineSerde<Input>({kind:'enum',tag:"kind",variants:[
+export const InputSerde: Serde<Input> = defineSerde<Input>({kind:'enum',tag:"kind",variants:[
 {name:"inspectImport",shape:{kind:'struct',denyUnknown:true,fields:{
   "sourcePath": {shape: {kind: 'string'}}
 }}},
@@ -98,7 +98,7 @@ export type Decision =
   | {readonly "kind": "title"; readonly "title": string}
   | {readonly "kind": "rejected"; readonly "code": RejectionCode; readonly "message": string};
 
-export const DecisionSerde = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
+export const DecisionSerde: Serde<Decision> = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
 {name:"directory",shape:{kind:'struct',denyUnknown:true,fields:{
   "inspection": {shape: {kind: 'ref', resolve: () => SourceInspectionSerde.shape}}
 }}},
@@ -126,7 +126,7 @@ export const DecisionSerde = defineSerde<Decision>({kind:'enum',tag:"kind",varia
 
 
 export function rejectionCodeAsString(value: RejectionCode): string {
-  return ({invalidInput:'invalid_input',fileTooLarge:'file_too_large',unsafePath:'unsafe_path',storageError:'storage_error'} as const)[value];
+  return value;
 }
 
 /** Original RejectionCode::as_str literal mapping. */

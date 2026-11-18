@@ -1,5 +1,5 @@
-import { row } from "./workspaceDecoding";
-import { decodeAgentReferenceInput, type AgentReferenceInput } from "./userInput";
+import { row } from "./workspaceDecoding.js";
+import { decodeAgentReferenceInput, type AgentReferenceInput } from "./userInput.js";
 export interface AgentResourceScope { readonly conversationId: string; readonly kind: "manuscript" | "paper" | "note" | "readingNote"; readonly resourceId: string }
 export interface AgentPickerResource { readonly group: "tools" | "skills" | "files"; readonly label: string; readonly source: string; readonly input: AgentReferenceInput; readonly disabled?: boolean }
 export function decodeAgentHostResources(value: unknown): readonly AgentPickerResource[] {

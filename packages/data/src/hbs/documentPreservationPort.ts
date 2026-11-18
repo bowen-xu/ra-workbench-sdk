@@ -1,5 +1,5 @@
 import type { DocumentCheckpoint, DocumentPreservation, HbsDocumentAdapter } from "@research-assistant/core/hbs";
-import { decodeDocumentSnapshot } from "./documentPort";
+import { decodeDocumentSnapshot } from "./documentPort.js";
 
 export function decodeDocumentCheckpoint<D>(input: unknown, adapter: HbsDocumentAdapter<D>): DocumentCheckpoint<D> {
   if (!input || typeof input !== "object") throw new Error("MODEL_RECOVERY_INVALID：缺少恢复数据。");

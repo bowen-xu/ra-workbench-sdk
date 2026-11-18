@@ -1,15 +1,16 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "rootDir": "src",
     "outDir": "lib",
     "declaration": true,
-    "skipLibCheck": true,
+    "skipLibCheck": false,
     "lib": [
       "ES2022",
-      "DOM"
+      "DOM",
+      "ESNext.Disposable"
     ],
     "types": []
   },

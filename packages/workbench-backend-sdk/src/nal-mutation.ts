@@ -2,8 +2,8 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {NalStatement, NalStatementSerde} from "./nal-state.js";
-import {NalAnnotation, NalAnnotationSerde} from "./nal-annotation.js";
+import {type NalStatement, NalStatementSerde} from "./nal-state.js";
+import {type NalAnnotation, NalAnnotationSerde} from "./nal-annotation.js";
 
 export const CAPABILITY_ID = "literature.nal-mutation";
 
@@ -18,7 +18,7 @@ export type NalMutation =
   | {readonly "kind": "link_annotation"; readonly "annotation": NalAnnotation}
   | {readonly "kind": "unlink_annotation"; readonly "id": string};
 
-export const NalMutationSerde = defineSerde<NalMutation>({kind:'enum',tag:"kind",variants:[
+export const NalMutationSerde: Serde<NalMutation> = defineSerde<NalMutation>({kind:'enum',tag:"kind",variants:[
 {name:"delete_concept",shape:{kind:'struct',denyUnknown:true,fields:{
   "id": {shape: {kind: 'string'}}
 }}},
@@ -44,4 +44,4 @@ export const NalMutationSerde = defineSerde<NalMutation>({kind:'enum',tag:"kind"
 }}}
 ]});
 
-export * from "./nal-mutation.js";
+export * from "./nal-mutation/plans.js";

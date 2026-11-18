@@ -1,8 +1,8 @@
-import { AgentWorkspaceDecodeError, id, row, validPath } from "./workspaceDecoding";
+import { AgentWorkspaceDecodeError, id, row, validPath } from "./workspaceDecoding.js";
 import { decodeAgentApplicationResponse, decodeAgentApplicationScope, decodeAgentEditorObservation,
-  type AgentApplicationScope, type AgentApplicationState, type AgentEditorObservation } from "./proposalApplications";
+  type AgentApplicationScope, type AgentApplicationState, type AgentEditorObservation } from "./proposalApplications.js";
 
-import type { AgentWorkspaceCheckpointVersion } from "./workspace";
+import type { AgentWorkspaceCheckpointVersion } from "./workspace.js";
 
 export type AgentEditorRestorationRequest =
   | { readonly action: "read"; readonly scope: AgentApplicationScope; readonly path: string }

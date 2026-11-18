@@ -1,4 +1,4 @@
-import type { NoteBlockId, NoteLinkId, NotePageId } from "./entities";
+import type { NoteBlockId, NoteLinkId, NotePageId } from "./entities.js";
 
 export type NoteLinkTargetKind = "note_page" | "reading_note" | "paper" | "claim" | "manuscript";
 export type NoteLinkRelation = "reference" | "mention" | "derived_from";

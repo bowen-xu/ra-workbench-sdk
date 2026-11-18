@@ -1,6 +1,6 @@
 import {AgentTaskObservationDecodeError, decodeAgentTaskObservationRequest, decodeAgentTaskObservationResponse,
   type AgentTaskObservationRequest, type AgentTaskObservationResponse} from "@research-assistant/core/agent";
-import type {AgentMetadataInvoke} from "./index";
+import type {AgentMetadataInvoke} from "./index.js";
 
 export interface AgentTaskObservationGateway {
   observe(request: AgentTaskObservationRequest): Promise<AgentTaskObservationResponse>;

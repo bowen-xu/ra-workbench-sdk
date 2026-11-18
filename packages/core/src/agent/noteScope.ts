@@ -1,4 +1,4 @@
-import {AgentSubmissionDecodeError} from "./submission";
+import {AgentSubmissionDecodeError} from "./submission.js";
 
 /** Authorization scope shared by saved-note operations; not a frozen content snapshot. */
 export interface AgentNoteScope {

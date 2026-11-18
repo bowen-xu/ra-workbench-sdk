@@ -1,7 +1,7 @@
-import { catalogOperationId } from "./catalogOperationDecoding";
-import { decodeAgentQueueCommand } from "./submission";
-import { decodeAgentQueueEditScope as scope, decodeAgentQueueEditRequestScope as originalScope, type AgentQueueEditScope } from "./queueEditIntent";
-import { decodeAgentSqlImmediateFailure, type AgentSqlImmediateFailure } from "./sqlImmediateDiagnostic";
+import { catalogOperationId } from "./catalogOperationDecoding.js";
+import { decodeAgentQueueCommand } from "./submission.js";
+import { decodeAgentQueueEditScope as scope, decodeAgentQueueEditRequestScope as originalScope, type AgentQueueEditScope } from "./queueEditIntent.js";
+import { decodeAgentSqlImmediateFailure, type AgentSqlImmediateFailure } from "./sqlImmediateDiagnostic.js";
 
 export type AgentQueueStorageScope = AgentQueueEditScope;
 export interface AgentQueueStorageFailure {

@@ -1,6 +1,6 @@
-import type { AgentWorkspaceConfirmation, AgentWorkspaceScope } from "./workspace";
-import { AgentWorkspaceDecodeError, id, row, utf8Length } from "./workspaceDecoding";
-import { decodeAgentWorkspaceConfirmation, decodeAgentWorkspaceReview, type AgentWorkspaceReview } from "./workspaceReview";
+import type { AgentWorkspaceConfirmation, AgentWorkspaceScope } from "./workspace.js";
+import { AgentWorkspaceDecodeError, id, row, utf8Length } from "./workspaceDecoding.js";
+import { decodeAgentWorkspaceConfirmation, decodeAgentWorkspaceReview, type AgentWorkspaceReview } from "./workspaceReview.js";
 
 export interface AgentWorkspaceDiscardConfirmation {
   readonly operationId: string;

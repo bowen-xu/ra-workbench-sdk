@@ -1,6 +1,6 @@
 import type {NoteCategory, NoteIndexPage, NoteIndexView, NoteIndexSort} from "@research-assistant/core/notes";
-import {NotesGatewayError} from "./errors";
-import {decodeCatalogItems} from "./catalogItems";
+import {NotesGatewayError} from "./errors.js";
+import {decodeCatalogItems} from "./catalogItems.js";
 
 /** Canonical page/reading browse/search provider. Writing files are a separate source
  * of the unified catalog; this contract never returns editable bodies. */

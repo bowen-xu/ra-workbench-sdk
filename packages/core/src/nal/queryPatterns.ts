@@ -1,4 +1,4 @@
-import { validateNalTerm, nalQueryLeaves, type NalPattern, type NalQuery, type NalQueryBlock } from "./index";
+import { validateNalTerm, nalQueryLeaves, type NalPattern, type NalQuery, type NalQueryBlock } from "./index.js";
 
 export function validateNalPattern(value: unknown, depth=0, budget={remaining:16000}): asserts value is NalPattern {
   if (--budget.remaining<0 || !value || typeof value!=="object" || depth>12) throw new Error("查询词项结构无效或过大");

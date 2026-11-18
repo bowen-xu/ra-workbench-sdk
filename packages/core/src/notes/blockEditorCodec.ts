@@ -8,9 +8,9 @@ import {
   type NoteInlineContentV1,
   type NoteTextContentV1,
   type NoteTextStyle,
-} from "./document";
+} from "./document.js";
 
-import { noteBlockId } from "./entities";
+import { noteBlockId } from "./entities.js";
 
 export interface PortableEditorBlock {
   readonly id: string;

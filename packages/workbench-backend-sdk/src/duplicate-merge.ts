@@ -2,8 +2,8 @@
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
-import {NalStatement, NalStatementSerde} from "./nal-state.js";
-import {NalAnnotation, NalAnnotationSerde} from "./nal-annotation.js";
+import {type NalStatement, NalStatementSerde} from "./nal-state.js";
+import {type NalAnnotation, NalAnnotationSerde} from "./nal-annotation.js";
 
 export interface MergeSnapshot {
   readonly "classification": (MergeClassification | null);
@@ -18,7 +18,7 @@ export interface MergeSnapshot {
   readonly "mergedArchivedAt": (string | null);
 }
 
-export const MergeSnapshotSerde = defineSerde<MergeSnapshot>({kind:'struct',denyUnknown:false,fields:{
+export const MergeSnapshotSerde: Serde<MergeSnapshot> = defineSerde<MergeSnapshot>({kind:'struct',denyUnknown:false,fields:{
   "classification": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => MergeClassificationSerde.shape}}, default: null},
   "candidateId": {shape: {kind: 'string'}},
   "attachmentIds": {shape: {kind: 'array', item: {kind: 'string'}}},
@@ -39,7 +39,7 @@ export interface MergeClassification {
   readonly "afterAssignments": readonly (Assignment)[];
 }
 
-export const MergeClassificationSerde = defineSerde<MergeClassification>({kind:'struct',denyUnknown:false,fields:{
+export const MergeClassificationSerde: Serde<MergeClassification> = defineSerde<MergeClassification>({kind:'struct',denyUnknown:false,fields:{
   "nal": {shape: {kind: 'option', item: {kind: 'ref', resolve: () => MergeNalSerde.shape}}, default: null},
   "beforeMemberships": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => MembershipSerde.shape}}},
   "beforeAssignments": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AssignmentSerde.shape}}},
@@ -54,7 +54,7 @@ export interface MergeNal {
   readonly "after_annotations": readonly (NalAnnotation)[];
 }
 
-export const MergeNalSerde = defineSerde<MergeNal>({kind:'struct',denyUnknown:false,fields:{
+export const MergeNalSerde: Serde<MergeNal> = defineSerde<MergeNal>({kind:'struct',denyUnknown:false,fields:{
   "before": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => NalStatementSerde.shape}}},
   "after": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => NalStatementSerde.shape}}},
   "before_annotations": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => NalAnnotationSerde.shape}}},
@@ -66,7 +66,7 @@ export interface Membership {
   readonly "collectionId": string;
 }
 
-export const MembershipSerde = defineSerde<Membership>({kind:'struct',denyUnknown:true,fields:{
+export const MembershipSerde: Serde<Membership> = defineSerde<Membership>({kind:'struct',denyUnknown:true,fields:{
   "itemId": {shape: {kind: 'string'}},
   "collectionId": {shape: {kind: 'string'}}
 }});
@@ -76,7 +76,7 @@ export interface Assignment {
   readonly "relationId": string;
 }
 
-export const AssignmentSerde = defineSerde<Assignment>({kind:'struct',denyUnknown:true,fields:{
+export const AssignmentSerde: Serde<Assignment> = defineSerde<Assignment>({kind:'struct',denyUnknown:true,fields:{
   "itemId": {shape: {kind: 'string'}},
   "relationId": {shape: {kind: 'string'}}
 }});

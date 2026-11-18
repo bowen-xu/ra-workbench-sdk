@@ -1,5 +1,5 @@
-import type { NoteLifecycleStatus, NotePageId, NoteBlockId } from "./entities";
-import type { ReadingNoteBlock } from "./readingNote";
+import type { NoteLifecycleStatus, NotePageId, NoteBlockId } from "./entities.js";
+import type { ReadingNoteBlock } from "./readingNote.js";
 
 export type NoteCategory = "all" | "independent" | "dependent";
 export type NoteIndexView = "recent" | "favorites" | "archive" | "trash";

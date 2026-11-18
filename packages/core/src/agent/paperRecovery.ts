@@ -1,5 +1,5 @@
-import { utf8Length } from "./workspaceDecoding";
-import { AgentPaperSubmissionDecodeError } from "./paperSubmission";
+import { utf8Length } from "./workspaceDecoding.js";
+import { AgentPaperSubmissionDecodeError } from "./paperSubmission.js";
 
 export interface AgentPaperRecoveryRequest { readonly conversationId: string; readonly paperId: string; readonly after: string | null; readonly limit: number }
 export interface AgentPaperRecoveryCandidate { readonly requestId: string; readonly turnId: string; readonly paperContextSnapshotId: string; readonly messageExcerpt: string; readonly createdAt: string }

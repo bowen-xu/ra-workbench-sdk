@@ -108,6 +108,8 @@ try {
     import {notePageId} from '@research-assistant/core/notes';
     import {parseManuscriptPath} from '@research-assistant/writing/manuscript-path';
     import {rustEqual, rustTrim, utf8Length, jsonField, compareUnicode} from '@research-assistant/workbench-backend-sdk/rust-values';
+    import {CheckpointDecisionSerde} from '@research-assistant/workbench-backend-sdk/writing-checkpoint';
+    import {FileChangeActionSerde} from '@research-assistant/workbench-backend-sdk/writing-file';
     let imported = 0;
     for (const entry of ${JSON.stringify(runtimeEntries)}) {
       const url = import.meta.resolve(entry.specifier);
@@ -126,6 +128,14 @@ try {
     assert.equal(jsonField({}, 'missing'), null);
     assert.equal(jsonField(null, 'missing'), null);
     assert.equal(compareUnicode(String.fromCodePoint(0x10000), String.fromCodePoint(0xffff)) > 0, true);
+    for (const reason of ['checkpointConflict', 'invalidCheckpoint', {managedBibliography: 'refs.bib'}]) {
+      const decision = {phase: 'rejected', reason};
+      assert.deepEqual(CheckpointDecisionSerde.decode(CheckpointDecisionSerde.encode(decision)), decision);
+      assert.equal(new TextDecoder().decode(CheckpointDecisionSerde.encode(decision)), JSON.stringify(decision));
+    }
+    const rename = {kind: 'rename', touchDestination: false, onUnindexed: 'fileNotFound', rootMetadata: null};
+    assert.deepEqual(FileChangeActionSerde.decode(FileChangeActionSerde.encode(rename)), rename);
+    assert.equal(new TextDecoder().decode(FileChangeActionSerde.encode(rename)), JSON.stringify(rename));
     const manifest = decodePluginManifest({formatVersion: 1, id: 'external_consumer', version: '1.0.0', apiVersion: 1,
       entry: 'entry.js', styles: [], uiRuntime: WORKBENCH_UI_RUNTIME, dependencies: {required: [], optional: []},
       provides: [], consumes: {required: [], optional: []}});
@@ -152,7 +162,8 @@ try {
     assert.ok(prompt.length > 0);
     console.log(JSON.stringify({status: 'passed', imported, sameConversationConstructor: true,
       checks: ['public export closure', 'manifest compatibility and stable diagnostics', 'manuscript path policy',
-        'HBS open, ordinary save and baseline', 'prompt resource', 'pure language value semantics']}));
+        'HBS open, ordinary save and baseline', 'prompt resource', 'pure language value semantics',
+        'writing checkpoint rejection owner']}));
   `;
   await writeFile(path.join(temporary, 'runtime.mjs'), runtime);
   const runtimeResult = execFileSync(process.execPath, ['runtime.mjs'], {cwd: temporary, encoding: 'utf8'});

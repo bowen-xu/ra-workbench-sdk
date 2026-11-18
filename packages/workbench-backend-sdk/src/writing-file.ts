@@ -4,7 +4,7 @@ import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
 import {type NoteDocument, NoteDocumentSerde} from "./note-document.js";
 import {type SaveFileRequest, SaveFileRequestSerde} from "./writing-project.js";
-import {type Rejection, RejectionSerde} from "./nal-query.js";
+import {type Rejection, RejectionSerde} from "./writing-project.js";
 import {type MetadataDecision, MetadataDecisionSerde} from "./writing-project/operations.js";
 import {type Manuscript, ManuscriptSerde} from "./writing-project.js";
 

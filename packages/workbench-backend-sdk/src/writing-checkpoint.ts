@@ -3,7 +3,7 @@ import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
 import {type DataRows, DataRowsSerde} from "./data.js";
-import {type Rejection, RejectionSerde} from "./nal-query.js";
+import {type Rejection, RejectionSerde} from "./writing-project.js";
 
 export interface DocumentOperation {
   readonly "operationId": string;

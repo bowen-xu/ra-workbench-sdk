@@ -1,0 +1,32 @@
+/** Original catalog_save/tests.rs complete five cases and plan_value. */
+import {expect, test} from 'vitest';
+import {CAPABILITY_ID, CAPABILITY_VERSION, CatalogDraftSerde, CatalogSaveInputSerde, CatalogSaveOutcomeSerde, type CatalogSaveOutcome} from '@research-assistant/workbench-backend-sdk/catalog-save';
+import {CatalogInputSerde, CatalogOutputSerde, catalogInputOperation, catalogOutputOperation, type CatalogInput, type CatalogOutput} from '@research-assistant/workbench-backend-sdk/catalog';
+import type {JsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
+import {fromValue, toValue, roundtrip, object} from './fixture.mts';
+function planValue(): JsonValue {return {item: {id: null, itemType: 'document', title: 'Title', abstractText: '', issuedYear: null, containerTitle: '', conferenceName: '', proceedingsTitle: '', place: '', volume: '', issue: '', pages: '', url: '', language: '', bibtexKey: '', rawBibtex: null}, creators: [], doi: null, tags: ['raw', 'raw'], provenance: {fields: ['title'], sourceKind: 'user', confirmedByUser: true}, duplicates: {normalizedTitle: 'title', doiReason: 'doi', doiConfidence: 1.0, titleReason: 'normalized_title_year', titleConfidence: 0.72}};}
+test('draft_retains_original_required_fields_defaults_nulls_and_unknown_field_tolerance', () => {
+  const draft = fromValue(CatalogDraftSerde, {itemType: 'document', title: ' raw ', legacyExtra: true, creators: [{familyName: 'Family', givenName: 'Given', legacyExtra: true}]});
+  expect(draft.id).toBeNull(); expect(draft.title).toBe(' raw '); expect(draft.issuedYear).toBeNull(); expect(draft.rawBibtex).toBeNull(); expect(draft.sourceKind).toBeNull(); expect(draft.creators[0].literalName).toBe(''); expect(draft.creators[0].role).toBe('author');
+  expect(toValue(CatalogDraftSerde, draft)).toEqual({id: null, itemType: 'document', title: ' raw ', abstractText: '', issuedYear: null, containerTitle: '', conferenceName: '', proceedingsTitle: '', place: '', volume: '', issue: '', pages: '', doi: '', url: '', language: '', bibtexKey: '', rawBibtex: null, creators: [{familyName: 'Family', givenName: 'Given', literalName: '', role: 'author'}], tags: [], sourceKind: null});
+  for (const invalid of [{title: 'Title'}, {itemType: 'document'}, {itemType: null, title: 'Title'}, {itemType: 'document', title: 'Title', issuedYear: 2147483648n}, {itemType: 'document', title: 'Title', creators: [{givenName: 'Given'}]}]) expect(() => fromValue(CatalogDraftSerde, invalid)).toThrow();
+});
+test('pure_save_input_and_complete_plan_round_trip_without_executing_owners', () => {
+  const input = fromValue(CatalogSaveInputSerde, {draft: {id: ' raw\0 id ', itemType: 'document', title: 'Title'}, doi: {display: '10.1000/Example', normalized: '10.1000/example'}}); expect(roundtrip(CatalogSaveInputSerde, input)).toEqual(input);
+  const original = {kind: 'planned', plan: planValue()}; expect(toValue(CatalogSaveOutcomeSerde, fromValue(CatalogSaveOutcomeSerde, original))).toEqual(original); expect(CAPABILITY_ID).toBe('literature.catalog-save'); expect(CAPABILITY_VERSION).toBe(1);
+});
+test('new_save_containers_reject_injected_authority_and_wrong_field_shapes', () => {
+  const original = {kind: 'planned', plan: planValue()}, mutations: readonly ((v: Record<string, JsonValue>) => void)[] = [v => {v.sql = 'private';}, v => {object(v.plan).steps = [];}, v => {object(object(v.plan).item).table = 'private';}, v => {object(object(v.plan).provenance).store = true;}, v => {object(object(v.plan).provenance).confirmedByUser = 1n;}, v => {object(object(v.plan).duplicates).dataCall = {};}, v => {object(object(v.plan).duplicates).doiConfidence = null;}, v => {object(v.plan).doi = {display: 'x', normalized: 'x', path: 'p'};}];
+  for (const mutate of mutations) {const value = structuredClone(original); mutate(value); expect(() => fromValue(CatalogSaveOutcomeSerde, value)).toThrow();}
+  for (const invalid of [{draft: {itemType: 'document', title: 'Title'}}, {draft: {itemType: 'document', title: 'Title'}, doi: null}, {draft: {itemType: 'document', title: 'Title'}, doi: {display: '', normalized: ''}, connection: {}}, {draft: {itemType: 'document', title: 'Title'}, doi: {display: '', normalized: '', sql: 'private'}}]) expect(() => fromValue(CatalogSaveInputSerde, invalid)).toThrow();
+});
+test('rejection_shapes_keep_the_original_reason_data_and_close_the_empty_variant', () => {
+  const original: CatalogSaveOutcome = {kind: 'rejected', reason: {kind: 'unsupportedType', itemType: ' raw\0type '}}, value = toValue(CatalogSaveOutcomeSerde, original); expect(value).toEqual({kind: 'rejected', reason: {kind: 'unsupportedType', itemType: ' raw\0type '}}); expect(fromValue(CatalogSaveOutcomeSerde, value)).toEqual(original);
+  expect(toValue(CatalogSaveOutcomeSerde, {kind: 'rejected', reason: {kind: 'emptyTitle'}})).toEqual({kind: 'rejected', reason: {kind: 'emptyTitle'}});
+  for (const invalid of [{kind: 'rejected', reason: {kind: 'emptyTitle', extra: true}}, {kind: 'rejected', reason: {kind: 'unsupportedType'}}, {kind: 'rejected', reason: {kind: 'unsupportedType', itemType: 3n}}, {kind: 'rejected', reason: {kind: 'other'}}, {kind: 'rejected', reason: {kind: 'emptyTitle'}, plan: planValue()}]) expect(() => fromValue(CatalogSaveOutcomeSerde, invalid)).toThrow();
+});
+test('finite_catalog_save_calls_report_the_new_operation_without_changing_old_request_shapes', () => {
+  const input = fromValue(CatalogSaveInputSerde, {draft: {itemType: 'document', title: 'Title'}, doi: {display: '', normalized: ''}}), encodedInput = toValue(CatalogSaveInputSerde, input), call: CatalogInput = {kind: 'prepareSave', input}; expect(catalogInputOperation(call)).toBe('prepareSave');
+  const value = object(toValue(CatalogInputSerde, call)); expect(value).toEqual({kind: 'prepareSave', input: encodedInput}); expect(fromValue(CatalogInputSerde, value)).toEqual(call); value.sql = 'private'; expect(() => fromValue(CatalogInputSerde, value)).toThrow();
+  const reply: CatalogOutput = {kind: 'savePlan', outcome: {kind: 'rejected', reason: {kind: 'emptyTitle'}}}; expect(catalogOutputOperation(reply)).toBe('prepareSave'); const result = object(toValue(CatalogOutputSerde, reply)); expect(result).toEqual({kind: 'savePlan', outcome: {kind: 'rejected', reason: {kind: 'emptyTitle'}}}); expect(fromValue(CatalogOutputSerde, result)).toEqual(reply); result.steps = []; expect(() => fromValue(CatalogOutputSerde, result)).toThrow();
+});

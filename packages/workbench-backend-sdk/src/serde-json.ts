@@ -112,6 +112,36 @@ export function encodeCanonicalJsonValue(value: JsonValue): Uint8Array<ArrayBuff
   return encodeJsonValue(value, {sortKeys:true});
 }
 
+/** Original serde_json pretty layout, retaining the shared encoder's exact number and string bytes. */
+export function encodePrettyJsonValue(value: JsonValue, options: EncodeJsonOptions = {}): Uint8Array<ArrayBuffer> {
+  const text = new TextDecoder().decode(encodeJsonValue(value, options));
+  const chunks: string[] = [];
+  let start = 0, depth = 0, quoted = false, escaped = false;
+  for (let index = 0; index < text.length; index++) {
+    const character = text[index]!;
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === '"') quoted = false;
+      continue;
+    }
+    if (character === '"') {quoted = true; continue;}
+    if (character === '{' || character === '[') {
+      chunks.push(text.slice(start, index + 1)); start = index + 1; depth++;
+      if (text[index + 1] !== (character === '{' ? '}' : ']')) chunks.push('\n', '  '.repeat(depth));
+    } else if (character === '}' || character === ']') {
+      chunks.push(text.slice(start, index)); start = index + 1; depth--;
+      if (text[index - 1] !== (character === '}' ? '{' : '[')) chunks.push('\n', '  '.repeat(depth));
+      chunks.push(character);
+    } else if (character === ',' || character === ':') {
+      chunks.push(text.slice(start, index + 1)); start = index + 1;
+      chunks.push(character === ':' ? ' ' : '\n' + '  '.repeat(depth));
+    }
+  }
+  chunks.push(text.slice(start));
+  return new TextEncoder().encode(chunks.join(''));
+}
+
 function compareMapKeys(left: (Token | Token[])[], right: (Token | Token[])[]): number {
   const a = left[0]; const b = right[0];
   const keyA = Array.isArray(a) ? a[0] : a;

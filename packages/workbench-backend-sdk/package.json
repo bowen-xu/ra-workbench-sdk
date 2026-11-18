@@ -11,6 +11,7 @@
     "./integers": "./src/integers.ts",
     "./semantic-engine": "./src/semantic-engine.ts",
     "./json-wire": "./src/json-wire.ts",
+    "./rust-values": "./src/rust-values.ts",
     "./serde": "./src/serde.ts",
     "./agent-shapes": "./src/agent-shapes.ts",
     "./analysis-attempt": "./src/analysis-attempt.ts",

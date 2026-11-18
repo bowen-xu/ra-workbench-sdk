@@ -119,10 +119,15 @@ export interface CompileOptions {
   readonly "fromScratch": boolean;
 }
 
+/** Original derived Default and struct-level serde(default): writing_compile.rs:77–83. */
+export function compileOptionsDefault(): CompileOptions {
+  return {draft: false, stopOnFirstError: false, fromScratch: false};
+}
+
 export const CompileOptionsSerde: Serde<CompileOptions> = defineSerde<CompileOptions>({kind:'struct',denyUnknown:false,fields:{
-  "draft": {shape: {kind: 'bool'}},
-  "stopOnFirstError": {shape: {kind: 'bool'}},
-  "fromScratch": {shape: {kind: 'bool'}}
+  "draft": {shape: {kind: 'bool'}, default: false},
+  "stopOnFirstError": {shape: {kind: 'bool'}, default: false},
+  "fromScratch": {shape: {kind: 'bool'}, default: false}
 }});
 
 export * from "./writing-compile/decisions.js";

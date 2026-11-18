@@ -49,6 +49,9 @@ export type Copula =
   "inheritance"
   | "implication";
 
+/** Original derived Default with #[default] Inheritance: nal_query.rs:37–44. */
+export function copulaDefault(): Copula {return "inheritance";}
+
 export const CopulaSerde: Serde<Copula> = defineSerde<Copula>({kind:'enum',variants:[
 {name:"inheritance",shape:{kind:'unit'},unit:true},
 {name:"implication",shape:{kind:'unit'},unit:true}

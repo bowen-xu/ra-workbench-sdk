@@ -180,6 +180,11 @@ export interface ReconciliationCounts {
   readonly "repaired": bigint;
 }
 
+/** Original derived Default: semantic_index.rs:164–172. */
+export function reconciliationCountsDefault(): ReconciliationCounts {
+  return {checked: 0n, missing: 0n, orphan: 0n, repaired: 0n};
+}
+
 export const ReconciliationCountsSerde: Serde<ReconciliationCounts> = defineSerde<ReconciliationCounts>({kind:'struct',denyUnknown:false,fields:{
   "checked": {shape: {kind: 'i64'}},
   "missing": {shape: {kind: 'i64'}},

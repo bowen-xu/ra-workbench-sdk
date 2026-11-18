@@ -72,6 +72,14 @@ try {
   await writeFile(path.join(temporary, 'pure.ts'), pureImports.join('\n') + `
     import {HbsSession, type HbsSessionOptions} from '@research-assistant/core/hbs';
     import {AgentConversationController} from '@research-assistant/data/agent';
+    import {encodeJsonValue, decodeJsonValue, type JsonEncodeValue, type JsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
+    const jsonMap: JsonEncodeValue = {items: [new Map<string, JsonEncodeValue>([['10', 10n], ['2', 2n]])]};
+    const decodedJson: JsonValue = decodeJsonValue(encodeJsonValue(jsonMap));
+    // @ts-expect-error Non-string map keys require a domain serialization adapter.
+    encodeJsonValue(new Map([[1n, 1n]]));
+    // @ts-expect-error Decoding still returns ordinary JSON values, not maps.
+    const decodedMap: JsonValue = new Map([['10', 10n]]);
+    void decodedJson; void decodedMap;
     declare const options: HbsSessionOptions<string>;
     const opened: Promise<HbsSession<string>> = HbsSession.open({...options,
       requestId: sequence => {const value: number = sequence; return String(value);}});
@@ -110,7 +118,7 @@ try {
     import {rustEqual, rustTrim, utf8Length, jsonField, compareUnicode} from '@research-assistant/workbench-backend-sdk/rust-values';
     import {CheckpointDecisionSerde} from '@research-assistant/workbench-backend-sdk/writing-checkpoint';
     import {FileChangeActionSerde} from '@research-assistant/workbench-backend-sdk/writing-file';
-    import {decodeJsonValue, jsonErrorDiagnostic} from '@research-assistant/workbench-backend-sdk/json-wire';
+    import {decodeJsonValue, encodeJsonValue, jsonErrorDiagnostic} from '@research-assistant/workbench-backend-sdk/json-wire';
     let imported = 0;
     for (const entry of ${JSON.stringify(runtimeEntries)}) {
       const url = import.meta.resolve(entry.specifier);
@@ -119,6 +127,7 @@ try {
       imported += 1;
     }
     assert.equal(DataController, FacadeController);
+    assert.equal(new TextDecoder().decode(encodeJsonValue(new Map([['10', 10n], ['2', 2n]]))), '{"10":10,"2":2}');
     assert.equal(rustEqual(NaN, NaN), false);
     assert.equal(rustEqual(-0, 0), true);
     assert.equal(rustEqual({items: [1, 2]}, {items: [1, 2]}), true);

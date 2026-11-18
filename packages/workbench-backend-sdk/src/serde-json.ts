@@ -148,6 +148,11 @@ export function encodeTypedJson(value: unknown): Uint8Array<ArrayBuffer> {
 export type JsonValue = null | boolean | string | number | bigint
   | readonly JsonValue[] | {readonly [key: string]: JsonValue};
 
+/** Encoding also accepts ordered string-key maps; decoding returns ordinary objects. */
+export type JsonEncodeValue = null | boolean | string | number | bigint
+  | readonly JsonEncodeValue[] | {readonly [key: string]: JsonEncodeValue}
+  | ReadonlyMap<string, JsonEncodeValue>;
+
 export class JsonWireError extends Error {
   readonly code = 'InvalidJson';
   constructor(diagnostic: JsonErrorDiagnostic = {category: 'data', line: 0, column: 0}) {
@@ -163,7 +168,7 @@ export class JsonWireError extends Error {
  */
 export interface EncodeJsonOptions {readonly sortKeys?: boolean}
 
-export function encodeJsonValue(value: JsonValue, options: EncodeJsonOptions = {}): Uint8Array<ArrayBuffer> {
+export function encodeJsonValue(value: JsonEncodeValue, options: EncodeJsonOptions = {}): Uint8Array<ArrayBuffer> {
   try {
     return encode(value, {mapSorter: options.sortKeys ? compareMapKeys : () => 0, typeEncoders: {
       number: (number: unknown) => {
@@ -179,12 +184,12 @@ export function encodeJsonValue(value: JsonValue, options: EncodeJsonOptions = {
 }
 
 /** Compare actual token keys so JavaScript integer-property enumeration cannot reorder them. */
-export function encodeCanonicalJsonValue(value: JsonValue): Uint8Array<ArrayBuffer> {
+export function encodeCanonicalJsonValue(value: JsonEncodeValue): Uint8Array<ArrayBuffer> {
   return encodeJsonValue(value, {sortKeys:true});
 }
 
 /** Original serde_json pretty layout, retaining the shared encoder's exact number and string bytes. */
-export function encodePrettyJsonValue(value: JsonValue, options: EncodeJsonOptions = {}): Uint8Array<ArrayBuffer> {
+export function encodePrettyJsonValue(value: JsonEncodeValue, options: EncodeJsonOptions = {}): Uint8Array<ArrayBuffer> {
   const text = new TextDecoder().decode(encodeJsonValue(value, options));
   const chunks: string[] = [];
   let start = 0, depth = 0, quoted = false, escaped = false;

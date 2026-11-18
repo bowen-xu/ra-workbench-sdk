@@ -2,7 +2,7 @@ export * from './protocol.js';
 export {I64_MIN, I64_MAX, U64_MAX, IntegerRangeError, toI64, toU64} from './integers.js';
 export type {IntegerInput, IntegerCompatible} from './integers.js';
 export {encodeJsonValue, encodeCanonicalJsonValue, decodeJsonValue, JsonWireError} from './json-wire.js';
-export type {JsonValue} from './json-wire.js';
+export type {JsonValue, JsonEncodeValue} from './json-wire.js';
 export {InvalidRelativePath, isRecoveryFileName, isNoteInput, validateRelativePath, writingNoteAssetPath} from './resource-path.js';
 
 export * as analysis_attempt from './analysis-attempt.js';

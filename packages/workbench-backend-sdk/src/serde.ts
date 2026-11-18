@@ -301,11 +301,11 @@ function readDynamicJson(value: unknown): JsonValue {
 
 /** uuid::Uuid parse compatibility; Serde writes canonical lowercase hyphenation. */
 export function normalizeUuid(value:string):string{
- let text=value;if(/^urn:uuid:/iu.test(text))text=text.slice(9);
+ let text=value;if(text.startsWith('urn:uuid:'))text=text.slice(9);
  else if(text.startsWith('{')&&text.endsWith('}'))text=text.slice(1,-1);
  const simple=/^[0-9a-fA-F]{32}(?![\s\S])/u;
  const hyphenated=/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(?![\s\S])/u;
  if(!simple.test(text)&&!hyphenated.test(text))throw new SerdeError();
- if((value.startsWith('{')||/^urn:uuid:/iu.test(value))&&!hyphenated.test(text))throw new SerdeError();
+ if((value.startsWith('{')||value.startsWith('urn:uuid:'))&&!hyphenated.test(text))throw new SerdeError();
  const hex=text.replaceAll('-','').toLowerCase();return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
 }

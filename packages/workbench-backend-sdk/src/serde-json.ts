@@ -5,6 +5,8 @@ import {decode, encode, Tokenizer} from 'cborg/json';
 import type {IntegerInput} from './integers.js';
 import {toI64, toU64} from './integers.js';
 import {compareUnicode} from './rust-values.js';
+import {JsonSourceLocations, jsonEntryKeyLocation, knownJsonDiagnostic, retainJsonDiagnostic} from './json-diagnostic.js';
+import type {JsonErrorDiagnostic} from './json-diagnostic.js';
 
 const OBJECT_TAG = 60_000;
 const objectEntries = new WeakMap<object, readonly (readonly [string, unknown])[]>();
@@ -25,6 +27,50 @@ export function readJsonNumber(value: unknown): {value: number | bigint; integer
 
 class TypedTokenizer extends Tokenizer {
   private pendingMap: Token | undefined;
+  private range = {start: 0, end: 0};
+  readonly locations = new JsonSourceLocations(this.data);
+
+  override parseString(): Token {
+    const start = this.pos();
+    const token = super.parseString();
+    this.range = {start, end: this.pos()};
+    return token;
+  }
+
+  override parseValue(): Token {
+    const start = this.pos();
+    const token = super.parseValue();
+    this.range = {start, end: this.pos()};
+    return token;
+  }
+
+  override expect(expected: number[]): void {
+    const start = this.pos();
+    try {super.expect(expected);}
+    catch {
+      // cborg consumes a mismatching literal byte, whereas most syntax errors
+      // leave the cursor on a peeked byte. Preserve that distinction.
+      for (let index = 0; index < expected.length; index++) {
+        if (start + index >= this.data.length) {
+          throw new JsonWireError(this.locations.at(this.data.length, 'eof'));
+        }
+        if (this.data[start + index] !== expected[index]) {
+          throw new JsonWireError(this.locations.at(start + index + 1, 'syntax'));
+        }
+      }
+      throw new JsonWireError(this.locations.at(this.pos(), 'syntax'));
+    }
+  }
+
+  override parseNumber(): Token {
+    try {return super.parseNumber();}
+    catch (error) {
+      const incomplete = error instanceof Error && error.message.includes('unexpected token');
+      const eof = incomplete && this.pos() >= this.data.length;
+      const offset = incomplete && !eof ? this.pos() + 1 : this.pos();
+      throw new JsonWireError(this.locations.at(offset, eof ? 'eof' : 'syntax'));
+    }
+  }
 
   override next(): Token {
     if (this.pendingMap !== undefined) {
@@ -33,6 +79,14 @@ class TypedTokenizer extends Tokenizer {
       return pending;
     }
     const token = super.next();
+    if (token.type === Type.break) {
+      let end = this.pos();
+      while ([9, 10, 13, 32].includes(this.data[end - 1] ?? -1)) end--;
+      this.locations.close(end);
+    } else {
+      this.locations.token(token.type === Type.map ? 'map' : token.type === Type.array ? 'array' : 'scalar',
+        token.value, this.range.start, this.range.end);
+    }
     if (token.type === Type.map) {
       this.pendingMap = token;
       // The public tag decoder's entries() preserves duplicate map entries.
@@ -46,18 +100,32 @@ class TypedTokenizer extends Tokenizer {
     }
     if (token.type === Type.string
       && typeof token.value === 'string' && /[\ud800-\udfff]/u.test(token.value)) {
-      throw new Error('invalid Unicode string');
+      throw new JsonWireError(this.locations.at(this.range.end, 'syntax'));
     }
     return token;
   }
 }
 
-export function decodeSerdeJson(bytes: Uint8Array): unknown {
+export function decodeSerdeJson(bytes: Uint8Array, onDecoded?: (location: JsonErrorDiagnostic | undefined) => void): unknown {
   const options = {allowBigInt: true, allowInfinity: false, rejectInvalidUtf8: true,
     tags: {[OBJECT_TAG]: decodeObject}};
   // cborg handles JSON syntax, UTF-8, duplicate keys and exact EOF. The adapter
   // retains numeric token kinds so `1.0` cannot silently become a Rust u64.
-  return decode(bytes, {...options, tokenizer: new TypedTokenizer(bytes, options)});
+  const tokenizer = new TypedTokenizer(bytes, options);
+  try {
+    const value: unknown = decode(bytes, {...options, tokenizer});
+    tokenizer.locations.bind(value);
+    onDecoded?.(tokenizer.locations.rootLocation());
+    return value;
+  } catch (error) {
+    const diagnostic = knownJsonDiagnostic(error);
+    if (diagnostic !== undefined) throw new JsonWireError(diagnostic);
+    // cborg's public cursor is a UTF-8 byte offset. Read only a fixed EOF marker
+    // from its message; never retain or expose the message or any input excerpt.
+    const eof = tokenizer.pos() >= bytes.length
+      || error instanceof Error && /unexpected end of (?:input|string|unicode)/u.test(error.message);
+    throw new JsonWireError(tokenizer.locations.at(eof ? bytes.length : tokenizer.pos() + 1, eof ? 'eof' : 'syntax'));
+  }
 }
 
 export function decodeObject(decode: TagDecodeControl): object {
@@ -82,7 +150,10 @@ export type JsonValue = null | boolean | string | number | bigint
 
 export class JsonWireError extends Error {
   readonly code = 'InvalidJson';
-  constructor() {super('invalid JSON wire value'); this.name = 'JsonWireError';}
+  constructor(diagnostic: JsonErrorDiagnostic = {category: 'data', line: 0, column: 0}) {
+    super('invalid JSON wire value'); this.name = 'JsonWireError';
+    retainJsonDiagnostic(this, diagnostic);
+  }
 }
 
 /**
@@ -157,7 +228,7 @@ function compareMapKeys(left: (Token | Token[])[], right: (Token | Token[])[]): 
  */
 export function decodeJsonValue(bytes: Uint8Array): JsonValue {
   try {return projectJsonValue(decodeSerdeJson(bytes));}
-  catch {throw new JsonWireError();}
+  catch (error) {throw new JsonWireError(knownJsonDiagnostic(error));}
 }
 
 function projectJsonValue(value: unknown): JsonValue {
@@ -223,8 +294,8 @@ export function serdeObject(value: unknown, fields: readonly string[], required 
   if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid object');
   const entries = objectEntries.get(value) ?? Object.entries(value);
   const seen = new Set<string>();
-  for (const [key] of entries) {
-    if (fields.includes(key) && seen.has(key)) throw new Error('duplicate declared field');
+  for (const [index, [key]] of entries.entries()) {
+    if (fields.includes(key) && seen.has(key)) throw new JsonWireError(jsonEntryKeyLocation(value, index));
     seen.add(key);
   }
   if (required.some((field) => !Object.hasOwn(value, field))) throw new Error('missing field');

@@ -3,6 +3,8 @@ import type {JsonValue} from './json-wire.js';
 import {encodeJsonValue} from './json-wire.js';
 import {I64_MIN, U64_MAX, toI64, toU64} from './integers.js';
 import {decodeSerdeJson, readF32, readI64, readJsonNumber, readString, readU32, readU64, serdeObject} from './serde-json.js';
+import {inheritJsonLocation, jsonValueLocation, knownJsonDiagnostic, retainJsonDiagnostic} from './json-diagnostic.js';
+import type {JsonErrorDiagnostic} from './json-diagnostic.js';
 export type {JsonOption} from './binary-serde.js';
 
 export type SerdeResult<T, E> = {readonly Ok: T} | {readonly Err: E};
@@ -42,17 +44,41 @@ export interface Serde<T> {
 }
 export class SerdeError extends Error {
   readonly code = 'InvalidSerdeValue';
-  constructor() {super('invalid serialized contract value'); this.name = 'SerdeError';}
+  readonly hasLocation: boolean;
+  constructor(diagnostic?: JsonErrorDiagnostic) {
+    super('invalid serialized contract value'); this.name = 'SerdeError';
+    this.hasLocation = diagnostic !== undefined;
+    retainJsonDiagnostic(this, diagnostic ?? {category: 'data', line: 0, column: 0});
+  }
 }
 
 export function defineSerde<T>(shape: Shape): Serde<T> {
   return {shape,
-    decode(bytes) {try {return readShape(shape, decodeSerdeJson(bytes)) as T;} catch {throw new SerdeError();}},
+    decode(bytes) {
+      try {
+        let location: JsonErrorDiagnostic | undefined;
+        const value = decodeSerdeJson(bytes, observed => {location = observed;});
+        return readShapeAt(shape, value, location) as T;
+      } catch (error) {throw error instanceof SerdeError ? error : new SerdeError(knownJsonDiagnostic(error));}
+    },
     encode(value) {try {return encodeJsonValue(writeShape(shape, value));} catch {throw new SerdeError();}},
   };
 }
 
 export function readShape(shape: Shape, value: unknown): unknown {
+  return readShapeAt(shape, value, jsonValueLocation(value));
+}
+
+function readShapeAt(shape: Shape, value: unknown, location?: JsonErrorDiagnostic): unknown {
+  try {return readShapeValue(shape, value);}
+  catch (error) {
+    if (error instanceof SerdeError && error.hasLocation) throw error;
+    const diagnostic = error instanceof SerdeError ? undefined : knownJsonDiagnostic(error);
+    throw new SerdeError(diagnostic ?? location);
+  }
+}
+
+function readShapeValue(shape: Shape, value: unknown): unknown {
   switch (shape.kind) {
     case 'custom':return shape.read(value);
     case 'mode':return readShape(shape.human,value);
@@ -76,14 +102,14 @@ export function readShape(shape: Shape, value: unknown): unknown {
     case 'unit': if (value !== null) throw new SerdeError(); return null;
     case 'json': return readDynamicJson(value);
     case 'option': return value === null || value === undefined ? null : readShape(shape.item, value);
-    case 'array': if (!Array.isArray(value)) throw new SerdeError(); return value.map((item) => readShape(shape.item, item));
+    case 'array': if (!Array.isArray(value)) throw new SerdeError(); return value.map((item, index) => readShapeAt(shape.item, item, jsonValueLocation(value, index)));
     case 'tuple': {
       if (!Array.isArray(value) || value.length !== shape.items.length) throw new SerdeError();
-      return shape.items.map((item, index) => readShape(item, value[index]));
+      return shape.items.map((item, index) => readShapeAt(item, value[index], jsonValueLocation(value, index)));
     }
     case 'map': {
       if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new SerdeError();
-      return safeObject(Object.entries(value).map(([key, item]) => [key, readShape(shape.item, item)]));
+      return safeObject(Object.entries(value).map(([key, item]) => [key, readShapeAt(shape.item, item, jsonValueLocation(value, key))]));
     }
     case 'struct': return readStruct(shape, value);
     case 'enum': return readEnum(shape, value);
@@ -111,20 +137,23 @@ function readStruct(shape: Extract<Shape, {kind: 'struct'}>, value: unknown): ob
   let input=value;
   if(Array.isArray(value)&&!declared.some(([,field])=>field.flatten)){
     if(value.length>declared.length)throw new SerdeError();
-    input=safeObject(value.map((item,index)=>{const field=declared[index];if(field===undefined)throw new SerdeError();return[field[0],item];}));
+    const sequence=safeObject(value.map((item,index)=>{const field=declared[index];if(field===undefined)throw new SerdeError();return[field[0],item];}));
+    inheritJsonLocation(sequence, value);
+    input=sequence;
   }
   const object=serdeObject(input,keys,[]);
-  if(shape.denyUnknown&&Object.keys(object).some(key=>!keys.includes(key)))throw new SerdeError();
+  const unknown = shape.denyUnknown ? Object.keys(object).find(key => !keys.includes(key)) : undefined;
+  if (unknown !== undefined) throw new SerdeError(jsonValueLocation(object, unknown, true));
   const result:[string,unknown][]=[];
   for(const [key,field] of declared){
-    if(field.flatten){const nested=safeObject(Object.entries(object).filter(([name])=>!direct.includes(name)));result.push([key,readShape(field.shape,nested)]);continue;}
+    if(field.flatten){const nested=safeObject(Object.entries(object).filter(([name])=>!direct.includes(name)));inheritJsonLocation(nested, object);result.push([key,readShape(field.shape,nested)]);continue;}
     const present=[key,...(field.aliases??[])].filter(name=>Object.hasOwn(object,name));
     if(present.length>1)throw new SerdeError();const name=present[0];
     if(name===undefined){
       if('default' in field)result.push([key,field.default]);
       else if(!field.required&&(field.shape.kind==='option'||field.shape.kind==='jsonOption'))result.push([key,null]);
       else throw new SerdeError();
-    }else result.push([key,readShape(field.shape,object[name])]);
+    }else result.push([key,readShapeAt(field.shape,object[name],jsonValueLocation(value,Array.isArray(value)?declared.findIndex(([fieldKey])=>fieldKey===key):name))]);
   }
   return safeObject(result);
 }
@@ -144,7 +173,7 @@ function readEnum(shape: Extract<Shape, {kind: 'enum'}>, value: unknown): unknow
       if (shape.denyUnknown && Object.keys(tagged).some((key) => !fields.includes(key))) throw new SerdeError();
       if (variant.unit && !shape.requireContent && !Object.hasOwn(tagged, shape.content)) return safeObject([[shape.tag, variant.name]]);
       if (!Object.hasOwn(tagged, shape.content)) throw new SerdeError();
-      const decoded = readShape(variant.shape, tagged[shape.content]);
+      const decoded = readShapeAt(variant.shape, tagged[shape.content], jsonValueLocation(value, shape.content));
       return variant.unit ? safeObject([[shape.tag, variant.name]])
         : safeObject([[shape.tag, variant.name], [shape.content, decoded]]);
     }
@@ -164,7 +193,7 @@ function readEnum(shape: Extract<Shape, {kind: 'enum'}>, value: unknown): unknow
   const key = Object.keys(value)[0];
   const variant = findVariant(shape, key);
   if (key === undefined) throw new SerdeError();
-  const decoded=readShape(variant.shape,(value as Record<string,unknown>)[key]);
+  const decoded=readShapeAt(variant.shape,(value as Record<string,unknown>)[key],jsonValueLocation(value,key));
   return variant.unit?variant.name:safeObject([[variant.name,decoded]]);
 }
 

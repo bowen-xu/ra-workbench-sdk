@@ -110,6 +110,7 @@ try {
     import {rustEqual, rustTrim, utf8Length, jsonField, compareUnicode} from '@research-assistant/workbench-backend-sdk/rust-values';
     import {CheckpointDecisionSerde} from '@research-assistant/workbench-backend-sdk/writing-checkpoint';
     import {FileChangeActionSerde} from '@research-assistant/workbench-backend-sdk/writing-file';
+    import {decodeJsonValue, jsonErrorDiagnostic} from '@research-assistant/workbench-backend-sdk/json-wire';
     let imported = 0;
     for (const entry of ${JSON.stringify(runtimeEntries)}) {
       const url = import.meta.resolve(entry.specifier);
@@ -128,6 +129,11 @@ try {
     assert.equal(jsonField({}, 'missing'), null);
     assert.equal(jsonField(null, 'missing'), null);
     assert.equal(compareUnicode(String.fromCodePoint(0x10000), String.fromCodePoint(0xffff)) > 0, true);
+    assert.throws(() => decodeJsonValue(new TextEncoder().encode('{')), error => {
+      assert.deepEqual(jsonErrorDiagnostic(error), {category: 'eof', line: 1, column: 1});
+      assert.equal(error.code, 'InvalidJson');
+      return true;
+    });
     for (const reason of ['checkpointConflict', 'invalidCheckpoint', {managedBibliography: 'refs.bib'}]) {
       const decision = {phase: 'rejected', reason};
       assert.deepEqual(CheckpointDecisionSerde.decode(CheckpointDecisionSerde.encode(decision)), decision);
@@ -163,7 +169,7 @@ try {
     console.log(JSON.stringify({status: 'passed', imported, sameConversationConstructor: true,
       checks: ['public export closure', 'manifest compatibility and stable diagnostics', 'manuscript path policy',
         'HBS open, ordinary save and baseline', 'prompt resource', 'pure language value semantics',
-        'writing checkpoint rejection owner']}));
+        'writing checkpoint rejection owner', 'safe JSON category and byte location']}));
   `;
   await writeFile(path.join(temporary, 'runtime.mjs'), runtime);
   const runtimeResult = execFileSync(process.execPath, ['runtime.mjs'], {cwd: temporary, encoding: 'utf8'});

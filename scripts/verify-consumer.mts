@@ -119,6 +119,9 @@ try {
     import {CheckpointDecisionSerde} from '@research-assistant/workbench-backend-sdk/writing-checkpoint';
     import {FileChangeActionSerde} from '@research-assistant/workbench-backend-sdk/writing-file';
     import {decodeJsonValue, encodeJsonValue, jsonErrorDiagnostic} from '@research-assistant/workbench-backend-sdk/json-wire';
+    import {SnapshotProjectionInputV1Serde} from '@research-assistant/workbench-backend-sdk/paper-context';
+    import {defineSerde} from '@research-assistant/workbench-backend-sdk/serde';
+    import {encodePayload} from '@research-assistant/workbench-backend-sdk/paper-context-wire';
     let imported = 0;
     for (const entry of ${JSON.stringify(runtimeEntries)}) {
       const url = import.meta.resolve(entry.specifier);
@@ -128,6 +131,9 @@ try {
     }
     assert.equal(DataController, FacadeController);
     assert.equal(new TextDecoder().decode(encodeJsonValue(new Map([['10', 10n], ['2', 2n]]))), '{"10":10,"2":2}');
+    assert.equal(new TextDecoder().decode(SnapshotProjectionInputV1Serde.encode({paperId: 'synthetic-paper', attachmentStatuses: [], contextItems: [], imageHashes: {'2': 'b', '10': 'a'}})), '{"paperId":"synthetic-paper","attachmentStatuses":[],"contextItems":[],"imageHashes":{"10":"a","2":"b"}}');
+    const stringMap = defineSerde({kind: 'map', item: {kind: 'string'}});
+    assert.equal(Buffer.from(encodePayload({'2': 'two', '10': 'ten'}, stringMap), 'base64').toString('hex'), 'a26231306374656e61326374776f');
     assert.equal(rustEqual(NaN, NaN), false);
     assert.equal(rustEqual(-0, 0), true);
     assert.equal(rustEqual({items: [1, 2]}, {items: [1, 2]}), true);

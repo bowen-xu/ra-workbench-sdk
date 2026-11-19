@@ -5,6 +5,7 @@ import type {Serde} from '../serde.js';
 import {readShape,writeShape} from '../serde.js';
 import {binaryShape, retainedBinaryByteString} from '../binary-serde.js';
 import {decodeObject,retainedNumber} from '../serde-json.js';
+import {encodeStringMap} from '../serde-map.js';
 
 export type PaperContextCodecErrorKind='Base64'|'Encode'|'Syntax'|'Semantic'|'Depth'|'Truncated'|'Trailing';
 export class PaperContextCodecError extends Error{
@@ -40,7 +41,7 @@ class BoundedTokenizer extends Tokenizer{
  }
 }
 export function encodePayload<T>(value:T,codec:Serde<T>):string{
- try{const wire=writeShape(binaryShape(codec.shape),value);const bytes=encode(wire,{mapSorter:()=>0,typeEncoders:{number:(number:unknown)=>{
+ try{const wire=writeShape(binaryShape(codec.shape),value);const bytes=encode(wire,{mapSorter:()=>0,typeEncoders:{Object:encodeStringMap,number:(number:unknown)=>{
   if(typeof number!=='number')throw new PaperContextCodecError('Encode',null);return new Token(Type.float,number);
  },Array(value:unknown){const bytes=retainedBinaryByteString(value);return bytes===undefined?null:new Token(Type.bytes,bytes);}}});return encodeBase64(bytes);}catch{throw new PaperContextCodecError('Encode',null);}
 }

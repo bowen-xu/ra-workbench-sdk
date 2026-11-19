@@ -5,6 +5,7 @@ import {I64_MIN, U64_MAX, toI64, toU64} from './integers.js';
 import {decodeSerdeJson, readF32, readI64, readJsonNumber, readString, readU32, readU64, serdeObject} from './serde-json.js';
 import {inheritJsonLocation, jsonValueLocation, knownJsonDiagnostic, retainJsonDiagnostic} from './json-diagnostic.js';
 import type {JsonErrorDiagnostic} from './json-diagnostic.js';
+import {retainStringMap} from './serde-map.js';
 export type {JsonOption} from './binary-serde.js';
 
 export type SerdeResult<T, E> = {readonly Ok: T} | {readonly Err: E};
@@ -239,8 +240,8 @@ export function writeShape(shape: Shape, value: unknown): JsonValue {
     }
     case 'map': {
       if (value === null || typeof value !== 'object' || Array.isArray(value)) throw new SerdeError();
-      return safeObject(Object.entries(value).sort(([a], [b]) => compareUnicode(a, b))
-        .map(([key, item]) => [key, writeShape(shape.item, item)])) as JsonValue;
+      return retainStringMap(safeObject(Object.entries(value).sort(([a], [b]) => compareUnicode(a, b))
+        .map(([key, item]) => [key, writeShape(shape.item, item)]))) as JsonValue;
     }
     case 'struct': {
       if (value === null || typeof value !== 'object') throw new SerdeError();

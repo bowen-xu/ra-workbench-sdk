@@ -7,6 +7,7 @@ import {toI64, toU64} from './integers.js';
 import {compareUnicode} from './rust-values.js';
 import {JsonSourceLocations, jsonEntryKeyLocation, knownJsonDiagnostic, retainJsonDiagnostic} from './json-diagnostic.js';
 import type {JsonErrorDiagnostic} from './json-diagnostic.js';
+import {encodeStringMap} from './serde-map.js';
 
 const OBJECT_TAG = 60_000;
 const objectEntries = new WeakMap<object, readonly (readonly [string, unknown])[]>();
@@ -141,7 +142,7 @@ export function decodeObject(decode: TagDecodeControl): object {
 }
 
 export function encodeTypedJson(value: unknown): Uint8Array<ArrayBuffer> {
-  return encode(value, {mapSorter: () => 0});
+  return encode(value, {mapSorter: () => 0, typeEncoders: {Object: encodeStringMap}});
 }
 
 /** Integers use BigInt; Number represents a floating-point JSON number. */
@@ -171,6 +172,7 @@ export interface EncodeJsonOptions {readonly sortKeys?: boolean}
 export function encodeJsonValue(value: JsonEncodeValue, options: EncodeJsonOptions = {}): Uint8Array<ArrayBuffer> {
   try {
     return encode(value, {mapSorter: options.sortKeys ? compareMapKeys : () => 0, typeEncoders: {
+      Object: encodeStringMap,
       number: (number: unknown) => {
         if (typeof number !== 'number' || !Number.isFinite(number)) throw new JsonWireError();
         return new Token(Type.float, Object.is(number, -0) ? '-0.0' : number);

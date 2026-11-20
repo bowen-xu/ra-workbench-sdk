@@ -1,6 +1,11 @@
 /** Language primitives used by the one-time port of the original pure algorithms. */
 import type {JsonValue} from './json-wire.js';
 
+/** Inspect an already decoded value; this neither validates unknown input nor copies it. */
+export function isJsonObject(value: JsonValue | undefined): value is Readonly<Record<string, JsonValue>> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 export function rustTrim(value: string): string {
   return value.replace(/^\p{White_Space}+|\p{White_Space}+$/gu, '');
 }
@@ -21,8 +26,7 @@ export function rustEqual(left: unknown, right: unknown): boolean {
 
 /** serde_json::Value indexing returns null for a missing or incompatible key. */
 export function jsonField(value: JsonValue, key: string): JsonValue {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Readonly<Record<string, JsonValue>>)[key] ?? null : null;
+  return isJsonObject(value) ? value[key] ?? null : null;
 }
 
 

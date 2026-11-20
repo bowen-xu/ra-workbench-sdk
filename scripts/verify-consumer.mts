@@ -72,9 +72,14 @@ try {
   await writeFile(path.join(temporary, 'pure.ts'), pureImports.join('\n') + `
     import {HbsSession, type HbsSessionOptions} from '@research-assistant/core/hbs';
     import {AgentConversationController} from '@research-assistant/data/agent';
-    import {encodeJsonValue, decodeJsonValue, type JsonEncodeValue, type JsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
+    import {encodeJsonValue, decodeJsonValue, isJsonObject, type JsonEncodeValue, type JsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
     const jsonMap: JsonEncodeValue = {items: [new Map<string, JsonEncodeValue>([['10', 10n], ['2', 2n]])]};
     const decodedJson: JsonValue = decodeJsonValue(encodeJsonValue(jsonMap));
+    if (isJsonObject(decodedJson)) {
+      const field: JsonValue | undefined = decodedJson.items; void field;
+      // @ts-expect-error The object predicate preserves the public readonly contract.
+      decodedJson.items = [];
+    }
     // @ts-expect-error Non-string map keys require a domain serialization adapter.
     encodeJsonValue(new Map([[1n, 1n]]));
     // @ts-expect-error Decoding still returns ordinary JSON values, not maps.

@@ -23,7 +23,12 @@ export function retainedNumber(value: number | bigint, integer: boolean): unknow
 }
 
 export function readJsonNumber(value: unknown): {value: number | bigint; integer: boolean} | undefined {
-  return value instanceof JsonNumber ? value : undefined;
+  if (value instanceof JsonNumber) return value;
+  // serde_json::from_value visits the retained Number category directly. Public
+  // JsonValue uses bigint for integers and number for floats, including 1.0.
+  if (typeof value === 'bigint' && value >= -(1n << 63n) && value <= (1n << 64n) - 1n) return {value, integer: true};
+  if (typeof value === 'number' && Number.isFinite(value)) return {value, integer: false};
+  return undefined;
 }
 
 class TypedTokenizer extends Tokenizer {
@@ -252,25 +257,29 @@ function projectJsonValue(value: unknown): JsonValue {
 }
 
 export function readU32(value: unknown): number {
-  if (!(value instanceof JsonNumber) || !value.integer) throw new Error('invalid u32');
-  const integer = toU64(value.value);
+  const number = readJsonNumber(value);
+  if (number === undefined || !number.integer) throw new Error('invalid u32');
+  const integer = toU64(number.value);
   if (integer > 0xffff_ffffn) throw new Error('invalid u32');
   return Number(integer);
 }
 
 export function readU64(value: unknown): bigint {
-  if (!(value instanceof JsonNumber) || !value.integer) throw new Error('invalid u64');
-  return toU64(value.value);
+  const number = readJsonNumber(value);
+  if (number === undefined || !number.integer) throw new Error('invalid u64');
+  return toU64(number.value);
 }
 
 export function readI64(value: unknown): bigint {
-  if (!(value instanceof JsonNumber) || !value.integer) throw new Error('invalid i64');
-  return toI64(value.value);
+  const number = readJsonNumber(value);
+  if (number === undefined || !number.integer) throw new Error('invalid i64');
+  return toI64(number.value);
 }
 
 export function readF32(value: unknown): number {
-  if (!(value instanceof JsonNumber)) throw new Error('invalid f32');
-  const result = typeof value.value === 'bigint' ? integerToF32(value.value) : Math.fround(value.value);
+  const number = readJsonNumber(value);
+  if (number === undefined) throw new Error('invalid f32');
+  const result = typeof number.value === 'bigint' ? integerToF32(number.value) : Math.fround(number.value);
   return result;
 }
 

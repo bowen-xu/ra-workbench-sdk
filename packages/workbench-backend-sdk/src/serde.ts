@@ -15,6 +15,8 @@ export interface Field {
   readonly default?: JsonValue;
   readonly skipNone?: boolean;
   readonly skipEmpty?: boolean;
+  /** Original field-specific skip_serializing_if predicate; decode defaults are independent. */
+  readonly skipIf?: (value: unknown) => boolean;
   readonly skipSerialize?: boolean;
   readonly required?: boolean;
   readonly flatten?: boolean;
@@ -248,7 +250,7 @@ export function writeShape(shape: Shape, value: unknown): JsonValue {
       const object = value as Record<string, unknown>;
       const entries: [string, JsonValue][] = [];
       for (const [key, field] of Object.entries(shape.fields)) {
-        if (field.skipSerialize || (field.skipNone && (object[key] === null || object[key] === undefined))) continue;
+        if (field.skipSerialize || field.skipIf?.(object[key]) || (field.skipNone && (object[key] === null || object[key] === undefined))) continue;
         const encoded=writeShape(field.shape,object[key]);
         if(field.skipEmpty&&((typeof encoded==='string'||Array.isArray(encoded))?encoded.length===0:encoded!==null&&typeof encoded==='object'&&Object.keys(encoded).length===0))continue;
         if(field.flatten){if(encoded===null||typeof encoded!=='object'||Array.isArray(encoded))throw new SerdeError();entries.push(...Object.entries(encoded));}

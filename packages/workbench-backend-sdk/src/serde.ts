@@ -208,7 +208,7 @@ export function writeShape(shape: Shape, value: unknown): JsonValue {
   switch (shape.kind) {
     case 'custom':return shape.write(value);
     case 'mode':return writeShape(shape.human,value);
-    case 'jsonOption':return value===null||value===undefined?null:(value as {some:JsonValue}).some;
+    case 'jsonOption':return value===null||value===undefined?null:writeDynamicJson((value as {some:JsonValue}).some);
     case 'presentOption':return value===null||value===undefined?null:writeShape(shape.item,value);
     case 'stringEnum':if(typeof value!=='string')throw new SerdeError();return writeShape(shape.shape,value);
     case 'transform':return writeShape(shape.shape,shape.encode(value));
@@ -231,7 +231,7 @@ export function writeShape(shape: Shape, value: unknown): JsonValue {
       return Number.isFinite(number) ? number : null;
     }
     case 'unit': if (value !== null) throw new SerdeError(); return null;
-    case 'json': return value as JsonValue;
+    case 'json': return writeDynamicJson(value);
     case 'option': return value === null || value === undefined ? null : writeShape(shape.item, value);
     case 'array': if (!Array.isArray(value)) throw new SerdeError(); return value.map((item) => writeShape(shape.item, item));
     case 'tuple': {
@@ -292,6 +292,14 @@ function writeEnum(shape: Extract<Shape, {kind: 'enum'}>, value: unknown): JsonV
 function isIntegerInput(value: unknown): value is string | number | bigint {
   return typeof value === 'bigint' || typeof value === 'number' || typeof value === 'string';
 }
+/** serde_json::Value owns BTreeMap objects, independently of enclosing DTO fields. */
+function writeDynamicJson(value: unknown): JsonValue {
+  if (value === null || typeof value === 'boolean' || typeof value === 'string' || typeof value === 'number' || typeof value === 'bigint') return value;
+  if (Array.isArray(value)) return value.map(writeDynamicJson);
+  if (typeof value !== 'object') throw new SerdeError();
+  return retainStringMap(safeObject(Object.entries(value).map(([key, item]) => [key, writeDynamicJson(item)]))) as JsonValue;
+}
+
 function safeObject(entries: readonly (readonly [string, unknown])[]): object {
   const object = {};
   for (const [key, value] of entries) Object.defineProperty(object, key, {value, enumerable: true, writable: true, configurable: true});

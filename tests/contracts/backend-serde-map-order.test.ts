@@ -4,6 +4,7 @@ import type {Shape} from '@research-assistant/workbench-backend-sdk/serde';
 import {encodeJsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
 import {encodePayload, decodePayload} from '@research-assistant/workbench-backend-sdk/paper-context-wire';
 import {SnapshotProjectionInputV1Serde} from '@research-assistant/workbench-backend-sdk/paper-context';
+import type {JsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
 
 const map: Shape = {kind: 'map', item: {kind: 'string'}};
 const codec = defineSerde<Record<string, string>>(map);
@@ -43,4 +44,22 @@ test('CBOR uses the same original map ordering without exposing maps in decoded 
   expect(Buffer.from(encoded, 'base64').toString('hex')).toBe('a26231306374656e61326374776f');
   expect(decodePayload(encoded, codec)).toEqual(value);
   expect(decodePayload(encoded, codec)).not.toBeInstanceOf(Map);
+});
+
+test('serde_json Value fields sort nested maps while retaining surrounding struct order and number kinds', () => {
+  const valueCodec = defineSerde<{z: JsonValue; a: boolean}>({kind: 'struct', denyUnknown: false, fields: {
+    z: {shape: {kind: 'json'}}, a: {shape: {kind: 'bool'}},
+  }});
+  const nested: JsonValue = {'2': [{z: 1, a: 18446744073709551615n}], '10': {'\u{10000}': 'non-BMP', '\uffff': 'BMP'}};
+  const before = Object.keys(nested);
+  expect(text(valueCodec.encode({z: nested, a: true}))).toBe('{"z":{"10":{"\uffff":"BMP","\u{10000}":"non-BMP"},"2":[{"a":18446744073709551615,"z":1.0}]},"a":true}');
+  expect(Object.keys(nested)).toEqual(before);
+  expect(valueCodec.decode(valueCodec.encode({z: nested, a: true}))).toEqual({z: nested, a: true});
+});
+
+test('optional serde_json Values retain the same nested map order and null representation', () => {
+  const optional = defineSerde<null | {some: JsonValue}>({kind: 'jsonOption', binaryTagged: true});
+  expect(text(optional.encode({some: {'2': 'two', '10': 'ten'}}))).toBe('{"10":"ten","2":"two"}');
+  expect(text(optional.encode(null))).toBe('null');
+  expect(text(optional.encode({some: null}))).toBe('null');
 });

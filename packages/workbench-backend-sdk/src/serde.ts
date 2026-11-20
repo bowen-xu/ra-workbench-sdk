@@ -182,6 +182,15 @@ function readEnum(shape: Extract<Shape, {kind: 'enum'}>, value: unknown): unknow
     }
     if (variant.unit) {if(shape.denyUnknown&&Object.keys(tagged).some(key=>key!==shape.tag))throw new SerdeError();return safeObject([[shape.tag, variant.name]]);}
     const payload=resolvedShape(variant.shape);
+    if(payload.kind==='custom'||payload.kind==='transform'||payload.kind==='map'){
+      // Serde's internally tagged newtype receives a map with the tag removed;
+      // custom deserialization is not restricted to a derived struct shape.
+      const input=safeObject(Object.entries(tagged).filter(([key])=>key!==shape.tag));
+      inheritJsonLocation(input,value);
+      const decoded=readShape(variant.shape,input);
+      if(decoded===null||typeof decoded!=='object'||Array.isArray(decoded))throw new SerdeError();
+      return safeObject([[shape.tag,variant.name],...Object.entries(decoded).filter(([key])=>key!==shape.tag)]);
+    }
     if(payload.kind!=='struct')throw new SerdeError();
     const withTag:Shape={kind:'struct',denyUnknown:payload.denyUnknown,
       fields:{[shape.tag]:{shape:{kind:'string'}},...payload.fields}};

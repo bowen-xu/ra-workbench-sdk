@@ -17,6 +17,8 @@ const OPTIONS:DecodeOptions={allowBigInt:true,allowIndefinite:true,allowUndefine
 class BoundedTokenizer extends Tokenizer{
  private pending:Token|undefined;
  private readonly remaining:number[]=[];
+ // The synthetic object tag must leave its map token visible even at byte EOF.
+ override done():boolean{return this.pending===undefined&&super.done();}
  override next():Token{
   if(this.pending!==undefined){const token=this.pending;this.pending=undefined;return token;}
   const token=super.next();

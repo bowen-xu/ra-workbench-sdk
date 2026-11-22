@@ -10,7 +10,7 @@ interface Artifact {
   readonly name: string;
   readonly version: string;
   readonly sha256: string;
-  readonly kind?: 'web';
+  readonly kind?: 'web' | 'tooling';
 }
 interface ArtifactManifest {
   readonly formatVersion: 1;
@@ -50,7 +50,7 @@ function assertManifest(value: unknown, pin: unknown): asserts value is Artifact
       || typeof artifact.sha256 !== 'string' || typeof artifact.name !== 'string') {
       throw new Error('SDK_ARTIFACT_METADATA_INVALID');
     }
-    if (artifact.kind !== undefined && artifact.kind !== 'web') throw new Error('SDK_ARTIFACT_KIND_INVALID');
+    if (artifact.kind !== undefined && artifact.kind !== 'web' && artifact.kind !== 'tooling') throw new Error('SDK_ARTIFACT_KIND_INVALID');
     const owner = /^@[a-z0-9-]+\/([a-z0-9-]+)$/u.exec(artifact.name)?.[1];
     if (owner === undefined || owners.has(owner)) throw new Error('SDK_ARTIFACT_METADATA_INVALID');
     owners.add(owner);
@@ -96,18 +96,19 @@ export async function installArtifacts(source: string, destination: string): Pro
     for (const artifact of manifest.artifacts) {
       const bytes = await fs.readFile(path.join(source, artifact.file));
       if (digest(bytes) !== artifact.sha256) throw new Error('SDK_ARTIFACT_CHANGED: ' + artifact.file);
-      const web = path.join(stage, 'web');
-      await fs.mkdir(web, {recursive: true});
-      const archive = path.join(web, artifact.file);
+      const kindDirectory = artifact.kind === 'tooling' ? 'tooling' : 'web';
+      const destination = path.join(stage, kindDirectory);
+      await fs.mkdir(destination, {recursive: true});
+      const archive = path.join(destination, artifact.file);
       await fs.writeFile(archive, bytes);
-      const unpacked = path.join(web, artifact.name.slice(artifact.name.indexOf('/') + 1));
-      await fs.mkdir(unpacked, {recursive: true});
       const listing = spawnSync('tar', ['-tzf', archive], {encoding: 'utf8'});
       if (listing.status !== 0 || listing.stdout.split('\n').filter(Boolean)
         .some(file => path.isAbsolute(file) || file.split('/').includes('..'))) {
         throw new Error('SDK_ARTIFACT_PATH_INVALID');
       }
-      const extracted = spawnSync('tar', ['-xzf', archive, '--strip-components=1', '-C', unpacked], {stdio: 'inherit'});
+      const owner = artifact.kind === 'tooling' ? destination : path.join(destination, artifact.name.slice(artifact.name.indexOf('/') + 1));
+      await fs.mkdir(owner, {recursive: true});
+      const extracted = spawnSync('tar', ['-xzf', archive, '--strip-components=1', '-C', owner], {stdio: 'inherit'});
       if (extracted.status !== 0) throw new Error('SDK_WEB_ARTIFACT_EXTRACT_FAILED');
     }
     await fs.writeFile(path.join(stage, 'sdk-artifacts.json'), JSON.stringify(manifest, null, 2) + '\n');

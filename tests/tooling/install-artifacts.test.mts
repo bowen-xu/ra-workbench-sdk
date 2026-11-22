@@ -15,7 +15,7 @@ interface FixtureArtifact {
   name: string;
   version: string;
   sha256: string;
-  kind?: 'web';
+  kind?: 'web' | 'tooling';
 }
 interface Fixture {
   readonly root: string;
@@ -45,6 +45,17 @@ async function writeArtifact(fixture: Fixture, owner: string, revision: number):
   return {file, name: '@research-assistant/' + owner, version: '0.1.0',
     sha256: createHash('sha256').update(await fs.readFile(archive)).digest('hex')};
 }
+async function writeToolingArtifact(fixture: Fixture): Promise<FixtureArtifact> {
+  const directory = path.join(fixture.root, 'tooling');
+  await fs.mkdir(directory, {recursive: true});
+  await fs.writeFile(path.join(directory, 'build-artifacts.mjs'), 'export const revision = 1;\n');
+  const file = 'tooling-0.1.0.tar.gz';
+  const archive = path.join(fixture.source, file);
+  const result = spawnSync('tar', ['-czf', archive, '-C', fixture.root, 'tooling'], {encoding: 'utf8'});
+  assert.equal(result.status, 0, result.stderr);
+  return {file, name: '@research-assistant/sdk-build-tools', version: '0.1.0', kind: 'tooling',
+    sha256: createHash('sha256').update(await fs.readFile(archive)).digest('hex')};
+}
 async function setup(context: TestContext): Promise<Fixture> {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ra-sdk-installer-'));
   context.after(async () => {await fs.rm(root, {recursive: true, force: true});});
@@ -58,6 +69,7 @@ async function setup(context: TestContext): Promise<Fixture> {
     if (index % 2 === 0) artifact.kind = 'web';
     fixture.artifacts.push(artifact);
   }
+  fixture.artifacts.push(await writeToolingArtifact(fixture));
   await writeManifest(fixture);
   return fixture;
 }
@@ -76,13 +88,20 @@ test('CLI installs all eight absent-kind/web JS tarballs in the original public 
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Installed public SDK 0\.1\.0/u);
   for (const artifact of fixture.artifacts) {
+    if (artifact.kind === 'tooling') {
+      assert.deepEqual(await fs.readFile(path.join(fixture.installed, 'tooling', artifact.file)),
+        await fs.readFile(path.join(fixture.source, artifact.file)));
+      assert.equal(await fs.readFile(path.join(fixture.installed, 'tooling', 'build-artifacts.mjs'), 'utf8'),
+        'export const revision = 1;\n');
+      continue;
+    }
     const owner = artifact.name.slice(artifact.name.indexOf('/') + 1);
     assert.deepEqual(await fs.readFile(path.join(fixture.installed, 'web', artifact.file)),
       await fs.readFile(path.join(fixture.source, artifact.file)));
     assert.equal(await fs.readFile(path.join(fixture.installed, 'web', owner, 'lib/index.js'), 'utf8'),
       'export const revision = 1;\n');
   }
-  assert.deepEqual((await fs.readdir(fixture.installed)).sort(), ['installation.json', 'sdk-artifacts.json', 'web']);
+  assert.deepEqual((await fs.readdir(fixture.installed)).sort(), ['installation.json', 'sdk-artifacts.json', 'tooling', 'web']);
 });
 
 test('bad hash rejects the replacement and preserves the complete previous installation', async context => {

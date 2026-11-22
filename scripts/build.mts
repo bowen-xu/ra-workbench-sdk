@@ -43,7 +43,7 @@ await mkdir(output, {recursive: true});
 const cache = path.join(root, '.cache/sdk-build');
 await mkdir(cache, {recursive: true});
 const work = await mkdtemp(path.join(cache, 'build-'));
-const artifacts: {file: string; name: string; version: string; sha256: string}[] = [];
+const artifacts: {file: string; name: string; version: string; sha256: string; kind: 'web' | 'tooling'}[] = [];
 try {
   for (const name of names) {
     const source = path.join(root, 'packages', name);
@@ -92,9 +92,21 @@ try {
     if (!packed) throw new Error(`SDK_BUILD_ARCHIVE_MISSING: ${name}`);
     const archive = await readFile(path.join(output, packed));
     await writeFile(path.join(output, filename), archive);
-    artifacts.push({file: filename, name: metadata.name, version: metadata.version,
+    artifacts.push({file: filename, name: metadata.name, version: metadata.version, kind: 'web',
       sha256: createHash('sha256').update(archive).digest('hex')});
   }
+  const toolingVersion = '0.1.0';
+  const toolingFile = `tooling-${toolingVersion}.tar.gz`;
+  const toolingStage = path.join(work, 'tooling');
+  await mkdir(toolingStage, {recursive: true});
+  run(compiler, ['--noCheck', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext',
+    '--rewriteRelativeImportExtensions', '--outDir', toolingStage, '--rootDir', path.join(root, 'tooling'),
+    ...((await readdir(path.join(root, 'tooling'))).filter(file => file.endsWith('.mts')).map(file => path.join(root, 'tooling', file)))], root);
+  await cp(path.join(root, 'tooling/runtime-note-sdk-surface.json'), path.join(toolingStage, 'runtime-note-sdk-surface.json'));
+  run('tar', ['-czf', path.join(output, toolingFile), '-C', work, 'tooling']);
+  const toolingArchive = await readFile(path.join(output, toolingFile));
+  artifacts.push({file: toolingFile, name: '@research-assistant/sdk-build-tools', version: toolingVersion,
+    kind: 'tooling', sha256: createHash('sha256').update(toolingArchive).digest('hex')});
   await cp(path.join(root, 'scripts/install-artifacts.mts'), path.join(output, 'install-sdk.mts'));
   await writeFile(path.join(output, 'sdk-artifacts.json'), JSON.stringify({formatVersion: 1,
     version: '0.1.0', artifacts}, null, 2) + '\n');

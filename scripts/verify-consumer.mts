@@ -7,7 +7,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {compilerExecutable} from './typescript-compiler.mts';
 
-interface Artifact {file: string; name: string; version: string; sha256: string}
+interface Artifact {file: string; name: string; version: string; sha256: string; kind?: 'web' | 'tooling'}
 interface PackageMetadata {name: string; exports: Record<string, unknown>; peerDependencies?: Record<string, string>}
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -24,6 +24,10 @@ try {
     assert.equal(createHash('sha256').update(await readFile(archive)).digest('hex'), artifact.sha256);
     const entries = execFileSync('tar', ['-tzf', archive], {encoding: 'utf8'});
     assert.doesNotMatch(entries, /(?:^|\/)(?:Cargo\.(?:toml|lock)|[^\n/]+\.rs|[^\n/]+\.wasm)(?:\n|$)/mu);
+    if (artifact.kind === 'tooling') {
+      assert.match(entries, /(?:^|\/)tooling\/build-artifacts\.mjs(?:\n|$)/mu);
+      continue;
+    }
     const metadata: PackageMetadata = JSON.parse(execFileSync('tar', ['-xOf', archive, 'package/package.json'], {encoding: 'utf8'}));
     packages.push(metadata);
     dependencies[artifact.name] = `file:${archive}`;

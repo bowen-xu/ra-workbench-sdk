@@ -6,6 +6,7 @@ export interface NoteCatalogRuntime {
   readonly normalizationVersion: string;
   sortKey(text: string): Uint8Array;
   readonly sortKeyAsync?: (text: string) => Promise<Uint8Array>;
+  readonly prepareSortKeys?: (texts: readonly string[]) => Promise<void>;
   reverseKey(key: Uint8Array): Uint8Array;
   fold(text: string): string;
   terms(text: string): readonly string[];

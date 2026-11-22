@@ -82,7 +82,7 @@ async function snapshot(fixture: Fixture): Promise<unknown> {
   return {files, times, state: await fs.readFile(path.join(fixture.installed, 'installation.json'), 'utf8')};
 }
 
-test('CLI installs all eight absent-kind/web JS tarballs in the original public owner layout', async context => {
+test('CLI installs the eight public JS tarballs and build-tools archive in their owned layouts', async context => {
   const fixture = await setup(context);
   const result = spawnSync(process.execPath, [script, fixture.source, fixture.consumer], {encoding: 'utf8'});
   assert.equal(result.status, 0, result.stderr);

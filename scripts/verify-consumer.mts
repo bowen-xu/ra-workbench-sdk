@@ -49,6 +49,32 @@ try {
   const nextSection = lines.findIndex((line, index) => index > overrides && /^[^\s#][^:]*:/u.test(line));
   lines.splice(nextSection < 0 ? lines.length : nextSection, 0, ...manifest.artifacts.map(artifact =>
     `  '${artifact.name}': ${JSON.stringify(`file:${path.join(artifactsDirectory, artifact.file)}`)}`));
+  // Tiptap publishes caret ranges for its ProseMirror family. Pin the exact
+  // lockfile identities here so an offline consumer check cannot resolve a
+  // newer upstream package merely because it happens to be absent from the
+  // disposable project store.
+  const prosemirror = {
+    'prosemirror-changeset': '2.4.6', 'prosemirror-commands': '1.7.2',
+    'prosemirror-dropcursor': '1.8.4', 'prosemirror-gapcursor': '1.4.1',
+    'prosemirror-history': '1.5.1', 'prosemirror-inputrules': '1.6.0',
+    'prosemirror-keymap': '1.2.3', 'prosemirror-model': '1.25.13',
+    'prosemirror-schema-list': '1.6.0', 'prosemirror-state': '1.4.4',
+    'prosemirror-tables': '1.8.5', 'prosemirror-transform': '1.12.5',
+    'prosemirror-view': '1.42.9',
+  } as const;
+  const lezer = {
+    '@lezer/common': '1.5.5', '@lezer/highlight': '1.2.5', '@lezer/lr': '1.4.12',
+  } as const;
+  const overrideEnd = nextSection < 0 ? lines.length : nextSection;
+  const existingOverrides = new Set(lines.slice(overrides + 1, overrideEnd)
+    .map(line => line.match(/^\s*([^:#]+):/u)?.[1]?.replace(/^['"]|['"]$/gu, ''))
+    .filter((name): name is string => name !== undefined));
+  lines.splice(overrideEnd, 0, ...Object.entries(prosemirror)
+    .filter(([name]) => !existingOverrides.has(name))
+    .map(([name, version]) => `  '${name}': ${version}`),
+    ...Object.entries(lezer)
+      .filter(([name]) => !existingOverrides.has(name))
+      .map(([name, version]) => `  '${name}': ${version}`));
   await writeFile(path.join(temporary, 'pnpm-workspace.yaml'), lines.join('\n') + '\n');
   await cp(path.join(root, 'patches'), path.join(temporary, 'patches'), {recursive: true});
   const install = execFileSync('pnpm', ['install', '--offline', '--ignore-scripts'], {

@@ -99,7 +99,7 @@ export class UnifiedNoteCatalog {
       if (!page && !writing) break;
       if (page && writing) compare ??= await catalogMergeOrder(query,this.loadRuntime);
       check();
-      if (page && (!writing || compare!(page,writing) <= 0)) {
+      if (page && (!writing || await compare!(page,writing) <= 0)) {
         items.push(page); pageBuffer = {...pageBuffer,remaining: pageBuffer.remaining.slice(1)};
       } else {
         items.push(writing!); writingBuffer = {...writingBuffer!,remaining: writingBuffer!.remaining.slice(1)};

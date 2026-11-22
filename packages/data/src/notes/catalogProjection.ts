@@ -66,6 +66,26 @@ function orderKeys(item: NoteIndexItem, runtime: NoteCatalogRuntime, identity = 
   return result;
 }
 
+async function orderKeysAsync(item: NoteIndexItem, runtime: NoteCatalogRuntime, identity = item.id): Promise<NoteCatalogHeader["orderKeys"]> {
+  const sortKey = runtime.sortKeyAsync ?? (async (value: string) => runtime.sortKey(value));
+  const [title, category, source] = await Promise.all([
+    sortKey(item.title), sortKey(item.category === "independent" ? "独立笔记" : "附属笔记"),
+    sortKey(item.owner?.label ?? item.sourceLabel ?? ""),
+  ]);
+  const values = {updatedAt: timestampKey(item.updatedAt), title, category, source};
+  const view = item.status === "active" ? "recent" : item.status === "archived" ? "archive" : "trash";
+  const scopes = [`${view}/all`, `${view}/${item.category}`, item.status === "trashed" ? "search-trash" : "search-live"];
+  if (item.status === "active" && item.isFavorite && item.category === "independent") scopes.push("favorites/all", "favorites/independent");
+  const result: [string, Uint8Array, string][] = [];
+  for (const [field, key] of Object.entries(values)) for (const direction of ["ascending", "descending"] as const) {
+    const ordered = direction === "ascending" ? key : runtime.reverseKey(key);
+    for (const scope of scopes) result.push([`${scope}/${field}/${direction}`, ordered, identity]);
+  }
+  if (scopes.includes("favorites/all")) for (const scope of ["favorites/all", "favorites/independent"])
+    result.push([`${scope}/favorite`, numericKey(item.favoritePosition ?? Number.MAX_SAFE_INTEGER), identity]);
+  return result;
+}
+
 export const NOTE_CATALOG_UTF8_ORDER_VERSION = "utf8-identity-v1";
 /** New sources use an ASCII representation of UTF-8 identity bytes for the
  * final tie, matching SQLite TEXT order even for supplementary characters.
@@ -76,6 +96,13 @@ export function projectNoteCatalogItemHeader(input: {readonly item: NoteIndexIte
     throw new NotesGatewayError("index_failed", "note_catalog_ordinal_invalid：笔记搜索投影标识无效，请重建派生索引。");
   const identity = [...new TextEncoder().encode(input.item.id)].map(byte => byte.toString(16).padStart(2,"0")).join("");
   return {item: input.item, bodyFirstLine: "", metadataText: runtime.fold(input.metadataText), ordinal: input.ordinal, orderKeys: orderKeys(input.item,runtime,identity)};
+}
+
+export async function projectNoteCatalogItemHeaderAsync(input: {readonly item: NoteIndexItem; readonly metadataText: string; readonly ordinal: number}, runtime: NoteCatalogRuntime): Promise<NoteCatalogHeader> {
+  if (!Number.isInteger(input.ordinal) || input.ordinal < 1 || input.ordinal > 0x7fff_ffff)
+    throw new NotesGatewayError("index_failed", "note_catalog_ordinal_invalid：笔记搜索投影标识无效，请重建派生索引。");
+  const identity = [...new TextEncoder().encode(input.item.id)].map(byte => byte.toString(16).padStart(2,"0")).join("");
+  return {item: input.item, bodyFirstLine: "", metadataText: runtime.fold(input.metadataText), ordinal: input.ordinal, orderKeys: await orderKeysAsync(input.item,runtime,identity)};
 }
 
 /** Called only for the affected page. A metadata-only update supplies the cached
@@ -108,6 +135,33 @@ export function projectNoteCatalogHeader(input: {
   const provenance = input.links.find(link => link.sourcePageId === page.id && link.sourceBlockId === undefined && link.relation === "derived_from" && link.target.kind === "paper");
   const metadataText = runtime.fold([title, sourceLabel, source?.source.quoteExact, source?.source.paperTitle, provenance?.target.id ?? page.literaturePaperId].filter(Boolean).join(" "));
   return {item, bodyFirstLine: input.bodyFirstLine, metadataText, ordinal: input.ordinal, orderKeys: [...orderKeys(item, runtime),noteCatalogObjectOrderKey({item})]};
+}
+
+export async function projectNoteCatalogHeaderAsync(input: {
+  readonly page: NotePage;
+  readonly source?: NoteReadingSource;
+  readonly links: readonly NoteLink[];
+  readonly bodyFirstLine: string;
+  readonly favoritePosition?: number;
+  readonly ordinal: number;
+}, runtime: NoteCatalogRuntime): Promise<NoteCatalogHeader> {
+  const {page, source} = input;
+  if (!Number.isInteger(input.ordinal) || input.ordinal < 1 || input.ordinal > 0x7fff_ffff)
+    throw new NotesGatewayError("index_failed", "note_catalog_ordinal_invalid：笔记搜索投影标识无效，请重建派生索引。");
+  if (source && source.pageId !== page.id) throw new NotesGatewayError("invalid_input", "note_catalog_source_mismatch：笔记来源与页面不一致。");
+  const dependent = source !== undefined && isDependentReadingNote(source);
+  const labels = input.links.filter(link => link.sourcePageId === page.id && (link.target.kind === "paper" || link.target.kind === "manuscript"))
+    .map(link => link.target.labelSnapshot).filter(Boolean);
+  const sourceLabel = labels.join(" · ");
+  const title = source ? runtime.displayTitle(input.bodyFirstLine, source.source.quoteExact, page.title) : page.title;
+  const item: NoteIndexItem = {id: `page:${page.id}`, title, snippet: "", category: dependent ? "dependent" : "independent",
+    ...(dependent ? {owner: {kind: "highlight", id: source!.id, label: source!.source.paperTitle}} : {}),
+    ...(sourceLabel ? {sourceLabel} : {}), updatedAt: page.updatedAt, status: page.status,
+    isFavorite: !dependent && page.isFavorite, ...(input.favoritePosition === undefined ? {} : {favoritePosition: input.favoritePosition}),
+    target: source ? {kind: "reading",pageId: page.id,noteId: source.id} : {kind: "page",pageId: page.id}};
+  const provenance = input.links.find(link => link.sourcePageId === page.id && link.sourceBlockId === undefined && link.relation === "derived_from" && link.target.kind === "paper");
+  const metadataText = runtime.fold([title, sourceLabel, source?.source.quoteExact, source?.source.paperTitle, provenance?.target.id ?? page.literaturePaperId].filter(Boolean).join(" "));
+  return {item, bodyFirstLine: input.bodyFirstLine, metadataText, ordinal: input.ordinal, orderKeys: [...await orderKeysAsync(item, runtime),noteCatalogObjectOrderKey({item})]};
 }
 
 export interface NoteCatalogCursor {

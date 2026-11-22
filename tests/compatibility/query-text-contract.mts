@@ -18,6 +18,11 @@ assert.equal(projection.displayTitle('\n', '摘录\n尾行', '标题'), '摘录'
 assert.equal(projection.displayTitle('', '', '标题'), '标题');
 assert.equal(projection.displayTitle(`${'a'.repeat(99)}😀`, '', ''), 'a'.repeat(99));
 assert.equal(projection.displayTitle(`${'a'.repeat(98)}😀`, '', ''), `${'a'.repeat(98)}😀`);
+for (const malformed of ['\ud800', '\udfff', `a\ud800b`]) {
+  assert.throws(() => projection.fold(malformed), /note_catalog_text_invalid：文本包含未配对的 Unicode surrogate。/u);
+  assert.throws(() => projection.queryTerms(malformed), /note_catalog_text_invalid：文本包含未配对的 Unicode surrogate。/u);
+  assert.throws(() => projection.displayTitle(malformed, '', ''), /note_catalog_text_invalid：文本包含未配对的 Unicode surrogate。/u);
+}
 const values = [[], [0], [0, 0], [1], [255]].map(value => new Uint8Array(value));
 for (let index = 1; index < values.length; index += 1) {
   assert.ok(Buffer.compare(noteReverseKey(values[index - 1]!), noteReverseKey(values[index]!)) > 0);

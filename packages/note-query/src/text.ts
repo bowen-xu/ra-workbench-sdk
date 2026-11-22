@@ -12,11 +12,25 @@ export interface NoteTextProjection {
   displayTitle(body: string, quote: string, fallback: string): string;
 }
 
+function requireWellFormed(text: string): void {
+  for (let index = 0; index < text.length; index += 1) {
+    const unit = text.charCodeAt(index);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = text.charCodeAt(index + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) { index += 1; continue; }
+      throw new Error('note_catalog_text_invalid：文本包含未配对的 Unicode surrogate。');
+    }
+    if (unit >= 0xdc00 && unit <= 0xdfff) {
+      throw new Error('note_catalog_text_invalid：文本包含未配对的 Unicode surrogate。');
+    }
+  }
+}
+
 /** Own one pinned Unicode mapper per query/index owner after Wasm initialization. */
 export function createNoteTextProjection(): NoteTextProjection {
   const mapper = new CaseMapper();
   const rootLocale = Locale.fromString('und');
-  const fold = (text: string): string => mapper.lowercase(text, rootLocale);
+  const fold = (text: string): string => { requireWellFormed(text); return mapper.lowercase(text, rootLocale); };
 
   return {
     normalizationVersion: noteNormalizationVersion,
@@ -44,6 +58,7 @@ export function createNoteTextProjection(): NoteTextProjection {
 }
 
 function firstNonemptyLine(text: string): string {
+  requireWellFormed(text);
   return text.split('\n').map(line => line.trim()).find(line => line.length > 0) ?? '';
 }
 

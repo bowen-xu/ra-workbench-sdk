@@ -41,11 +41,18 @@ const locations = new WeakMap<object, LocatedValue>();
 
 /** Numeric offsets only: parsed objects cannot keep the original private input alive. */
 export class JsonSourceLocations {
-  private readonly lineStarts = [0];
+  private readonly lineStarts: number[];
   private readonly containers: Container[] = [];
   private root: SourceNode | undefined;
 
-  constructor(bytes: Uint8Array) {
+  constructor(bytes: Uint8Array | readonly number[]) {
+    if (Array.isArray(bytes)) {
+      // Streaming readers append line starts as bytes arrive. Keep the same
+      // array so diagnostics remain byte-relative without retaining input.
+      this.lineStarts = bytes as number[];
+      return;
+    }
+    this.lineStarts = [0];
     for (let index = 0; index < bytes.length; index++) {
       if (bytes[index] === 10) this.lineStarts.push(index + 1);
     }

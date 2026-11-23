@@ -12,6 +12,11 @@ import {encodeStringMap} from './serde-map.js';
 const OBJECT_TAG = 60_000;
 const objectEntries = new WeakMap<object, readonly (readonly [string, unknown])[]>();
 
+/** Preserve duplicate-key order for DTO decoders that reject repeated fields. */
+export function recordObjectEntries(value: object, entries: readonly (readonly [string, unknown])[]): void {
+  objectEntries.set(value, entries);
+}
+
 /** Retain integer-vs-float syntax until the receiving Serde field is known. */
 class JsonNumber {
   constructor(readonly value: number | bigint, readonly integer: boolean) {}
@@ -134,6 +139,176 @@ export function decodeSerdeJson(bytes: Uint8Array, onDecoded?: (location: JsonEr
   }
 }
 
+/** A caller-owned byte source used by the incremental JSON adapter. */
+export interface JsonReadPort {read(buffer: Uint8Array): number}
+
+/** Source failures retain their original cause until the payload boundary classifies them. */
+export class StreamJsonIoError extends Error {
+  constructor(override readonly cause: unknown) {super('streaming JSON source failed', {cause}); this.name = 'StreamJsonIoError';}
+}
+
+class StreamCursor {
+  private readonly buffer = new Uint8Array(8192);
+  private offsetInBuffer = 0;
+  private available = 0;
+  private ended = false;
+  private total = 0;
+  readonly lineStarts = [0];
+  constructor(private readonly source: JsonReadPort) {}
+  private fill(): boolean {
+    if (this.offsetInBuffer < this.available) return true;
+    if (this.ended) return false;
+    let count: number;
+    try {count = this.source.read(this.buffer);} catch (error) {throw new StreamJsonIoError(error);}
+    if (!Number.isSafeInteger(count) || count < 0 || count > this.buffer.length) {
+      throw new StreamJsonIoError(new Error('invalid streaming JSON read count'));
+    }
+    this.offsetInBuffer = 0; this.available = count;
+    if (count === 0) this.ended = true;
+    return count > 0;
+  }
+  peek(): number | undefined {return this.fill() ? this.buffer[this.offsetInBuffer] : undefined;}
+  read(): number | undefined {
+    if (!this.fill()) return undefined;
+    const value = this.buffer[this.offsetInBuffer++];
+    this.total += 1;
+    if (value === 10) this.lineStarts.push(this.total);
+    return value;
+  }
+}
+
+/**
+ * Decode one JSON value directly from a bounded source. The parser keeps only
+ * an 8 KiB read buffer plus the decoded object and string values; it never
+ * materializes the complete payload. It intentionally mirrors the JSON
+ * restrictions of `decodeSerdeJson` rather than exposing a second DTO codec.
+ */
+export function decodeSerdeJsonStream(source: JsonReadPort, onDecoded?: (location: JsonErrorDiagnostic | undefined) => void): unknown {
+  const cursor = new StreamCursor(source);
+  // StreamCursor's position is absolute; retain it independently so line
+  // starts can be updated without reconstructing the input bytes.
+  let absolute = 0;
+  const read = (): number | undefined => {const value = cursor.read(); if (value !== undefined) absolute++; return value;};
+  const peek = (): number | undefined => cursor.peek();
+  const locations = new JsonSourceLocations(cursor.lineStarts);
+  const at = (category: JsonErrorDiagnostic['category'], offset = absolute): never => {
+    throw new JsonWireError(locations.at(offset, category));
+  };
+  const required = (): number => {const value = read(); if (value === undefined) return at('eof'); return value;};
+  const skipWhitespace = (): void => {while ([9, 10, 13, 32].includes(peek() ?? -1)) read();};
+  const hex = (value: number): number => {
+    if (value >= 48 && value <= 57) return value - 48;
+    if (value >= 65 && value <= 70) return value - 55;
+    if (value >= 97 && value <= 102) return value - 87;
+    return at('syntax', Math.max(0, absolute - 1));
+  };
+  const parseString = (): string => {
+    const start = absolute;
+    if (required() !== 34) at('syntax', Math.max(0, absolute - 1));
+    let result = '';
+    while (true) {
+      const byte = read();
+      if (byte === undefined) at('eof');
+      if (byte === 34) break;
+      if (byte === undefined) return at('eof');
+      if (byte < 32) at('syntax', Math.max(0, absolute - 1));
+      if (byte === 92) {
+        const escaped = required();
+        const simple: Record<number, string> = {34: '"', 92: '\\', 47: '/', 98: '\b', 102: '\f', 110: '\n', 114: '\r', 116: '\t'};
+        if (escaped in simple) {result += simple[escaped]; continue;}
+        if (escaped !== 117) at('syntax', Math.max(0, absolute - 1));
+        let codePoint = (hex(required()) << 12) | (hex(required()) << 8) | (hex(required()) << 4) | hex(required());
+        if (codePoint >= 0xd800 && codePoint <= 0xdbff) {
+          // JSON permits a supplementary scalar as a UTF-16 surrogate pair;
+          // a lone surrogate remains invalid under the existing cborg adapter.
+          if (required() !== 92 || required() !== 117) at('syntax', Math.max(0, absolute - 1));
+          const low = (hex(required()) << 12) | (hex(required()) << 8) | (hex(required()) << 4) | hex(required());
+          if (low < 0xdc00 || low > 0xdfff) at('syntax', Math.max(0, absolute - 1));
+          codePoint = 0x10000 + ((codePoint - 0xd800) << 10) + (low - 0xdc00);
+        } else if (codePoint >= 0xdc00 && codePoint <= 0xdfff) at('syntax', Math.max(0, absolute - 1));
+        result += String.fromCodePoint(codePoint);
+        continue;
+      }
+      if (byte < 128) {result += String.fromCharCode(byte); continue;}
+      const count = byte >= 0xf0 ? 4 : byte >= 0xe0 ? 3 : byte >= 0xc0 ? 2 : 1;
+      if (count === 1) at('syntax', Math.max(0, absolute - 1));
+      const bytes = new Uint8Array(count); bytes[0] = byte;
+      for (let index = 1; index < count; index++) {
+        const continuation = required();
+        if ((continuation & 0xc0) !== 0x80) at('syntax', Math.max(0, absolute - 1));
+        bytes[index] = continuation;
+      }
+      try {result += new TextDecoder('utf-8', {fatal: true}).decode(bytes);}
+      catch {at('syntax', Math.max(0, absolute - count));}
+    }
+    locations.token('scalar', result, start, absolute);
+    return result;
+  };
+  const parseNumber = (): JsonNumber => {
+    const start = absolute; let raw = '';
+    while (true) {
+      const byte = peek();
+      if (byte === undefined || ![45, 43, 46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 69, 101].includes(byte)) break;
+      raw += String.fromCharCode(read()!);
+    }
+    if (raw.length === 0 || raw.length > 1000 || !/^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$/u.test(raw)) at('syntax', start);
+    const floating = raw.includes('.') || raw.includes('e') || raw.includes('E');
+    if (floating) {
+      const value = Number(raw);
+      if (!Number.isFinite(value)) at('syntax', start);
+      const result = new JsonNumber(value, false); locations.token('scalar', result, start, absolute); return result;
+    }
+    const result = raw === '-0' ? new JsonNumber(-0, false) : new JsonNumber(BigInt(raw), true);
+    locations.token('scalar', result, start, absolute); return result;
+  };
+  const parseLiteral = (word: string, value: null | boolean): null | boolean => {
+    const start = absolute;
+    for (const expected of word) if (String.fromCharCode(required()) !== expected) at('syntax', Math.max(0, absolute - 1));
+    locations.token('scalar', value, start, absolute); return value;
+  };
+  const parseValue = (): unknown => {
+    skipWhitespace(); const byte = peek();
+    if (byte === undefined) return at('eof');
+    if (byte === 34) return parseString();
+    if (byte === 123) return parseObject();
+    if (byte === 91) return parseArray();
+    if (byte === 116) return parseLiteral('true', true);
+    if (byte === 102) return parseLiteral('false', false);
+    if (byte === 110) return parseLiteral('null', null);
+    if (byte === 45 || byte >= 48 && byte <= 57) return parseNumber();
+    return at('syntax', absolute + 1);
+  };
+  const parseObject = (): object => {
+    const start = absolute; required(); const value: Record<string, unknown> = {};
+    const entries: [string, unknown][] = [];
+    locations.token('map', value, start, absolute); skipWhitespace();
+    if (peek() === 125) {read(); locations.close(absolute); recordObjectEntries(value, entries); return value;}
+    while (true) {
+      skipWhitespace(); if (peek() !== 34) at('syntax', absolute + 1);
+      const key = parseString(); skipWhitespace(); if (required() !== 58) at('syntax', Math.max(0, absolute - 1));
+      const item = parseValue(); entries.push([key, item]);
+      Object.defineProperty(value, key, {value: item, enumerable: true, configurable: true, writable: true});
+      skipWhitespace(); const delimiter = required();
+      if (delimiter === 125) {locations.close(absolute); recordObjectEntries(value, entries); return value;}
+      if (delimiter !== 44) at('syntax', Math.max(0, absolute - 1));
+      skipWhitespace(); if (peek() === 125) at('syntax');
+    }
+  };
+  const parseArray = (): unknown[] => {
+    const start = absolute; required(); const value: unknown[] = [];
+    locations.token('array', value, start, absolute); skipWhitespace();
+    if (peek() === 93) {read(); locations.close(absolute); return value;}
+    while (true) {
+      value.push(parseValue()); skipWhitespace(); const delimiter = required();
+      if (delimiter === 93) {locations.close(absolute); return value;}
+      if (delimiter !== 44) at('syntax', Math.max(0, absolute - 1));
+      skipWhitespace(); if (peek() === 93) at('syntax');
+    }
+  };
+  const value = parseValue(); skipWhitespace(); if (peek() !== undefined) at('syntax');
+  locations.bind(value); onDecoded?.(locations.rootLocation()); return value;
+}
+
 export function decodeObject(decode: TagDecodeControl): object {
   const entries: [string, unknown][] = [];
   const value: Record<string, unknown> = {};
@@ -142,7 +317,7 @@ export function decodeObject(decode: TagDecodeControl): object {
     entries.push([key, item]);
     Object.defineProperty(value, key, {value: item, enumerable: true, configurable: true, writable: true});
   }
-  objectEntries.set(value, entries);
+  recordObjectEntries(value, entries);
   return value;
 }
 

@@ -2,7 +2,7 @@
 import type {JsonValue} from './json-wire.js';
 import {encodeJsonValue} from './json-wire.js';
 import {I64_MIN, U64_MAX, toI64, toU64} from './integers.js';
-import {decodeSerdeJson, readF32, readI64, readJsonNumber, readString, readU32, readU64, serdeObject} from './serde-json.js';
+import {decodeSerdeJson, decodeSerdeJsonStream, readF32, readI64, readJsonNumber, readString, readU32, readU64, serdeObject, type JsonReadPort} from './serde-json.js';
 import {inheritJsonLocation, jsonValueLocation, knownJsonDiagnostic, retainJsonDiagnostic} from './json-diagnostic.js';
 import type {JsonErrorDiagnostic} from './json-diagnostic.js';
 import {retainStringMap} from './serde-map.js';
@@ -43,6 +43,8 @@ export interface Variant {
 export interface Serde<T> {
   readonly shape: Shape;
   decode(bytes: Uint8Array): T;
+  /** Optional bounded-source decoder used by streaming payload owners. */
+  readonly decodeStream?: (source: JsonReadPort) => T;
   encode(value: T): Uint8Array;
 }
 export class SerdeError extends Error {
@@ -61,6 +63,13 @@ export function defineSerde<T>(shape: Shape): Serde<T> {
       try {
         let location: JsonErrorDiagnostic | undefined;
         const value = decodeSerdeJson(bytes, observed => {location = observed;});
+        return readShapeAt(shape, value, location) as T;
+      } catch (error) {throw error instanceof SerdeError ? error : new SerdeError(knownJsonDiagnostic(error));}
+    },
+    decodeStream(source) {
+      try {
+        let location: JsonErrorDiagnostic | undefined;
+        const value = decodeSerdeJsonStream(source, observed => {location = observed;});
         return readShapeAt(shape, value, location) as T;
       } catch (error) {throw error instanceof SerdeError ? error : new SerdeError(knownJsonDiagnostic(error));}
     },

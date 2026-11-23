@@ -1,4 +1,4 @@
-import {createContext, createElement, forwardRef, useContext, useRef, type ComponentPropsWithoutRef, type ForwardRefExoticComponent, type JSX, type ReactNode, type RefObject, type RefAttributes} from "react";
+import {createContext, createElement, forwardRef, useContext, useRef, type ComponentProps, type ComponentPropsWithoutRef, type ForwardRefExoticComponent, type JSX, type ReactNode, type RefObject, type RefAttributes} from "react";
 import {ActionMenu, ActionMenuItem, type ActionMenuProps} from "./overlay.js";
 
 export interface BlockDragDom {
@@ -22,11 +22,11 @@ export function FloatingBlockControls({blockId, label, children}: {readonly bloc
   return createElement("div", {"aria-label": label, "data-block-controls-surface": "true", "data-block-id": blockId, className: "block-controls"}, children);
 }
 export function NoteActionMenu(props: ActionMenuProps): JSX.Element {return createElement(ActionMenu, props);}
-export function NoteActionMenuItem(props: ComponentPropsWithoutRef<typeof ActionMenuItem>): JSX.Element {return createElement(ActionMenuItem, props);}
+export function NoteActionMenuItem(props: ComponentProps<typeof ActionMenuItem>): JSX.Element {return createElement(ActionMenuItem, props);}
 
 export const BlockAddButton: ForwardRefExoticComponent<ComponentPropsWithoutRef<"button"> & RefAttributes<HTMLButtonElement>> = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>((props, ref) => createElement("button", {type: "button", ...props, ref, "aria-label": props["aria-label"] ?? "添加块"}));
 export const BlockDragButton: ForwardRefExoticComponent<ComponentPropsWithoutRef<"button"> & RefAttributes<HTMLButtonElement>> = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>((props, ref) => createElement("button", {type: "button", ...props, ref, "aria-label": props["aria-label"] ?? "拖动块"}));
 export function useBlockControlsRoot(): RefObject<HTMLElement | null> {return useContext(RootContext) ?? useRef<HTMLElement | null>(null);}
-export function startBlockPointerDrag(_source: HTMLElement, _editor: HTMLElement, _initial: PointerEvent, callbacks: BlockDragCallbacks): () => void {callbacks.onActivate(); return () => callbacks.onFinish({click: false});}
+export function startBlockPointerDrag(_source: HTMLElement, _editor: HTMLElement, _initial: PointerEvent, callbacks: BlockDragCallbacks, _dom?: BlockDragDom): () => void {callbacks.onActivate(); return () => callbacks.onFinish({click: false});}
 export function getEditorScrollContainer(editor: HTMLElement): HTMLElement | null {return editor.closest<HTMLElement>("[data-scroll-container]") ?? editor.parentElement;}
 export function useBlockDragAutoScroll(): {readonly start: (container: HTMLElement) => void; readonly stop: () => void} {return {start: () => undefined, stop: () => undefined};}

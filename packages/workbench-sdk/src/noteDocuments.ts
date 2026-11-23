@@ -1,6 +1,6 @@
 import type {NoteDocumentV1} from "@research-assistant/core/notes";
 import type { NoteDocumentSnapshot } from "@research-assistant/data/notes";
-import type {JSX, ReactNode, Ref} from "react";
+import {createElement, type JSX, type KeyboardEvent, type ReactNode, type Ref} from "react";
 
 /** A single native change over a clean editor baseline. The host retains its
  * request identity and reconciles unknown outcomes before releasing this lease. */
@@ -52,9 +52,12 @@ export type {NotePageSource} from "./noteResources.js";
 export type {NoteMetadataChanged} from "./noteMetadata.js";
 export declare const NOTE_METADATA_CHANGED: "research-assistant:note-metadata-changed";
 export declare const NOTE_PAGES_DELETED: "research-assistant:note-pages-deleted";
-export {CoreNoteWorkspace, CoreNoteWorkspaceHost, useCoreNoteWorkspaceHost, NoteDocumentView, NoteDocumentPending, PageLinkBlock,
+export {CoreNoteWorkspace, CoreNoteWorkspaceHost, useCoreNoteWorkspaceHost, NoteDocumentView, NoteDocumentPending,
   useNotesShortcuts, useNoteLifecycleNotice, noteContextCandidate, requestReadingNotePanelTransfer,
   reportNoteCreationError, clearNoteRecoveryDraft} from "./notePresentation.js";
+export function PageLinkBlock(props: {readonly title: string; readonly targetId?: string; readonly onOpen: () => void; readonly onPin?: () => void; readonly onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void; readonly disabled?: boolean; readonly unavailable?: boolean; readonly appearance?: "plain" | "reference"; readonly navigationLabel?: string}): JSX.Element {
+  return createElement("button", {type: "button", className: `page-link-block ${props.appearance ?? "reference"}`, disabled: props.disabled, "aria-label": props.navigationLabel ?? `打开笔记：${props.title}`, onClick: props.onOpen, onKeyDown: props.onKeyDown}, props.title);
+}
 export {useNoteDocumentMetadata, useNoteCatalogTargets, useResearchObjectTargets} from "./noteMetadata.js";
 export declare const useNoteDocumentSession: import("./noteSession.js").NoteSessionApi["useNoteDocumentSession"];
 export declare const RetainedNoteEditors: import("./noteSession.js").NoteSessionApi["RetainedNoteEditors"];

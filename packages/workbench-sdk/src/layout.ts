@@ -48,7 +48,16 @@ export function useVisibleLayoutMeasurement<T extends HTMLElement>(target: () =>
   useLayoutEffect(() => {current.current = {target, measure}; run();});
   useLayoutEffect(() => {window.addEventListener("resize", run); return () => window.removeEventListener("resize", run);}, [run]);
 }
-export declare function startMarqueeSelection(editor: HTMLElement, initial: PointerEvent, callbacks: MarqueeCallbacks): () => void;
+export function startMarqueeSelection(editor: HTMLElement, initial: PointerEvent, callbacks: MarqueeCallbacks): () => void {
+  const start = {clientX: initial.clientX, clientY: initial.clientY}; let activated = false; let disposed = false;
+  const marquee = document.createElement("div"); marquee.className = callbacks.className ?? "row-selection-marquee"; document.body.append(marquee);
+  const update = (event: PointerEvent) => {if (disposed) return; const end = {clientX: event.clientX, clientY: event.clientY}; const distance = Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY); if (!activated && distance < 4) return; if (!activated) {activated = true; callbacks.onActivate();} const left = Math.min(start.clientX, end.clientX), top = Math.min(start.clientY, end.clientY), right = Math.max(start.clientX, end.clientX), bottom = Math.max(start.clientY, end.clientY); Object.assign(marquee.style, {left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px`}); callbacks.onSelect(callbacks.getIds(start, end));};
+  const finish = (cancelled: boolean) => {if (disposed) return; disposed = true; window.removeEventListener("pointermove", update); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onCancel); marquee.remove(); callbacks.onFinish(cancelled, activated);};
+  const onUp = () => finish(false), onCancel = () => finish(true); window.addEventListener("pointermove", update); window.addEventListener("pointerup", onUp); window.addEventListener("pointercancel", onCancel); return () => finish(true);
+}
+export function createMarqueeHitTest(_root: HTMLElement, pane: HTMLElement, selector: string, getId: (row: HTMLElement) => string | undefined): MarqueeHitTest {
+  return {getIds: (start, end) => {const left = Math.min(start.clientX, end.clientX), right = Math.max(start.clientX, end.clientX), top = Math.min(start.clientY, end.clientY), bottom = Math.max(start.clientY, end.clientY); return [...pane.querySelectorAll<HTMLElement>(selector)].flatMap(row => {const rect = row.getBoundingClientRect(); return rect.right >= left && rect.left <= right && rect.bottom >= top && rect.top <= bottom ? [getId(row)].filter((id): id is string => id !== undefined) : [];});}, dispose: () => undefined};
+}
 export declare function createMarqueeHitTest(root: HTMLElement, pane: HTMLElement, selector: string, getId: (row: HTMLElement) => string | undefined): MarqueeHitTest;
 export function listWindowOffsets(ids: readonly string[], sizes: ReadonlyMap<string, number>, estimate: number): number[] {const offsets = [0]; for (const id of ids) offsets.push(offsets[offsets.length - 1]! + (sizes.get(id) ?? estimate)); return offsets;}
 export function listWindowBoundary(offsets: readonly number[], y: number, after: boolean): number {let low = 0, high = offsets.length - 1; while (low < high) {const middle = Math.floor((low + high) / 2); if (offsets[middle]! < y || (after && offsets[middle] === y)) low = middle + 1; else high = middle;} return low;}

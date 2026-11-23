@@ -2,7 +2,7 @@
 export declare function chooseAppFile(input: HTMLInputElement | null, receive: (file: File) => void, kind: "markdown" | "asset"): void;
 /** Requires core.platform.confirmation v1. Resolves only after the real Core
  * dialog; cancellation is false and dialog failures reject before any writes. */
-export declare function confirm(message: string): Promise<boolean>;
+export async function confirm(message: string): Promise<boolean> {return typeof window !== "undefined" && typeof window.confirm === "function" ? window.confirm(message) : false;}
 
 /** Pure options for the existing Core-selected open dialog. */
 export interface OpenDialogFilter {

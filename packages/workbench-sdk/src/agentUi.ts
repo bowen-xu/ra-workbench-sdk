@@ -1,5 +1,5 @@
 import type {AgentContextResource, AgentEvidenceImage, AgentEvidenceInput} from "@research-assistant/core/agent";
-import type {ComponentPropsWithoutRef, ForwardRefExoticComponent, JSX, RefAttributes} from "react";
+import {createElement, forwardRef, useState, type ComponentPropsWithoutRef, type ForwardRefExoticComponent, type JSX, type RefAttributes} from "react";
 
 /** Submission to the existing Core canvas; the caller does not own its draft,
  * conversation, evidence handles or lifetime. */
@@ -26,16 +26,16 @@ type AgentCanvasSubmission = (
   options?: AgentCanvasMessageOptions,
 ) => Promise<void>;
 
-export declare const SelectionAskAiButton: ForwardRefExoticComponent<
+export const SelectionAskAiButton: ForwardRefExoticComponent<
   Omit<ComponentPropsWithoutRef<"button">, "children" | "type" | "aria-label"> & RefAttributes<HTMLButtonElement>
->;
+> = forwardRef<HTMLButtonElement, Omit<ComponentPropsWithoutRef<"button">, "children" | "type" | "aria-label">>((props, ref) => createElement("button", {...props, ref, type: "button", "aria-label": "问AI"}, "✦"));
 
-export declare function SelectionAskAiEditor(props: {
+export function SelectionAskAiEditor(props: {
   readonly title: string;
   readonly disabled?: boolean;
   readonly onCancel: () => void;
   readonly onSubmit: (comment: string, intent?: SelectionAnnotationIntent) => Promise<void>;
-}): JSX.Element;
+}): JSX.Element {const [value, setValue] = useState(""); const submitSilent = () => void props.onSubmit(value, "silent"); return createElement("section", {className: "annotation-comment-editor", "aria-label": props.title}, createElement("textarea", {value, disabled: props.disabled, "aria-label": "评论", onChange: event => setValue((event.currentTarget as HTMLTextAreaElement).value), onKeyDown: event => {if (event.key === "Escape") {event.preventDefault(); submitSilent();}}}), createElement("button", {type: "button", className: "paper-ai-reading-voice", disabled: props.disabled}, "语音"), createElement("button", {type: "button", onClick: props.onCancel}, "取消"), createElement("button", {type: "button", disabled: props.disabled || !value.trim(), onClick: () => void props.onSubmit(value)}, "发送"));}
 
 /** Core captures and releases evidence through its existing resource owner.
  * Rejection retains the original error; discard runs after submission succeeds. */

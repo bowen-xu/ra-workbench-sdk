@@ -2,7 +2,7 @@ import {
   isDictionaryQuery, normalizeDictionaryQuery, stripDictionaryWord, dictionaryEditDistance,
   type DictionaryEntry, type DictionaryGateway, type DictionaryResult, type WordExplanationGateway, type WordExplanationStore, type WordExplanationRequest, type WordExplanation,
 } from "@research-assistant/core/dictionary";
-import type {JSX} from "react";
+import {createElement, useEffect, useState, type JSX} from "react";
 const isDesktopRuntime = (): boolean => false;
 
 async function fetchDictionaryAsset(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
@@ -194,5 +194,17 @@ export function getWordExplanationGateway(): WordExplanationGateway<AbortSignal>
 export function getWordExplanationStore(): WordExplanationStore {
   return {list: async () => [], save: async (value: unknown) => value, remove: async () => undefined} as unknown as WordExplanationStore;
 }
-export function DictionaryLookup(_props: {readonly text: string; readonly gateway: DictionaryGateway<AbortSignal>; readonly explanation?: WordExplanation; readonly explaining?: boolean; readonly context: WordExplanationRequest; readonly explanationGateway?: WordExplanationGateway<AbortSignal>; readonly onDeleteExplanation?: () => Promise<void>; readonly deleteDisabled?: boolean}): JSX.Element {return null as unknown as JSX.Element;}
-export function WordContextExplanation(_props: {readonly explanation: WordExplanation; readonly context: WordExplanationRequest; readonly gateway?: WordExplanationGateway<AbortSignal>; readonly onDelete?: () => Promise<void>; readonly deleteDisabled?: boolean}): JSX.Element {return null as unknown as JSX.Element;}
+export function DictionaryLookup(props: {readonly text: string; readonly gateway: DictionaryGateway<AbortSignal>; readonly explanation?: WordExplanation; readonly explaining?: boolean; readonly context: WordExplanationRequest; readonly explanationGateway?: WordExplanationGateway<AbortSignal>; readonly onDeleteExplanation?: () => Promise<void>; readonly deleteDisabled?: boolean}): JSX.Element {
+  const [result, setResult] = useState<DictionaryResult>(); const [open, setOpen] = useState(true); const [error, setError] = useState<string>(); const [localExplanation, setLocalExplanation] = useState<WordExplanation>();
+  useEffect(() => {const controller = new AbortController(); setError(undefined); void props.gateway.lookup(props.text, controller.signal).then(setResult, reason => {if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : String(reason));}); return () => controller.abort();}, [props.gateway, props.text]);
+  if (!open) return createElement("button", {type: "button", "aria-label": "离线词典", onClick: () => setOpen(true)}, "离线查词");
+  const explanation = props.explanation;
+  const explain = async () => {if (!props.explanationGateway) return; const value = await props.explanationGateway.explain(props.context, new AbortController().signal); setLocalExplanation(value);};
+  return createElement("section", {className: "dictionary-lookup", "aria-label": "离线词典"}, createElement("button", {type: "button", "aria-label": "离线查词", onClick: () => setOpen(false)}, "关闭"), error ? createElement("p", null, error) : null,
+    result?.entries?.map(entry => createElement("article", {key: `${entry.word}:${entry.translation}`}, entry.word, entry.translation, entry.definition)),
+    explanation || localExplanation ? createElement(WordContextExplanation, {explanation: explanation ?? localExplanation!, context: props.context, ...(props.onDeleteExplanation === undefined ? {} : {onDelete: props.onDeleteExplanation}), ...(props.deleteDisabled === undefined ? {} : {deleteDisabled: props.deleteDisabled})}) : null,
+    props.explanationGateway ? createElement("button", {type: "button", "aria-label": "AI 语境释义", disabled: props.explaining, onClick: () => void explain()}, props.explaining ? "正在结合语境解释" : "AI 语境释义") : null);
+}
+export function WordContextExplanation(props: {readonly explanation: WordExplanation; readonly context: WordExplanationRequest; readonly gateway?: WordExplanationGateway<AbortSignal>; readonly onDelete?: () => Promise<void>; readonly deleteDisabled?: boolean}): JSX.Element {
+  return createElement("div", {className: "dictionary-context-explanation"}, createElement("div", {className: "dictionary-context-translation"}, props.explanation.translation), createElement("p", null, props.explanation.explanation), props.onDelete ? createElement("button", {type: "button", disabled: props.deleteDisabled, onClick: () => void props.onDelete?.()}, "删除解释") : null);
+}

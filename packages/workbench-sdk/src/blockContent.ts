@@ -1,12 +1,12 @@
 import {BlockNoteSchema, defaultStyleSpecs} from "@blocknote/core";
 import {zh} from "@blocknote/core/locales";
-import {createElement, type JSX, type MouseEventHandler, type ReactNode} from "react";
+import {createElement, useEffect, type ElementType, type JSX, type MouseEventHandler, type ReactNode} from "react";
 import type {
   BlockConfig, BlockNoteEditorOptions, BlockSchema, CustomBlockNoteSchema,
   DefaultBlockSchema, DefaultInlineContentSchema, DefaultStyleSchema,
   Extension, ExtensionFactoryInstance, InlineContentSchema, StyleSchema,
 } from "@blocknote/core";
-import type {DefaultReactSuggestionItem} from "@blocknote/react";
+import {BlockNoteViewRaw, type DefaultReactSuggestionItem} from "@blocknote/react";
 import type {EditorView} from "@tiptap/pm/view";
 import type {PortableEditorBlock} from "@research-assistant/core/notes";
 import type {SourceLineRange} from "@research-assistant/core/source";
@@ -75,10 +75,36 @@ interface AssetEditor {
   getBlock(id: string): {readonly id: string} | undefined;
   onMount(callback: () => void): () => void;
 }
-export function ManagedAssetIngress(_props: {
+export function ManagedAssetIngress(props: {
   readonly editor: AssetEditor;
   readonly onFiles: (files: readonly File[], insertion: AssetInsertion) => void;
-}): null {return null;}
+}): null {
+  useEffect(() => {
+    let disposed = false;
+    const attach = (): (() => void) => {
+      const dom = props.editor.domElement;
+      if (!dom) return () => undefined;
+      const files = (event: Event): readonly File[] => {
+        const value = event as ClipboardEvent & {readonly dataTransfer?: DataTransfer};
+        const transfer = value.clipboardData ?? value.dataTransfer;
+        return transfer ? [...transfer.files] : [];
+      };
+      const handle = (event: Event): void => {
+        const selected = files(event); if (!selected.length || !props.editor.isEditable) return;
+        event.preventDefault(); event.stopPropagation();
+        const target = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-id]") : null;
+        const blockId = target?.dataset.id ?? props.editor.getTextCursorPosition().block.id;
+        props.onFiles(selected, {blockId, placement: target ? "after" : "replaceEmpty"});
+      };
+      dom.addEventListener("paste", handle, true); dom.addEventListener("drop", handle, true);
+      return () => {dom.removeEventListener("paste", handle, true); dom.removeEventListener("drop", handle, true);};
+    };
+    let cleanup = attach();
+    const timer = setInterval(() => {if (disposed) return; cleanup(); cleanup = attach();}, 50);
+    return () => {disposed = true; clearInterval(timer); cleanup();};
+  }, [props.editor, props.onFiles]);
+  return null;
+}
 
 interface BlockTreeNode {
   readonly id: string;
@@ -137,7 +163,7 @@ export function NoteEditorSurface<Block extends BlockTreeNode>(props: {
   readonly blockSourcePath?: readonly string[];
   readonly sourceNavigation?: BlockSourceNavigation | undefined;
   readonly onOpenSourceLink?: (href: string) => void;
-}): JSX.Element {return createElement("div", {className: props.className ?? "note-editor-surface", "aria-label": props.ariaLabel, onClickCapture: props.onClickCapture, onAuxClickCapture: props.onAuxClickCapture}, props.beforeEditor, props.children);}
+}): JSX.Element {return createElement("div", {className: `note-editor-surface${props.className ? ` ${props.className}` : ""}`, "aria-label": props.ariaLabel, onClickCapture: props.onClickCapture, onAuxClickCapture: props.onAuxClickCapture}, props.beforeEditor, createElement(BlockNoteViewRaw as unknown as ElementType, {editor: props.editor, editable: !props.readOnly, slashMenu: false, formattingToolbar: false, sideMenu: false, onChange: props.onChange}, props.children));}
 
 export type ImageAlignment = "left" | "center" | "right";
 export interface MediaBlockEditor {

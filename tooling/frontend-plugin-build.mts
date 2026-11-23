@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import {spawnSync} from "node:child_process";
-import {createRequire} from "node:module";
+import {createRequire, stripTypeScriptTypes} from "node:module";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {assertLiteratureNativeBuildManifest, assertWritingProjectNativeBuildManifest, buildNativePlugin} from "./native-plugin-build.mts";
 import {verifyWritingPublicArtifact} from "./writing-public-artifact.mts";
@@ -46,7 +46,6 @@ async function buildFrontendPackage(profileId, arguments_, context) {
   const stagedProject = path.join(staging, "plugin");
   const artifacts = path.join(staging, "artifacts");
   const require = createRequire(path.join(root, "package.json"));
-  const ts = require("typescript");
   const mappings = new Map([
     ["core/contracts/plugins", ""],
     ["core/contracts/workbench", "workbench"],
@@ -91,6 +90,31 @@ async function buildFrontendPackage(profileId, arguments_, context) {
 
   async function json(file, value) {await fs.writeFile(file, JSON.stringify(value, null, 2) + "\n");}
 
+  function sourceImports(source) {
+    const imports = [];
+    const pattern = /\bimport\s+(?:(type)\s+)?([\s\S]*?)\s+from\s+["']([^"']+)["']|\bimport\s*["']([^"']+)["']/gu;
+    for (const match of source.matchAll(pattern)) {
+      const clause = match[2], module = match[3] ?? match[4];
+      if (!module) continue;
+      imports.push({module, clause, typeOnly: match[1] === "type"});
+    }
+    return imports;
+  }
+  function importedNames(clause) {
+    if (!clause) return [];
+    const names = [];
+    const defaultName = /^\s*([A-Za-z_$][\w$]*)\s*(?:,|$)/u.exec(clause)?.[1];
+    if (defaultName) names.push("default");
+    const named = /\{([\s\S]*?)\}/u.exec(clause)?.[1];
+    if (named) for (const raw of named.split(",")) {
+      const value = raw.trim();
+      if (!value || /^type\b/u.test(value)) continue;
+      const [imported] = value.split(/\s+as\s+/u);
+      if (imported) names.push(imported.trim());
+    }
+    return names;
+  }
+
   // A00 remains the historical consumer inventory. Match the same values after
   // their explicit migration to SDK imports, without rewriting source or adding
   // public exports to make an unexpected dependency pass.
@@ -111,38 +135,25 @@ async function buildFrontendPackage(profileId, arguments_, context) {
     const stagedBytes = await fs.readFile(destination);
     if (!bytes.equals(stagedBytes)) throw new Error("Frontend source changed during copy: " + original);
     receipt.sources.push({file: path.relative(root, original), sha256: digest(bytes), stagedSha256: digest(stagedBytes)});
-    const parsed = /\.tsx?$/u.test(original) ? ts.createSourceFile(original, source, ts.ScriptTarget.Latest, true) : undefined;
-    if (parsed) {
-      for (const node of parsed.statements) {
-        if (!ts.isImportDeclaration(node) || !ts.isStringLiteral(node.moduleSpecifier)
-          || !node.importClause || node.importClause.isTypeOnly) continue;
-        const module = profileId === "note_manager" ? canonicalModules.get(node.moduleSpecifier.text) : node.moduleSpecifier.text;
-        if (!module || module.startsWith(".") || (profileId === "note_manager"
-          && !frozenSurface.modules.some(value => value.module === module))) continue;
-        const names = runtimeImports.get(module) ?? new Set();
-        if (node.importClause.name) names.add("default");
-        if (node.importClause.namedBindings && ts.isNamedImports(node.importClause.namedBindings)) {
-          for (const element of node.importClause.namedBindings.elements) if (!element.isTypeOnly) names.add((element.propertyName ?? element.name).text);
-        }
-        runtimeImports.set(module, names);
-      }
+    const imports = /\.(?:tsx?|mts)$/u.test(original) ? sourceImports(source) : [];
+    for (const entry of imports) {
+      const module = profileId === "note_manager" ? canonicalModules.get(entry.module) : entry.module;
+      if (!module || module.startsWith(".") || entry.typeOnly
+        || (profileId === "note_manager" && !frozenSurface.modules.some(value => value.module === module))) continue;
+      const names = runtimeImports.get(module) ?? new Set();
+      for (const name of importedNames(entry.clause)) names.add(name);
+      runtimeImports.set(module, names);
     }
-    const dependencies = parsed ? ts.preProcessFile(source).importedFiles.map(value => value.fileName)
-      : original.endsWith(".css") ? [...source.matchAll(/(?:@import\s+["']|url\(["']?)([^"')\s;]+)/gu)].map(value => value[1]) : [];
-    if (parsed) {
-      const visit = node => {
-        if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "Worker") {
-          const url = node.arguments?.[0];
-          if (!url || !ts.isNewExpression(url) || !ts.isIdentifier(url.expression) || url.expression.text !== "URL"
-            || url.arguments?.length !== 2 || !ts.isStringLiteral(url.arguments[0])
-            || !url.arguments[0].text.startsWith(".") || url.arguments[1].getText(parsed) !== "import.meta.url") {
-            throw new Error("Unsupported frontend Worker source in " + original);
-          }
-          dependencies.push(url.arguments[0].text);
-        }
-        ts.forEachChild(node, visit);
-      };
-      visit(parsed);
+    const dependencies = imports.length
+      ? imports.map(entry => entry.module)
+      : original.endsWith(".css")
+        ? [...source.matchAll(/(?:@import\s+["']|url\(["']?)([^"')\s;]+)/gu)].map(value => value[1])
+        : [];
+    if (/\bnew\s+Worker\s*\(/u.test(source)) {
+      const workers = [...source.matchAll(/new\s+Worker\s*\(\s*new\s+URL\(\s*(["'])(\.[^"']+)\1\s*,\s*import\.meta\.url\s*\)\s*\)/gu)].map(match => match[2]);
+      if (workers.length !== [...source.matchAll(/\bnew\s+Worker\s*\(/gu)].length)
+        throw new Error("Unsupported frontend Worker source in " + original);
+      dependencies.push(...workers);
     }
     for (const dependency of dependencies) {
       if (!dependency.startsWith(".")) continue;
@@ -270,7 +281,7 @@ async function buildFrontendPackage(profileId, arguments_, context) {
     const installedSdk = await import(pathToFileURL(path.join(stagedProject, "node_modules/@research-assistant/workbench-sdk/lib/index.js")).href);
     const manifestSource = await fs.readFile(path.join(production, "public/manifest.ts"), "utf8");
     const emittedManifest = path.join(stagedProject, "production-manifest.mjs");
-    await fs.writeFile(emittedManifest, ts.transpileModule(manifestSource, {compilerOptions: {module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022}}).outputText);
+    await fs.writeFile(emittedManifest, stripTypeScriptTypes(manifestSource, {mode: "transform", sourceMap: false}));
     const module = await import(pathToFileURL(emittedManifest).href);
     let manifest = installedSdk.decodePluginManifest({...module[profile.manifest], formatVersion: profileId === "writing_projects" ? 2 : 1, version: metadata.version,
       entry: "entry.js", styles: ["style.css"], uiRuntime: installedSdk.WORKBENCH_UI_RUNTIME});

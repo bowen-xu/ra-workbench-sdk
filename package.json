@@ -29,7 +29,8 @@
     "vitest": "4.1.10",
     "@research-assistant/agent-api": "workspace:*",
     "@research-assistant/workbench-backend-sdk": "workspace:*",
-    "@research-assistant/semantic-engine-api": "workspace:*"
+    "@research-assistant/semantic-engine-api": "workspace:*",
+    "@codemirror/legacy-modes": "6.5.3"
   },
   "scripts": {
     "build": "node scripts/build.mts",

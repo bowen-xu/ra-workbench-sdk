@@ -119,5 +119,7 @@ export function useOverlayTarget(_kind: OverlayKind, anchor: RefObject<HTMLEleme
   return target;
 }
 
-export function Dialog(props: ComponentProps<typeof AriakitDialog>): JSX.Element {return createElement(AriakitDialog, props);}
+export function Dialog(props: ComponentProps<typeof AriakitDialog>): JSX.Element {
+  return createElement(AriakitDialog, {...props, ...(props.portal === false ? {} : {portal: true}), "data-overlay-surface": ""});
+}
 export function Popover(props: ComponentProps<typeof AriakitPopover>): JSX.Element {return createElement(AriakitPopover, props);}

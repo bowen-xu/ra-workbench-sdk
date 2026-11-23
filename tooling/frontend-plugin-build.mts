@@ -20,7 +20,7 @@ const profiles = new Map([
 /** Built-in frontend projects share the original isolated artifact build. */
 export async function buildFrontendPlugin(profileId, arguments_ = process.argv.slice(2)) {
   const receipt = await withCachedBuild({
-    root, kind: "plugin", native: profileId !== "note_manager",
+    root, kind: "plugin", native: profileId === "literature_library",
     inputs: ["src", "native", "scripts", "resources", "patches", "native-build.json", "package.json", "pnpm-lock.yaml",
       "pnpm-workspace.yaml", "sdk-dependency.json", "tsconfig.json", "vite.config.ts", "LICENSE", "NOTICE", ".cargo"],
     args: [profileId, ...arguments_.filter(value => value !== "--project-files")],
@@ -34,7 +34,7 @@ async function buildFrontendPackage(profileId, arguments_, context) {
   if (!profile) throw new Error("frontend_plugin_build_profile_invalid");
   // The writing project's normal artifact includes its existing native domain.
   // Keep the explicit flag accepted for callers of the earlier C05 entry.
-  const projectFiles = profileId === "writing_projects";
+  const projectFiles = profileId === "writing_projects" && arguments_.includes("--project-files");
   if (arguments_.some(value => value !== "--offline" && !(projectFiles && value === "--project-files")))
     throw new Error(`Usage: node scripts/${profile.wrapper} [--offline]${profileId === "writing_projects" ? " [--project-files]" : ""}`);
   if (projectFiles) profile = {...profile, task: "C05-project-files"};
@@ -94,13 +94,14 @@ async function buildFrontendPackage(profileId, arguments_, context) {
     const imports = [];
     // Follow both imports and static re-exports so a public entry cannot hide
     // a production dependency behind an `export ... from` barrel.
-    const pattern = /\b(?:import|export)\s+(?:(type)\s+)?([\s\S]*?)\s+from\s+["']([^"']+)["']|\bimport\s*["']([^"']+)["']/gu;
-    for (const match of source.matchAll(pattern)) {
-            const clause = match[2], module = match[3] ?? match[4];
-      if (!module) continue;
-      imports.push({module, clause, typeOnly: match[1] === "type"});
-    }
+    const fromPattern = /\b(?:import|export)\s+(?:(type)\s+)?(?!["'(])([\s\S]*?)\s+from\s+["']([^"']+)["']/gu;
+    for (const match of source.matchAll(fromPattern)) imports.push({module: match[3], clause: match[2], typeOnly: match[1] === "type"});
+    const sideEffectPattern = /\bimport\s*["']([^"']+)["']/gu;
+    for (const match of source.matchAll(sideEffectPattern)) imports.push({module: match[1], clause: undefined, typeOnly: false});
     return imports;
+  }
+  function dynamicSourceImports(source) {
+    return [...source.matchAll(/\bimport\s*\(\s*["']([^"']+)["']\s*\)/gu)].map(match => match[1]);
   }
   function importedNames(clause) {
     if (!clause) return [];
@@ -146,11 +147,12 @@ async function buildFrontendPackage(profileId, arguments_, context) {
       for (const name of importedNames(entry.clause)) names.add(name);
       runtimeImports.set(module, names);
     }
+    const dynamicDependencies = dynamicSourceImports(source);
     const dependencies = imports.length
-      ? imports.map(entry => entry.module)
+      ? [...imports.map(entry => entry.module), ...dynamicDependencies]
       : original.endsWith(".css")
         ? [...source.matchAll(/(?:@import\s+["']|url\(["']?)([^"')\s;]+)/gu)].map(value => value[1])
-        : [];
+        : dynamicDependencies;
     if (/\bnew\s+Worker\s*\(/u.test(source)) {
       const workers = [...source.matchAll(/new\s+Worker\s*\(\s*new\s+URL\(\s*(["'])(\.[^"']+)\1\s*,\s*import\.meta\.url\s*\)\s*(?:,\s*[^)]*)?\)/gu)].map(match => match[2]);
       if (workers.length !== [...source.matchAll(/\bnew\s+Worker\s*\(/gu)].length)

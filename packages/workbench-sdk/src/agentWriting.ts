@@ -14,6 +14,8 @@ import type {
 } from "@research-assistant/core/agent";
 import type {AgentInputQueueController, AgentInputQueuePreviewGateway, AgentSubmissionGateway, AgentTurnGateway} from "@research-assistant/data/agent";
 import type {ConversationDraftAcknowledgmentToken, ConversationDraftStore} from "./agentDrafts.js";
+import {decodeConversationDraftAcknowledgmentToken} from "./agentDrafts.js";
+import {agentDraftFromInput} from "@research-assistant/core/agent";
 import type {
   WritingSubmissionSnapshot, WritingSubmissionAdmission, WritingDraftAcknowledgmentPort, WritingDraftReceipt,
   WritingQueueCancellationSnapshot, WritingQueueCancellationRecovery, WritingQueuePreparationSnapshot,
@@ -94,14 +96,30 @@ export declare function acquireWritingSubmissionController(key: string, gateway:
   recovery?: WritingQueueCancellationRecovery, isAdmissionDisabled?: () => boolean): WritingSubmissionController;
 export declare function releaseWritingSubmissionController(key: string, controller: WritingSubmissionController): void;
 export declare function hasPendingWritingSubmissions(): boolean;
-export declare function captureWritingDraftReceipt(resources: {
+export function captureWritingDraftReceipt(resources: {
   draft(): AgentInputDraft;
   acknowledgmentToken(text: string): ConversationDraftAcknowledgmentToken | null;
-}, capture: (text: string) => () => void, text: string): WritingDraftReceipt;
-export declare function unownedWritingDraftReceipt(text: string, input?: readonly AgentUserInput[]): WritingDraftReceipt;
-export declare function decodeWritingDraftAcknowledgment(value: unknown,
-  scope: AgentWritingQueueScope): ConversationDraftAcknowledgmentToken | null;
-export declare function writingDraftAcknowledgments(store: ConversationDraftStore): WritingDraftAcknowledgmentPort;
+}, capture: (text: string) => () => void, text: string): WritingDraftReceipt {
+  return {draft: structuredClone(resources.draft()), acknowledge: capture(text), draftAcknowledgment: resources.acknowledgmentToken(text)};
+}
+export function unownedWritingDraftReceipt(text: string, input: readonly AgentUserInput[] = []): WritingDraftReceipt {
+  return {draft: agentDraftFromInput(text, input), acknowledge: () => undefined, draftAcknowledgment: null};
+}
+export function decodeWritingDraftAcknowledgment(value: unknown,
+  scope: AgentWritingQueueScope): ConversationDraftAcknowledgmentToken | null {
+  if (value == null) return null;
+  const token = decodeConversationDraftAcknowledgmentToken(value);
+  const parsed = JSON.parse(token.originKey) as unknown;
+  if (!Array.isArray(parsed) || parsed.length !== 3 || parsed[0] !== "manuscript" || parsed[1] !== scope.manuscriptId
+    || (parsed[2] !== null && parsed[2] !== scope.conversationId)) throw new Error("WRITING_PREPARE_DRAFT_ACK_SCOPE_MISMATCH");
+  return token;
+}
+export function writingDraftAcknowledgments(store: ConversationDraftStore): WritingDraftAcknowledgmentPort {
+  return {flush: () => store.flush(), retry: () => store.retryPersistence(), consume: async (value, scope) => {
+    const token = decodeWritingDraftAcknowledgment(value, scope);
+    if (token) await store.consumeAcknowledgment(token, {hostKind: "manuscript", hostId: scope.manuscriptId, conversationId: scope.conversationId});
+  }};
+}
 export declare function writingQueueCancellationRecovery(scope: {
   manuscriptId: string | undefined;
   conversationId: string | null;

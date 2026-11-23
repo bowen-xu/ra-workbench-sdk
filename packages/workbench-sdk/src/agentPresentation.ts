@@ -5,6 +5,7 @@ import type {
 } from "@research-assistant/core/agent";
 import type {AgentInputQueueState, AgentSubtaskGateway} from "@research-assistant/data/agent";
 import type {JSX, MutableRefObject, ReactNode} from "react";
+import {useCallback, useEffect, useRef} from "react";
 import type {WritingAgentMessage} from "./agentMessages.js";
 import type {AgentMessageSearchTarget, ConversationTitleRenameAccess} from "./agentConversations.js";
 import type {AgentContextDirectory, AgentContextUsage, AgentModelGateway, AgentResourceGateways} from "./agentContextControls.js";
@@ -201,5 +202,17 @@ export declare function useAgentChildTasks(
   readonly tasks: readonly AgentChildTaskSummary[];
   readonly reload: () => Promise<readonly AgentChildTaskSummary[]>;
 };
-export declare function useAgentHostLifecycle(dependencies: readonly unknown[]): MutableRefObject<number>;
-export declare function useAgentMountedGuard(): MutableRefObject<boolean>;
+export function useAgentMountedGuard(): MutableRefObject<boolean> {
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  return mounted;
+}
+export function useAgentRequestGuard(): () => () => boolean {
+  const mounted = useAgentMountedGuard(), epoch = useRef(0);
+  return useCallback(() => { const request = ++epoch.current; return () => mounted.current && request === epoch.current; }, [mounted]);
+}
+export function useAgentHostLifecycle(dependencies: readonly unknown[]): MutableRefObject<number> {
+  const epoch = useRef(0);
+  useEffect(() => { const current = ++epoch.current; return () => { if (epoch.current === current) ++epoch.current; }; }, dependencies);
+  return epoch;
+}

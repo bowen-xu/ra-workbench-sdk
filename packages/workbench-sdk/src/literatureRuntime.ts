@@ -32,15 +32,18 @@ export interface RuntimeLiteraturePort {
 /** Resolve the original App-selected domain port by identity at each call.
  * Without an explicit port, only browser mode uses the supplied fallback;
  * desktop and preview retain their existing missing-capability errors. */
-export declare function resolveLiteratureRuntimeGateway(fallback: LiteratureGateway): LiteratureGateway;
-export declare function resolveCollectionRuntimeGateway(fallback: CollectionGateway): CollectionGateway;
-export declare function resolveNalRuntimeGateway(fallback: NalGateway): NalGateway;
-export declare function resolveNalQueryRuntimeGateway(fallback: NalQueryGateway): NalQueryGateway;
-export declare function resolveKnowledgeRuntimeGateway(fallback: ResearchKnowledgeGateway): ResearchKnowledgeGateway;
-export declare function resolveEvidenceRuntimeGateway(fallback: EvidenceGateway): EvidenceGateway;
-export declare function resolveEvidenceMatrixRuntimeGateway(fallback: EvidenceMatrixGateway): EvidenceMatrixGateway;
-export declare function resolveDerivedViewRuntimeGateway(fallback: DerivedResearchViewGateway): DerivedResearchViewGateway;
-export declare function resolveReferenceRecordRuntimeGateway(fallback: ReferenceRecordGateway): ReferenceRecordGateway;
+/** Standalone SDK fallback. The Electron/Webhost runtime facade replaces this
+ * module with the App-owned resolver; a package used by itself must still have
+ * executable exports instead of declaration-only functions. */
+export function resolveLiteratureRuntimeGateway(fallback: LiteratureGateway): LiteratureGateway {return fallback;}
+export function resolveCollectionRuntimeGateway(fallback: CollectionGateway): CollectionGateway {return fallback;}
+export function resolveNalRuntimeGateway(fallback: NalGateway): NalGateway {return fallback;}
+export function resolveNalQueryRuntimeGateway(fallback: NalQueryGateway): NalQueryGateway {return fallback;}
+export function resolveKnowledgeRuntimeGateway(fallback: ResearchKnowledgeGateway): ResearchKnowledgeGateway {return fallback;}
+export function resolveEvidenceRuntimeGateway(fallback: EvidenceGateway): EvidenceGateway {return fallback;}
+export function resolveEvidenceMatrixRuntimeGateway(fallback: EvidenceMatrixGateway): EvidenceMatrixGateway {return fallback;}
+export function resolveDerivedViewRuntimeGateway(fallback: DerivedResearchViewGateway): DerivedResearchViewGateway {return fallback;}
+export function resolveReferenceRecordRuntimeGateway(fallback: ReferenceRecordGateway): ReferenceRecordGateway {return fallback;}
 /** Browser always retains its domain refusal port. Desktop and preview require
  * the explicitly selected export port, including the original preview transport. */
-export declare function resolveResearchExportRuntimeGateway(browserFallback: ResearchExportGateway): ResearchExportGateway;
+export function resolveResearchExportRuntimeGateway(browserFallback: ResearchExportGateway): ResearchExportGateway {return browserFallback;}

@@ -92,9 +92,11 @@ async function buildFrontendPackage(profileId, arguments_, context) {
 
   function sourceImports(source) {
     const imports = [];
-    const pattern = /\bimport\s+(?:(type)\s+)?([\s\S]*?)\s+from\s+["']([^"']+)["']|\bimport\s*["']([^"']+)["']/gu;
+    // Follow both imports and static re-exports so a public entry cannot hide
+    // a production dependency behind an `export ... from` barrel.
+    const pattern = /\b(?:import|export)\s+(?:(type)\s+)?([\s\S]*?)\s+from\s+["']([^"']+)["']|\bimport\s*["']([^"']+)["']/gu;
     for (const match of source.matchAll(pattern)) {
-      const clause = match[2], module = match[3] ?? match[4];
+            const clause = match[2], module = match[3] ?? match[4];
       if (!module) continue;
       imports.push({module, clause, typeOnly: match[1] === "type"});
     }
@@ -150,7 +152,7 @@ async function buildFrontendPackage(profileId, arguments_, context) {
         ? [...source.matchAll(/(?:@import\s+["']|url\(["']?)([^"')\s;]+)/gu)].map(value => value[1])
         : [];
     if (/\bnew\s+Worker\s*\(/u.test(source)) {
-      const workers = [...source.matchAll(/new\s+Worker\s*\(\s*new\s+URL\(\s*(["'])(\.[^"']+)\1\s*,\s*import\.meta\.url\s*\)\s*\)/gu)].map(match => match[2]);
+      const workers = [...source.matchAll(/new\s+Worker\s*\(\s*new\s+URL\(\s*(["'])(\.[^"']+)\1\s*,\s*import\.meta\.url\s*\)\s*(?:,\s*[^)]*)?\)/gu)].map(match => match[2]);
       if (workers.length !== [...source.matchAll(/\bnew\s+Worker\s*\(/gu)].length)
         throw new Error("Unsupported frontend Worker source in " + original);
       dependencies.push(...workers);

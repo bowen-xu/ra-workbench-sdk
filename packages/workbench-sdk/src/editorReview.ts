@@ -1,31 +1,45 @@
-import type {ChangeSet, EditorState, Extension, StateField, TransactionSpec} from "@codemirror/state";
-import type {DecorationSet, EditorView} from "@codemirror/view";
+import {isolateHistory} from "@codemirror/commands";
+import {diff, getChunks, getOriginalDoc, originalDocChangeEffect, updateOriginalDoc} from "@codemirror/merge";
+import {ChangeSet, EditorState, StateField, Facet, Text, Transaction, type ChangeSpec, type Extension, type TransactionSpec} from "@codemirror/state";
+import {Decoration, type DecorationSet, EditorView, WidgetType} from "@codemirror/view";
+import {resolveReviewDocument, type ReviewDocumentAdapter} from "@research-assistant/core/document-review";
 import type {JSX, ReactNode} from "react";
 import type {EditorDiffHighlightAppearance} from "./hbs.js";
 
 export type {EditorDiffHighlightAppearance} from "./hbs.js";
 
 /** Presentation and transaction planning use the host's original editor history. */
-export declare function EditorDiffControls(props: {
+export function EditorDiffControls(_props: {
   readonly count: number;
   readonly active: number;
   readonly disabled?: boolean;
   readonly showBulk?: boolean;
   readonly onMove: (direction: "previous" | "next") => void;
   readonly onResolve: (action: "keep" | "undo", scope: "current" | "all") => void;
-}): JSX.Element | null;
-export declare function EditorDiffHighlight(props: {
+}): JSX.Element | null {return null;}
+export function EditorDiffHighlight(props: {
   readonly appearance?: EditorDiffHighlightAppearance | undefined;
   readonly children: ReactNode;
-}): JSX.Element;
-export declare function chunkActionDecorations(
+}): JSX.Element {return props.children as JSX.Element;}
+type ResolveChunk = (view: EditorView, position: number, action: "keep" | "undo") => void;
+class ChunkActions extends WidgetType {
+  constructor(readonly position: number, readonly number: number, readonly resolve: ResolveChunk, readonly disabled: boolean, readonly labels?: {readonly undo?: string; readonly keep?: string}) {super();}
+  override eq(other: ChunkActions): boolean {return this.position === other.position && this.number === other.number && this.disabled === other.disabled;}
+  override toDOM(view: EditorView): HTMLElement {const dom = view.dom.ownerDocument.createElement("span"); for (const [action, label] of [["keep", this.labels?.keep ?? "应用"], ["undo", this.labels?.undo ?? "撤销"]] as const) {const button = view.dom.ownerDocument.createElement("button"); button.type = "button"; button.textContent = label; button.disabled = this.disabled; button.addEventListener("click", () => this.resolve(view, this.position, action)); dom.append(button);} return dom;}
+  override ignoreEvent(): boolean {return true;}
+}
+export function chunkActionDecorations(
   resolve: (view: EditorView, position: number, action: "keep" | "undo") => void,
   disabled?: boolean,
-  incoming?: readonly {readonly from: number; readonly to: number}[],
+  incoming: readonly {readonly from: number; readonly to: number}[] = [],
   labels?: {readonly undo?: string; readonly keep?: string},
-): StateField<DecorationSet>;
-export declare function textChanges(before: string, after: string): ChangeSet;
-export declare function resolveTextChunk(view: EditorView, position: number, action: "keep" | "undo"): boolean;
-export declare function resolveTextDiff(view: EditorView, action: "keep" | "undo"): boolean;
-export declare function textDiffResolution(state: EditorState, action: "keep" | "undo"): TransactionSpec | null;
-export declare const textReviewBaseline: Extension[];
+): StateField<DecorationSet> {const build = (state: EditorState): DecorationSet => Decoration.set((getChunks(state)?.chunks ?? []).flatMap((chunk, index) => incoming.some(group => group.from === chunk.fromB && group.to === Math.min(state.doc.length, chunk.toB)) ? [] : [Decoration.widget({widget: new ChunkActions(chunk.fromB, index + 1, resolve, disabled ?? false, labels), block: true, side: 1}).range(chunk.endB)]), true); return StateField.define<DecorationSet>({create: build, update: (decorations, transaction) => getChunks(transaction.startState)?.chunks !== getChunks(transaction.state)?.chunks ? build(transaction.state) : decorations, provide: field => EditorView.decorations.from(field)});}
+interface TextRange {readonly from: number; readonly to: number}
+const textReviewAdapter: ReviewDocumentAdapter<Text, TextRange> = {equal: (a, b) => a.eq(b), replace(target, targetRange, source, sourceRange) {let insert = source.slice(sourceRange.from, Math.max(sourceRange.from, sourceRange.to - 1)); if (sourceRange.from !== sourceRange.to && targetRange.to <= target.length) insert = insert.append(Text.of(["", ""])); return ChangeSet.of({from: targetRange.from, to: Math.min(target.length, targetRange.to), insert}, target.length).apply(target);}};
+export function textChanges(before: string, after: string): ChangeSet {return ChangeSet.of(diff(before, after, {scanLimit: 1000, timeout: 50}).map(change => ({from: change.fromA, to: change.toA, insert: Text.of(after.slice(change.fromB, change.toB).split("\n"))})), before.length);}
+export function resolveTextChunk(view: EditorView, position: number, action: "keep" | "undo"): boolean {if (view.state.readOnly || view.composing) return false; const transaction = textChunkResolution(view.state, position, action); if (!transaction) return false; view.dispatch(transaction); return true;}
+function textChunkResolution(state: EditorState, position: number, action: "keep" | "undo"): TransactionSpec | null {if (state.readOnly) return null; const chunk = getChunks(state)?.chunks.find(candidate => candidate.fromB <= position && position <= candidate.endB); if (!chunk) return null; const original = getOriginalDoc(state), next = resolveReviewDocument({content: state.doc, reviewBaseline: original}, action, textReviewAdapter, {baseline: {from: chunk.fromA, to: chunk.toA}, current: {from: chunk.fromB, to: chunk.toB}}), changes = action === "keep" ? textChanges(original.toString(), next.reviewBaseline.toString()) : textChanges(state.doc.toString(), next.content.toString()); return {...(action === "keep" ? {effects: originalDocChangeEffect(state, changes)} : {changes}), annotations: [isolateHistory.of("full"), Transaction.userEvent.of(`review.${action}`)]};}
+export function resolveTextDiff(view: EditorView, action: "keep" | "undo"): boolean {if (view.composing) return false; const transaction = textDiffResolution(view.state, action); if (!transaction) return false; view.dispatch(transaction); return true;}
+export function textDiffResolution(state: EditorState, action: "keep" | "undo"): TransactionSpec | null {if (state.readOnly) return null; const original = getOriginalDoc(state).toString(), current = state.doc.toString(); if (original === current) return null; const next = resolveReviewDocument({content: state.doc, reviewBaseline: getOriginalDoc(state)}, action, textReviewAdapter); return {...(action === "keep" ? {effects: originalDocChangeEffect(state, textChanges(original, next.reviewBaseline.toString()))} : {changes: textChanges(current, next.content.toString())}), annotations: [isolateHistory.of("full"), Transaction.userEvent.of(`review.${action}`)]};}
+export const hostReviewHistory = Facet.define<boolean, boolean>({combine: values => values.some(Boolean)});
+export const textReviewBaseline: Extension[] = [EditorState.transactionExtender.of(transaction => {if (transaction.isUserEvent("accept") || transaction.isUserEvent("revert")) return {annotations: isolateHistory.of("full")}; if (!transaction.docChanged || transaction.effects.some(effect => effect.is(updateOriginalDoc))) return null; const original = getOriginalDoc(transaction.startState), changes: ChangeSpec[] = []; transaction.changes.iterChanges((from, to, _newFrom, _newTo, insert) => changes.push({from, to, insert})); return changes.length ? {effects: originalDocChangeEffect(transaction.startState, ChangeSet.of(changes, original.length))} : null;})];

@@ -1,13 +1,24 @@
 import type {AgentTurnProjection} from "@research-assistant/core/agent";
 
-/** Original allowlisted diagnostics retain their safe causes and operation identities. */
-export declare function diagnosticError(reason: unknown): Record<string, unknown>;
-export declare function agentFailureDiagnostics(
-  conversationId: string,
-  turnId: string,
-  turn: AgentTurnProjection,
-): string;
-export declare function agentHistoryErrorMessage(error: unknown, conversationId: string): string;
+const safeToken = (value: unknown): string | undefined => typeof value === "string" && /^[\w:.-]{1,200}$/u.test(value) ? value : undefined;
 
-/** Display-only finite source diagnostics. Never proof of commit or rejection. */
-export declare function writingPreparationSourceMessage(reason: unknown): string | undefined;
+export function diagnosticError(reason: unknown): Record<string, unknown> {
+  const error = reason && typeof reason === "object" ? reason as Record<string, unknown> : {};
+  const text = reason instanceof Error ? reason.message : typeof error.message === "string" ? error.message : String(reason);
+  const codes = [...new Set(text.match(/\b(?:MODEL|MOCK_NOTE|NOTE_RECOVERY)_[A-Z_]+\b/g) ?? [])];
+  const requestId = safeToken(error.requestId), turnId = safeToken(error.turnId), operationId = safeToken(error.operationId), taskId = safeToken(error.taskId);
+  const frames = typeof error.stack === "string" ? error.stack.split("\n").slice(1, 17).flatMap(line => {const match = line.match(/([^/\\\s:()]+\.[cm]?[jt]sx?):(\d+):(\d+)/); return match ? [{file: match[1], line: Number(match[2]), column: Number(match[3])}] : [];}) : [];
+  return {name: safeToken(error.name), code: safeToken(error.code), codes, ...(typeof error.status === "number" ? {httpStatus: error.status} : {}), ...(requestId ? {requestId} : {}), ...(turnId ? {turnId} : {}), ...(operationId ? {operationId} : {}), ...(taskId ? {taskId} : {}), ...(typeof error.osError === "number" ? {osError: error.osError} : {}), frames,
+    cause: /quota|配额|空间不足/i.test(text) ? "storage_quota" : /permission|权限|denied/i.test(text) ? "permission_denied" : /abort|取消/i.test(text) ? "aborted" : /corrupt|损坏|invalid|无效/i.test(text) ? "invalid_data" : /timeout|超时/i.test(text) ? "timeout" : /读取|read/i.test(text) ? "read_failed" : /写入|write/i.test(text) ? "write_failed" : "unclassified",
+    ...(error.cause && error.cause !== reason ? {underlying: diagnosticErrorShallow(error.cause)} : {})};
+}
+function diagnosticErrorShallow(reason: unknown): Record<string, unknown> {const error = reason && typeof reason === "object" ? reason as Record<string, unknown> : {}; return {name: safeToken(error.name), code: safeToken(error.code)};}
+
+function failureCode(error: unknown): string {const text = typeof error === "string" ? error : error instanceof Error ? error.message : ""; return text.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 120) || "agent_failure";}
+export function agentFailureDiagnostics(conversationId: string, turnId: string, turn: AgentTurnProjection): string {
+  const appVersion = (globalThis as {__APP_VERSION__?: unknown}).__APP_VERSION__;
+  return JSON.stringify({schemaVersion: 1, appVersion: typeof appVersion === "string" ? appVersion : "unknown", conversationId, turnId, contextSnapshotId: turn.contextSnapshotId, model: turn.model, phase: turn.phase, outcome: turn.outcome, startedAtMs: turn.startedAtMs, finishedAtMs: turn.finishedAtMs, failure: turn.failure, ...(turn.failure?.error ? {failureCode: failureCode(turn.failure.error)} : {}), pendingToolReceipts: [...(turn.pendingToolReceipts ?? [])], attempts: turn.attemptOrder.flatMap(attemptId => {const attempt = turn.attempts.get(attemptId); return attempt ? [{attemptId, requestedModel: attempt.requestedModel, actualModel: attempt.actualModel, responseId: attempt.responseId, outcome: attempt.outcome, error: attempt.error, retryable: attempt.retryable, failureCategory: attempt.failureCategory}] : [];}), toolCalls: turn.itemOrder.flatMap(itemId => {const item = turn.items.get(itemId); return item?.kind.type === "toolCall" ? [{itemId, name: item.kind.name, callId: item.kind.callId, providerCallId: item.kind.providerCallId, completed: item.completed, interrupted: item.interrupted}] : [];})}, null, 2);
+}
+const knownHistoryCodes = new Set(["invalidInput", "notFound", "busy", "recoveryRequired", "corrupt", "unavailable"]);
+export function agentHistoryErrorMessage(error: unknown, conversationId: string): string {let code = "agent_history_read_failed", message = "无法读取对话历史，请重新打开对话。"; if (error === "historySnapshotExpired") {code = "historySnapshotExpired"; message = "历史快照已过期，请重新打开对话读取。";} else if (error === "historySnapshotTooLarge") {code = "historySnapshotTooLarge"; message = "对话历史超过当前快照容量，已保留数据。";} else if (typeof error === "string" && knownHistoryCodes.has(error)) code = error; else if (error && typeof error === "object" && (error as Record<string, unknown>).code === "agent_legacy_migration_incomplete") {code = "agent_legacy_migration_incomplete"; message = "旧阅读对话迁移尚未完成，原历史已保留；请核对迁移状态。";} else if (error && typeof error === "object" && (error as Record<string, unknown>).code === "data_persistence_failed") {code = "data_persistence_failed"; if (typeof (error as Record<string, unknown>).message === "string") message = (error as Record<string, string>).message ?? message;} return `${message} [${code}; conversation=${conversationId}]`;}
+export function writingPreparationSourceMessage(reason: unknown): string | undefined {if (!reason || typeof reason !== "object") return undefined; const value = reason as Record<string, unknown>; if (value.pluginId !== "writing_projects" && value.code !== "storage") return undefined; const source = value.code === "storage" && value.reason && typeof value.reason === "object" ? value.reason as Record<string, unknown> : value; const fields = [safeToken(value.code) ? `错误码：${value.code}` : undefined, ...(["conversationId", "manuscriptId", "requestId", "operationId"] as const).flatMap(key => safeToken(source[key]) ? [`${key}=${source[key]}`] : [])].filter((item): item is string => item !== undefined); return fields.length ? `写作操作失败（${fields.join("；")}）` : undefined;}

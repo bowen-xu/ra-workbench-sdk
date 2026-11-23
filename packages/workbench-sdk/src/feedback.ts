@@ -9,7 +9,13 @@ export interface NotificationAction {
   readonly disabled?: boolean;
   readonly onClick: () => void | Promise<void>;
 }
-export interface NotificationOptions extends ExternalToast { readonly actions?: readonly NotificationAction[] }
+export type NotificationOptions = Omit<ExternalToast, "id" | "description" | "action" | "cancel"> & {
+  readonly id?: string | number;
+  readonly description?: ReactNode;
+  readonly action?: NotificationAction;
+  readonly cancel?: NotificationAction;
+  readonly actions?: readonly NotificationAction[];
+};
 export interface NotificationUpdate extends NotificationOptions { readonly message?: string }
 export interface NotificationPort {
   dismiss(id: string | number): void;

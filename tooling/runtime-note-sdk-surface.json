@@ -8,9 +8,9 @@
     {
       "task": "A04",
       "module": "core/public/noteDocuments",
-      "runtime": ["CoreNoteWorkspaceHost", "useCoreNoteWorkspaceHost"],
-      "consumers": ["apps/web/src/plugins/note_manager/features/notes/NotesWorkspace.tsx"],
-      "reason": "The real management view and Core fallback share one stable Core document host, retained editor and navigation props. The original A00 module inventory remains unchanged."
+      "runtime": ["CoreNoteWorkspaceHost", "useCoreNoteWorkspaceHost", "NOTE_METADATA_CHANGED", "NOTE_PAGES_DELETED"],
+      "consumers": ["apps/web/src/plugins/note_manager/features/notes/NotesWorkspace.tsx", "plugins/note_manager/src/features/notes/workspace/noteFavoriteActions.ts"],
+      "reason": "The real management view and Core fallback share one stable Core document host, retained editor and navigation props. Note metadata actions also re-export the two Core resource event names for the plugin workspace."
     },
     {
       "task": "A05",
@@ -18,6 +18,13 @@
       "runtime": ["confirm"],
       "consumers": ["plugins/note_manager/src/features/notes/transfer/noteLibraryImport.ts"],
       "reason": "Markdown import awaits the Core confirmation before create/save. New packages require core.platform.confirmation v1 before module import; the original 74 values and two workspace-host additions remain unchanged."
+    },
+    {
+      "task": "A05",
+      "module": "core/public/noteResources",
+      "runtime": ["applyNotePageStatus", "publishNoteMetadataReceipt"],
+      "consumers": ["plugins/note_manager/src/features/notes/workspace/noteFavoriteActions.ts"],
+      "reason": "The note workspace keeps the two Core metadata action helpers as public SDK re-exports so metadata updates retain the original event and receipt behavior."
     }
   ],
   "modules": [

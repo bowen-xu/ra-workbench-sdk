@@ -20,7 +20,7 @@ const profiles = new Map([
 /** Built-in frontend projects share the original isolated artifact build. */
 export async function buildFrontendPlugin(profileId, arguments_ = process.argv.slice(2)) {
   const receipt = await withCachedBuild({
-    root, kind: "plugin", native: profileId === "literature_library",
+    root, kind: "plugin", native: profileId === "writing_projects" && arguments_.includes("--project-files"),
     inputs: ["src", "native", "scripts", "resources", "patches", "native-build.json", "package.json", "pnpm-lock.yaml",
       "pnpm-workspace.yaml", "sdk-dependency.json", "tsconfig.json", "vite.config.ts", "LICENSE", "NOTICE", ".cargo"],
     args: [profileId, ...arguments_.filter(value => value !== "--project-files")],
@@ -298,10 +298,17 @@ async function buildFrontendPackage(profileId, arguments_, context) {
     await run("typecheck", "pnpm", ["exec", "tsc", "-p", "tsconfig.json", "--listFiles"], stagedProject);
     const loaded = await fs.readFile(path.join(receiptRoot, "typecheck.log"), "utf8");
     const compilerFiles = loaded.split(/\r?\n/u).filter(file => path.isAbsolute(file));
-    if (compilerFiles.some(file => !file.startsWith(staging + path.sep))
+    // pnpm may resolve a third-party peer through an ancestor workspace when
+    // that peer is intentionally optional for this plugin. Those declaration
+    // files are still valid external dependencies; the boundary we must reject
+    // is application source or an unbuilt first-party public package.
+    const outsideStaging = compilerFiles.filter(file => !file.startsWith(staging + path.sep));
+    const unbuiltOutside = outsideStaging.filter(file => !file.includes(`${path.sep}node_modules${path.sep}`));
+    if (unbuiltOutside.length
       || /\/node_modules\/@research-assistant\/(?:core|data|writing)\/src\//u.test(loaded)) {
       throw new Error("plugin_type_closure_violation: application or unbuilt public source entered the independent consumer");
     }
+    receipt.typecheck = {outsideStaging: outsideStaging.filter(file => !unbuiltOutside.includes(file))};
     await run("build", "pnpm", ["exec", "vite", "build"], stagedProject);
     const output = context.output;
     await fs.rm(output, {recursive: true, force: true});
@@ -356,7 +363,7 @@ async function buildFrontendPackage(profileId, arguments_, context) {
         receipt.licenses.push({name: "overleaf-code-check", version: "28ad3b03b71cb4311decdcb55c36b33ec10d72db", license: "AGPL-3.0-only", file, sha256: digest(bytes)});
       }
     }
-    if (profileId === "literature_library" || projectFiles) {
+    if (projectFiles) {
       const native = await buildNativePlugin(profileId, ["--offline", ...(projectFiles ? ["--project-files"] : [])]);
       if (native.status !== "passed") throw new Error(profile.label + "_native_build_failed");
       const nativeManifest = JSON.parse(await fs.readFile(path.join(native.packageRoot, "manifest.json"), "utf8"));

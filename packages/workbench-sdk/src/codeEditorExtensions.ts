@@ -1,6 +1,6 @@
 import {autocompletion, type Completion} from "@codemirror/autocomplete";
 import {StreamLanguage} from "@codemirror/language";
-import {SearchQuery, findNext, getSearchQuery, setSearchQuery} from "@codemirror/search";
+import {closeSearchPanel, findNext, findPrevious, getSearchQuery, replaceAll, replaceNext, SearchQuery, setSearchQuery} from "@codemirror/search";
 import {StateField, StateEffect, type EditorState, type Extension} from "@codemirror/state";
 import {EditorView, type Panel} from "@codemirror/view";
 import {stex} from "@codemirror/legacy-modes/mode/stex";
@@ -16,12 +16,41 @@ export const inSearchScope = (_match: string, state: EditorState, from: number, 
   const ranges = state.field(editorSearchScope, false); return !ranges || ranges.some(range => from >= range.from && to <= range.to);
 };
 export function createEditorSearchPanel(view: EditorView): Panel {
-  const input = document.createElement("input"); input.type = "search"; input.setAttribute("aria-label", "查找内容"); input.value = getSearchQuery(view.state).search;
-  const close = document.createElement("button"); close.type = "button"; close.textContent = "关闭"; close.addEventListener("click", () => {view.dispatch({effects: setSearchQuery.of(new SearchQuery({search: input.value, literal: true}))}); view.focus();});
-  input.addEventListener("input", () => {view.dispatch({effects: setSearchQuery.of(new SearchQuery({search: input.value, literal: true}))}); if (input.value) findNext(view);});
-  const dom = document.createElement("div"); dom.className = "text-search-panel"; dom.setAttribute("role", "search"); dom.append(input, close);
-  return {dom, top: true, mount: () => input.focus(), destroy: () => undefined, update: () => {input.value = getSearchQuery(view.state).search;}};
+  const doc = view.dom.ownerDocument;
+  const dom = doc.createElement("div"); dom.className = "text-search-panel"; dom.setAttribute("role", "search"); dom.setAttribute("aria-label", "当前文件查找替换");
+  const search = input(doc, "查找内容", "查找（↑↓ 查看历史）"), replacement = input(doc, "替换为", "替换为");
+  const query = getSearchQuery(view.state); search.value = query.search; replacement.value = query.replace;
+  const status = doc.createElement("span"); status.className = "editor-search-status"; status.setAttribute("role", "status");
+  const caseSensitive = toggle(doc, "区分大小写", "Aa", query.caseSensitive);
+  const wholeWord = toggle(doc, "全词匹配", "ab", query.wholeWord); const regexp = toggle(doc, "正则表达式", ".*", query.regexp);
+  const previous = button(doc, "上一项", () => {commit(); findPrevious(view);}), next = button(doc, "下一项", () => {commit(); findNext(view);});
+  const close = button(doc, "关闭查找", () => {closeSearchPanel(view); view.focus();});
+  const replace = button(doc, "替换", () => {commit(); replaceNext(view);});
+  const replaceEvery = button(doc, "全部替换", () => {commit(); replaceAll(view);});
+  const expand = button(doc, "展开替换", () => {replaceRow.hidden = !replaceRow.hidden; expand.setAttribute("aria-expanded", String(!replaceRow.hidden));}); expand.setAttribute("aria-expanded", "false");
+  const field = doc.createElement("div"); field.className = "text-search-field"; field.append(search, caseSensitive, wholeWord, regexp);
+  const searchRow = doc.createElement("div"); searchRow.className = "editor-find-row"; searchRow.append(field, status, previous, next, close);
+  const replaceField = doc.createElement("div"); replaceField.className = "text-search-field"; replaceField.append(replacement);
+  const replaceActions = doc.createElement("div"); replaceActions.className = "editor-replace-actions"; replaceActions.append(replace, replaceEvery);
+  const replaceRow = doc.createElement("div"); replaceRow.className = "editor-replace-row"; replaceRow.hidden = true; replaceRow.append(replaceField, replaceActions);
+  dom.append(expand, searchRow, replaceRow);
+  function commit(): void {
+    const current = getSearchQuery(view.state);
+    view.dispatch({effects: setSearchQuery.of(new SearchQuery({search: search.value, replace: replacement.value, literal: regexp.getAttribute("aria-pressed") !== "true",
+      caseSensitive: caseSensitive.getAttribute("aria-pressed") === "true", wholeWord: wholeWord.getAttribute("aria-pressed") === "true",
+      regexp: regexp.getAttribute("aria-pressed") === "true", ...(current.test === undefined ? {} : {test: current.test})}))});
+    refresh();
+  }
+  function matches(): number {const current = getSearchQuery(view.state); if (!current.valid || !current.search) return 0; const cursor = current.getCursor(view.state); let count = 0; for (let match = cursor.next(); !match.done && count <= 10000; match = cursor.next()) count++; return count;}
+  function refresh(): void {const current = getSearchQuery(view.state), count = matches(); status.textContent = current.search && !current.valid ? "正则表达式无效" : count ? `? / ${count}` : "无结果"; search.setAttribute("aria-invalid", String(!!current.search && !current.valid)); previous.disabled = next.disabled = replace.disabled = replaceEvery.disabled = !count || view.state.readOnly;}
+  search.addEventListener("input", () => {commit(); if (search.value && getSearchQuery(view.state).valid) findNext(view);}); replacement.addEventListener("input", commit);
+  caseSensitive.addEventListener("click", commit); wholeWord.addEventListener("click", commit); regexp.addEventListener("click", commit);
+  refresh();
+  return {dom, top: true, mount: () => queueMicrotask(() => {if (dom.isConnected) search.focus();}), destroy: () => undefined, update: update => {if (update.docChanged || update.selectionSet || update.transactions.some(transaction => transaction.effects.length)) refresh();}};
 }
+function input(doc: Document, label: string, placeholder: string): HTMLInputElement {const element = doc.createElement("input"); element.type = "search"; element.setAttribute("aria-label", label); element.placeholder = placeholder; return element;}
+function button(doc: Document, label: string, run: () => void): HTMLButtonElement {const element = doc.createElement("button"); element.type = "button"; element.setAttribute("aria-label", label); element.addEventListener("click", run); element.textContent = label; return element;}
+function toggle(doc: Document, label: string, text: string, active: boolean): HTMLButtonElement {const element = button(doc, label, () => {element.setAttribute("aria-pressed", String(element.getAttribute("aria-pressed") !== "true"));}); element.textContent = text; element.setAttribute("aria-pressed", String(active)); return element;}
 export function latexLanguage(): Extension {return StreamLanguage.define(stex);}
 function completionIcon(completion: Completion, _state: EditorState, view: EditorView): HTMLElement {
   const doc = view.dom.ownerDocument, icon = doc.createElement("span");

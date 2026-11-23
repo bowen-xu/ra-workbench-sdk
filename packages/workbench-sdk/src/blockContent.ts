@@ -57,8 +57,11 @@ export const blockEditorDefaults: {
   pasteHandler: (context: PasteContext) => boolean | undefined;
 } = {tables: {headers: true}, links: {onClick: () => false, HTMLAttributes: {draggable: "false"}}, dictionary: zh, dropCursor: {color: "#3f6d50", width: 3}, pasteHandler: ({defaultPasteHandler}: PasteContext) => defaultPasteHandler({prioritizeMarkdownOverHTML: false})};
 
-export declare function withCaptionBlocks(blocks: readonly PortableEditorBlock[]): PortableEditorBlock[];
-export declare function withoutCaptionBlocks(blocks: readonly PortableEditorBlock[]): PortableEditorBlock[];
+const hasBlockCaption = (type: string): boolean => type === "managedImage" || type === "table";
+const captionBlockId = (owner: string): string => `block-caption:${owner}`;
+function captionText(content: unknown): string {if (typeof content === "string") return content; if (!Array.isArray(content)) throw new Error("note_caption_projection_invalid：说明文本投影无效。"); return content.map(part => {if (!part || typeof part !== "object" || !("type" in part) || part.type !== "text" || !("text" in part) || typeof part.text !== "string") throw new Error("note_caption_projection_invalid：说明只能包含纯文本。"); return part.text;}).join("");}
+export function withCaptionBlocks(blocks: readonly PortableEditorBlock[]): PortableEditorBlock[] {return blocks.map(block => {const children = withCaptionBlocks(block.children ?? []); if (!hasBlockCaption(block.type) || children.some(child => child.type === "blockCaption") || !String(block.props?.caption ?? "")) return {...block, children}; return {...block, children: [{id: captionBlockId(block.id), type: "blockCaption", props: {ownerId: block.id}, content: String(block.props?.caption ?? ""), children: []}, ...children]};});}
+export function withoutCaptionBlocks(blocks: readonly PortableEditorBlock[]): PortableEditorBlock[] {return blocks.map(block => {if (block.type === "blockCaption") throw new Error("note_caption_owner_missing：说明必须归属于图片或表格。"); const caption = block.children?.find(child => child.type === "blockCaption"); if (caption && (!hasBlockCaption(block.type) || caption.id !== captionBlockId(block.id) || caption.props?.ownerId !== block.id || caption.children?.length || block.children?.filter(child => child.type === "blockCaption").length !== 1)) throw new Error("note_caption_owner_invalid：说明归属无效。"); const text = caption ? captionText(caption.content) : undefined; return {...block, ...(text !== undefined && (text !== "" || Object.hasOwn(block.props ?? {}, "caption")) ? {props: {...block.props, caption: text}} : {}), children: withoutCaptionBlocks((block.children ?? []).filter(child => child.type !== "blockCaption"))};});}
 
 export interface AssetInsertion {
   readonly blockId: string;

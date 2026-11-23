@@ -137,7 +137,23 @@ export declare function writingQueuedStartQueue(acquire: () => {
   readonly controller: AgentInputQueueController<AgentWritingQueueScope, AgentWritingQueueResponse>;
   readonly release: () => void;
 } | null, read: (scope: AgentWritingQueueScope) => Promise<AgentWritingQueueResponse>): WritingQueuedStartQueuePort;
-export declare function writingPreparationDomainFields(cause: unknown): readonly string[] | null;
-export declare function writingPreparationMessage(state: WritingPreparationSnapshot): string;
-export declare function writingPreparationRejection(cause: unknown,
-  intent: AgentWritingPrepareRequest, compact?: boolean): WritingPreparationRejection | null;
+export function writingPreparationDomainFields(cause: unknown): readonly string[] | null {
+  if (!cause || typeof cause !== "object" || !("code" in cause) || cause.code !== "storage" || !("reason" in cause) || !cause.reason || typeof cause.reason !== "object") return null;
+  const row = cause.reason as Record<string, unknown>; if (row.code !== "DATA_SQL_DOMAIN") return null;
+  const fields = ["code=DATA_SQL_DOMAIN"];
+  for (const [key, label] of [["conversationId", "C"], ["manuscriptId", "M"], ["requestId", "R"], ["operationId", "operationId"]] as const) {
+    const value = row[key]; if (typeof value === "string" && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/iu.test(value)) fields.push(`${label}=${value}`);
+  }
+  if (typeof row.reason === "string") fields.push(`reason=${row.reason}`); return fields;
+}
+export function writingPreparationMessage(state: WritingPreparationSnapshot): string {
+  const code = typeof state.cause === "string" ? state.cause : state.cause instanceof Error ? state.cause.message : "WRITING_PREPARE_UNCONFIRMED";
+  const intent = state.intent, fields = [`code=${code}`, ...(intent ? [`C=${intent.conversationId}`, `M=${intent.context.manuscriptId}`, `R=${intent.requestId}`] : [])];
+  return `${state.result ? "原启动已确认，本机草稿签收仍待完成。" : state.knownCommitted ? "原准备已提交，工作副本或本机收尾仍待完成。" : "原准备结果尚待核对，完整请求已保留。"} [${fields.join("；")}]`;
+}
+export function writingPreparationRejection(cause: unknown, intent: AgentWritingPrepareRequest, compact = false): WritingPreparationRejection | null {
+  const units = compact ? ["invalidInput", "unbound", "contextUnavailable", "contextBudget", "modelUnavailable", "unsupportedModel", "confirmationMismatch", "conflict", "hostUnavailable", "historyChanged", "busy"] : ["invalidInput", "unbound", "contextUnavailable", "contextBudget", "modelUnavailable", "unsupportedModel", "confirmationMismatch", "conflict"];
+  if (typeof cause === "string" && units.includes(cause)) return cause;
+  if (compact && cause && typeof cause === "object" && "code" in cause && typeof cause.code === "string" && units.includes(cause.code)) return cause.code;
+  return null;
+}

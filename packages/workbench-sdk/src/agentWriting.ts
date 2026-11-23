@@ -16,6 +16,7 @@ import type {AgentInputQueueController, AgentInputQueuePreviewGateway, AgentSubm
 import type {ConversationDraftAcknowledgmentToken, ConversationDraftStore} from "./agentDrafts.js";
 import {decodeConversationDraftAcknowledgmentToken} from "./agentDrafts.js";
 import {agentDraftFromInput} from "@research-assistant/core/agent";
+import {getAppStorage} from "./storage.js";
 import type {
   WritingSubmissionSnapshot, WritingSubmissionAdmission, WritingDraftAcknowledgmentPort, WritingDraftReceipt,
   WritingQueueCancellationSnapshot, WritingQueueCancellationRecovery, WritingQueuePreparationSnapshot,
@@ -120,12 +121,14 @@ export function writingDraftAcknowledgments(store: ConversationDraftStore): Writ
     if (token) await store.consumeAcknowledgment(token, {hostKind: "manuscript", hostId: scope.manuscriptId, conversationId: scope.conversationId});
   }};
 }
-export declare function writingQueueCancellationRecovery(scope: {
+export function writingQueueCancellationRecovery(scope: {
   manuscriptId: string | undefined;
   conversationId: string | null;
-}): WritingQueueCancellationRecovery;
-export declare function sameWritingQueueCancellationIntent(a: AgentWritingQueueCancelRequest,
-  b: AgentWritingQueueCancelRequest): boolean;
+}): WritingQueueCancellationRecovery {
+  return {storage: getAppStorage(), ...(scope.manuscriptId && scope.conversationId ? {scope: {manuscriptId: scope.manuscriptId, conversationId: scope.conversationId}} : {})};
+}
+export function sameWritingQueueCancellationIntent(a: AgentWritingQueueCancelRequest,
+  b: AgentWritingQueueCancelRequest): boolean { return JSON.stringify(a) === JSON.stringify(b); }
 export declare function writingQueueCancellationMessage(state: WritingQueueCancellationSnapshot | undefined): string;
 export declare function writingQueuePreparationMessage(state: WritingQueuePreparationSnapshot | undefined): string;
 export declare function writingWorkspacePreparationMessage(state: WritingSubmissionSnapshot, unsupported?: boolean): string;

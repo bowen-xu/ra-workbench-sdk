@@ -1,6 +1,7 @@
 import type {NoteDocumentV1} from "@research-assistant/core/notes";
 import type { NoteDocumentSnapshot } from "@research-assistant/data/notes";
 import {createElement, type JSX, type KeyboardEvent, type ReactNode, type Ref} from "react";
+import {ActionMenu} from "./overlay.js";
 
 /** A single native change over a clean editor baseline. The host retains its
  * request identity and reconciles unknown outcomes before releasing this lease. */
@@ -69,7 +70,7 @@ export declare const synchronizeNoteReview: import("./noteSession.js").NoteSessi
 export declare const holdTextEditor: import("./noteSession.js").NoteSessionApi["holdTextEditor"];
 export declare const isTextEditorHeld: import("./noteSession.js").NoteSessionApi["isTextEditorHeld"];
 export declare const getNoteReviewSaveState: import("./noteSession.js").NoteSessionApi["getNoteReviewSaveState"];
-export declare function NotePageToolbar(props: {
+export function NotePageToolbar(props: {
   readonly lifecycleActions?: ReactNode;
   readonly pageId?: string;
   readonly disabled?: boolean;
@@ -84,7 +85,20 @@ export declare function NotePageToolbar(props: {
   readonly onToggleProperties?: () => void;
   readonly moreButtonRef?: Ref<HTMLButtonElement>;
   readonly children: ReactNode;
-}): JSX.Element;
+}): JSX.Element {
+  const favoriteLabel = props.favorite ? "取消收藏" : "收藏页面";
+  const disabled = props.disabled === true || props.saveStatus === "conflict";
+  return createElement("div", {className: "note-page-toolbar", role: "toolbar", "aria-label": "笔记页面操作"},
+    props.lifecycleActions ?? null,
+    props.onRetrySave ? createElement("button", {type: "button", disabled, onClick: props.onRetrySave}, "重试保存") : null,
+    createElement("span", {role: "status", "aria-label": props.saveStatus === "dirty" ? "等待保存" : props.saveStatus === "saving" ? "正在保存" : props.saveStatus === "failed" ? (props.saveMessage ?? "保存失败") : props.saveStatus === "conflict" ? "保存冲突" : "已保存"},
+      props.saveStatus === "failed" ? (props.saveMessage ?? "保存失败") : null),
+    props.canFavorite !== false ? createElement("button", {type: "button", disabled, "aria-label": favoriteLabel, "aria-pressed": props.favorite,
+      onClick: () => props.onFavoriteChange(!props.favorite)}, props.favorite ? "★" : "☆") : null,
+    props.onToggleProperties ? createElement("button", {type: "button", "aria-label": "页面属性", "aria-controls": props.propertiesId,
+      "aria-expanded": props.showProperties, onClick: props.onToggleProperties}, "属性") : null,
+    createElement(ActionMenu, {label: "更多页面操作", trigger: "⋯", className: "note-page-menu", portal: true, children: props.children}));
+}
 export type NoteDocumentTabTarget = {readonly kind: "page"; readonly pageId: string}
   | {readonly kind: "writing"; readonly manuscriptId: string; readonly path: string};
 export declare function openNoteDocumentTab(target: NoteDocumentTabTarget, onOpened?: () => void): Promise<void>;

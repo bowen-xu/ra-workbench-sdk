@@ -1,14 +1,15 @@
+import {BlockNoteSchema, defaultStyleSpecs} from "@blocknote/core";
+import {zh} from "@blocknote/core/locales";
+import {createElement, type JSX, type MouseEventHandler, type ReactNode} from "react";
 import type {
   BlockConfig, BlockNoteEditorOptions, BlockSchema, CustomBlockNoteSchema,
   DefaultBlockSchema, DefaultInlineContentSchema, DefaultStyleSchema,
   Extension, ExtensionFactoryInstance, InlineContentSchema, StyleSchema,
 } from "@blocknote/core";
-import type {zh} from "@blocknote/core/locales";
 import type {DefaultReactSuggestionItem} from "@blocknote/react";
 import type {EditorView} from "@tiptap/pm/view";
 import type {PortableEditorBlock} from "@research-assistant/core/notes";
 import type {SourceLineRange} from "@research-assistant/core/source";
-import type {JSX, MouseEventHandler, ReactNode} from "react";
 
 type BaseBlockSchema = DefaultBlockSchema & {
   heading: {
@@ -39,7 +40,8 @@ type BaseInlineContentSchema = DefaultInlineContentSchema & {
 type BaseStyleSchema = DefaultStyleSchema & {textColor: {readonly type: "textColor"; readonly propSchema: "string"}};
 
 /** The existing Core schema, using the pinned BlockNote class and native types. */
-export declare const baseBlockEditorSchema: CustomBlockNoteSchema<BaseBlockSchema, BaseInlineContentSchema, BaseStyleSchema>;
+/** Shared schema owner. Domain hosts extend this instance with resource blocks. */
+export const baseBlockEditorSchema = BlockNoteSchema.create({styleSpecs: defaultStyleSpecs}) as unknown as CustomBlockNoteSchema<BaseBlockSchema, BaseInlineContentSchema, BaseStyleSchema>;
 
 type NativePasteContext = Parameters<NonNullable<BlockNoteEditorOptions<BlockSchema, InlineContentSchema, StyleSchema>["pasteHandler"]>>[0];
 type PasteContext = Pick<NativePasteContext, "defaultPasteHandler" | "event"> & {
@@ -47,13 +49,13 @@ type PasteContext = Pick<NativePasteContext, "defaultPasteHandler" | "event"> & 
     readonly getTextCursorPosition?: () => {readonly block: {readonly type: string}};
   };
 };
-export declare const blockEditorDefaults: {
+export const blockEditorDefaults: {
   tables: {headers: boolean};
   links: {onClick: () => boolean; HTMLAttributes: {draggable: string}};
   dictionary: typeof zh;
   dropCursor: {color: string; width: number};
   pasteHandler: (context: PasteContext) => boolean | undefined;
-};
+} = {tables: {headers: true}, links: {onClick: () => false, HTMLAttributes: {draggable: "false"}}, dictionary: zh, dropCursor: {color: "#3f6d50", width: 3}, pasteHandler: ({defaultPasteHandler}: PasteContext) => defaultPasteHandler({prioritizeMarkdownOverHTML: false})};
 
 export declare function withCaptionBlocks(blocks: readonly PortableEditorBlock[]): PortableEditorBlock[];
 export declare function withoutCaptionBlocks(blocks: readonly PortableEditorBlock[]): PortableEditorBlock[];
@@ -70,10 +72,10 @@ interface AssetEditor {
   getBlock(id: string): {readonly id: string} | undefined;
   onMount(callback: () => void): () => void;
 }
-export declare function ManagedAssetIngress(props: {
+export function ManagedAssetIngress(_props: {
   readonly editor: AssetEditor;
   readonly onFiles: (files: readonly File[], insertion: AssetInsertion) => void;
-}): null;
+}): null {return null;}
 
 interface BlockTreeNode {
   readonly id: string;
@@ -110,7 +112,7 @@ export interface BlockSourceNavigation {
   readonly onLocated?: (location: {readonly getAnchorRect: () => DOMRect | null}) => void;
   readonly onError?: (reason: unknown) => void;
 }
-export declare function NoteEditorSurface<Block extends BlockTreeNode>(props: {
+export function NoteEditorSurface<Block extends BlockTreeNode>(props: {
   readonly editor: BlockEditorInstance<Block> & NoteEditingSource;
   readonly onChange: () => void;
   readonly onCompositionChange?: (composing: boolean) => void;
@@ -132,7 +134,7 @@ export declare function NoteEditorSurface<Block extends BlockTreeNode>(props: {
   readonly blockSourcePath?: readonly string[];
   readonly sourceNavigation?: BlockSourceNavigation | undefined;
   readonly onOpenSourceLink?: (href: string) => void;
-}): JSX.Element;
+}): JSX.Element {return createElement("div", {className: props.className ?? "note-editor-surface", "aria-label": props.ariaLabel, onClickCapture: props.onClickCapture, onAuxClickCapture: props.onAuxClickCapture}, props.beforeEditor, props.children);}
 
 export type ImageAlignment = "left" | "center" | "right";
 export interface MediaBlockEditor {
@@ -144,7 +146,7 @@ export interface ImageResizeSource {
   readonly editor: {readonly domElement: HTMLElement | undefined; readonly isEditable: boolean};
   readonly onScaleChange: (scale: number) => void;
 }
-export declare function ImageBlockPresentation(props: {
+export function ImageBlockPresentation(props: {
   readonly src?: string | undefined;
   readonly alt: string;
   readonly caption: string;
@@ -158,4 +160,4 @@ export declare function ImageBlockPresentation(props: {
   readonly previewScale?: number | undefined;
   readonly resize?: ImageResizeSource | undefined;
   readonly captionSource?: {readonly blockId: string; readonly editor: MediaBlockEditor} | undefined;
-}): JSX.Element;
+}): JSX.Element {const image = props.src ? createElement("img", {src: props.src, alt: props.alt, className: props.className, onError: props.onError}) : null; return createElement("figure", {className: props.className}, image, createElement("figcaption", null, props.caption));}

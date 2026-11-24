@@ -17,11 +17,79 @@ const profiles = new Map([
   ["writing_projects", {task: "C04", label: "writing", receipt: "writing-projects-build", manifest: "writingProjectsManifest", wrapper: "build-writing-projects-plugin.mjs"}],
 ]);
 
+const literatureRuntimeCapabilities = [
+  "literature.note-trace-decision", "literature.catalog-read", "literature.catalog-save",
+  "literature.nal-query-collections", "literature.nal-bootstrap", "literature.nal-annotation",
+  "literature.nal-mutation", "literature.duplicate-review", "literature.duplicate-undo",
+  "literature.duplicate-merge", "literature.lifecycle", "literature.trash-cleanup",
+  "literature.metadata", "literature.import-jobs", "literature.doi-preview",
+  "literature.reference-records", "literature.attachments", "literature.pdf-import",
+  "literature.concepts", "literature.reading-units", "literature.reading-evidence",
+  "literature.structured-validation", "literature.unreviewed-selection",
+  "literature.editable-template-validation", "literature.paper-context",
+  "literature.paper-context-preview", "literature.paper-context-prepare",
+  "literature.context-metadata", "literature.paper-retrieval-trace",
+  "literature.concept-retrieval", "literature.semantic-index", "literature.analysis-history",
+  "literature.analysis-workflow", "literature.evidence-matrix", "literature.evidence-read",
+  "literature.derived-views", "literature.evidence-write", "literature.research-export",
+  "literature.browser-capture", "literature.reading-history", "literature.paper-confirmation",
+];
+
+async function buildLiteratureRuntimeHost(project: string, output: string, staging: string, version: string) {
+  const require = createRequire(path.join(project, "package.json"));
+  const vite = await import(pathToFileURL(require.resolve("vite")).href) as {
+    build(options: Record<string, unknown>): Promise<unknown>;
+  };
+  const hostOutput = path.join(staging, "literature-host");
+  await fs.rm(hostOutput, {recursive: true, force: true});
+  await fs.mkdir(hostOutput, {recursive: true});
+  const previousNodeEnv = process.env.NODE_ENV;
+  try {
+    await vite.build({
+      configFile: false,
+      root: project,
+      resolve: {preserveSymlinks: true},
+      build: {
+        emptyOutDir: true,
+        outDir: hostOutput,
+        target: "node20",
+        lib: {entry: path.join(project, "host/src/main.mts"), formats: ["es"], fileName: "entry"},
+        rollupOptions: {external: (id: string) => id.startsWith("node:")},
+        minify: false,
+      },
+    });
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+  }
+  const generated = path.join(hostOutput, "entry.js");
+  const raw = await fs.readFile(generated);
+  const nativeOs = process.platform === "darwin" ? "macos" : process.platform;
+  const nativeArch = process.arch === "arm64" ? "aarch64" : process.arch === "x64" ? "x86_64" : process.arch;
+  if (!(["macos", "linux"] as readonly string[]).includes(nativeOs) || !(["aarch64", "x86_64"] as readonly string[]).includes(nativeArch)) {
+    throw new Error("literature_runtime_host_platform_unsupported");
+  }
+  const nativeEntry = `native/${nativeOs}-${nativeArch}/literature-library-host`;
+  const executable = path.join(output, nativeEntry);
+  await fs.mkdir(path.dirname(executable), {recursive: true});
+  await fs.writeFile(executable, Buffer.concat([Buffer.from("#!/usr/bin/env node\n"), raw]), {mode: 0o755});
+  const dataSource = path.join(project, "backend/data");
+  const dataOutput = path.join(output, "data");
+  await fs.cp(dataSource, dataOutput, {recursive: true, force: true, errorOnExist: false, dereference: false});
+  const nativeManifest = {
+    formatVersion: 2, id: "literature_library", version, apiVersion: 1,
+    provides: literatureRuntimeCapabilities.map(id => ({id, version: 1})),
+    dependencies: {required: [], optional: []}, consumes: {required: [], optional: []},
+    native: {protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry},
+  };
+  return {nativeManifest, nativeEntry, executable, bytes: (await fs.stat(executable)).size, dataOutput};
+}
+
 /** Built-in frontend projects share the original isolated artifact build. */
 export async function buildFrontendPlugin(profileId, arguments_ = process.argv.slice(2)) {
   const receipt = await withCachedBuild({
     root, kind: "plugin", native: profileId === "writing_projects" && arguments_.includes("--project-files"),
-    inputs: ["src", "native", "scripts", "resources", "patches", "native-build.json", "package.json", "pnpm-lock.yaml",
+    inputs: ["src", "backend", "host", "native", "scripts", "resources", "patches", "native-build.json", "package.json", "pnpm-lock.yaml",
       "pnpm-workspace.yaml", "sdk-dependency.json", "tsconfig.json", "vite.config.ts", "LICENSE", "NOTICE", ".cargo"],
     args: [profileId, ...arguments_.filter(value => value !== "--project-files")],
   }, context => buildFrontendPackage(profileId, arguments_, context));
@@ -363,7 +431,16 @@ async function buildFrontendPackage(profileId, arguments_, context) {
         receipt.licenses.push({name: "overleaf-code-check", version: "28ad3b03b71cb4311decdcb55c36b33ec10d72db", license: "AGPL-3.0-only", file, sha256: digest(bytes)});
       }
     }
-    if (projectFiles) {
+    if (profileId === "literature_library") {
+      const native = await buildLiteratureRuntimeHost(project, output, staging, metadata.version);
+      const nativeManifest = native.nativeManifest;
+      const capabilities = [...manifest.provides, ...nativeManifest.provides];
+      manifest = installedSdk.decodePluginManifest({...manifest, formatVersion: 2, native: nativeManifest.native,
+        provides: capabilities});
+      installedSdk.assertPluginCompatibility(manifest);
+      receipt.nativeBuild = {status: "passed", kind: "typescript-node-host", manifest: nativeManifest,
+        entry: native.nativeEntry, bytes: native.bytes, resources: path.relative(output, native.dataOutput).split(path.sep).join("/")};
+    } else if (projectFiles) {
       const native = await buildNativePlugin(profileId, ["--offline", ...(projectFiles ? ["--project-files"] : [])]);
       if (native.status !== "passed") throw new Error(profile.label + "_native_build_failed");
       const nativeManifest = JSON.parse(await fs.readFile(path.join(native.packageRoot, "manifest.json"), "utf8"));

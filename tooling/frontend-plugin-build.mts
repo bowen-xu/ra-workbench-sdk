@@ -85,6 +85,41 @@ async function buildLiteratureRuntimeHost(project: string, output: string, stagi
   return {nativeManifest, nativeEntry, executable, bytes: (await fs.stat(executable)).size, dataOutput};
 }
 
+async function buildWritingRuntimeHost(project: string, output: string, staging: string, version: string) {
+  const require = createRequire(path.join(project, "package.json"));
+  const vite = await import(pathToFileURL(require.resolve("vite")).href) as {build(options: Record<string, unknown>): Promise<unknown>};
+  const sdkWeb = path.join(project, ".dependencies/sdk/web");
+  const sdkAliases = ["agent-api", "workbench-backend-sdk", "semantic-engine-api", "note-query", "workbench-sdk", "core", "data", "writing"]
+    .map(name => ({find: `@research-assistant/${name}`, replacement: path.join(sdkWeb, name, "lib")}));
+  const cborgRoot = path.join(project, "../../ra-workbench/node_modules/.pnpm/cborg@7.0.0/node_modules/cborg");
+  sdkAliases.push({find: "cborg/json", replacement: path.join(cborgRoot, "lib/json/json.js")});
+  sdkAliases.push({find: "cborg", replacement: path.join(cborgRoot, "cborg.js")});
+  const hostOutput = path.join(staging, "writing-host");
+  await fs.rm(hostOutput, {recursive: true, force: true}); await fs.mkdir(hostOutput, {recursive: true});
+  const previousNodeEnv = process.env.NODE_ENV;
+  try {
+    await vite.build({configFile: false, root: project, resolve: {preserveSymlinks: true, alias: sdkAliases}, build: {
+      emptyOutDir: true, outDir: hostOutput, target: "node20",
+      lib: {entry: path.join(project, "host/src/main.mts"), formats: ["es"], fileName: "entry"},
+      rollupOptions: {external: (id: string) => id.startsWith("node:")}, minify: false,
+    }});
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previousNodeEnv;
+  }
+  const nativeOs = process.platform === "darwin" ? "macos" : process.platform;
+  const nativeArch = process.arch === "arm64" ? "aarch64" : process.arch === "x64" ? "x86_64" : process.arch;
+  if (!( ["macos", "linux"] as readonly string[]).includes(nativeOs) || !( ["aarch64", "x86_64"] as readonly string[]).includes(nativeArch)) throw new Error("writing_runtime_host_platform_unsupported");
+  const nativeEntry = `native/${nativeOs}-${nativeArch}/writing-projects-host`, executable = path.join(output, nativeEntry);
+  await fs.mkdir(path.dirname(executable), {recursive: true});
+  await fs.writeFile(executable, Buffer.concat([Buffer.from("#!/usr/bin/env node\n"), await fs.readFile(path.join(hostOutput, "entry.js"))]), {mode: 0o755});
+  const dataOutput = path.join(output, "data"); await fs.cp(path.join(project, "backend/data"), dataOutput, {recursive: true, force: true, errorOnExist: false, dereference: false});
+  const nativeManifest = {formatVersion: 2, id: "writing_projects", version, apiVersion: 1,
+    provides: [{id: "writing.project-files", version: 1}, {id: "writing.import-preview", version: 1}],
+    dependencies: {required: [], optional: []}, consumes: {required: [], optional: []},
+    native: {protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry}};
+  return {nativeManifest, nativeEntry, bytes: (await fs.stat(executable)).size, dataOutput};
+}
+
 /** Built-in frontend projects share the original isolated artifact build. */
 export async function buildFrontendPlugin(profileId, arguments_ = process.argv.slice(2)) {
   const receipt = await withCachedBuild({
@@ -431,8 +466,10 @@ async function buildFrontendPackage(profileId, arguments_, context) {
         receipt.licenses.push({name: "overleaf-code-check", version: "28ad3b03b71cb4311decdcb55c36b33ec10d72db", license: "AGPL-3.0-only", file, sha256: digest(bytes)});
       }
     }
-    if (profileId === "literature_library") {
-      const native = await buildLiteratureRuntimeHost(project, output, staging, metadata.version);
+    if (profileId === "literature_library" || profileId === "writing_projects") {
+      const native = profileId === "literature_library"
+        ? await buildLiteratureRuntimeHost(project, output, staging, metadata.version)
+        : await buildWritingRuntimeHost(project, output, staging, metadata.version);
       const nativeManifest = native.nativeManifest;
       const capabilities = [...manifest.provides, ...nativeManifest.provides];
       manifest = installedSdk.decodePluginManifest({...manifest, formatVersion: 2, native: nativeManifest.native,

@@ -51,7 +51,13 @@ export function createEditorSearchPanel(view: EditorView): Panel {
 function input(doc: Document, label: string, placeholder: string): HTMLInputElement {const element = doc.createElement("input"); element.type = "search"; element.setAttribute("aria-label", label); element.placeholder = placeholder; return element;}
 function button(doc: Document, label: string, run: () => void): HTMLButtonElement {const element = doc.createElement("button"); element.type = "button"; element.setAttribute("aria-label", label); element.addEventListener("click", run); element.textContent = label; return element;}
 function toggle(doc: Document, label: string, text: string, active: boolean): HTMLButtonElement {const element = button(doc, label, () => {element.setAttribute("aria-pressed", String(element.getAttribute("aria-pressed") !== "true"));}); element.textContent = text; element.setAttribute("aria-pressed", String(active)); return element;}
-export function latexLanguage(): Extension {return StreamLanguage.define(stex);}
+// `@codemirror/legacy-modes` can resolve a second compatible language package
+// in an embedding workspace. The runtime contract is the StreamParser shape;
+// bridge the duplicate private `StringStream` type here rather than leaking
+// the host's dependency tree into the public SDK declarations.
+export function latexLanguage(): Extension {
+  return StreamLanguage.define(stex as unknown as Parameters<typeof StreamLanguage.define>[0]);
+}
 function completionIcon(completion: Completion, _state: EditorState, view: EditorView): HTMLElement {
   const doc = view.dom.ownerDocument, icon = doc.createElement("span");
   icon.className = "cm-completionIcon editor-completion-icon"; icon.setAttribute("aria-hidden", "true");

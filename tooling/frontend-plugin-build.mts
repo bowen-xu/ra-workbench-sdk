@@ -94,6 +94,9 @@ async function buildWritingRuntimeHost(project: string, output: string, staging:
   const cborgRoot = path.join(project, "../../ra-workbench/node_modules/.pnpm/cborg@7.0.0/node_modules/cborg");
   sdkAliases.push({find: "cborg/json", replacement: path.join(cborgRoot, "lib/json/json.js")});
   sdkAliases.push({find: "cborg", replacement: path.join(cborgRoot, "cborg.js")});
+  const nobleHashesRoot = path.join(project, "../../ra-workbench/node_modules/.pnpm/@noble+hashes@2.4.0/node_modules/@noble/hashes");
+  sdkAliases.push({find: "@noble/hashes/sha2.js", replacement: path.join(nobleHashesRoot, "sha2.js")});
+  sdkAliases.push({find: "@noble/hashes/utils.js", replacement: path.join(nobleHashesRoot, "utils.js")});
   const hostOutput = path.join(staging, "writing-host");
   await fs.rm(hostOutput, {recursive: true, force: true}); await fs.mkdir(hostOutput, {recursive: true});
   const previousNodeEnv = process.env.NODE_ENV;

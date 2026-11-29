@@ -98,6 +98,31 @@ describe("AI assistance M0 frozen schemas", () => {
     });
   });
 
+  it("preserves opaque legacy profile references while validating their stored fields", () => {
+    const candidate = decodeAiCandidatePayload({
+      kind: "paper_overview_unit_v1",
+      schemaVersion: 1,
+      profileId: "reviewed_profile_composition_v1",
+      profileRefs: [{ profileId: "legacy", profileVersion: 1 }],
+      fields: [{
+        field: "approach",
+        status: "filled",
+        statements: [{
+          id: "legacy_s1",
+          text: "Historical method",
+          epistemicRole: "source_paraphrase",
+          evidenceItemIds: ["E1"],
+        }],
+      }],
+    }, { allowedEvidenceItemIds: new Set(["E1"]) });
+
+    expect(candidate).toMatchObject({
+      kind: "paper_overview_unit_v1",
+      profileRefs: [{ profileId: "legacy", profileVersion: 1 }],
+      fields: [{ field: "approach" }],
+    });
+  });
+
   it("makes a free-form one-shot response fail at a stable, diagnostic schema boundary", () => {
     const fixture = readProviderFixture(
       "provider_responses/selection-explanation-one-shot-baseline.json",

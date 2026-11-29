@@ -204,8 +204,20 @@ function decodePaperOverview(
   const paperTemplate = profileId === "paper_template_v1" ? decodePaperTemplateSnapshot(payload.paperTemplate) : undefined;
   if (profileId !== "paper_template_v1" && payload.paperTemplate !== undefined || profileId === "paper_template_v1" && payload.profileRefs !== undefined) throw new AiSchemaError("invalid_value", "$", "incompatible template/profile references");
   const rawFields = expectArray(payload.fields, "$.fields");
+  const resolvedProfileFields = profileId === "reviewed_profile_composition_v1"
+    ? fieldsForProfileRefs(profileRefs ?? []) : undefined;
+  // Old installations may contain profile references that are no longer in
+  // the current catalog. Preserve those references and validate the stored
+  // field order/content instead of treating an otherwise valid old candidate
+  // as corrupt. Known profiles retain the stricter fixed-field contract.
   const expectedFields = profileId === "generic_overview_v1"
-    ? GENERIC_OVERVIEW_FIELDS : paperTemplate?.fields.map(field => field.id) ?? fieldsForProfileRefs(profileRefs ?? []);
+    ? GENERIC_OVERVIEW_FIELDS
+    : paperTemplate?.fields.map(field => field.id)
+      ?? resolvedProfileFields
+      ?? rawFields.map((rawField, index) => {
+        const record = expectRecord(rawField, `$.fields[${index}]`, "overview field");
+        return expectRequiredString(record, "field", `$.fields[${index}]`, 120);
+      });
   if (rawFields.length !== expectedFields.length) {
     throw new AiSchemaError(
       "invalid_value",
@@ -291,14 +303,12 @@ function decodePaperOverview(
 
 function fieldsForProfileRefs(
   refs: readonly AiReadingProfileRefV1[],
-): readonly ProfiledOverviewField[] {
+): readonly ProfiledOverviewField[] | undefined {
   const requested = new Set<ProfiledOverviewField>();
   for (const reference of refs) {
     const key = `${reference.profileId}:${reference.profileVersion}`;
     const fields = APPROVED_PROFILE_FIELDS[key];
-    if (fields === undefined) {
-      throw new AiSchemaError("invalid_value", "$.profileRefs", `unsupported profile ${key}`);
-    }
+    if (fields === undefined) return undefined;
     fields.forEach((field) => requested.add(field));
   }
   return PROFILED_OVERVIEW_FIELDS.filter((field) => requested.has(field));

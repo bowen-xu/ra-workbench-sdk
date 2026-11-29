@@ -3,6 +3,11 @@ import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
 import {type PageCatalogQuery, PageCatalogQuerySerde} from "./note-catalog-query.js";
+
+/** Persisted versions shared by the Core projection and the writing host. */
+export const NOTE_CATALOG_TEXT_VERSION = 'writing-note-text/v1';
+export const NOTE_CATALOG_COLLATION_VERSION = 'duckdb-wasm-1.32.0/icu-66.1/zh-CN/kn-primary/hex-bytes/v1';
+export const NOTE_CATALOG_TIME_VERSION = 'rfc3339-utc-ms-floor-v1';
 import {type DataRows, DataRowsSerde} from "./data.js";
 
 export interface CatalogPage {

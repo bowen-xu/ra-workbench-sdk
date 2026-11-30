@@ -71,9 +71,18 @@ export interface PluginViewProps {
   readonly workspace?: PluginWorkspaceHostProps;
   readonly writingWorkspace?: PluginWritingWorkspaceHostProps;
 }
+/** Core sets the size and stroke, so icons of all plugins match. */
+export interface PluginViewIconProps {
+  readonly size: number;
+  readonly strokeWidth: number;
+}
 export interface PluginViewContribution {
   readonly id: string;
   readonly title: string;
+  /** Shown in the main navigation, drawn in the current color. A lucide icon
+   * can be passed as it is. Hosts show a neutral icon when absent; older hosts
+   * may ignore it. */
+  readonly icon?: ComponentType<PluginViewIconProps>;
   /** Optional display priority. Higher values appear first, default 0.
    * Equal priorities sort by stable view ID. Older hosts may ignore this hint. */
   readonly priority?: number;

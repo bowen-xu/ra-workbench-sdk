@@ -35,7 +35,7 @@ export interface ActionMenuProps {
   readonly setOpen?: (open: boolean) => void;
   readonly autoFocusOnHide?: NonNullable<ComponentProps<typeof AriakitMenu>["autoFocusOnHide"]>;
   readonly hideOnEscape?: NonNullable<ComponentProps<typeof AriakitMenu>["hideOnEscape"]>;
-  readonly placement?: string;
+  readonly placement?: NonNullable<ComponentProps<typeof MenuProvider>>["placement"];
   readonly portal?: boolean;
   readonly keepMounted?: boolean;
 }
@@ -45,6 +45,8 @@ export interface ControlHintProps {
   readonly shortcut?: ReactNode;
   readonly wrap?: boolean;
   readonly preferSidePlacement?: boolean;
+  /** Default "top". Without room it moves to the opposite side first. */
+  readonly placement?: "top" | "bottom" | "left" | "right";
   readonly tooltipClassName?: string;
 }
 
@@ -84,8 +86,8 @@ export function ActionMenuItem({hideOnClick = true, ...props}: ComponentProps<"b
 }
 
 /** Renders a hint without changing the control's layout. */
-export function ControlHint({children, content, shortcut, wrap = false, preferSidePlacement = false, tooltipClassName}: ControlHintProps): JSX.Element {
-  const tooltip = useTooltipStore({placement: preferSidePlacement ? "left" : "top", timeout: 300, hideTimeout: 0});
+export function ControlHint({children, content, shortcut, wrap = false, preferSidePlacement = false, placement = preferSidePlacement ? "left" : "top", tooltipClassName}: ControlHintProps): JSX.Element {
+  const tooltip = useTooltipStore({placement, timeout: 300, hideTimeout: 0});
   const hasContent = content !== undefined && content !== null && content !== "" && content !== false;
   const hideOnMouseLeave = (event: MouseEvent<HTMLElement>) => {
     if (!event.currentTarget.hasAttribute("data-focus-visible")) tooltip.hide();

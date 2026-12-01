@@ -134,13 +134,15 @@ export async function buildFrontendPlugin(profileId, arguments_ = process.argv.s
   }, context => buildFrontendPackage(profileId, arguments_, context));
   if (receipt.status === "passed") {
     const manifest = JSON.parse(await fs.readFile(path.join(receipt.output, "manifest.json"))) as {id: string; version: string};
-    const archivePath = path.join(path.dirname(receipt.output), `${manifest.id}-${manifest.version}.rax`);
+    const archiveDirectory = process.env.RESEARCH_ASSISTANT_PLUGIN_MARKET_DIRECTORY === undefined
+      ? path.join(root, 'dist/plugins') : path.resolve(process.env.RESEARCH_ASSISTANT_PLUGIN_MARKET_DIRECTORY);
+    const archivePath = path.join(archiveDirectory, `${manifest.id}-${manifest.version}.rax`);
     const archive = await ensurePluginArchive(receipt.output, archivePath);
     receipt.archive = {file: path.basename(archivePath), ...archive};
     await fs.writeFile(receipt.receipt, JSON.stringify(receipt, null, 2) + "\n");
     const pointerPath = path.join(root, "artifacts", "plugin", "latest.json");
     const pointer = JSON.parse(await fs.readFile(pointerPath, "utf8")) as Record<string, unknown>;
-    pointer.archive = path.posix.join(receipt.artifactKey, path.basename(archivePath));
+    pointer.archive = path.relative(path.dirname(pointerPath), archivePath).split(path.sep).join('/');
     await fs.writeFile(pointerPath, JSON.stringify(pointer, null, 2) + "\n");
   }
   console.log(JSON.stringify({status: receipt.status, receipt: receipt.receipt, output: receipt.output, archive: receipt.archive, cacheHit: receipt.cacheHit}));

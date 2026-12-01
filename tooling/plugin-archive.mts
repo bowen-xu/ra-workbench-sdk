@@ -61,14 +61,14 @@ export async function createPluginArchive(source: string, destination: string): 
     const checksum = crc32(raw);
     const localHeader = Buffer.alloc(30 + nameBytes.length);
     localHeader.writeUInt32LE(LOCAL_SIGNATURE, 0); localHeader.writeUInt16LE(20, 4);
-    localHeader.writeUInt16LE(0, 6); localHeader.writeUInt16LE(8, 8); localHeader.writeUInt16LE(time, 10);
+    localHeader.writeUInt16LE(0x800, 6); localHeader.writeUInt16LE(8, 8); localHeader.writeUInt16LE(time, 10);
     localHeader.writeUInt16LE(date, 12); localHeader.writeUInt32LE(checksum, 14);
     localHeader.writeUInt32LE(compressed.length, 18); localHeader.writeUInt32LE(raw.length, 22);
     localHeader.writeUInt16LE(nameBytes.length, 26); localHeader.writeUInt16LE(0, 28); nameBytes.copy(localHeader, 30);
     local.push(localHeader, compressed);
     const centralHeader = Buffer.alloc(46 + nameBytes.length);
     centralHeader.writeUInt32LE(CENTRAL_SIGNATURE, 0); centralHeader.writeUInt16LE(20, 4); centralHeader.writeUInt16LE(20, 6);
-    centralHeader.writeUInt16LE(0, 8); centralHeader.writeUInt16LE(8, 10); centralHeader.writeUInt16LE(time, 12);
+    centralHeader.writeUInt16LE(0x800, 8); centralHeader.writeUInt16LE(8, 10); centralHeader.writeUInt16LE(time, 12);
     centralHeader.writeUInt16LE(date, 14); centralHeader.writeUInt32LE(checksum, 16);
     centralHeader.writeUInt32LE(compressed.length, 20); centralHeader.writeUInt32LE(raw.length, 24);
     centralHeader.writeUInt16LE(nameBytes.length, 28); centralHeader.writeUInt16LE(0, 30); centralHeader.writeUInt16LE(0, 32);

@@ -7,10 +7,7 @@
     "./hbs": "./src/hbs/index.ts",
     ".": "./src/index.ts",
     "./notes": "./src/notes/index.ts",
-    "./literature": "./src/literature.ts",
-    "./collections": "./src/collections.ts",
     "./agent": "./src/agent/index.ts",
-    "./nal": "./src/nal.ts",
     "./writing": "./src/writing/index.ts"
   },
   "scripts": {

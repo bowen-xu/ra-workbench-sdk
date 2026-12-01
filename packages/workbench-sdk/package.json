@@ -79,10 +79,6 @@
       "types": "./lib/storage.d.ts",
       "default": "./lib/storage.js"
     },
-    "./literature-runtime": {
-      "types": "./lib/literatureRuntime.d.ts",
-      "default": "./lib/literatureRuntime.js"
-    },
     "./shortcuts": {
       "types": "./lib/shortcuts.d.ts",
       "default": "./lib/shortcuts.js"
@@ -194,6 +190,14 @@
     "./note-transfer": {
       "types": "./lib/noteTransfer.d.ts",
       "default": "./lib/noteTransfer.js"
+    },
+    "./transport": {
+      "types": "./lib/transport.d.ts",
+      "default": "./lib/transport.js"
+    },
+    "./host-ports": {
+      "types": "./lib/hostPorts.d.ts",
+      "default": "./lib/hostPorts.js"
     },
     "./activation": {
       "types": "./lib/activation.d.ts",

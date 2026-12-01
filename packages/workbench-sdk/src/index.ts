@@ -4,3 +4,4 @@ export {decodePluginManifest, assertPluginCompatibility, hasPluginFrontend, Plug
   WORKBENCH_API_VERSION, WORKBENCH_UI_RUNTIME, WORKBENCH_NATIVE_PROTOCOL_VERSION} from "./manifest.js";
 export type {RuntimePluginManifest, RuntimeFrontendPluginManifest, RuntimeNativePluginEntry,
   PluginPackageDiagnostic, PluginPackageErrorCode} from "./manifest.js";
+export type {PluginTransport, PluginTransportErrorCode, PluginTransportRequest, PluginTransportSettlement} from "./transport.js";

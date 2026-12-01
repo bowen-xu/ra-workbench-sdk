@@ -3,7 +3,7 @@ import type {ReadingNoteBlock, ReadingNoteSource} from "@research-assistant/core
 import type {ResearchProject} from "@research-assistant/core/project";
 import type {WorkspaceClosePort} from "./workbench.js";
 import type {PluginConfigurationDeclaration} from "./configuration.js";
-import type {RuntimeLiteraturePort} from "./literatureRuntime.js";
+import type {PluginTransport} from "./transport.js";
 import type {AgentDomainSessionProps} from "./agentPresentation.js";
 import type {WritingSourceNavigation} from "./sourceNavigation.js";
 
@@ -97,12 +97,25 @@ export interface PluginViewRegistration {
   open(): Promise<void>;
   dispose(): Promise<void>;
 }
+/** A capability implemented by this plugin for other owners. The id and version
+ * must be declared in its manifest's `provides`. */
+export interface PluginCapabilityContribution {
+  readonly id: string;
+  readonly version: number;
+  /** Only its own function members are callable by consumers. */
+  readonly service: object;
+}
+export interface PluginCapabilityRegistration {
+  /** Idempotent. Retained references reject every later call. */
+  dispose(): void;
+}
 export interface PluginActivationContext {
   readonly pluginId: string;
   readonly apiVersion: 1;
-  /** Only the discovered literature instance receives its package-bound port.
-   * Older hosts may omit it; unsupported calls must fail without static fallback. */
-  readonly literatureRuntime?: RuntimeLiteraturePort;
+  /** Capability-scoped Core transport bound to this plugin instance. */
+  readonly transport: PluginTransport;
+  /** Offer a declared capability while this instance is ready. */
+  readonly provideCapability: (contribution: PluginCapabilityContribution) => PluginCapabilityRegistration;
   readonly registerView: (view: PluginViewContribution) => PluginViewRegistration;
   /** Hooks are awaited; failure does not authorize forced document disposal. */
   readonly onDispose: (dispose: () => void | Promise<void>) => void;

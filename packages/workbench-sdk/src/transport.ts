@@ -1,0 +1,43 @@
+/** A capability-scoped request sent by an activated plugin to its Workbench host. */
+export interface PluginTransportRequest {
+  /** A capability the plugin declares in `provides`. The host rejects any other. */
+  readonly capability: string;
+  /** One operation the host registers under that capability. */
+  readonly operation: string;
+  /** The package identity is added by the host and cannot be supplied here. */
+  readonly payload?: Readonly<Record<string, unknown>>;
+  /** Drops this observation. It never undoes an operation the host accepted. */
+  readonly signal?: AbortSignal;
+}
+
+/** Host diagnostics of the transport itself. Domain failures keep the code,
+ * identifiers and details their owner reported. */
+export type PluginTransportErrorCode =
+  | "plugin_transport_closed"
+  | "plugin_transport_aborted"
+  | "plugin_transport_unavailable"
+  | "plugin_transport_runtime_replaced"
+  | "plugin_transport_payload_invalid"
+  | "plugin_capability_unavailable"
+  | "plugin_operation_unavailable";
+
+/** One follow-up reserved while the plugin was active. It may be sent once,
+ * also after the plugin closed, so accepted work can be settled. */
+export interface PluginTransportSettlement {
+  settle<TResponse>(payload?: Readonly<Record<string, unknown>>): Promise<TResponse>;
+  /** Gives the reservation up without sending anything. */
+  release(): void;
+}
+
+/** The only runtime data boundary exposed to a plugin. The host owns routing,
+ * SQLite admission, transactions, version conflicts and diagnostic mapping. */
+export interface PluginTransport {
+  /** Identity of the activated package, for diagnostics. Absent when the host
+   * has no packaged data service, as in previews. */
+  readonly packageKey: string | undefined;
+  request<TResponse>(request: PluginTransportRequest): Promise<TResponse>;
+  prepareSettlement(request: {readonly capability: string; readonly operation: string}): PluginTransportSettlement;
+  isActive(): boolean;
+  /** Called once when the plugin instance ends. Returns an unsubscribe function. */
+  onClose(listener: () => void): () => void;
+}

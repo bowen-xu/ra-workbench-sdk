@@ -8,6 +8,7 @@ import {createRequire, stripTypeScriptTypes} from "node:module";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {assertLiteratureNativeBuildManifest, assertWritingProjectNativeBuildManifest, buildNativePlugin} from "./native-plugin-build.mts";
 import {verifyWritingPublicArtifact} from "./writing-public-artifact.mts";
+import {ensurePluginArchive} from "./plugin-archive.mts";
 
 const root = process.cwd();
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
@@ -131,7 +132,18 @@ export async function buildFrontendPlugin(profileId, arguments_ = process.argv.s
       "pnpm-workspace.yaml", "sdk-dependency.json", "tsconfig.json", "vite.config.ts", "LICENSE", "NOTICE", ".cargo"],
     args: [profileId, ...arguments_.filter(value => value !== "--project-files")],
   }, context => buildFrontendPackage(profileId, arguments_, context));
-  console.log(JSON.stringify({status: receipt.status, receipt: receipt.receipt, output: receipt.output, cacheHit: receipt.cacheHit}));
+  if (receipt.status === "passed") {
+    const manifest = JSON.parse(await fs.readFile(path.join(receipt.output, "manifest.json"))) as {id: string; version: string};
+    const archivePath = path.join(path.dirname(receipt.output), `${manifest.id}-${manifest.version}.rax`);
+    const archive = await ensurePluginArchive(receipt.output, archivePath);
+    receipt.archive = {file: path.basename(archivePath), ...archive};
+    await fs.writeFile(receipt.receipt, JSON.stringify(receipt, null, 2) + "\n");
+    const pointerPath = path.join(root, "artifacts", "plugin", "latest.json");
+    const pointer = JSON.parse(await fs.readFile(pointerPath, "utf8")) as Record<string, unknown>;
+    pointer.archive = path.posix.join(receipt.artifactKey, path.basename(archivePath));
+    await fs.writeFile(pointerPath, JSON.stringify(pointer, null, 2) + "\n");
+  }
+  console.log(JSON.stringify({status: receipt.status, receipt: receipt.receipt, output: receipt.output, archive: receipt.archive, cacheHit: receipt.cacheHit}));
   return receipt;
 }
 

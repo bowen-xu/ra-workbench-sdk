@@ -163,7 +163,7 @@ test("native protocol compatibility is distinct from UI compatibility and host p
     entry: "entry.js", styles: [], uiRuntime: "react@other"})), {code: "plugin_ui_runtime_incompatible"});
 });
 
-test("known domain v2 metadata compatibility preserves the legacy constant and rejects other native profiles", () => {
+test("native protocol metadata compatibility is independent of plugin identity", () => {
   assert.equal(WORKBENCH_NATIVE_PROTOCOL_VERSION, 1, "the original public v1 constant remains unchanged");
   for (const id of ["literature_library", "writing_projects"]) for (const protocolVersion of [1, 2]) {
     const provides = id === "literature_library" ? ["literature.note-trace-decision"]
@@ -175,7 +175,7 @@ test("known domain v2 metadata compatibility preserves the legacy constant and r
     assert.deepEqual(resolveBuiltinPlugins([decoded], [decoded.id], []).activationOrder, [decoded]);
   }
   for (const [id, protocolVersion, expectedVersion] of [
-    ["literature_library", 3, "1|2"], ["writing_projects", 3, "1|2"], ["other_native", 2, 1],
+    ["literature_library", 3, "1|2"], ["writing_projects", 3, "1|2"], ["other_native", 3, "1|2"],
   ]) assert.throws(() => assertPluginCompatibility(decodePluginManifest(nativeManifest({id,
     native: {...nativeManifest().native, protocolVersion}}))), error => {
     assert.deepEqual(error.diagnostic, {pluginId: id, code: "plugin_native_protocol_incompatible", expectedVersion,

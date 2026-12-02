@@ -4,6 +4,7 @@ export const WORKBENCH_API_VERSION = 1;
 export const WORKBENCH_UI_RUNTIME = "react@19.2.8/react-dom@19.2.8";
 export const WORKBENCH_NATIVE_PROTOCOL_VERSION = 1;
 export const PLUGIN_BACKEND_PROTOCOL_VERSION = 1;
+const SUPPORTED_NATIVE_PROTOCOL_VERSIONS = new Set([WORKBENCH_NATIVE_PROTOCOL_VERSION, 2]);
 
 /** A process Core starts for the package. It speaks the plugin backend protocol
  * on its standard input and output. */
@@ -228,13 +229,11 @@ export function assertPluginCompatibility(manifest: RuntimePluginManifest): void
   });
   if (manifest.native) {
     // This finite metadata compatibility does not authorize a Core service or
-    // capability. The legacy writing preview keeps its original v1-only gate,
-    // while the writing project profile uses the closed v2 protocol.
-    const domainV2 = manifest.id === "literature_library" || manifest.id === "writing_projects";
-    if (manifest.native.protocolVersion !== WORKBENCH_NATIVE_PROTOCOL_VERSION
-      && !(domainV2 && manifest.native.protocolVersion === 2)) throw new PluginPackageError({
+    // capability. The selected native operation validates its own protocol
+    // after the package has been accepted.
+    if (!SUPPORTED_NATIVE_PROTOCOL_VERSIONS.has(manifest.native.protocolVersion)) throw new PluginPackageError({
       code: "plugin_native_protocol_incompatible", pluginId: manifest.id,
-      expectedVersion: domainV2 ? "1|2" : WORKBENCH_NATIVE_PROTOCOL_VERSION,
+      expectedVersion: "1|2",
       actualVersion: manifest.native.protocolVersion,
     });
   }

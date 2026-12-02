@@ -274,6 +274,10 @@
     "./agent-conversations": {
       "types": "./lib/agentConversations.d.ts",
       "default": "./lib/agentConversations.js"
+    },
+    "./agent-extensions": {
+      "types": "./lib/agentExtensions.d.ts",
+      "default": "./lib/agentExtensions.js"
     }
   },
   "scripts": {

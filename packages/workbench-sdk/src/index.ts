@@ -5,3 +5,8 @@ export {decodePluginManifest, assertPluginCompatibility, hasPluginFrontend, Plug
 export type {RuntimePluginManifest, RuntimeFrontendPluginManifest, RuntimeNativePluginEntry,
   PluginPackageDiagnostic, PluginPackageErrorCode, RuntimePluginBackend} from "./manifest.js";
 export type {PluginTransport, PluginTransportErrorCode, PluginTransportRequest, PluginTransportSettlement} from "./transport.js";
+export type {
+  AgentExtensionRequest, AgentExtensionResult, AgentContextExtension, AgentToolDescriptor,
+  AgentToolExtension, AgentSubmissionExtension, AgentWorkspaceExtension, AgentAiExtension,
+  AgentDomainExtensionFacets,
+} from "./agentExtensions.js";

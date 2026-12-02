@@ -5,6 +5,7 @@ import type {WorkspaceClosePort} from "./workbench.js";
 import type {PluginConfigurationDeclaration} from "./configuration.js";
 import type {PluginTransport} from "./transport.js";
 import type {AgentDomainSessionProps} from "./agentPresentation.js";
+import type {AgentDomainExtensionFacets} from "./agentExtensions.js";
 import type {WritingSourceNavigation} from "./sourceNavigation.js";
 
 /** Existing source-workspace inputs, projected by the owning Core/App host.
@@ -93,6 +94,8 @@ export interface PluginViewContribution {
   readonly restore?: PluginWorkspaceRestore;
   readonly reading?: PluginReadingContributions;
   readonly writing?: PluginWritingContributions;
+  /** Optional domain Agent ports owned by this view's plugin instance. */
+  readonly agent?: AgentDomainExtensionFacets;
 }
 /** View registration is owned by the activating instance. Release is
  * idempotent and may reject when Core cannot safely save/close that owner. */

@@ -79,6 +79,9 @@ export interface PluginViewIconProps {
 export interface PluginViewContribution {
   readonly id: string;
   readonly title: string;
+  /** Optional generic source role. The host uses this role to connect a view
+   * to source navigation without knowing the package's domain vocabulary. */
+  readonly sourceRole?: "reader" | "editor";
   /** Shown in the main navigation, drawn in the current color. A lucide icon
    * can be passed as it is. Hosts show a neutral icon when absent; older hosts
    * may ignore it. */

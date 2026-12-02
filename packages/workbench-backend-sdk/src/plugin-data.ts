@@ -32,6 +32,9 @@ export interface PluginDataOperation {
   readonly access: PluginDataAccess;
 }
 export interface PluginDataDeclaration {
+  /** Existing tables, created by frozen Core migrations, that the plugin takes
+   * over. Core grants them only when nothing outside them refers to them. */
+  readonly adopts: readonly string[];
   readonly migrations: readonly PluginDataMigration[];
   readonly statements: readonly PluginDataStatement[];
   readonly operations: readonly PluginDataOperation[];
@@ -75,7 +78,13 @@ function dataField(value: unknown, field: string, fail: Fail): PluginDataField {
  * capabilities. Unknown fields are refused. */
 export function decodePluginData(value: unknown, fail: Fail, resource: (value: unknown, field: string) => string,
   provides: readonly string[], hasBackend: boolean): PluginDataDeclaration {
-  const raw = object(value, "data", fail, ["migrations", "statements", "operations"]);
+  const raw = object(value, "data", fail, ["adopts", "migrations", "statements", "operations"]);
+  const adopted = new Set<string>();
+  const adopts = (raw.adopts === undefined ? [] : array(raw.adopts, "data.adopts", fail)).map((entry, index) => {
+    if (typeof entry !== "string" || !/^[a-z][a-z0-9_]{0,127}$/u.test(entry) || entry.startsWith("sqlite_") || adopted.has(entry)) fail(`data.adopts[${index}]`);
+    adopted.add(entry as string);
+    return entry as string;
+  });
   const migrations = array(raw.migrations, "data.migrations", fail).map((entry, index): PluginDataMigration => {
     const field = `data.migrations[${index}]`, item = object(entry, field, fail, ["version", "path", "sha256"]);
     if (item.version !== index + 1) fail(`${field}.version`);
@@ -102,5 +111,5 @@ export function decodePluginData(value: unknown, fail: Fail, resource: (value: u
     return {name: item.name as string, capability: item.capability as string, access: access(item.access, `${field}.access`, fail)};
   });
   if (operations.length > 0 && !hasBackend) fail("backend");
-  return {migrations, statements, operations};
+  return {adopts, migrations, statements, operations};
 }

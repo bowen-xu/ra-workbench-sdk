@@ -1,9 +1,25 @@
 /** The plugin backend protocol, version 1. Core starts the package's backend
  * process and exchanges newline-delimited JSON frames on its standard input and
  * output. Core owns the database connection, the transaction and the
- * authorization; the backend asks Core to run its declared statements. */
-import {decodeJsonValue, encodeJsonValue, isJsonObject, type JsonValue} from './json-wire.js';
-import {DataValueSerde, type DataResult, type DataValue} from './data.js';
+ * authorization; the backend asks Core to run its declared statements.
+ *
+ * The module has no runtime dependencies, so a plugin can bundle it into its
+ * backend. Database integers travel as decimal strings and are bigint here;
+ * payloads and results are plain JSON, whose numbers must be safe integers or
+ * finite reals. */
+/** The same shapes as `./data`, declared here so the module stands alone. */
+export type DataValue = {readonly kind: 'null'; readonly value: null}
+  | {readonly kind: 'integer'; readonly value: bigint}
+  | {readonly kind: 'real'; readonly value: number}
+  | {readonly kind: 'text'; readonly value: string}
+  | {readonly kind: 'blob'; readonly value: readonly number[]};
+export type DataResult = {readonly kind: 'rows'; readonly value: {readonly rows: readonly (readonly DataValue[])[]}}
+  | {readonly kind: 'affected'; readonly value: bigint};
+
+/** Plain JSON. Core converts exact integers to numbers before sending. */
+export type JsonValue = null | boolean | string | number | readonly JsonValue[] | {readonly [key: string]: JsonValue};
+const isJsonObject = (value: unknown): value is {readonly [key: string]: JsonValue} =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
 
 export const PLUGIN_BACKEND_PROTOCOL = 1;
 /** Larger frames end the connection. */
@@ -29,29 +45,46 @@ export class PluginBackendProtocolError extends Error {
 }
 const invalid = (what: string): never => {throw new PluginBackendProtocolError(`plugin_backend_protocol_invalid: ${what}`);};
 
-/** JSON values keep exact integers; DataValue integers travel as bigint. */
+const INTEGER = /^-?(?:0|[1-9][0-9]{0,18})$/u;
+function integer(value: JsonValue | undefined): bigint {
+  if (typeof value !== 'string' || !INTEGER.test(value)) return invalid('integer');
+  const result = BigInt(value);
+  return result >= -(2n ** 63n) && result < 2n ** 63n ? result : invalid('integer');
+}
 function dataValueJson(value: DataValue): JsonValue {
-  return value.kind === 'blob' ? {kind: 'blob', value: [...value.value]} : {kind: value.kind, value: value.value};
+  switch (value.kind) {
+    case 'integer': return {kind: 'integer', value: value.value.toString()};
+    case 'blob': return {kind: 'blob', value: [...value.value]};
+    default: return {kind: value.kind, value: value.value};
+  }
 }
 function dataValue(value: JsonValue): DataValue {
-  try {return DataValueSerde.decode(encodeJsonValue(value));} catch {return invalid('data value');}
+  if (!isJsonObject(value) || Object.keys(value).some(key => key !== 'kind' && key !== 'value')) return invalid('data value');
+  const content = value.value;
+  switch (value.kind) {
+    case 'null': return content === null ? {kind: 'null', value: null} : invalid('null');
+    case 'integer': return {kind: 'integer', value: integer(content)};
+    case 'real': return typeof content === 'number' && Number.isFinite(content) ? {kind: 'real', value: content} : invalid('real');
+    case 'text': return typeof content === 'string' ? {kind: 'text', value: content} : invalid('text');
+    case 'blob': return Array.isArray(content) && content.every(byte => typeof byte === 'number' && Number.isInteger(byte) && byte >= 0 && byte <= 255)
+      ? {kind: 'blob', value: content as number[]} : invalid('blob');
+    default: return invalid('data value');
+  }
 }
 function resultJson(result: DataResult): JsonValue {
-  return result.kind === 'affected' ? {kind: 'affected', value: result.value}
+  return result.kind === 'affected' ? {kind: 'affected', value: result.value.toString()}
     : {kind: 'rows', value: {rows: result.value.rows.map(row => row.map(dataValueJson))}};
 }
 function dataResult(value: JsonValue): DataResult {
   if (!isJsonObject(value)) return invalid('result');
-  if (value.kind === 'affected' && typeof value.value === 'bigint') return {kind: 'affected', value: value.value};
-  if (value.kind === 'affected' && typeof value.value === 'number' && Number.isSafeInteger(value.value)) return {kind: 'affected', value: BigInt(value.value)};
+  if (value.kind === 'affected') return {kind: 'affected', value: integer(value.value)};
   const rows = isJsonObject(value.value) ? value.value.rows : undefined;
   if (value.kind !== 'rows' || !Array.isArray(rows)) return invalid('result');
   return {kind: 'rows', value: {rows: rows.map(row => Array.isArray(row) ? row.map(dataValue) : invalid('row'))}};
 }
 function text(value: JsonValue | undefined, what: string): string {return typeof value === 'string' && value.length > 0 ? value : invalid(what);}
 function sequence(value: JsonValue | undefined): number {
-  const number = typeof value === 'bigint' ? Number(value) : value;
-  return typeof number === 'number' && Number.isSafeInteger(number) && number >= 0 ? number : invalid('sequence');
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : invalid('sequence');
 }
 function error(value: JsonValue | undefined): BackendError {
   if (!isJsonObject(value)) return invalid('error');
@@ -67,14 +100,20 @@ function fields(value: JsonValue, allowed: readonly string[]): {readonly [key: s
 export function encodeFrame(message: HostMessage | BackendMessage): Uint8Array {
   const value: JsonValue = message.type === 'execute' ? {...message, arguments: message.arguments.map(dataValueJson)}
     : message.type === 'result' ? {...message, result: resultJson(message.result)} : message as unknown as JsonValue;
-  const body = encodeJsonValue(value);
+  let text: string;
+  try {text = JSON.stringify(value, (_key, item: unknown) => {
+    if (typeof item === 'bigint') throw new PluginBackendProtocolError('plugin_backend_value_unsafe');
+    if (typeof item === 'number' && !Number.isFinite(item)) throw new PluginBackendProtocolError('plugin_backend_value_unsafe');
+    return item;
+  });} catch (cause) {throw cause instanceof PluginBackendProtocolError ? cause : new PluginBackendProtocolError('plugin_backend_value_unsafe');}
+  const body = new TextEncoder().encode(text);
   if (body.length >= MAX_PLUGIN_BACKEND_FRAME_BYTES) throw new PluginBackendProtocolError('plugin_backend_frame_too_large');
   const frame = new Uint8Array(body.length + 1);
   frame.set(body); frame[body.length] = 0x0a;
   return frame;
 }
 function parse(bytes: Uint8Array): JsonValue {
-  try {return decodeJsonValue(bytes);} catch {return invalid('json');}
+  try {return JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes)) as JsonValue;} catch {return invalid('json');}
 }
 export function decodeBackendMessage(bytes: Uint8Array): BackendMessage {
   const value = parse(bytes), type = isJsonObject(value) ? value.type : undefined;

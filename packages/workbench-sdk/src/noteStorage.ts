@@ -1,7 +1,7 @@
 import type {NoteCatalogRuntime, NotesGateway} from "@research-assistant/data/notes";
 
-/** Same Core store and file adapters; this is not a new storage instance. */
-export type NoteLibraryTransferStorage = Pick<NotesGateway,
+/** Whole-store transfer over the same Core store and file adapters; this is not a new storage instance. */
+export type NoteTransferStorage = Pick<NotesGateway,
   "exportNotes" | "cancelNoteExport" | "listPages" | "listReadingNotes" |
   "getReadingNote" | "loadDocument" | "listOutgoing"
 >;

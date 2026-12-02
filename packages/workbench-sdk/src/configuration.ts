@@ -19,6 +19,20 @@ export interface ConfigurationSetting<T = unknown> {
 export interface PluginConfigurationDeclaration {
   readonly owner: string;
   readonly settings: readonly ConfigurationSetting[];
+  /** Requests reuse of a setting's historical address. App accepts only its
+   * finite existing compatibility addresses and their original scopes, not
+   * arbitrary keys in the earlier shared namespace; it assigns all other
+   * addresses itself. The table and mappings contain only own enumerable data
+   * properties; each mapping names a declared setting and only the supported
+   * application/resourcePrefix fields. Concurrent overlapping claims fail.
+   * The shared legacy namespace cannot prove cross-owner address ownership;
+   * this declaration is a compatibility request, not authorization evidence. */
+  readonly legacyStorage?: Readonly<Record<string, PluginConfigurationStorage>>;
+}
+
+export interface PluginConfigurationStorage {
+  readonly application?: string;
+  readonly resourcePrefix?: string;
 }
 
 export interface ConfigurationInspection<T> {

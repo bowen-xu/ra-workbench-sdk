@@ -65,6 +65,25 @@ test("decoded package dependencies retain the original absence, duplicate and cy
   assert.throws(() => resolveBuiltinPlugins([consumer, provider], [consumer.id], []), {code: "plugin_dependency_cycle"});
 });
 
+test("a package publishes its own bounded display metadata for every format version", () => {
+  const shown = {displayName: "笔记", description: "组织、搜索和管理笔记。"};
+  const decoded = decodePluginManifest(manifest(shown));
+  assert.equal(decoded.displayName, "笔记"); assert.equal(decoded.description, "组织、搜索和管理笔记。");
+  const bare = decodePluginManifest(manifest());
+  assert.equal("displayName" in bare, false); assert.equal("description" in bare, false);
+  for (const [changes, field] of [[{displayName: ""}, "displayName"], [{displayName: " 笔记 "}, "displayName"],
+    [{displayName: "笔".repeat(65)}, "displayName"], [{displayName: 3}, "displayName"],
+    [{description: "笔".repeat(257)}, "description"], [{description: null}, "description"]]) {
+    assert.throws(() => decodePluginManifest(manifest(changes)), error => {
+      assert.equal(error.code, "plugin_manifest_invalid"); assert.equal(error.diagnostic.field, field); return true;
+    });
+  }
+  const native = {protocolVersion: 1, os: "macos", arch: "aarch64", entry: "native/host"};
+  for (const formatVersion of [2, 3]) {
+    assert.equal(decodePluginManifest({...nativeManifest(), formatVersion, ...shown}).displayName, "笔记");
+  }
+});
+
 function nativeManifest(overrides = {}) {
   const {entry: _entry, styles: _styles, uiRuntime: _uiRuntime, ...metadata} = manifest();
   return {...metadata, formatVersion: 2, id: "writing_projects",

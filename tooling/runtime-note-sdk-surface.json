@@ -25,6 +25,13 @@
       "runtime": ["applyNotePageStatus", "publishNoteMetadataReceipt"],
       "consumers": ["plugins/note_manager/src/features/notes/workspace/noteFavoriteActions.ts"],
       "reason": "The note workspace keeps the two Core metadata action helpers as public SDK re-exports so metadata updates retain the original event and receipt behavior."
+    },
+    {
+      "task": "S3",
+      "module": "@research-assistant/data/notes",
+      "runtime": ["catalogMergeOrder", "decodeNotePageCatalogPage", "decodeWritingNoteCatalogPage"],
+      "consumers": ["plugins/note_manager/src/features/notes/workspace/UnifiedNoteCatalog.ts"],
+      "reason": "The unified catalog moved from the SDK data package into its only consumer. It merges two already ordered sources with the Core note index order and validates each returned source page at the adapter boundary; none of these functions reads a document or grants storage access."
     }
   ],
   "modules": [
@@ -42,8 +49,8 @@
     },
     {
       "module": "@research-assistant/data/notes",
-      "runtime": ["NotesGatewayError","UnifiedNoteCatalog"],
-      "types": ["NoteDocumentSnapshot","NoteExportReport","NoteRevisionSummary","NotesErrorCode","NotesGateway","UnifiedNoteCatalogPage","WritingNoteCatalogGateway","WritingNoteCatalogPreparationOptions"],
+      "runtime": ["NotesGatewayError"],
+      "types": ["NoteDocumentSnapshot","NoteExportReport","NoteRevisionSummary","NotesErrorCode","NotesGateway","WritingNoteCatalogGateway","WritingNoteCatalogPreparationOptions"],
       "consumers": ["apps/web/src/plugins/note_manager/features/notes/NotesWorkspace.tsx","apps/web/src/plugins/note_manager/features/notes/transfer/noteLibraryExport.ts","apps/web/src/plugins/note_manager/features/notes/transfer/noteLibraryImport.ts","apps/web/src/plugins/note_manager/features/notes/workspace/RetainedNoteCatalog.ts","apps/web/src/plugins/note_manager/features/notes/workspace/noteCatalogQueries.ts","apps/web/src/plugins/note_manager/features/notes/workspace/noteFavoriteActions.ts","apps/web/src/plugins/note_manager/features/notes/workspace/noteNavigationActions.ts","apps/web/src/plugins/note_manager/features/notes/workspace/useFavoritePageTree.ts","apps/web/src/plugins/note_manager/features/notes/workspace/useRetainedNoteCatalog.ts","apps/web/src/plugins/note_manager/features/notes/workspace/useUnifiedNoteIndex.ts","apps/web/src/plugins/note_manager/features/notes/workspace/useWritingCatalogPreparation.ts"]
     },
     {
@@ -84,7 +91,7 @@
     },
     {
       "module": "core/public/domainCapabilities",
-      "runtime": ["getOptionalWritingNoteCatalog"],
+      "runtime": ["getOptionalCapability"],
       "types": [],
       "consumers": ["apps/web/src/plugins/note_manager/features/notes/workspace/useUnifiedNoteIndex.ts"]
     },
@@ -121,7 +128,7 @@
     {
       "module": "core/public/noteStorage",
       "runtime": ["loadBrowserNoteCatalogRuntime"],
-      "types": ["NoteLibraryTransferStorage"],
+      "types": ["NoteTransferStorage"],
       "consumers": ["apps/web/src/plugins/note_manager/features/notes/transfer/noteLibraryExport.ts","apps/web/src/plugins/note_manager/features/notes/workspace/noteCatalogQueries.ts"]
     },
     {

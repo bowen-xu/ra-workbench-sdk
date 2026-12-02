@@ -16,17 +16,34 @@ export interface NoteHistoryCommand {
   readonly redo: () => void | boolean | Promise<void | boolean>;
 }
 
-/** Library resource commands used by management; asset storage, raw search-index
- * maintenance and document-conflict machinery remain outside this interface. */
-export type NoteResourceGateway = Pick<NotesGateway,
+/* Core note commands grouped by resource. Asset storage, raw search-index
+ * maintenance and document-conflict machinery remain outside these interfaces. */
+
+/** Bounded catalog queries, the favorites order and receipt-based batch mutations. */
+export type NoteCatalogCommands = Pick<NotesGateway,
   "pageCatalog" | "listPages" | "listPageMetadata" | "listFavoritePageIds" |
-  "reorderFavorites" | "applyMetadataBatch" | "replayMetadataBatch" |
+  "reorderFavorites" | "applyMetadataBatch" | "replayMetadataBatch"
+>;
+
+/** Page lifecycle, document save and revision history over the same note store. */
+export type NoteDocumentCommands = Pick<NotesGateway,
   "createPage" | "updatePage" | "duplicatePage" | "permanentlyDeletePage" |
   "loadDocument" | "saveDocument" | "commitNavigation" | "listRevisions" |
-  "loadRevision" | "restoreRevision" | "setRevisionPinned" |
-  "listOutgoing" | "listReadingNotes" | "getReadingNote" | "updateReadingNote" |
-  "exportNotes" | "cancelNoteExport"
+  "loadRevision" | "restoreRevision" | "setRevisionPinned"
 >;
+
+/** Reading notes are note pages with an external source. */
+export type NoteReadingCommands = Pick<NotesGateway,
+  "listReadingNotes" | "getReadingNote" | "updateReadingNote"
+>;
+
+/** Links and whole-store transfer through the same Core store and file adapters. */
+export type NoteTransferCommands = Pick<NotesGateway,
+  "listOutgoing" | "exportNotes" | "cancelNoteExport"
+>;
+
+/** Every command a note access object may hand out. */
+export type NoteCommands = NoteCatalogCommands & NoteDocumentCommands & NoteReadingCommands & NoteTransferCommands;
 
 export interface NoteResourceObservation {
   readonly subscribe: (changed: () => void) => () => void;
@@ -50,7 +67,7 @@ export interface LiteratureNoteAccess extends NoteResourceObservation {
 }
 
 export interface NoteResourceAccess extends NoteResourceObservation {
-  readonly gateway: NoteResourceGateway;
+  readonly gateway: NoteCommands;
   readonly links: {
     readonly listOutgoing: (id: NotePageId) => Promise<readonly NoteLink[]>;
     readonly listBacklinks: (kind: NoteLink["target"]["kind"], id: string) => Promise<readonly NoteLink[]>;
@@ -66,7 +83,7 @@ export interface NoteResourceAccess extends NoteResourceObservation {
     readonly record: (command: NoteHistoryCommand) => void;
     readonly run: (direction: "undo" | "redo", id?: string, target?: Node) => Promise<boolean>;
   };
-  readonly mutate: <T>(operation: (gateway: NoteResourceGateway) => Promise<T>) => Promise<T>;
+  readonly mutate: <T>(operation: (gateway: NoteCommands) => Promise<T>) => Promise<T>;
 }
 
 export declare function useNoteResources(): NoteResourceAccess;

@@ -142,6 +142,12 @@ function backendEntry(value: unknown, pluginId: string): RuntimePluginBackend {
   return {protocolVersion: version(backend.protocolVersion, pluginId, "backend.protocolVersion"), entry: resource(backend.entry, pluginId, "backend.entry")};
 }
 
+function displayText(value: unknown, pluginId: string, field: "displayName" | "description", maximum: number): string {
+  const result = text(value, pluginId, field);
+  if (result.length > maximum) invalid(pluginId, field);
+  return result;
+}
+
 /** Decode untrusted JSON into owned records before resolving dependencies.
  * Filesystem containment and existence remain loader responsibilities. */
 export function decodePluginManifest(value: {readonly formatVersion: 1; readonly [key: string]: unknown}): RuntimePluginManifestV1;
@@ -176,6 +182,8 @@ export function decodePluginManifest(value: unknown): RuntimePluginManifest {
     } : undefined;
   const metadata = {
     id, version: packageVersion, apiVersion,
+    ...(raw.displayName === undefined ? {} : {displayName: displayText(raw.displayName, id, "displayName", 64)}),
+    ...(raw.description === undefined ? {} : {description: displayText(raw.description, id, "description", 256)}),
     dependencies: {
       required: list(dependencies.required, id, "dependencies.required", dependency),
       optional: list(dependencies.optional, id, "dependencies.optional", dependency),

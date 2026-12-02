@@ -45,6 +45,8 @@
     "./concepts": "./src/concepts.ts",
     "./context-metadata": "./src/context-metadata.ts",
     "./data": "./src/data.ts",
+    "./plugin-backend": "./src/plugin-backend.ts",
+    "./plugin-data": "./src/plugin-data.ts",
     "./derived-view": "./src/derived-view.ts",
     "./derived-view/manual": "./src/derived-view/manual.ts",
     "./doi-metadata": "./src/doi-metadata.ts",

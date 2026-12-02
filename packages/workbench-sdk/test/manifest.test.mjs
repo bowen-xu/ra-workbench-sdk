@@ -39,7 +39,7 @@ test("untrusted nested manifests fail with a precise field instead of a runtime 
     [manifest({styles: "style.css"}), "styles"],
     [manifest({consumes: {required: [null], optional: []}}), "consumes.required[0]"],
     [manifest({provides: [{id: "catalog", version: "1"}]}), "provides[0].version"],
-    [manifest({id: "core"}), "id"], [manifest({formatVersion: 3}), "formatVersion"],
+    [manifest({id: "core"}), "id"], [manifest({formatVersion: 4}), "formatVersion"],
   ]) assert.throws(() => decodePluginManifest(input), error => {
     assert.equal(error.code, "plugin_manifest_invalid"); assert.equal(error.diagnostic.field, field); return true;
   });

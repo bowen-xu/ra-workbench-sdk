@@ -1,0 +1,185 @@
+/** The plugin backend protocol, version 1. Core starts the package's backend
+ * process and exchanges newline-delimited JSON frames on its standard input and
+ * output. Core owns the database connection, the transaction and the
+ * authorization; the backend asks Core to run its declared statements. */
+import {decodeJsonValue, encodeJsonValue, isJsonObject, type JsonValue} from './json-wire.js';
+import {DataValueSerde, type DataResult, type DataValue} from './data.js';
+
+export const PLUGIN_BACKEND_PROTOCOL = 1;
+/** Larger frames end the connection. */
+export const MAX_PLUGIN_BACKEND_FRAME_BYTES = 16 * 1024 * 1024;
+
+export interface BackendError {readonly code: string; readonly message: string; readonly details?: JsonValue}
+/** Messages from Core to the backend. */
+export type HostMessage =
+  | {readonly type: 'hello'; readonly protocolVersion: number; readonly pluginId: string; readonly packageKey: string}
+  | {readonly type: 'operation'; readonly id: string; readonly operation: string; readonly access: 'read' | 'write'; readonly payload: JsonValue}
+  | {readonly type: 'result'; readonly id: string; readonly sequence: number; readonly result: DataResult}
+  | {readonly type: 'error'; readonly id: string; readonly sequence: number; readonly error: BackendError}
+  | {readonly type: 'shutdown'};
+/** Messages from the backend to Core. */
+export type BackendMessage =
+  | {readonly type: 'ready'; readonly protocolVersion: number}
+  | {readonly type: 'execute'; readonly id: string; readonly sequence: number; readonly statement: string; readonly arguments: readonly DataValue[]}
+  | {readonly type: 'complete'; readonly id: string; readonly result: JsonValue}
+  | {readonly type: 'fail'; readonly id: string; readonly error: BackendError};
+
+export class PluginBackendProtocolError extends Error {
+  constructor(message: string) {super(message); this.name = 'PluginBackendProtocolError';}
+}
+const invalid = (what: string): never => {throw new PluginBackendProtocolError(`plugin_backend_protocol_invalid: ${what}`);};
+
+/** JSON values keep exact integers; DataValue integers travel as bigint. */
+function dataValueJson(value: DataValue): JsonValue {
+  return value.kind === 'blob' ? {kind: 'blob', value: [...value.value]} : {kind: value.kind, value: value.value};
+}
+function dataValue(value: JsonValue): DataValue {
+  try {return DataValueSerde.decode(encodeJsonValue(value));} catch {return invalid('data value');}
+}
+function resultJson(result: DataResult): JsonValue {
+  return result.kind === 'affected' ? {kind: 'affected', value: result.value}
+    : {kind: 'rows', value: {rows: result.value.rows.map(row => row.map(dataValueJson))}};
+}
+function dataResult(value: JsonValue): DataResult {
+  if (!isJsonObject(value)) return invalid('result');
+  if (value.kind === 'affected' && typeof value.value === 'bigint') return {kind: 'affected', value: value.value};
+  if (value.kind === 'affected' && typeof value.value === 'number' && Number.isSafeInteger(value.value)) return {kind: 'affected', value: BigInt(value.value)};
+  const rows = isJsonObject(value.value) ? value.value.rows : undefined;
+  if (value.kind !== 'rows' || !Array.isArray(rows)) return invalid('result');
+  return {kind: 'rows', value: {rows: rows.map(row => Array.isArray(row) ? row.map(dataValue) : invalid('row'))}};
+}
+function text(value: JsonValue | undefined, what: string): string {return typeof value === 'string' && value.length > 0 ? value : invalid(what);}
+function sequence(value: JsonValue | undefined): number {
+  const number = typeof value === 'bigint' ? Number(value) : value;
+  return typeof number === 'number' && Number.isSafeInteger(number) && number >= 0 ? number : invalid('sequence');
+}
+function error(value: JsonValue | undefined): BackendError {
+  if (!isJsonObject(value)) return invalid('error');
+  return {code: text(value.code, 'error.code'), message: typeof value.message === 'string' ? value.message : invalid('error.message'),
+    ...(value.details === undefined ? {} : {details: value.details})};
+}
+function fields(value: JsonValue, allowed: readonly string[]): {readonly [key: string]: JsonValue} {
+  if (!isJsonObject(value)) return invalid('frame');
+  for (const key of Object.keys(value)) if (!allowed.includes(key)) invalid(`field ${key}`);
+  return value;
+}
+
+export function encodeFrame(message: HostMessage | BackendMessage): Uint8Array {
+  const value: JsonValue = message.type === 'execute' ? {...message, arguments: message.arguments.map(dataValueJson)}
+    : message.type === 'result' ? {...message, result: resultJson(message.result)} : message as unknown as JsonValue;
+  const body = encodeJsonValue(value);
+  if (body.length >= MAX_PLUGIN_BACKEND_FRAME_BYTES) throw new PluginBackendProtocolError('plugin_backend_frame_too_large');
+  const frame = new Uint8Array(body.length + 1);
+  frame.set(body); frame[body.length] = 0x0a;
+  return frame;
+}
+function parse(bytes: Uint8Array): JsonValue {
+  try {return decodeJsonValue(bytes);} catch {return invalid('json');}
+}
+export function decodeBackendMessage(bytes: Uint8Array): BackendMessage {
+  const value = parse(bytes), type = isJsonObject(value) ? value.type : undefined;
+  switch (type) {
+    case 'ready': {const frame = fields(value, ['type', 'protocolVersion']); return {type, protocolVersion: sequence(frame.protocolVersion)};}
+    case 'execute': {
+      const frame = fields(value, ['type', 'id', 'sequence', 'statement', 'arguments']);
+      if (!Array.isArray(frame.arguments)) return invalid('arguments');
+      return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), statement: text(frame.statement, 'statement'), arguments: frame.arguments.map(dataValue)};
+    }
+    case 'complete': {const frame = fields(value, ['type', 'id', 'result']); return {type, id: text(frame.id, 'id'), result: frame.result ?? null};}
+    case 'fail': {const frame = fields(value, ['type', 'id', 'error']); return {type, id: text(frame.id, 'id'), error: error(frame.error)};}
+    default: return invalid('type');
+  }
+}
+export function decodeHostMessage(bytes: Uint8Array): HostMessage {
+  const value = parse(bytes), type = isJsonObject(value) ? value.type : undefined;
+  switch (type) {
+    case 'hello': {const frame = fields(value, ['type', 'protocolVersion', 'pluginId', 'packageKey']);
+      return {type, protocolVersion: sequence(frame.protocolVersion), pluginId: text(frame.pluginId, 'pluginId'), packageKey: text(frame.packageKey, 'packageKey')};}
+    case 'operation': {const frame = fields(value, ['type', 'id', 'operation', 'access', 'payload']);
+      if (frame.access !== 'read' && frame.access !== 'write') return invalid('access');
+      return {type, id: text(frame.id, 'id'), operation: text(frame.operation, 'operation'), access: frame.access, payload: frame.payload ?? null};}
+    case 'result': {const frame = fields(value, ['type', 'id', 'sequence', 'result']);
+      return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), result: dataResult(frame.result ?? null)};}
+    case 'error': {const frame = fields(value, ['type', 'id', 'sequence', 'error']);
+      return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), error: error(frame.error)};}
+    case 'shutdown': fields(value, ['type']); return {type};
+    default: return invalid('type');
+  }
+}
+
+/** Splits a byte stream into frames. A frame without its newline at the end of
+ * the stream is incomplete and refused. */
+export class FrameReader {
+  private buffered = new Uint8Array(0);
+  push(chunk: Uint8Array): Uint8Array[] {
+    const joined = new Uint8Array(this.buffered.length + chunk.length);
+    joined.set(this.buffered); joined.set(chunk, this.buffered.length);
+    const frames: Uint8Array[] = [];
+    let start = 0;
+    for (let index = joined.indexOf(0x0a); index !== -1; index = joined.indexOf(0x0a, start)) {
+      frames.push(joined.subarray(start, index)); start = index + 1;
+    }
+    this.buffered = joined.slice(start);
+    if (this.buffered.length >= MAX_PLUGIN_BACKEND_FRAME_BYTES) throw new PluginBackendProtocolError('plugin_backend_frame_too_large');
+    return frames;
+  }
+  get pending(): boolean {return this.buffered.length > 0;}
+}
+
+/** What an operation handler can do inside Core's transaction. */
+export interface OperationContext {
+  readonly operation: string;
+  readonly access: 'read' | 'write';
+  readonly payload: JsonValue;
+  /** Runs a declared read statement and returns its rows. */
+  read(statement: string, args?: readonly DataValue[]): Promise<readonly (readonly DataValue[])[]>;
+  /** Runs a declared write statement and returns the number of changed rows. */
+  write(statement: string, args?: readonly DataValue[]): Promise<bigint>;
+}
+/** A handler's thrown `BackendFailure` rolls back with its code; anything else
+ * is reported as `plugin_backend_operation_failed`. */
+export class BackendFailure extends Error {
+  constructor(readonly code: string, message: string, readonly details?: JsonValue) {super(message); this.name = 'BackendFailure';}
+}
+export type OperationHandler = (context: OperationContext) => Promise<JsonValue>;
+
+/** Serves a backend on Node streams. It answers one operation at a time, the
+ * way Core sends them, and returns when Core asks it to shut down. */
+export async function serveBackend(handlers: Readonly<Record<string, OperationHandler>>,
+  io: {readonly input: AsyncIterable<Uint8Array>; readonly write: (bytes: Uint8Array) => void}): Promise<void> {
+  const reader = new FrameReader(), frames = (async function* () {
+    for await (const chunk of io.input) for (const frame of reader.push(chunk)) yield decodeHostMessage(frame);
+    if (reader.pending) throw new PluginBackendProtocolError('plugin_backend_frame_incomplete');
+  })();
+  const next = async (): Promise<HostMessage | undefined> => (await frames.next()).value ?? undefined;
+  const hello = await next();
+  if (hello?.type !== 'hello' || hello.protocolVersion !== PLUGIN_BACKEND_PROTOCOL) throw new PluginBackendProtocolError('plugin_backend_hello_invalid');
+  io.write(encodeFrame({type: 'ready', protocolVersion: PLUGIN_BACKEND_PROTOCOL}));
+  for (let message = await next(); message !== undefined; message = await next()) {
+    if (message.type === 'shutdown') return;
+    if (message.type !== 'operation') throw new PluginBackendProtocolError('plugin_backend_message_unexpected');
+    const {id, operation, access, payload} = message;
+    let counter = 0;
+    const execute = async (statement: string, args: readonly DataValue[] = []): Promise<DataResult> => {
+      const sequence = counter++;
+      io.write(encodeFrame({type: 'execute', id, sequence, statement, arguments: args}));
+      const reply = await next();
+      if ((reply?.type !== 'result' && reply?.type !== 'error') || reply.id !== id || reply.sequence !== sequence)
+        throw new PluginBackendProtocolError('plugin_backend_reply_unexpected');
+      if (reply.type === 'error') throw new BackendFailure(reply.error.code, reply.error.message, reply.error.details);
+      return reply.result;
+    };
+    const context: OperationContext = {operation, access, payload,
+      read: async (statement, args) => {const result = await execute(statement, args); return result.kind === 'rows' ? result.value.rows : invalid('read result');},
+      write: async (statement, args) => {const result = await execute(statement, args); return result.kind === 'affected' ? result.value : invalid('write result');}};
+    const handler = handlers[operation];
+    try {
+      if (!handler) throw new BackendFailure('plugin_backend_operation_unknown', `Operation ${operation} is not served.`);
+      io.write(encodeFrame({type: 'complete', id, result: await handler(context)}));
+    } catch (cause) {
+      if (cause instanceof PluginBackendProtocolError) throw cause;
+      const failure = cause instanceof BackendFailure ? cause : new BackendFailure('plugin_backend_operation_failed', cause instanceof Error ? cause.message : String(cause));
+      io.write(encodeFrame({type: 'fail', id, error: {code: failure.code, message: failure.message, ...(failure.details === undefined ? {} : {details: failure.details})}}));
+    }
+  }
+}

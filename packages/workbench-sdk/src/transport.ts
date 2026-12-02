@@ -6,6 +6,9 @@ export interface PluginTransportRequest {
   readonly operation: string;
   /** The package identity is added by the host and cannot be supplied here. */
   readonly payload?: Readonly<Record<string, unknown>>;
+  /** Required by write operations a package declares in its `data`. Retrying
+   * with the same id and payload returns the first result. */
+  readonly requestId?: string;
   /** Drops this observation. It never undoes an operation the host accepted. */
   readonly signal?: AbortSignal;
 }

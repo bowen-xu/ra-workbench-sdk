@@ -3,6 +3,14 @@ import type {BuiltinCapabilityContract, BuiltinCapabilityRequirement, BuiltinPlu
 export const WORKBENCH_API_VERSION = 1;
 export const WORKBENCH_UI_RUNTIME = "react@19.2.8/react-dom@19.2.8";
 export const WORKBENCH_NATIVE_PROTOCOL_VERSION = 1;
+export const PLUGIN_BACKEND_PROTOCOL_VERSION = 1;
+
+/** A process Core starts for the package. It speaks the plugin backend protocol
+ * on its standard input and output. */
+export interface RuntimePluginBackend {
+  readonly protocolVersion: number;
+  readonly entry: string;
+}
 
 interface RuntimePluginMetadata extends BuiltinPluginManifest {
   readonly version: string;
@@ -39,16 +47,32 @@ interface RuntimePluginManifestV2Native extends RuntimePluginMetadata {
   readonly uiRuntime?: never;
 }
 
-export type RuntimeFrontendPluginManifest = RuntimePluginManifestV1 | RuntimePluginManifestV2Frontend;
+/** Version 3 adds plugin-owned data and a generic backend process. */
+interface RuntimePluginManifestV3Base extends RuntimePluginMetadata {
+  readonly formatVersion: 3;
+  readonly native?: RuntimeNativePluginEntry;
+  /** Plugin-owned migrations, statements and operations. Core validates the
+   * declaration before executing any of it; the workbench only displays it. */
+  readonly data?: Readonly<Record<string, unknown>>;
+  readonly backend?: RuntimePluginBackend;
+}
+interface RuntimePluginManifestV3Frontend extends RuntimePluginManifestV3Base, RuntimePluginFrontendEntry {}
+interface RuntimePluginManifestV3Headless extends RuntimePluginManifestV3Base {
+  readonly entry?: never;
+  readonly styles?: never;
+  readonly uiRuntime?: never;
+}
+
+export type RuntimeFrontendPluginManifest = RuntimePluginManifestV1 | RuntimePluginManifestV2Frontend | RuntimePluginManifestV3Frontend;
 /** Decoded metadata is neither activation nor permission to execute native code. */
-export type RuntimePluginManifest = RuntimeFrontendPluginManifest | RuntimePluginManifestV2Native;
+export type RuntimePluginManifest = RuntimeFrontendPluginManifest | RuntimePluginManifestV2Native | RuntimePluginManifestV3Headless;
 
 export function hasPluginFrontend(manifest: RuntimePluginManifest): manifest is RuntimeFrontendPluginManifest {
   return manifest.entry !== undefined;
 }
 
 export type PluginPackageErrorCode = "plugin_manifest_invalid" | "plugin_api_incompatible"
-  | "plugin_ui_runtime_incompatible" | "plugin_native_protocol_incompatible";
+  | "plugin_ui_runtime_incompatible" | "plugin_native_protocol_incompatible" | "plugin_backend_protocol_incompatible";
 export interface PluginPackageDiagnostic {
   readonly code: PluginPackageErrorCode;
   readonly pluginId: string;
@@ -112,6 +136,12 @@ function nativeEntry(value: unknown, pluginId: string): RuntimeNativePluginEntry
   return {protocolVersion, os, arch, entry: resource(native.entry, pluginId, "native.entry")};
 }
 
+function backendEntry(value: unknown, pluginId: string): RuntimePluginBackend {
+  const backend = object(value, pluginId, "backend");
+  for (const field of Object.keys(backend)) if (!["protocolVersion", "entry"].includes(field)) invalid(pluginId, `backend.${field}`);
+  return {protocolVersion: version(backend.protocolVersion, pluginId, "backend.protocolVersion"), entry: resource(backend.entry, pluginId, "backend.entry")};
+}
+
 /** Decode untrusted JSON into owned records before resolving dependencies.
  * Filesystem containment and existence remain loader responsibilities. */
 export function decodePluginManifest(value: {readonly formatVersion: 1; readonly [key: string]: unknown}): RuntimePluginManifestV1;
@@ -120,7 +150,7 @@ export function decodePluginManifest(value: unknown): RuntimePluginManifest {
   const raw = object(value, "<unknown>", "manifest");
   const id = text(raw.id, "<unknown>", "id");
   if (!/^[a-z][a-z0-9_-]*$/u.test(id) || id === "core") invalid(id, "id");
-  if (raw.formatVersion !== 1 && raw.formatVersion !== 2) invalid(id, "formatVersion");
+  if (raw.formatVersion !== 1 && raw.formatVersion !== 2 && raw.formatVersion !== 3) invalid(id, "formatVersion");
   const packageVersion = text(raw.version, id, "version");
   if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u.test(packageVersion)) invalid(id, "version");
   const dependencies = object(raw.dependencies, id, "dependencies");
@@ -160,6 +190,15 @@ export function decodePluginManifest(value: unknown): RuntimePluginManifest {
   // metadata. A native declaration is meaningful only in explicit version 2.
   if (raw.formatVersion === 1 && frontend) return {formatVersion: 1, ...metadata, ...frontend};
   const native = "native" in raw ? nativeEntry(raw.native, id) : undefined;
+  if (raw.formatVersion === 3) {
+    const backend = "backend" in raw ? backendEntry(raw.backend, id) : undefined;
+    const data = "data" in raw ? object(raw.data, id, "data") : undefined;
+    if (data && Array.isArray(data.operations) && data.operations.length > 0 && !backend) invalid(id, "backend");
+    const extensions = {...(native ? {native} : {}), ...(backend ? {backend} : {}), ...(data ? {data} : {})};
+    if (frontend) return {formatVersion: 3, ...metadata, ...frontend, ...extensions};
+    if (!native && !backend) invalid(id, "entry");
+    return {formatVersion: 3, ...metadata, ...extensions};
+  }
   if (frontend) return {formatVersion: 2, ...metadata, ...frontend, ...(native ? {native} : {})};
   if (!native) invalid(id, "entry");
   return {formatVersion: 2, ...metadata, native};
@@ -174,6 +213,10 @@ export function assertPluginCompatibility(manifest: RuntimePluginManifest): void
   if (hasPluginFrontend(manifest) && manifest.uiRuntime !== WORKBENCH_UI_RUNTIME) throw new PluginPackageError({
     code: "plugin_ui_runtime_incompatible", pluginId: manifest.id,
     expectedVersion: WORKBENCH_UI_RUNTIME, actualVersion: manifest.uiRuntime,
+  });
+  if (manifest.formatVersion === 3 && manifest.backend && manifest.backend.protocolVersion !== PLUGIN_BACKEND_PROTOCOL_VERSION) throw new PluginPackageError({
+    code: "plugin_backend_protocol_incompatible", pluginId: manifest.id,
+    expectedVersion: PLUGIN_BACKEND_PROTOCOL_VERSION, actualVersion: manifest.backend.protocolVersion,
   });
   if (manifest.native) {
     // This finite metadata compatibility does not authorize a Core service or

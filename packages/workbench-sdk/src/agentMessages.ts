@@ -52,4 +52,3 @@ export interface AgentMessage {
   readonly streaming?: boolean;
   readonly interrupted?: boolean;
 }
-export type WritingAgentMessage = AgentMessage;

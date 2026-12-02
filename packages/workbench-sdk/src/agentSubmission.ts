@@ -11,7 +11,7 @@ import type {
 import type {JSX, ReactNode, RefObject} from "react";
 import type {ConversationInputDraft} from "./agentDrafts.js";
 import type {AgentResourceGateways} from "./agentContextControls.js";
-import type {WritingAgentMessage} from "./agentMessages.js";
+import type {AgentMessage} from "./agentMessages.js";
 
 export interface AgentCommandUsage {
   readonly inputTokens: number;
@@ -88,14 +88,14 @@ export interface PendingAgentSubmission {
   readonly userInput?: readonly AgentUserInput[] | undefined;
 }
 export declare function hasConfirmedSubmissionMessage(pending: PendingAgentSubmission,
-  messages: readonly WritingAgentMessage[]): boolean;
+  messages: readonly AgentMessage[]): boolean;
 export declare function AgentPendingSubmissionBubble(props: {
   readonly pending: PendingAgentSubmission | null;
-  readonly messages: readonly WritingAgentMessage[];
+  readonly messages: readonly AgentMessage[];
   readonly resourceGateways?: AgentResourceGateways | undefined;
 }): JSX.Element | null;
 export declare function AgentPendingSteeringBubbles(props: {
-  readonly messages: readonly WritingAgentMessage[];
+  readonly messages: readonly AgentMessage[];
   readonly conversationId: string;
   readonly orderKey?: string | undefined;
   readonly direct?: readonly {

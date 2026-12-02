@@ -9,7 +9,7 @@ import type {
   AgentDeletionGateway, AgentDeletionBatchGateway, AgentConversationExportGateway,
   AgentForkGateway, AgentForkOriginGateway, AgentCreationGateway, AgentConversationSnapshot,
 } from "@research-assistant/data/agent";
-import type {WritingAgentMessage} from "./agentMessages.js";
+import type {AgentMessage} from "./agentMessages.js";
 
 export {AgentConversationController} from "@research-assistant/data/agent";
 export type {AgentConversationSnapshot} from "@research-assistant/data/agent";
@@ -149,7 +149,7 @@ export declare function useAgentConversation(id: string | null,
   activation?: object | null, access?: AgentConversationAccess): AgentConversationView;
 export declare function useConversationMetadata(id: string | null, binding: AgentConversationBinding | null,
   gateway?: AgentMetadataGateway): ConversationMetadataAccess;
-export declare function projectConversationMessages(projection: AgentConversationProjection | null): readonly WritingAgentMessage[];
+export declare function projectConversationMessages(projection: AgentConversationProjection | null): readonly AgentMessage[];
 export declare function clearAgentSessionSelection(binding: AgentConversationBinding, conversationId?: string): void;
 export declare function readAgentSessionSelection(binding: AgentConversationBinding): string | null;
 export declare function writeAgentSessionSelection(binding: AgentConversationBinding, conversationId: string): void;

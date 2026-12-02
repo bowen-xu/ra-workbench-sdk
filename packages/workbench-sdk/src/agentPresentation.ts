@@ -6,24 +6,24 @@ import type {
 import type {AgentInputQueueState, AgentSubtaskGateway} from "@research-assistant/data/agent";
 import type {JSX, MutableRefObject, ReactNode} from "react";
 import {useCallback, useEffect, useRef} from "react";
-import type {WritingAgentMessage} from "./agentMessages.js";
+import type {AgentMessage} from "./agentMessages.js";
 import type {AgentMessageSearchTarget, ConversationTitleRenameAccess} from "./agentConversations.js";
 import type {AgentContextDirectory, AgentContextUsage, AgentModelGateway, AgentResourceGateways} from "./agentContextControls.js";
 import type {AgentCommandExecution, AgentCommandGateway, AgentCompactionRecord, AgentComposerDraftAccess} from "./agentSubmission.js";
 import type {AgentCanvasMessage} from "./agentUi.js";
 
-export type {AgentMessage, WritingAgentMessage, ChildCreationRecoveryIdentity} from "./agentMessages.js";
+export type {AgentMessage, ChildCreationRecoveryIdentity} from "./agentMessages.js";
 
-export type WritingAgentContextScope = "current-file" | "manuscript";
-export type WritingAgentSizePreset = "compact" | "standard" | "comfortable" | "wide" | "maximum";
-export interface WritingAgentSubmitOptions {
+export type AgentContextScope = "current-file" | "manuscript";
+export type AgentSizePreset = "compact" | "standard" | "comfortable" | "wide" | "maximum";
+export interface AgentSubmitOptions {
   readonly userInput?: readonly AgentUserInput[];
-  readonly contextScope: WritingAgentContextScope;
+  readonly contextScope: AgentContextScope;
   readonly goalMode?: boolean;
   readonly modelSelection?: LlmModelSelection;
   readonly includeConceptRetrieval?: boolean;
 }
-export type ReadMessageData = (message: WritingAgentMessage, options?: {readonly referencesOnly: true}) => Promise<unknown>;
+export type ReadMessageData = (message: AgentMessage, options?: {readonly referencesOnly: true}) => Promise<unknown>;
 
 export interface AgentDomainSessionProps {
   readonly messageRequest?: AgentCanvasMessage | null;
@@ -37,7 +37,7 @@ export interface AgentDomainSessionProps {
   readonly onRenamed: (row: AgentConversationSummary) => void;
 }
 
-export interface WritingAgentPanelProps {
+export interface AgentPanelProps {
   readonly approvalConversationId?: string;
   readonly independentContext?: boolean;
   readonly headerControls?: ReactNode;
@@ -57,7 +57,7 @@ export interface WritingAgentPanelProps {
   readonly turnFeedback?: (turnId: string) => ReactNode;
   readonly turnAttachmentPaths?: (turnId: string) => ReadonlySet<string>;
   readonly readMessageData?: ReadMessageData;
-  readonly messageExtras?: (message: WritingAgentMessage) => ReactNode;
+  readonly messageExtras?: (message: AgentMessage) => ReactNode;
   readonly messageActions?: (messageId: string) => ReactNode;
   readonly historyActions?: ReactNode;
   readonly historyHeader?: ReactNode;
@@ -66,9 +66,9 @@ export interface WritingAgentPanelProps {
   readonly historyError?: boolean | undefined;
   readonly draft?: string;
   readonly onDraftChange?: (value: string) => void;
-  readonly submissionControls?: ReactNode | ((options: WritingAgentSubmitOptions) => ReactNode);
+  readonly submissionControls?: ReactNode | ((options: AgentSubmitOptions) => ReactNode);
   readonly contextControls?: ReactNode;
-  readonly composerAccessory?: ReactNode | ((options: WritingAgentSubmitOptions) => ReactNode);
+  readonly composerAccessory?: ReactNode | ((options: AgentSubmitOptions) => ReactNode);
   readonly draftResources?: AgentComposerDraftAccess;
   readonly resourceScope?: AgentResourceScope;
   readonly onQueue?: (text: string, userInput?: readonly AgentUserInput[]) => void;
@@ -87,7 +87,7 @@ export interface WritingAgentPanelProps {
   readonly thinkingStartedAtMs?: number;
   readonly conversationTitle?: string;
   readonly conversationRename?: ConversationTitleRenameAccess;
-  readonly messages?: readonly WritingAgentMessage[];
+  readonly messages?: readonly AgentMessage[];
   readonly childTasks?: readonly AgentChildTaskSummary[];
   readonly onOpenChildTask?: (conversationId: string) => void;
   readonly onReconcileChildTask?: (conversationId: string) => void;
@@ -99,13 +99,13 @@ export interface WritingAgentPanelProps {
   readonly steeringPending?: boolean;
   readonly onOpenChange?: (open: boolean) => void;
   readonly onModelSelectionChange?: (selection: LlmModelSelection | undefined) => void;
-  readonly onSubmit?: (message: string, options: WritingAgentSubmitOptions) => void | false;
-  readonly onSubmitCommand?: (command: string, options: WritingAgentSubmitOptions) => void;
+  readonly onSubmit?: (message: string, options: AgentSubmitOptions) => void | false;
+  readonly onSubmitCommand?: (command: string, options: AgentSubmitOptions) => void;
   readonly open?: boolean;
-  readonly defaultSize?: WritingAgentSizePreset;
+  readonly defaultSize?: AgentSizePreset;
 }
 
-export interface WritingInputQueueProps {
+export interface AgentInputQueueProps {
   readonly state: AgentInputQueueState<AgentQueueState>;
   readonly disabled: boolean;
   readonly compaction?: AgentCompactionRecord | undefined;
@@ -120,18 +120,18 @@ export interface WritingInputQueueProps {
   readonly showPausedLabel?: boolean;
   readonly hiddenInputIds?: readonly string[] | undefined;
 }
-export type WritingAgentGoalState = "idle" | "running" | "paused";
-export interface WritingAgentGoal {
+export type AgentGoalState = "idle" | "running" | "paused";
+export interface AgentGoal {
   readonly text: string;
-  readonly state: WritingAgentGoalState;
+  readonly state: AgentGoalState;
   readonly onDelete?: () => void;
   readonly onToggle?: () => void;
   readonly onEdit?: (text: string) => void;
   readonly statusDescription?: string;
 }
-export interface WritingAgentTaskStackProps {
-  readonly queue?: WritingInputQueueProps;
-  readonly goal?: WritingAgentGoal;
+export interface AgentTaskStackProps {
+  readonly queue?: AgentInputQueueProps;
+  readonly goal?: AgentGoal;
 }
 
 export interface AgentChangeSummaryItem {
@@ -153,8 +153,8 @@ export interface AgentChangeUndo {
 }
 
 /** Same Core presenters and registration owners; this module declares no runtime. */
-export declare function WritingAgentPanel(props: WritingAgentPanelProps): JSX.Element;
-export declare function WritingAgentTaskStack(props: WritingAgentTaskStackProps): JSX.Element | null;
+export declare function AgentPanel(props: AgentPanelProps): JSX.Element;
+export declare function AgentTaskStack(props: AgentTaskStackProps): JSX.Element | null;
 export declare function AgentChangeContribution(props: {
   readonly ariaLabel: string;
   readonly ownerIdentity?: string;

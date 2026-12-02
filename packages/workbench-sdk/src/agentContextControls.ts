@@ -13,7 +13,7 @@ import type {
   AgentSteeringHandoffRegistry, AgentSteeringHandoffState, AgentTaskObservationGateway,
 } from "@research-assistant/data/agent";
 import type {AiAssistanceGateway} from "./aiAssistance.js";
-import type {WritingAgentMessage} from "./agentMessages.js";
+import type {AgentMessage} from "./agentMessages.js";
 
 export interface AgentContextUsage {
   readonly contextWindowTokens?: number;
@@ -128,4 +128,4 @@ export declare function useConversationSteeringHandoff(id: string, gateway: Agen
   queueReadSequence?: number, isAdmissionDisabled?: () => boolean): ConversationSteeringHandoff;
 export declare function useHiddenHandoffQueueInputs(identity: string, conversationId: string,
   handoff: AgentSteeringHandoffState | null, queueState: AgentInputQueueState<AgentQueueState> | null,
-  messages: readonly WritingAgentMessage[]): readonly string[];
+  messages: readonly AgentMessage[]): readonly string[];

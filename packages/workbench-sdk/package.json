@@ -187,6 +187,10 @@
       "types": "./lib/noteStorage.d.ts",
       "default": "./lib/noteStorage.js"
     },
+    "./note-catalog-storage": {
+      "types": "./lib/noteCatalogStorage.d.ts",
+      "default": "./lib/noteCatalogStorage.js"
+    },
     "./note-transfer": {
       "types": "./lib/noteTransfer.d.ts",
       "default": "./lib/noteTransfer.js"
@@ -218,14 +222,6 @@
     "./code-editor-extensions": {
       "types": "./lib/codeEditorExtensions.d.ts",
       "default": "./lib/codeEditorExtensions.js"
-    },
-    "./writing-storage": {
-      "types": "./lib/writingStorage.d.ts",
-      "default": "./lib/writingStorage.js"
-    },
-    "./writing-runtime": {
-      "types": "./lib/writingRuntime.d.ts",
-      "default": "./lib/writingRuntime.js"
     },
     "./git-versions": {
       "types": "./lib/gitVersions.d.ts",

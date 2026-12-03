@@ -31,6 +31,8 @@ export interface RuntimeNativePluginEntry {
   readonly os: "macos" | "linux" | "windows";
   readonly arch: "aarch64" | "x86_64";
   readonly entry: string;
+  /** Operations served by this role. The names are opaque to Core. */
+  readonly operations?: readonly string[];
 }
 
 interface RuntimePluginManifestV1 extends RuntimePluginMetadata, RuntimePluginFrontendEntry {
@@ -130,7 +132,7 @@ function resource(value: unknown, pluginId: string, field: string): string {
 function nativeEntry(value: unknown, pluginId: string): RuntimeNativePluginEntry {
   const native = object(value, pluginId, "native");
   for (const field of Object.keys(native)) {
-    if (!["role", "protocolVersion", "os", "arch", "entry"].includes(field)) invalid(pluginId, `native.${field}`);
+    if (!["role", "protocolVersion", "os", "arch", "entry", "operations"].includes(field)) invalid(pluginId, `native.${field}`);
   }
   const role = native.role === undefined ? undefined : text(native.role, pluginId, "native.role");
   if (role !== undefined && role !== "preview" && role !== "project" && role !== "source") invalid(pluginId, "native.role");
@@ -145,7 +147,14 @@ function nativeEntry(value: unknown, pluginId: string): RuntimeNativePluginEntry
     arch: arch as RuntimeNativePluginEntry["arch"],
     entry: resource(native.entry, pluginId, "native.entry"),
   };
-  return role === undefined ? entry : {...entry, role: role as NonNullable<RuntimeNativePluginEntry["role"]>};
+  const operations = native.operations === undefined ? undefined : list(native.operations, pluginId, "native.operations", (item, field) => {
+    const operation = text(item, pluginId, field);
+    if (!/^[a-z][a-z0-9_]{0,63}$/u.test(operation)) invalid(pluginId, field);
+    return operation;
+  });
+  if (operations !== undefined && new Set(operations).size !== operations.length) invalid(pluginId, "native.operations");
+  const declared = operations === undefined ? entry : {...entry, operations};
+  return role === undefined ? declared : {...declared, role: role as NonNullable<RuntimeNativePluginEntry["role"]>};
 }
 
 function declaredNativeRole(value: unknown, pluginId: string): RuntimeNativePluginRole | undefined {

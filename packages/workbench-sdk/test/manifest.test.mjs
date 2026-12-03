@@ -151,6 +151,16 @@ test("native entry uses the same canonical relative path policy", () => {
   }
 });
 
+test("native operation declarations are generic, bounded, and unique", () => {
+  const decoded = decodePluginManifest(nativeManifest({native: {...nativeManifest().native,
+    operations: ["list_runtime_manuscripts", "save_runtime_manuscript_file"]}}));
+  assert.deepEqual(decoded.native.operations, ["list_runtime_manuscripts", "save_runtime_manuscript_file"]);
+  for (const operations of [["Bad"], ["duplicate", "duplicate"]]) {
+    assert.throws(() => decodePluginManifest(nativeManifest({native: {...nativeManifest().native, operations}})),
+      error => error.code === "plugin_manifest_invalid");
+  }
+});
+
 test("native protocol compatibility is distinct from UI compatibility and host platform support", () => {
   const decoded = decodePluginManifest(nativeManifest({native: {...nativeManifest().native, protocolVersion: 3}}));
   assert.throws(() => assertPluginCompatibility(decoded), error => {

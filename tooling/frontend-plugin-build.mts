@@ -13,7 +13,7 @@ import {ensurePluginArchive} from "./plugin-archive.mts";
 const root = process.cwd();
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
 async function buildSourceRuntimeHost(project: string, output: string, staging: string, version: string,
-  pluginId: string, capabilities: readonly string[]) {
+  pluginId: string, capabilities: readonly string[], operations: readonly string[]) {
   const require = createRequire(path.join(project, "package.json"));
   const vite = await import(pathToFileURL(require.resolve("vite")).href) as {
     build(options: Record<string, unknown>): Promise<unknown>;
@@ -58,13 +58,14 @@ async function buildSourceRuntimeHost(project: string, output: string, staging: 
     formatVersion: 2, id: pluginId, nativeRole: "source", version, apiVersion: 1,
     provides: capabilities.map(id => ({id, version: 1})),
     dependencies: {required: [], optional: []}, consumes: {required: [], optional: []},
-    native: {role: "source", protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry},
+    native: {role: "source", protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry,
+      ...(operations.length === 0 ? {} : {operations})},
   };
   return {nativeManifest, nativeEntry, executable, bytes: (await fs.stat(executable)).size, dataOutput};
 }
 
 async function buildProjectRuntimeHost(project: string, output: string, staging: string, version: string,
-  pluginId: string, capabilities: readonly string[]) {
+  pluginId: string, capabilities: readonly string[], operations: readonly string[]) {
   const require = createRequire(path.join(project, "package.json"));
   const vite = await import(pathToFileURL(require.resolve("vite")).href) as {build(options: Record<string, unknown>): Promise<unknown>};
   const sdkWeb = path.join(project, ".dependencies/sdk/web");
@@ -98,7 +99,8 @@ async function buildProjectRuntimeHost(project: string, output: string, staging:
    const nativeManifest = {formatVersion: 2, id: pluginId, nativeRole: "project", version, apiVersion: 1,
      provides: capabilities.map(id => ({id, version: 1})),
     dependencies: {required: [], optional: []}, consumes: {required: [], optional: []},
-     native: {role: "project", protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry}};
+      native: {role: "project", protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry,
+        ...(operations.length === 0 ? {} : {operations})}};
   return {nativeManifest, nativeEntry, bytes: (await fs.stat(executable)).size, dataOutput};
 }
 
@@ -107,7 +109,10 @@ async function buildProjectRuntimeHost(project: string, output: string, staging:
 export async function buildFrontendPlugin(configuration, arguments_ = process.argv.slice(2)) {
   const profile = configuration;
   if (!profile || typeof profile.role !== "string" || typeof profile.manifestExport !== "string"
-    || !Array.isArray(profile.nativeCapabilities)) throw new Error("frontend_plugin_build_configuration_invalid");
+    || !Array.isArray(profile.nativeCapabilities)
+    || (profile.nativeOperations !== undefined && !Array.isArray(profile.nativeOperations))) {
+    throw new Error("frontend_plugin_build_configuration_invalid");
+  }
   const role = profile.role;
   const receipt = await withCachedBuild({
     root, kind: "plugin", native: role === "project" && arguments_.includes("--project-files"),
@@ -467,8 +472,8 @@ async function buildFrontendPackage(profile, arguments_, context) {
     }
     if (role === "source" || role === "project") {
       const native = role === "source"
-        ? await buildSourceRuntimeHost(project, output, staging, metadata.version, manifest.id, profile.nativeCapabilities)
-        : await buildProjectRuntimeHost(project, output, staging, metadata.version, manifest.id, profile.nativeCapabilities);
+       ? await buildSourceRuntimeHost(project, output, staging, metadata.version, manifest.id, profile.nativeCapabilities, profile.nativeOperations ?? [])
+       : await buildProjectRuntimeHost(project, output, staging, metadata.version, manifest.id, profile.nativeCapabilities, profile.nativeOperations ?? []);
       const nativeManifest = native.nativeManifest;
       const capabilities = [...manifest.provides, ...nativeManifest.provides];
       manifest = installedSdk.decodePluginManifest({...manifest, formatVersion: 2, native: nativeManifest.native,

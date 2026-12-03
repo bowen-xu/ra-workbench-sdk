@@ -9,6 +9,7 @@ import {fileURLToPath, pathToFileURL} from "node:url";
 import {assertNativeBuildManifest, buildNativePlugin} from "./native-plugin-build.mts";
 import {verifyFirstPartyPublicArtifact, verifyWritingPublicArtifact} from "./writing-public-artifact.mts";
 import {ensurePluginArchive} from "./plugin-archive.mts";
+import {buildPluginBackend} from "./plugin-backend-build.mts";
 
 const root = process.cwd();
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
@@ -110,7 +111,8 @@ export async function buildFrontendPlugin(configuration, arguments_ = process.ar
   const profile = configuration;
   if (!profile || typeof profile.role !== "string" || typeof profile.manifestExport !== "string"
     || !Array.isArray(profile.nativeCapabilities)
-    || (profile.nativeOperations !== undefined && !Array.isArray(profile.nativeOperations))) {
+    || (profile.nativeOperations !== undefined && !Array.isArray(profile.nativeOperations))
+    || (profile.backendEntry !== undefined && typeof profile.backendEntry !== "string")) {
     throw new Error("frontend_plugin_build_configuration_invalid");
   }
   const role = profile.role;
@@ -510,11 +512,18 @@ async function buildFrontendPackage(profile, arguments_, context) {
           operations: pluginData.operations ?? [],
           ...(pluginData.onDelete?.length ? {onDelete: pluginData.onDelete} : {}),
         };
+        const builtBackend = profile.backendEntry === undefined
+          ? undefined
+          : await buildPluginBackend(project, output, staging, profile.backendEntry);
+        const backendDeclaration = builtBackend?.declaration ?? profile.backend;
+        if (builtBackend !== undefined) {
+          receipt.backendBuild = {status: "passed", entry: builtBackend.entry, bytes: builtBackend.bytes};
+        }
         const backendSdk = await import(pathToFileURL(path.join(root, ".dependencies/sdk/web/workbench-backend-sdk/lib/plugin-data.js")).href);
         backendSdk.decodePluginData(dataDeclaration, (field: string) => {throw new Error(`plugin_data_declaration_invalid: ${field}`);},
-          (value: unknown) => String(value), capabilities.map(item => item.id), profile.backend !== undefined);
+          (value: unknown) => String(value), capabilities.map(item => item.id), backendDeclaration !== undefined);
         manifest = installedSdk.decodePluginManifest({...manifest, formatVersion: 3, native: nativeManifest.native,
-          ...(profile.backend === undefined ? {} : {backend: profile.backend}), data: dataDeclaration, provides: capabilities});
+          ...(backendDeclaration === undefined ? {} : {backend: backendDeclaration}), data: dataDeclaration, provides: capabilities});
       } else {
         manifest = installedSdk.decodePluginManifest({...manifest, formatVersion: 2, native: nativeManifest.native,
           provides: capabilities});

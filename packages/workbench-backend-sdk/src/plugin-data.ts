@@ -33,14 +33,30 @@ export interface PluginDataOperation {
 }
 export interface PluginDataDeclaration {
   /** Existing tables, created by frozen Core migrations, that the plugin takes
-   * over. Core grants them only when nothing outside them refers to them. */
+   * over. Core grants them only when nothing outside them refers to them,
+   * except foreign keys the plugin declares below. */
   readonly adopts: readonly string[];
+  /** Core tables that the plugin's tables may reference by foreign key. A
+   * target must belong to no plugin. The reverse, a Core table referencing a
+   * plugin table, is never allowed. */
+  readonly foreignKeyTargets: readonly string[];
+  /** Triggers, by name, on adopted tables that the plugin owns. Their
+   * statements may act only on the plugin's own tables. A trigger on an
+   * adopted table that is not declared here belongs to Core. */
+  readonly triggers: readonly string[];
+  /** Views, by name, that the plugin owns. Their queries may read only the
+   * plugin's own tables. */
+  readonly views: readonly string[];
+  /** Core views, by name, that the plugin's statements may select from. The
+   * plugin reads Core data only through them. */
+  readonly reads: readonly string[];
   readonly migrations: readonly PluginDataMigration[];
   readonly statements: readonly PluginDataStatement[];
   readonly operations: readonly PluginDataOperation[];
 }
 const NAME = /^[a-z][a-z0-9_]{0,63}$/u;
 const STATEMENT_ID = /^[a-z][a-z0-9_.-]{0,127}$/u;
+const OBJECT = /^[a-z][a-z0-9_]{0,127}$/u;
 
 /** The table name prefix of a plugin: its id in lower case, with `-` as `_`,
  * followed by two underscores. */
@@ -78,13 +94,23 @@ function dataField(value: unknown, field: string, fail: Fail): PluginDataField {
  * capabilities. Unknown fields are refused. */
 export function decodePluginData(value: unknown, fail: Fail, resource: (value: unknown, field: string) => string,
   provides: readonly string[], hasBackend: boolean): PluginDataDeclaration {
-  const raw = object(value, "data", fail, ["adopts", "migrations", "statements", "operations"]);
-  const adopted = new Set<string>();
-  const adopts = (raw.adopts === undefined ? [] : array(raw.adopts, "data.adopts", fail)).map((entry, index) => {
-    if (typeof entry !== "string" || !/^[a-z][a-z0-9_]{0,127}$/u.test(entry) || entry.startsWith("sqlite_") || adopted.has(entry)) fail(`data.adopts[${index}]`);
-    adopted.add(entry as string);
-    return entry as string;
-  });
+  const raw = object(value, "data", fail, ["adopts", "foreignKeyTargets", "triggers", "views", "reads", "migrations", "statements", "operations"]);
+  /** Lower-case table, trigger or view names; none repeats within its list or
+   * in `taken`. */
+  const names = (list: unknown, field: string, taken: ReadonlySet<string> = new Set()): readonly string[] => {
+    if (list === undefined) return [];
+    const seen = new Set<string>();
+    return array(list, field, fail).map((entry, index) => {
+      if (typeof entry !== "string" || !OBJECT.test(entry) || entry.startsWith("sqlite_") || seen.has(entry) || taken.has(entry)) fail(`${field}[${index}]`);
+      seen.add(entry as string);
+      return entry as string;
+    });
+  };
+  const adopts = names(raw.adopts, "data.adopts");
+  const views = names(raw.views, "data.views");
+  const foreignKeyTargets = names(raw.foreignKeyTargets, "data.foreignKeyTargets", new Set(adopts));
+  const triggers = names(raw.triggers, "data.triggers");
+  const reads = names(raw.reads, "data.reads", new Set(views));
   const migrations = array(raw.migrations, "data.migrations", fail).map((entry, index): PluginDataMigration => {
     const field = `data.migrations[${index}]`, item = object(entry, field, fail, ["version", "path", "sha256"]);
     if (item.version !== index + 1) fail(`${field}.version`);
@@ -111,5 +137,5 @@ export function decodePluginData(value: unknown, fail: Fail, resource: (value: u
     return {name: item.name as string, capability: item.capability as string, access: access(item.access, `${field}.access`, fail)};
   });
   if (operations.length > 0 && !hasBackend) fail("backend");
-  return {adopts, migrations, statements, operations};
+  return {adopts, foreignKeyTargets, triggers, views, reads, migrations, statements, operations};
 }

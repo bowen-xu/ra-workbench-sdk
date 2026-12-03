@@ -52,6 +52,22 @@ test("an unknown backend protocol is incompatible before any process starts", ()
   assert.throws(() => assertPluginCompatibility(decodePluginManifest(manifest({backend: {protocolVersion: 9, entry: "b.mjs"}}))),
     error => {assert.equal(error.code, "plugin_backend_protocol_incompatible"); return true;});
 });
+test("a plugin declares the Core tables it references, its own triggers and views, and the Core views it reads", () => {
+  const data = manifest().data;
+  const decode = input => decodePluginData(input, () => assert.fail(), value => value, ["sample.storage"], true);
+  const empty = decode(data);
+  assert.deepEqual([empty.adopts, empty.foreignKeyTargets, empty.triggers, empty.views, empty.reads], [[], [], [], [], []]);
+  const declared = decode({...data, adopts: ["legacy_notes"], foreignKeyTargets: ["research_projects"], triggers: ["legacy_trim"], views: ["legacy_open"], reads: ["core_view"]});
+  assert.deepEqual([declared.adopts, declared.foreignKeyTargets, declared.triggers, declared.views, declared.reads],
+    [["legacy_notes"], ["research_projects"], ["legacy_trim"], ["legacy_open"], ["core_view"]]);
+  // Names are lower-case schema names, unique, and no SQLite-internal object.
+  strict(manifest({data: {...data, triggers: ["Legacy"]}}), "data.triggers[0]");
+  strict(manifest({data: {...data, views: ["sqlite_temp"]}}), "data.views[0]");
+  strict(manifest({data: {...data, foreignKeyTargets: ["a", "a"]}}), "data.foreignKeyTargets[1]");
+  // A table the plugin takes over is not a foreign key target, and a view it owns is not a Core view.
+  strict(manifest({data: {...data, adopts: ["legacy_notes"], foreignKeyTargets: ["legacy_notes"]}}), "data.foreignKeyTargets[0]");
+  strict(manifest({data: {...data, views: ["legacy_open"], reads: ["legacy_open"]}}), "data.reads[0]");
+});
 test("versions 1 and 2 do not accept data", () => {
   const {backend, data, ...base} = manifest({formatVersion: 2, native: {protocolVersion: 1, os: "macos", arch: "aarch64", entry: "host"}});
   assert.ok(backend && data);

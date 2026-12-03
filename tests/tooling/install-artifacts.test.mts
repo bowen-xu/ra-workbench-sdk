@@ -9,7 +9,7 @@ import {test, type TestContext} from 'node:test';
 import {installationFiles, installArtifacts} from '../../scripts/install-artifacts.mts';
 
 const names = ['core', 'writing', 'data', 'workbench-sdk', 'agent-api', 'semantic-engine-api',
-  'workbench-backend-sdk', 'note-query'] as const;
+  'workbench-backend-sdk', 'note-query', 'common-components'] as const;
 interface FixtureArtifact {
   file: string;
   name: string;
@@ -82,7 +82,7 @@ async function snapshot(fixture: Fixture): Promise<unknown> {
   return {files, times, state: await fs.readFile(path.join(fixture.installed, 'installation.json'), 'utf8')};
 }
 
-test('CLI installs the eight public JS tarballs and build-tools archive in their owned layouts', async context => {
+test('CLI installs the nine public JS tarballs and build-tools archive in their owned layouts', async context => {
   const fixture = await setup(context);
   const result = spawnSync(process.execPath, [script, fixture.source, fixture.consumer], {encoding: 'utf8'});
   assert.equal(result.status, 0, result.stderr);

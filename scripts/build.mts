@@ -8,7 +8,7 @@ import {compilerExecutable} from './typescript-compiler.mts';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const compiler = compilerExecutable();
 const names = ['core', 'writing', 'data', 'workbench-sdk', 'agent-api',
-  'semantic-engine-api', 'workbench-backend-sdk', 'note-query'] as const;
+  'semantic-engine-api', 'workbench-backend-sdk', 'note-query', 'common-components'] as const;
 
 interface PackageMetadata {
   name: string;
@@ -65,7 +65,7 @@ try {
     await writeFile(configFile, JSON.stringify(configuration, null, 2) + '\n');
     run(compiler, ['-p', configFile]);
     await cp(path.join(source, 'src'), path.join(stage, 'lib'), {recursive: true,
-      filter: async file => (await stat(file)).isDirectory() || /(?:\.json|\.d\.ts)$/u.test(file)});
+      filter: async file => (await stat(file)).isDirectory() || /(?:\.json|\.d(?:\.[a-z0-9]+)?\.ts|\.css)$/u.test(file)});
     await rm(path.join(source, 'lib'), {recursive: true, force: true});
     await cp(path.join(stage, 'lib'), path.join(source, 'lib'), {recursive: true});
     metadata.exports = artifactExports(metadata.exports) as Record<string, unknown>;

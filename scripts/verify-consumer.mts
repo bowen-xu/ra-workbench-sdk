@@ -28,6 +28,10 @@ try {
       assert.match(entries, /(?:^|\/)tooling\/build-artifacts\.mjs(?:\n|$)/mu);
       continue;
     }
+    if (artifact.name === '@research-assistant/common-components') {
+      assert.match(entries, /(?:^|\/)lib\/gallery\/styles\.css(?:\n|$)/mu);
+      assert.match(entries, /(?:^|\/)lib\/canvas\/styles\.css(?:\n|$)/mu);
+    }
     const metadata: PackageMetadata = JSON.parse(execFileSync('tar', ['-xOf', archive, 'package/package.json'], {encoding: 'utf8'}));
     packages.push(metadata);
     dependencies[artifact.name] = `file:${archive}`;
@@ -64,6 +68,7 @@ try {
   } as const;
   const lezer = {
     '@lezer/common': '1.5.5', '@lezer/highlight': '1.2.5', '@lezer/lr': '1.4.12',
+    'fast-equals': '5.4.5',
   } as const;
   const overrideEnd = nextSection < 0 ? lines.length : nextSection;
   const existingOverrides = new Set(lines.slice(overrides + 1, overrideEnd)
@@ -87,14 +92,15 @@ try {
   const standaloneSdkEntries = new Set(['.', './composition', './agent-writing', './agent-conversations']);
   let importIndex = 0;
   for (const metadata of packages) {
+    const isUiPackage = metadata.name.endsWith('/workbench-sdk') || metadata.name.endsWith('/common-components');
     for (const entry of Object.keys(metadata.exports)) {
       if (entry.includes('*')) continue;
       const specifier = metadata.name + (entry === '.' ? '' : entry.slice(1));
       const declaration = `import * as entry${importIndex} from ${JSON.stringify(specifier)}; void entry${importIndex};`;
       importIndex += 1;
       const json = entry.endsWith('/provider-defaults');
-      if (!json) (metadata.name.endsWith('/workbench-sdk') ? uiImports : pureImports).push(declaration);
-      if (!metadata.name.endsWith('/workbench-sdk') || standaloneSdkEntries.has(entry)) {
+      if (!json) (isUiPackage ? uiImports : pureImports).push(declaration);
+      if (!isUiPackage || (metadata.name.endsWith('/workbench-sdk') && standaloneSdkEntries.has(entry))) {
         runtimeEntries.push({specifier, json});
       }
     }
@@ -125,9 +131,13 @@ try {
   await writeFile(path.join(temporary, 'ui.ts'), uiImports.join('\n') + `
     import {AgentConversationController as Shared} from '@research-assistant/data/agent';
     import {AgentConversationController as Facade} from '@research-assistant/workbench-sdk/agent-conversations';
+    import {GalleryShell, type GalleryViewState} from '@research-assistant/common-components/gallery';
+    import {CanvasEditorHeader, type AutosaveStatus} from '@research-assistant/common-components/canvas';
     declare const shared: Shared;
     const same: Facade = shared;
-    void same;
+    const galleryView: GalleryViewState<'all', 'edited'> = {filter: 'all', sort: 'edited', layout: 'grid'};
+    const status: AutosaveStatus = 'saved';
+    void same; void GalleryShell; void galleryView; void CanvasEditorHeader; void status;
   `);
   const compiler = compilerExecutable();
   for (const file of ['pure.ts', 'ui.ts'] as const) {
@@ -137,7 +147,7 @@ try {
     const configPath = path.join(temporary, `${file}.json`);
     await writeFile(configPath, JSON.stringify(config, null, 2) + '\n');
     const files = execFileSync(compiler, ['-p', configPath], {cwd: temporary, encoding: 'utf8'});
-    assert.doesNotMatch(files, /(?:\/apps\/(?:web|desktop)\/|\/packages\/(?:core|data|writing|workbench-sdk)\/src\/)/u);
+    assert.doesNotMatch(files, /(?:\/apps\/(?:web|desktop)\/|\/packages\/(?:core|data|writing|workbench-sdk|common-components)\/src\/)/u);
     await writeFile(path.join(evidence, `consumer-${file}.log`), files);
   }
   const runtime = `

@@ -71,7 +71,7 @@ try {
     node: process.version, unavailable: ['cargo', 'rustc', 'wasm-bindgen'],
     ownedRustArtifacts: rustArtifacts,
     allowedPathExecutables: ['node', 'npm', 'pnpm', 'tar'],
-    passed: ['eight package build', 'offline isolated package installation',
+    passed: ['nine package build', 'offline isolated package installation',
       'strict external type and runtime consumers', 'original Vitest tests', '16 original Node contracts',
       '7 public installer contracts'],
     testCount: tests.numPassedTests};

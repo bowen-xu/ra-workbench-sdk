@@ -7,7 +7,7 @@ import {spawnSync} from "node:child_process";
 import {createRequire, stripTypeScriptTypes} from "node:module";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {assertNativeBuildManifest, buildNativePlugin} from "./native-plugin-build.mts";
-import {verifyWritingPublicArtifact} from "./writing-public-artifact.mts";
+import {verifyFirstPartyPublicArtifact, verifyWritingPublicArtifact} from "./writing-public-artifact.mts";
 import {ensurePluginArchive} from "./plugin-archive.mts";
 
 const root = process.cwd();
@@ -69,7 +69,7 @@ async function buildProjectRuntimeHost(project: string, output: string, staging:
   const require = createRequire(path.join(project, "package.json"));
   const vite = await import(pathToFileURL(require.resolve("vite")).href) as {build(options: Record<string, unknown>): Promise<unknown>};
   const sdkWeb = path.join(project, ".dependencies/sdk/web");
-  const sdkAliases = ["agent-api", "workbench-backend-sdk", "semantic-engine-api", "note-query", "workbench-sdk", "core", "data", "writing"]
+  const sdkAliases = ["agent-api", "workbench-backend-sdk", "semantic-engine-api", "note-query", "workbench-sdk", "core", "data", "writing", "common-components"]
     .map(name => ({find: `@research-assistant/${name}`, replacement: path.join(sdkWeb, name, "lib")}));
   const cborgRoot = path.join(project, "../../ra-workbench/node_modules/.pnpm/cborg@7.0.0/node_modules/cborg");
   sdkAliases.push({find: "cborg/json", replacement: path.join(cborgRoot, "lib/json/json.js")});
@@ -349,11 +349,14 @@ async function buildFrontendPackage(profile, arguments_, context) {
     const core = await packagePublicDomain("core"), writing = await packagePublicDomain("writing"), data = await packagePublicDomain("data");
     const sdk = await packagePublicDomain("workbench-sdk");
     const metadata = JSON.parse(await fs.readFile(path.join(stagedProject, "package.json"), "utf8"));
+    const commonComponents = metadata.dependencies?.["@research-assistant/common-components"]
+      ? await packagePublicDomain("common-components") : undefined;
     metadata.scripts = {typecheck: "tsc -p tsconfig.json", build: "vite build"};
     metadata.dependencies["@research-assistant/core"] = "file:" + core;
     metadata.dependencies["@research-assistant/data"] = "file:" + data;
     metadata.dependencies["@research-assistant/writing"] = "file:" + writing;
     metadata.dependencies["@research-assistant/workbench-sdk"] = "file:" + sdk;
+    if (commonComponents) metadata.dependencies["@research-assistant/common-components"] = "file:" + commonComponents;
     await json(path.join(stagedProject, "package.json"), metadata);
     // pnpm 11 reads overrides from workspace settings, including for a standalone
     // project. Keep this workspace outside the repository and resolve transitive
@@ -366,6 +369,7 @@ async function buildFrontendPackage(profile, arguments_, context) {
       "  '@research-assistant/core': " + JSON.stringify("file:" + core),
       "  '@research-assistant/writing': " + JSON.stringify("file:" + writing),
       "  '@research-assistant/data': " + JSON.stringify("file:" + data),
+      ...(commonComponents ? ["  '@research-assistant/common-components': " + JSON.stringify("file:" + commonComponents)] : []),
       ...(patch ? ["patchedDependencies:", "  " + JSON.stringify(patch.id) + ": " + JSON.stringify(patch.file)] : []), "",
     ].join("\n"));
     if (patch) {
@@ -412,7 +416,7 @@ async function buildFrontendPackage(profile, arguments_, context) {
     const outsideStaging = compilerFiles.filter(file => !file.startsWith(staging + path.sep));
     const unbuiltOutside = outsideStaging.filter(file => !file.includes(`${path.sep}node_modules${path.sep}`));
     if (unbuiltOutside.length
-      || /\/node_modules\/@research-assistant\/(?:core|data|writing)\/src\//u.test(loaded)) {
+      || /\/node_modules\/@research-assistant\/(?:core|data|writing|common-components)\/src\//u.test(loaded)) {
       throw new Error("plugin_type_closure_violation: application or unbuilt public source entered the independent consumer");
     }
     receipt.typecheck = {outsideStaging: outsideStaging.filter(file => !unbuiltOutside.includes(file))};
@@ -444,11 +448,21 @@ async function buildFrontendPackage(profile, arguments_, context) {
       if (!found) throw new Error("frontend_bundled_package_metadata_missing: " + source);
     }
     receipt.licenses = [];
-    const firstPartyWriting = role === "project" ? await verifyWritingPublicArtifact({...publicArchives.get("writing"),
-      installed: path.join(stagedProject, "node_modules/@research-assistant/writing")}) : undefined;
-    if (firstPartyWriting) receipt.firstPartyPublicArtifacts = [firstPartyWriting];
+    const firstPartyArtifacts = [];
+    if (role === "project") {
+      firstPartyArtifacts.push(await verifyWritingPublicArtifact({...publicArchives.get("writing"),
+        installed: path.join(stagedProject, "node_modules/@research-assistant/writing")}));
+    }
+    if (commonComponents) {
+      firstPartyArtifacts.push(await verifyFirstPartyPublicArtifact("@research-assistant/common-components", {
+        ...publicArchives.get("common-components"),
+        installed: path.join(stagedProject, "node_modules/@research-assistant/common-components"),
+      }, "common_components_public"));
+    }
+    if (firstPartyArtifacts.length) receipt.firstPartyPublicArtifacts = firstPartyArtifacts;
     for (const [directory, library] of libraries) {
-      if (firstPartyWriting && library.name === "@research-assistant/writing" && await fs.realpath(directory) === firstPartyWriting.directory) continue;
+      const resolvedDirectory = await fs.realpath(directory);
+      if (firstPartyArtifacts.some(item => item.name === library.name && item.directory === resolvedDirectory)) continue;
       const licenses = (await fs.readdir(directory)).filter(name => /^licen[cs]e(?:\.|$)/iu.test(name));
       if (!licenses.length) throw new Error("frontend_bundled_license_missing: " + library.name);
       for (const name of licenses) {

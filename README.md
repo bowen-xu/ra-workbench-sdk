@@ -1,7 +1,7 @@
 # Research Assistant SDK
 
 独立 TypeScript SDK 工程，已恢复 Core、Data、Writing 和 Workbench SDK 的既有公共包，
-八个公共包现已生成独立 ESM／声明产物。原后端 Rust DTO、编码器与执行协议已完成首轮
+九个公共包现已生成独立 ESM／声明产物。原后端 Rust DTO、编码器与执行协议已完成首轮
 源码转写，并通过已列合同测试；完整产品接线与逐功能一致性验收仍按父仓计划推进。
 
 | 目录 | 职责 |
@@ -14,6 +14,7 @@
 | `packages/agent-api/src` | Agent 公开输入与编解码 |
 | `packages/semantic-engine-api/src` | 向量存储公开 DTO |
 | `packages/note-query/src` | Web／Node 共享查询与排序 |
+| `packages/common-components/src` | 跨插件共享的领域中立 UI 组件（如 GalleryShell） |
 | `tests/contracts` | 公共合同验收 |
 | `tests/compatibility` | 固定样本与版本兼容验收 |
 
@@ -33,14 +34,14 @@ node --test packages/workbench-sdk/test/*.test.mjs
 node scripts/verify-no-rust.mts
 ```
 
-八包产物、`install-sdk.mts` 与完整性清单位于 `.tmp/artifacts/`。外部消费者在独立
-临时目录离线安装八个 tarball，检查 164 个纯类型入口、67 个 UI 类型入口、
-169 个独立运行入口及资源，公开消费者不读取本工程私有源码。
+九包产物、`install-sdk.mts` 与完整性清单位于 `.tmp/artifacts/`。外部消费者在独立
+临时目录离线安装九个 tarball，检查纯类型入口、UI 类型入口、
+独立运行入口及资源，公开消费者不读取本工程私有源码。
 `verify-no-rust.mts` 使用仅提供 Node、npm、pnpm 和 tar 的 PATH，再次执行构建、
 独立安装、原测试和消费者验证，回执位于 `.tmp/stages-3/`。
 
 本项目固定官方 TypeScript 7.0.2 原生 CLI，使用 NodeNext 和显式 ESM 导入路径。
-八包及纯领域／UI 外部消费者均保留 `skipLibCheck=false` 和严格选项。
+九包及纯领域／UI 外部消费者均保留 `skipLibCheck=false` 和严格选项。
 `patches/` 中的 ICU、Ariakit、BlockNote 补丁只修声明，运行文件字节保持不变。
 对应来源与验证见父仓 `docs/migration/stages-3/sdk-backend-repair-task.md` 和
 `sdk-ui-declaration-repair-task.md`。

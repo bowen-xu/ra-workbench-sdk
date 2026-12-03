@@ -16,7 +16,7 @@ export interface ProjectSourceAccess {
   readonly listFiles: (projectId: string) => Promise<readonly ProjectSourceFile[]>;
 }
 
-/** Capability contract `literature.citations` v1, implemented by its provider
+/** Capability contract `source.citations` v1, implemented by its provider
  * and consumed by other plugins. It is not the provider's own gateway. */
 export interface LiteratureInteroperability {
   list(query?: string): Promise<readonly LiteratureItem[]>;

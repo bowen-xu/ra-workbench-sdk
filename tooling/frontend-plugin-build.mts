@@ -6,42 +6,19 @@ import crypto from "node:crypto";
 import {spawnSync} from "node:child_process";
 import {createRequire, stripTypeScriptTypes} from "node:module";
 import {fileURLToPath, pathToFileURL} from "node:url";
-import {assertLiteratureNativeBuildManifest, assertWritingProjectNativeBuildManifest, buildNativePlugin} from "./native-plugin-build.mts";
+import {assertNativeBuildManifest, buildNativePlugin} from "./native-plugin-build.mts";
 import {verifyWritingPublicArtifact} from "./writing-public-artifact.mts";
 import {ensurePluginArchive} from "./plugin-archive.mts";
 
 const root = process.cwd();
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
-const profiles = new Map([
-  ["note_manager", {task: "A05", label: "note", receipt: "note-manager-build", manifest: "noteManagerManifest", wrapper: "build-note-manager-plugin.mjs"}],
-  ["literature_library", {task: "C02", label: "literature", receipt: "literature-library-build", manifest: "literatureLibraryManifest", wrapper: "build-literature-library-plugin.mjs"}],
-  ["writing_projects", {task: "C04", label: "writing", receipt: "writing-projects-build", manifest: "writingProjectsManifest", wrapper: "build-writing-projects-plugin.mjs"}],
-]);
-
-const literatureRuntimeCapabilities = [
-  "literature.note-trace-decision", "literature.catalog-read", "literature.catalog-save",
-  "literature.nal-query-collections", "literature.nal-bootstrap", "literature.nal-annotation",
-  "literature.nal-mutation", "literature.duplicate-review", "literature.duplicate-undo",
-  "literature.duplicate-merge", "literature.lifecycle", "literature.trash-cleanup",
-  "literature.metadata", "literature.import-jobs", "literature.doi-preview",
-  "literature.reference-records", "literature.attachments", "literature.pdf-import",
-  "literature.concepts", "literature.reading-units", "literature.reading-evidence",
-  "literature.structured-validation", "literature.unreviewed-selection",
-  "literature.editable-template-validation", "literature.paper-context",
-  "literature.paper-context-preview", "literature.paper-context-prepare",
-  "literature.context-metadata", "literature.paper-retrieval-trace",
-  "literature.concept-retrieval", "literature.semantic-index", "literature.analysis-history",
-  "literature.analysis-workflow", "literature.evidence-matrix", "literature.evidence-read",
-  "literature.derived-views", "literature.evidence-write", "literature.research-export",
-  "literature.browser-capture", "literature.reading-history", "literature.paper-confirmation",
-];
-
-async function buildLiteratureRuntimeHost(project: string, output: string, staging: string, version: string) {
+async function buildSourceRuntimeHost(project: string, output: string, staging: string, version: string,
+  pluginId: string, capabilities: readonly string[]) {
   const require = createRequire(path.join(project, "package.json"));
   const vite = await import(pathToFileURL(require.resolve("vite")).href) as {
     build(options: Record<string, unknown>): Promise<unknown>;
   };
-  const hostOutput = path.join(staging, "literature-host");
+  const hostOutput = path.join(staging, "source-host");
   await fs.rm(hostOutput, {recursive: true, force: true});
   await fs.mkdir(hostOutput, {recursive: true});
   const previousNodeEnv = process.env.NODE_ENV;
@@ -68,9 +45,9 @@ async function buildLiteratureRuntimeHost(project: string, output: string, stagi
   const nativeOs = process.platform === "darwin" ? "macos" : process.platform;
   const nativeArch = process.arch === "arm64" ? "aarch64" : process.arch === "x64" ? "x86_64" : process.arch;
   if (!(["macos", "linux"] as readonly string[]).includes(nativeOs) || !(["aarch64", "x86_64"] as readonly string[]).includes(nativeArch)) {
-    throw new Error("literature_runtime_host_platform_unsupported");
+    throw new Error("source_runtime_host_platform_unsupported");
   }
-  const nativeEntry = `native/${nativeOs}-${nativeArch}/literature-library-host`;
+  const nativeEntry = `native/${nativeOs}-${nativeArch}/source-host`;
   const executable = path.join(output, nativeEntry);
   await fs.mkdir(path.dirname(executable), {recursive: true});
   await fs.writeFile(executable, Buffer.concat([Buffer.from("#!/usr/bin/env node\n"), raw]), {mode: 0o755});
@@ -78,15 +55,16 @@ async function buildLiteratureRuntimeHost(project: string, output: string, stagi
   const dataOutput = path.join(output, "data");
   await fs.cp(dataSource, dataOutput, {recursive: true, force: true, errorOnExist: false, dereference: false});
   const nativeManifest = {
-    formatVersion: 2, id: "literature_library", version, apiVersion: 1,
-    provides: literatureRuntimeCapabilities.map(id => ({id, version: 1})),
+    formatVersion: 2, id: pluginId, nativeRole: "source", version, apiVersion: 1,
+    provides: capabilities.map(id => ({id, version: 1})),
     dependencies: {required: [], optional: []}, consumes: {required: [], optional: []},
     native: {role: "source", protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry},
   };
   return {nativeManifest, nativeEntry, executable, bytes: (await fs.stat(executable)).size, dataOutput};
 }
 
-async function buildWritingRuntimeHost(project: string, output: string, staging: string, version: string) {
+async function buildProjectRuntimeHost(project: string, output: string, staging: string, version: string,
+  pluginId: string, capabilities: readonly string[]) {
   const require = createRequire(path.join(project, "package.json"));
   const vite = await import(pathToFileURL(require.resolve("vite")).href) as {build(options: Record<string, unknown>): Promise<unknown>};
   const sdkWeb = path.join(project, ".dependencies/sdk/web");
@@ -98,7 +76,7 @@ async function buildWritingRuntimeHost(project: string, output: string, staging:
   const nobleHashesRoot = path.join(project, "../../ra-workbench/node_modules/.pnpm/@noble+hashes@2.4.0/node_modules/@noble/hashes");
   sdkAliases.push({find: "@noble/hashes/sha2.js", replacement: path.join(nobleHashesRoot, "sha2.js")});
   sdkAliases.push({find: "@noble/hashes/utils.js", replacement: path.join(nobleHashesRoot, "utils.js")});
-  const hostOutput = path.join(staging, "writing-host");
+   const hostOutput = path.join(staging, "project-host");
   await fs.rm(hostOutput, {recursive: true, force: true}); await fs.mkdir(hostOutput, {recursive: true});
   const previousNodeEnv = process.env.NODE_ENV;
   try {
@@ -113,25 +91,30 @@ async function buildWritingRuntimeHost(project: string, output: string, staging:
   const nativeOs = process.platform === "darwin" ? "macos" : process.platform;
   const nativeArch = process.arch === "arm64" ? "aarch64" : process.arch === "x64" ? "x86_64" : process.arch;
   if (!( ["macos", "linux"] as readonly string[]).includes(nativeOs) || !( ["aarch64", "x86_64"] as readonly string[]).includes(nativeArch)) throw new Error("writing_runtime_host_platform_unsupported");
-  const nativeEntry = `native/${nativeOs}-${nativeArch}/writing-projects-host`, executable = path.join(output, nativeEntry);
+   const nativeEntry = `native/${nativeOs}-${nativeArch}/project-host`, executable = path.join(output, nativeEntry);
   await fs.mkdir(path.dirname(executable), {recursive: true});
   await fs.writeFile(executable, Buffer.concat([Buffer.from("#!/usr/bin/env node\n"), await fs.readFile(path.join(hostOutput, "entry.js"))]), {mode: 0o755});
   const dataOutput = path.join(output, "data"); await fs.cp(path.join(project, "backend/data"), dataOutput, {recursive: true, force: true, errorOnExist: false, dereference: false});
-  const nativeManifest = {formatVersion: 2, id: "writing_projects", version, apiVersion: 1,
-    provides: [{id: "writing.project-files", version: 1}, {id: "writing.import-preview", version: 1}],
+   const nativeManifest = {formatVersion: 2, id: pluginId, nativeRole: "project", version, apiVersion: 1,
+     provides: capabilities.map(id => ({id, version: 1})),
     dependencies: {required: [], optional: []}, consumes: {required: [], optional: []},
      native: {role: "project", protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry}};
   return {nativeManifest, nativeEntry, bytes: (await fs.stat(executable)).size, dataOutput};
 }
 
-/** Built-in frontend projects share the original isolated artifact build. */
-export async function buildFrontendPlugin(profileId, arguments_ = process.argv.slice(2)) {
+/** A plugin supplies its own identity and capabilities; this builder owns only
+ * generic artifact, dependency, and native-role validation. */
+export async function buildFrontendPlugin(configuration, arguments_ = process.argv.slice(2)) {
+  const profile = configuration;
+  if (!profile || typeof profile.role !== "string" || typeof profile.manifestExport !== "string"
+    || !Array.isArray(profile.nativeCapabilities)) throw new Error("frontend_plugin_build_configuration_invalid");
+  const role = profile.role;
   const receipt = await withCachedBuild({
-    root, kind: "plugin", native: profileId === "writing_projects" && arguments_.includes("--project-files"),
+    root, kind: "plugin", native: role === "project" && arguments_.includes("--project-files"),
     inputs: ["src", "backend", "host", "native", "scripts", "resources", "patches", "native-build.json", "package.json", "pnpm-lock.yaml",
       "pnpm-workspace.yaml", "sdk-dependency.json", "tsconfig.json", "vite.config.ts", "LICENSE", "NOTICE", ".cargo"],
-    args: [profileId, ...arguments_.filter(value => value !== "--project-files")],
-  }, context => buildFrontendPackage(profileId, arguments_, context));
+    args: [role, ...arguments_.filter(value => value !== "--project-files")],
+  }, context => buildFrontendPackage(profile, arguments_, context));
   if (receipt.status === "passed") {
     const manifest = JSON.parse(await fs.readFile(path.join(receipt.output, "manifest.json"))) as {id: string; version: string};
     const archiveDirectory = process.env.RESEARCH_ASSISTANT_PLUGIN_MARKET_DIRECTORY === undefined
@@ -149,14 +132,13 @@ export async function buildFrontendPlugin(profileId, arguments_ = process.argv.s
   return receipt;
 }
 
-async function buildFrontendPackage(profileId, arguments_, context) {
-  let profile = profiles.get(profileId);
-  if (!profile) throw new Error("frontend_plugin_build_profile_invalid");
-  // The writing project's normal artifact includes its existing native domain.
+async function buildFrontendPackage(profile, arguments_, context) {
+  const role = profile.role;
+  // A project artifact may also include its optional native build.
   // Keep the explicit flag accepted for callers of the earlier C05 entry.
-  const projectFiles = profileId === "writing_projects" && arguments_.includes("--project-files");
+  const projectFiles = role === "project" && arguments_.includes("--project-files");
   if (arguments_.some(value => value !== "--offline" && !(projectFiles && value === "--project-files")))
-    throw new Error(`Usage: node scripts/${profile.wrapper} [--offline]${profileId === "writing_projects" ? " [--project-files]" : ""}`);
+    throw new Error(`Usage: node scripts/${profile.wrapper} [--offline]${role === "project" ? " [--project-files]" : ""}`);
   if (projectFiles) profile = {...profile, task: "C05-project-files"};
   const offline = arguments_.includes("--offline");
   const project = root;
@@ -192,7 +174,7 @@ async function buildFrontendPackage(profileId, arguments_, context) {
     builder: {file: profile.wrapper, sha256: digest(await fs.readFile(path.join(root, "scripts", profile.wrapper)))},
     helper: {file: "scripts/frontend-plugin-build.mjs", sha256: digest(await fs.readFile(fileURLToPath(import.meta.url)))}};
   const frozenSurface = JSON.parse(await fs.readFile(path.join(root, ".dependencies/sdk/tooling/runtime-note-sdk-surface.json"), "utf8"));
-  if (profileId === "writing_projects") receipt.firstPartyVerifier = {file: "scripts/writing-public-artifact.mjs",
+  if (role === "project") receipt.firstPartyVerifier = {file: "scripts/writing-public-artifact.mjs",
     sha256: digest(await fs.readFile(path.join(root, ".dependencies/sdk/tooling/writing-public-artifact.mjs")))};
   const runtimeImports = new Map();
   const publicArchives = new Map();
@@ -260,9 +242,9 @@ async function buildFrontendPackage(profileId, arguments_, context) {
     receipt.sources.push({file: path.relative(root, original), sha256: digest(bytes), stagedSha256: digest(stagedBytes)});
     const imports = /\.(?:tsx?|mts)$/u.test(original) ? sourceImports(source) : [];
     for (const entry of imports) {
-      const module = profileId === "note_manager" ? canonicalModules.get(entry.module) : entry.module;
+      const module = role === "note" ? canonicalModules.get(entry.module) : entry.module;
       if (!module || module.startsWith(".") || entry.typeOnly
-        || (profileId === "note_manager" && !frozenSurface.modules.some(value => value.module === module))) continue;
+        || (role === "note" && !frozenSurface.modules.some(value => value.module === module))) continue;
       const names = runtimeImports.get(module) ?? new Set();
       for (const name of importedNames(entry.clause)) names.add(name);
       runtimeImports.set(module, names);
@@ -337,14 +319,14 @@ async function buildFrontendPackage(profileId, arguments_, context) {
 
     await fs.mkdir(stagedProject, {recursive: true});
     for (const file of ["package.json", "tsconfig.json", "vite.config.ts"]) await fs.copyFile(path.join(project, file), path.join(stagedProject, file));
-    if (profileId === "writing_projects") receipt.configuration = await Promise.all(["package.json", "tsconfig.json", "vite.config.ts"].map(async file => {
+    if (role === "project") receipt.configuration = await Promise.all(["package.json", "tsconfig.json", "vite.config.ts"].map(async file => {
       const original = await fs.readFile(path.join(project, file)), staged = await fs.readFile(path.join(stagedProject, file));
       if (!original.equals(staged)) throw new Error("writing_build_configuration_copy_changed");
       return {file, sha256: digest(original), stagedSha256: digest(staged)};
     }));
     await copyPluginSource(path.join(production, "index.ts"));
     const codeCheck = "features/writing/editor/code-check";
-    if (profileId === "writing_projects") {
+    if (role === "project") {
       if (!copied.has(path.join(production, codeCheck, "overleafCodeCheck.worker.ts"))) throw new Error("writing_code_check_worker_missing");
       for (const file of ["COPYING", "OVERLEAF_CODE_CHECK_NOTICE.md"]) await copyPluginSource(path.join(production, codeCheck, file));
     }
@@ -354,7 +336,7 @@ async function buildFrontendPackage(profileId, arguments_, context) {
       actual: [...(runtimeImports.get(value.module) ?? [])].sort(),
     }));
     receipt.actualRuntimeImports = [...runtimeImports].map(([module, values]) => ({module, values: [...values].sort()}));
-    for (const value of profileId === "note_manager" ? receipt.runtimeSurface : []) {
+    for (const value of role === "note" ? receipt.runtimeSurface : []) {
       if (value.expected.length !== value.actual.length || value.expected.some(name => !value.actual.includes(name))) {
         throw new Error(`Frozen runtime surface changed for ${value.module}: expected ${value.expected.join(",")}; actual ${value.actual.join(",")}`);
       }
@@ -371,8 +353,8 @@ async function buildFrontendPackage(profileId, arguments_, context) {
     // pnpm 11 reads overrides from workspace settings, including for a standalone
     // project. Keep this workspace outside the repository and resolve transitive
     // public package requests to the exact tarballs we just compiled and packed.
-    const patch = profileId === "literature_library" ? {id: "pdfjs-dist@6.1.200", file: "patches/pdfjs-dist@6.1.200.patch"}
-      : profileId === "writing_projects" ? {id: "@codemirror/autocomplete@6.20.3", file: "patches/@codemirror__autocomplete@6.20.3.patch"} : undefined;
+    const patch = role === "source" ? {id: "pdfjs-dist@6.1.200", file: "patches/pdfjs-dist@6.1.200.patch"}
+      : role === "project" ? {id: "@codemirror/autocomplete@6.20.3", file: "patches/@codemirror__autocomplete@6.20.3.patch"} : undefined;
     await fs.writeFile(path.join(stagedProject, "pnpm-workspace.yaml"), [
       "packages:", "  - .", "overrides:",
     ...[...pinnedEdges].sort().map(([key, value]) => "  " + JSON.stringify(key) + ": " + JSON.stringify(value)),
@@ -407,7 +389,7 @@ async function buildFrontendPackage(profileId, arguments_, context) {
     const emittedManifest = path.join(stagedProject, "production-manifest.mjs");
     await fs.writeFile(emittedManifest, stripTypeScriptTypes(manifestSource, {mode: "transform", sourceMap: false}));
     const module = await import(pathToFileURL(emittedManifest).href);
-    let manifest = installedSdk.decodePluginManifest({...module[profile.manifest], formatVersion: profileId === "writing_projects" ? 2 : 1, version: metadata.version,
+    let manifest = installedSdk.decodePluginManifest({...module[profile.manifestExport], formatVersion: role === "project" || role === "source" ? 2 : 1, version: metadata.version,
       entry: "entry.js", styles: ["style.css"], uiRuntime: installedSdk.WORKBENCH_UI_RUNTIME});
     installedSdk.assertPluginCompatibility(manifest);
     let incompatible;
@@ -438,7 +420,7 @@ async function buildFrontendPackage(profileId, arguments_, context) {
     // Audit only libraries actually bundled by the production graph. Shared
     // Core libraries stay external and retain their existing Core distribution.
     const closure = JSON.parse(await fs.readFile(path.join(receiptRoot, "source-closure.json"), "utf8"));
-    if (profileId === "writing_projects") {
+    if (role === "project") {
       await fs.rename(path.join(output, "worker-source-closure.json"), path.join(receiptRoot, "worker-source-closure.json"));
       const worker = JSON.parse(await fs.readFile(path.join(receiptRoot, "worker-source-closure.json"), "utf8"));
       if (!worker.modules.includes(path.join(stagedProject, "src", codeCheck, "overleafCodeCheck.worker.ts"))) throw new Error("writing_worker_build_closure_missing");
@@ -457,7 +439,7 @@ async function buildFrontendPackage(profileId, arguments_, context) {
       if (!found) throw new Error("frontend_bundled_package_metadata_missing: " + source);
     }
     receipt.licenses = [];
-    const firstPartyWriting = profileId === "writing_projects" ? await verifyWritingPublicArtifact({...publicArchives.get("writing"),
+    const firstPartyWriting = role === "project" ? await verifyWritingPublicArtifact({...publicArchives.get("writing"),
       installed: path.join(stagedProject, "node_modules/@research-assistant/writing")}) : undefined;
     if (firstPartyWriting) receipt.firstPartyPublicArtifacts = [firstPartyWriting];
     for (const [directory, library] of libraries) {
@@ -472,7 +454,7 @@ async function buildFrontendPackage(profileId, arguments_, context) {
         receipt.licenses.push({name: library.name, version: library.version, license: library.license, file, sha256: digest(bytes)});
       }
     }
-    if (profileId === "writing_projects") {
+    if (role === "project") {
       for (const name of ["COPYING", "OVERLEAF_CODE_CHECK_NOTICE.md", "overleafCodeCheck.worker.ts"]) {
         const source = path.join(production, codeCheck, name), bytes = await fs.readFile(source);
         const frozen = receipt.sources.find(value => value.file === path.relative(root, source));
@@ -483,10 +465,10 @@ async function buildFrontendPackage(profileId, arguments_, context) {
         receipt.licenses.push({name: "overleaf-code-check", version: "28ad3b03b71cb4311decdcb55c36b33ec10d72db", license: "AGPL-3.0-only", file, sha256: digest(bytes)});
       }
     }
-    if (profileId === "literature_library" || profileId === "writing_projects") {
-      const native = profileId === "literature_library"
-        ? await buildLiteratureRuntimeHost(project, output, staging, metadata.version)
-        : await buildWritingRuntimeHost(project, output, staging, metadata.version);
+    if (role === "source" || role === "project") {
+      const native = role === "source"
+        ? await buildSourceRuntimeHost(project, output, staging, metadata.version, manifest.id, profile.nativeCapabilities)
+        : await buildProjectRuntimeHost(project, output, staging, metadata.version, manifest.id, profile.nativeCapabilities);
       const nativeManifest = native.nativeManifest;
       const capabilities = [...manifest.provides, ...nativeManifest.provides];
       manifest = installedSdk.decodePluginManifest({...manifest, formatVersion: 2, native: nativeManifest.native,
@@ -495,11 +477,10 @@ async function buildFrontendPackage(profileId, arguments_, context) {
       receipt.nativeBuild = {status: "passed", kind: "typescript-node-host", manifest: nativeManifest,
         entry: native.nativeEntry, bytes: native.bytes, resources: path.relative(output, native.dataOutput).split(path.sep).join("/")};
     } else if (projectFiles) {
-      const native = await buildNativePlugin(profileId, ["--offline", ...(projectFiles ? ["--project-files"] : [])]);
+      const native = await buildNativePlugin(role, ["--offline", ...(projectFiles ? ["--project-files"] : [])]);
       if (native.status !== "passed") throw new Error(profile.label + "_native_build_failed");
       const nativeManifest = JSON.parse(await fs.readFile(path.join(native.packageRoot, "manifest.json"), "utf8"));
-      if (projectFiles) assertWritingProjectNativeBuildManifest(nativeManifest);
-      else assertLiteratureNativeBuildManifest(nativeManifest);
+       assertNativeBuildManifest(nativeManifest, profile.nativeBuild);
       const nativeReceipt = native.receipt;
       receipt.nativeBuild = {receipt: nativeReceipt, sha256: digest(await fs.readFile(nativeReceipt)), artifacts: native.artifacts};
       for (const artifact of native.artifacts.filter(value => value.file !== "manifest.json")) {
@@ -541,10 +522,10 @@ async function buildFrontendPackage(profileId, arguments_, context) {
       }
     }
     await audit(output);
-    if (profileId === "writing_projects") {
+    if (role === "project") {
       const workers = receipt.artifacts.filter(value => /^assets\/overleafCodeCheck\.worker-[^.]+\.js$/u.test(value.file));
       if (workers.length !== 1) throw new Error("writing_code_check_artifact_missing");
-      receipt.worker = {source: path.posix.join("plugins/writing_projects/src", codeCheck, "overleafCodeCheck.worker.ts"),
+      receipt.worker = {source: path.posix.join("src", codeCheck, "overleafCodeCheck.worker.ts"),
         artifact: workers[0], closure: path.join(receiptRoot, "worker-source-closure.json")};
     }
     if (receipt.artifacts.reduce((sum, value) => sum + value.bytes, 0) > 256 * 1024 * 1024) throw new Error("frontend_package_exceeds_256mib");

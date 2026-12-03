@@ -13,7 +13,6 @@ const ownProfile = await fs.readFile(profileFile, "utf8").then(JSON.parse).catch
   if (error.code === "ENOENT") return undefined;
   throw error;
 });
-const profiles = new Map(ownProfile ? [[ownProfile.id, ownProfile]] : []);
 const maxResourceBytes = 64 * 1024 * 1024;
 const maxPackageBytes = 256 * 1024 * 1024;
 const digest = bytes => crypto.createHash("sha256").update(bytes).digest("hex");
@@ -23,24 +22,12 @@ const inside = (directory, file) => file === directory || file.startsWith(direct
 export function assertNativeBuildManifest(manifest, profile) {
   const expected = [profile.capability, ...(profile.extraCapabilities ?? [])];
   if (manifest?.id !== profile.id || manifest.formatVersion !== 2
+    || manifest.native?.role !== profile.role
     || manifest.native?.protocolVersion !== profile.protocolVersion
     || !Array.isArray(manifest.provides) || manifest.provides.length !== expected.length
     || expected.some((id, index) => manifest.provides[index]?.id !== id || manifest.provides[index]?.version !== 1)) {
     throw new Error(profile.label + "_native_profile_mismatch");
   }
-}
-
-export function assertLiteratureNativeBuildManifest(manifest) {
-  assertNativeBuildManifest(manifest, profiles.get("literature_library"));
-}
-
-export function projectFilesProfile(profile) {
-  return {...profile, capability: "writing.project-files", protocolVersion: 2,
-    extraCapabilities: ["writing.import-preview"], resources: profile.projectResources ?? profile.resources, task: "C05-project-files"};
-}
-
-export function assertWritingProjectNativeBuildManifest(manifest) {
-  assertNativeBuildManifest(manifest, projectFilesProfile(profiles.get("writing_projects")));
 }
 
 // Rust dep-info uses Makefile escaped spaces and continuation lines. Only the
@@ -62,19 +49,18 @@ export function dependencyPaths(text) {
   return [...dependencies].sort();
 }
 
-export async function buildNativePlugin(profileId, arguments_ = process.argv.slice(2)) {
-  const receipt = await withCachedBuild({root, kind: "native", args: [profileId, ...arguments_], inputs: ["native", "native-build.json", "scripts", "sdk-dependency.json"]}, context => buildNativePackage(profileId, arguments_, context));
+export async function buildNativePlugin(configuration = ownProfile, arguments_ = process.argv.slice(2)) {
+  const profileId = configuration?.role;
+  if (!configuration || typeof profileId !== "string") throw new Error("native_plugin_build_configuration_invalid");
+  const receipt = await withCachedBuild({root, kind: "native", args: [profileId, ...arguments_], inputs: ["native", "native-build.json", "scripts", "sdk-dependency.json"]}, context => buildNativePackage(configuration, arguments_, context));
   console.log(JSON.stringify({status: receipt.status, receipt: receipt.receipt, packages: receipt.packageRoot, cacheHit: receipt.cacheHit}));
   return receipt;
 }
 
-async function buildNativePackage(profileId, arguments_, context) {
-  let profile = profiles.get(profileId);
-  if (!profile) throw new Error("native_plugin_build_profile_invalid");
-  const projectFiles = profileId === "writing_projects" && arguments_.includes("--project-files");
-  if (projectFiles) profile = projectFilesProfile(profile);
-  const localProjects = [profile.project, ".dependencies/sdk/native/workbench-native-sdk", ".dependencies/sdk/native/agent-api", ".dependencies/sdk/native/semantic-engine-api", ...(profile.id === "writing_projects" ? [".dependencies/sdk/native/note-query"] : [])];
-  if (arguments_.some(value => value !== "--offline" && !(projectFiles && value === "--project-files"))) throw new Error(`Usage: node ${profile.wrapper} [--offline]${profileId === "writing_projects" ? " [--project-files]" : ""} (always locked/offline)`);
+async function buildNativePackage(profile, arguments_, context) {
+  const projectFiles = profile.role === "project" && arguments_.includes("--project-files");
+  const localProjects = [profile.project, ".dependencies/sdk/native/workbench-native-sdk", ".dependencies/sdk/native/agent-api", ".dependencies/sdk/native/semantic-engine-api", ...(profile.additionalLocalProjects ?? [])];
+  if (arguments_.some(value => value !== "--offline" && !(projectFiles && value === "--project-files"))) throw new Error(`Usage: node ${profile.wrapper} [--offline]${profile.role === "project" ? " [--project-files]" : ""} (always locked/offline)`);
   const platforms = {darwin: "macos", linux: "linux"};
   const architectures = {arm64: "aarch64", x64: "x86_64"};
   const nativeOs = platforms[process.platform], nativeArch = architectures[process.arch];
@@ -141,7 +127,7 @@ async function buildNativePackage(profileId, arguments_, context) {
     receipt.cargo = await run("cargo-version", "cargo", ["-V"]);
     const metadata = JSON.parse(await run("metadata", "cargo", ["metadata", "--locked", "--offline", "--format-version", "1", "--filter-platform", hostTriple]));
     const local = metadata.packages.filter(value => value.source === null);
-    const allowedNames = new Set([profile.crate, "research-workbench-native-sdk", "research-agent-api", "research-semantic-engine-api", ...(profile.id === "writing_projects" ? ["research-note-query"] : [])]);
+    const allowedNames = new Set([profile.crate, "research-workbench-native-sdk", "research-agent-api", "research-semantic-engine-api", ...(profile.additionalCrates ?? [])]);
     if (local.length !== allowedNames.size || local.some(value => !allowedNames.has(value.name)
       || !inside(staging, value.manifest_path))) throw new Error(profile.label + "_native_source_closure_invalid: unexpected local crate");
     receipt.dependencies = metadata.packages.map(value => ({name: value.name, version: value.version,
@@ -247,11 +233,11 @@ async function buildNativePackage(profileId, arguments_, context) {
       manifest: await import(pathToFileURL(require.resolve("@research-assistant/workbench-sdk")).href),
       composition: await import(pathToFileURL(require.resolve("@research-assistant/workbench-sdk/composition")).href),
     };
-    const manifest = validators.manifest.decodePluginManifest({formatVersion: 2, id: profile.id, version: nativePackage.version,
+    const manifest = validators.manifest.decodePluginManifest({formatVersion: 2, id: profile.id, nativeRole: profile.role, version: nativePackage.version,
       apiVersion: 1, provides: [profile.capability, ...(profile.extraCapabilities ?? [])].map(id => ({id, version: 1})),
       dependencies: {required: [], optional: []}, consumes: {required: [], optional: []},
-      native: {protocolVersion: profile.protocolVersion, os: nativeOs, arch: nativeArch, entry: nativeEntry}});
-    if (profile.id === "literature_library") assertLiteratureNativeBuildManifest(manifest);
+       native: {role: profile.role, protocolVersion: profile.protocolVersion, os: nativeOs, arch: nativeArch, entry: nativeEntry}});
+    assertNativeBuildManifest(manifest, profile);
     validators.manifest.assertPluginCompatibility(manifest);
     validators.composition.resolveBuiltinPlugins([manifest], [manifest.id], []);
     await json(path.join(packageRoot, "manifest.json"), manifest);

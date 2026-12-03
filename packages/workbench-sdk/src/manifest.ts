@@ -5,6 +5,7 @@ export const WORKBENCH_UI_RUNTIME = "react@19.2.8/react-dom@19.2.8";
 export const WORKBENCH_NATIVE_PROTOCOL_VERSION = 1;
 export const PLUGIN_BACKEND_PROTOCOL_VERSION = 1;
 const SUPPORTED_NATIVE_PROTOCOL_VERSIONS = new Set([WORKBENCH_NATIVE_PROTOCOL_VERSION, 2]);
+export type RuntimeNativePluginRole = "preview" | "project" | "source";
 
 /** A process Core starts for the package. It speaks the plugin backend protocol
  * on its standard input and output. */
@@ -25,7 +26,7 @@ interface RuntimePluginFrontendEntry {
 
 export interface RuntimeNativePluginEntry {
   /** Core selects a native process by role, never by the package id. */
-  readonly role?: "preview" | "project" | "source";
+  readonly role?: RuntimeNativePluginRole;
   readonly protocolVersion: number;
   readonly os: "macos" | "linux" | "windows";
   readonly arch: "aarch64" | "x86_64";
@@ -147,6 +148,13 @@ function nativeEntry(value: unknown, pluginId: string): RuntimeNativePluginEntry
   return role === undefined ? entry : {...entry, role: role as NonNullable<RuntimeNativePluginEntry["role"]>};
 }
 
+function declaredNativeRole(value: unknown, pluginId: string): RuntimeNativePluginRole | undefined {
+  if (value === undefined) return undefined;
+  const role = text(value, pluginId, "nativeRole");
+  if (role !== "preview" && role !== "project" && role !== "source") invalid(pluginId, "nativeRole");
+  return role;
+}
+
 function backendEntry(value: unknown, pluginId: string): RuntimePluginBackend {
   const backend = object(value, pluginId, "backend");
   for (const field of Object.keys(backend)) if (!["protocolVersion", "entry"].includes(field)) invalid(pluginId, `backend.${field}`);
@@ -185,6 +193,7 @@ export function decodePluginManifest(value: unknown): RuntimePluginManifest {
     return {...capability(item, field), ...(item.provider === undefined ? {} : {provider: text(item.provider, id, `${field}.provider`)})};
   };
   const apiVersion = version(raw.apiVersion, id, "apiVersion");
+  const nativeRole = declaredNativeRole(raw.nativeRole, id);
   const frontend = raw.formatVersion === 1 || ["entry", "styles", "uiRuntime"].some(field => field in raw)
     ? {
       entry: resource(raw.entry, id, "entry"),
@@ -193,6 +202,7 @@ export function decodePluginManifest(value: unknown): RuntimePluginManifest {
     } : undefined;
   const metadata = {
     id, version: packageVersion, apiVersion,
+    ...(nativeRole === undefined ? {} : {nativeRole}),
     ...(raw.displayName === undefined ? {} : {displayName: displayText(raw.displayName, id, "displayName", 64)}),
     ...(raw.description === undefined ? {} : {description: displayText(raw.description, id, "description", 256)}),
     dependencies: {
@@ -209,6 +219,7 @@ export function decodePluginManifest(value: unknown): RuntimePluginManifest {
   // metadata. A native declaration is meaningful only in explicit version 2.
   if (raw.formatVersion === 1 && frontend) return {formatVersion: 1, ...metadata, ...frontend};
   const native = "native" in raw ? nativeEntry(raw.native, id) : undefined;
+  if (native?.role !== undefined && nativeRole !== undefined && native.role !== nativeRole) invalid(id, "native.role");
   if (raw.formatVersion === 3) {
     const backend = "backend" in raw ? backendEntry(raw.backend, id) : undefined;
     const data = "data" in raw ? object(raw.data, id, "data") : undefined;

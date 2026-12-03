@@ -476,8 +476,35 @@ async function buildFrontendPackage(profile, arguments_, context) {
        : await buildProjectRuntimeHost(project, output, staging, metadata.version, manifest.id, profile.nativeCapabilities, profile.nativeOperations ?? []);
       const nativeManifest = native.nativeManifest;
       const capabilities = [...manifest.provides, ...nativeManifest.provides];
-      manifest = installedSdk.decodePluginManifest({...manifest, formatVersion: 2, native: nativeManifest.native,
-        provides: capabilities});
+      if (profile.pluginData !== undefined) {
+        const pluginData = profile.pluginData;
+        const hashFile = async (relative: string) => digest(await fs.readFile(path.join(output, relative)));
+        const migrations = await Promise.all((pluginData.migrations ?? []).map(async (entry: {version: number; path: string}) => ({
+          version: entry.version, path: entry.path, sha256: await hashFile(entry.path),
+        })));
+        const statements = await Promise.all((pluginData.statements ?? []).map(async (entry: {id: string; path: string; access: string; parameters: readonly unknown[]; columns: readonly unknown[]}) => ({
+          id: entry.id, path: entry.path, sha256: await hashFile(entry.path), access: entry.access, parameters: entry.parameters, columns: entry.columns,
+        })));
+        const dataDeclaration = {
+          ...(pluginData.adopts?.length ? {adopts: pluginData.adopts} : {}),
+          ...(pluginData.foreignKeyTargets?.length ? {foreignKeyTargets: pluginData.foreignKeyTargets} : {}),
+          ...(pluginData.triggers?.length ? {triggers: pluginData.triggers} : {}),
+          ...(pluginData.views?.length ? {views: pluginData.views} : {}),
+          ...(pluginData.reads?.length ? {reads: pluginData.reads} : {}),
+          migrations,
+          statements,
+          operations: pluginData.operations ?? [],
+          ...(pluginData.onDelete?.length ? {onDelete: pluginData.onDelete} : {}),
+        };
+        const backendSdk = await import(pathToFileURL(path.join(root, ".dependencies/sdk/web/workbench-backend-sdk/lib/plugin-data.js")).href);
+        backendSdk.decodePluginData(dataDeclaration, (field: string) => {throw new Error(`plugin_data_declaration_invalid: ${field}`);},
+          (value: unknown) => String(value), capabilities.map(item => item.id), profile.backend !== undefined);
+        manifest = installedSdk.decodePluginManifest({...manifest, formatVersion: 3, native: nativeManifest.native,
+          ...(profile.backend === undefined ? {} : {backend: profile.backend}), data: dataDeclaration, provides: capabilities});
+      } else {
+        manifest = installedSdk.decodePluginManifest({...manifest, formatVersion: 2, native: nativeManifest.native,
+          provides: capabilities});
+      }
       installedSdk.assertPluginCompatibility(manifest);
       receipt.nativeBuild = {status: "passed", kind: "typescript-node-host", manifest: nativeManifest,
         entry: native.nativeEntry, bytes: native.bytes, resources: path.relative(output, native.dataOutput).split(path.sep).join("/")};

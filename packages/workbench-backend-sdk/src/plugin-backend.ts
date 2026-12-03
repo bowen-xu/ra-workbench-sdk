@@ -37,6 +37,7 @@ export type HostMessage =
 export type BackendMessage =
   | {readonly type: 'ready'; readonly protocolVersion: number}
   | {readonly type: 'execute'; readonly id: string; readonly sequence: number; readonly statement: string; readonly arguments: readonly DataValue[]}
+  | {readonly type: 'notifyDelete'; readonly id: string; readonly sequence: number; readonly entity: string; readonly recordId: string}
   | {readonly type: 'complete'; readonly id: string; readonly result: JsonValue}
   | {readonly type: 'fail'; readonly id: string; readonly error: BackendError};
 
@@ -124,6 +125,10 @@ export function decodeBackendMessage(bytes: Uint8Array): BackendMessage {
       if (!Array.isArray(frame.arguments)) return invalid('arguments');
       return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), statement: text(frame.statement, 'statement'), arguments: frame.arguments.map(dataValue)};
     }
+    case 'notifyDelete': {
+      const frame = fields(value, ['type', 'id', 'sequence', 'entity', 'recordId']);
+      return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), entity: text(frame.entity, 'entity'), recordId: text(frame.recordId, 'recordId')};
+    }
     case 'complete': {const frame = fields(value, ['type', 'id', 'result']); return {type, id: text(frame.id, 'id'), result: frame.result ?? null};}
     case 'fail': {const frame = fields(value, ['type', 'id', 'error']); return {type, id: text(frame.id, 'id'), error: error(frame.error)};}
     default: return invalid('type');
@@ -174,6 +179,8 @@ export interface OperationContext {
   read(statement: string, args?: readonly DataValue[]): Promise<readonly (readonly DataValue[])[]>;
   /** Runs a declared write statement and returns the number of changed rows. */
   write(statement: string, args?: readonly DataValue[]): Promise<bigint>;
+  /** Notifies plugins registered for `entity` in this same write transaction. */
+  notifyDelete(entity: string, recordId: string): Promise<bigint>;
 }
 /** A handler's thrown `BackendFailure` rolls back with its code; anything else
  * is reported as `plugin_backend_operation_failed`. */
@@ -199,9 +206,10 @@ export async function serveBackend(handlers: Readonly<Record<string, OperationHa
     if (message.type !== 'operation') throw new PluginBackendProtocolError('plugin_backend_message_unexpected');
     const {id, operation, access, payload} = message;
     let counter = 0;
-    const execute = async (statement: string, args: readonly DataValue[] = []): Promise<DataResult> => {
+    const sendRequest = async (frame: {readonly type: 'execute'; readonly statement: string; readonly arguments: readonly DataValue[]}
+      | {readonly type: 'notifyDelete'; readonly entity: string; readonly recordId: string}): Promise<DataResult> => {
       const sequence = counter++;
-      io.write(encodeFrame({type: 'execute', id, sequence, statement, arguments: args}));
+      io.write(encodeFrame({...frame, id, sequence}));
       const reply = await next();
       if ((reply?.type !== 'result' && reply?.type !== 'error') || reply.id !== id || reply.sequence !== sequence)
         throw new PluginBackendProtocolError('plugin_backend_reply_unexpected');
@@ -209,8 +217,9 @@ export async function serveBackend(handlers: Readonly<Record<string, OperationHa
       return reply.result;
     };
     const context: OperationContext = {operation, access, payload,
-      read: async (statement, args) => {const result = await execute(statement, args); return result.kind === 'rows' ? result.value.rows : invalid('read result');},
-      write: async (statement, args) => {const result = await execute(statement, args); return result.kind === 'affected' ? result.value : invalid('write result');}};
+      read: async (statement, args = []) => {const result = await sendRequest({type: 'execute', statement, arguments: args}); return result.kind === 'rows' ? result.value.rows : invalid('read result');},
+      write: async (statement, args = []) => {const result = await sendRequest({type: 'execute', statement, arguments: args}); return result.kind === 'affected' ? result.value : invalid('write result');},
+      notifyDelete: async (entity, recordId) => {const result = await sendRequest({type: 'notifyDelete', entity, recordId}); return result.kind === 'affected' ? result.value : invalid('notifyDelete result');}};
     const handler = handlers[operation];
     try {
       if (!handler) throw new BackendFailure('plugin_backend_operation_unknown', `Operation ${operation} is not served.`);

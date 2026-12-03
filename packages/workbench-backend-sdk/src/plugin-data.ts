@@ -31,6 +31,13 @@ export interface PluginDataOperation {
   readonly capability: string;
   readonly access: PluginDataAccess;
 }
+/** Fixed write statements Core runs in the deleting caller's transaction when a
+ * record of `entity` is deleted. Each statement takes one non-null text
+ * parameter (the deleted record id) and runs under this plugin's authorization. */
+export interface PluginDataDeleteHandler {
+  readonly entity: string;
+  readonly statements: readonly string[];
+}
 export interface PluginDataDeclaration {
   /** Existing tables, created by frozen Core migrations, that the plugin takes
    * over. Core grants them only when nothing outside them refers to them,
@@ -53,9 +60,11 @@ export interface PluginDataDeclaration {
   readonly migrations: readonly PluginDataMigration[];
   readonly statements: readonly PluginDataStatement[];
   readonly operations: readonly PluginDataOperation[];
+  readonly onDelete: readonly PluginDataDeleteHandler[];
 }
 const NAME = /^[a-z][a-z0-9_]{0,63}$/u;
 const STATEMENT_ID = /^[a-z][a-z0-9_.-]{0,127}$/u;
+const ENTITY = /^[a-z][a-z0-9_.:-]{0,127}$/u;
 const OBJECT = /^[a-z][a-z0-9_]{0,127}$/u;
 
 /** The table name prefix of a plugin: its id in lower case, with `-` as `_`,
@@ -94,7 +103,7 @@ function dataField(value: unknown, field: string, fail: Fail): PluginDataField {
  * capabilities. Unknown fields are refused. */
 export function decodePluginData(value: unknown, fail: Fail, resource: (value: unknown, field: string) => string,
   provides: readonly string[], hasBackend: boolean): PluginDataDeclaration {
-  const raw = object(value, "data", fail, ["adopts", "foreignKeyTargets", "triggers", "views", "reads", "migrations", "statements", "operations"]);
+  const raw = object(value, "data", fail, ["adopts", "foreignKeyTargets", "triggers", "views", "reads", "migrations", "statements", "operations", "onDelete"]);
   /** Lower-case table, trigger or view names; none repeats within its list or
    * in `taken`. */
   const names = (list: unknown, field: string, taken: ReadonlySet<string> = new Set()): readonly string[] => {
@@ -116,17 +125,18 @@ export function decodePluginData(value: unknown, fail: Fail, resource: (value: u
     if (item.version !== index + 1) fail(`${field}.version`);
     return {version: index + 1, path: resource(item.path, `${field}.path`), sha256: digest(item.sha256, `${field}.sha256`, fail)};
   });
-  const statementIds = new Set<string>();
+  const statementsById = new Map<string, PluginDataStatement>();
   const statements = array(raw.statements, "data.statements", fail).map((entry, index): PluginDataStatement => {
     const field = `data.statements[${index}]`;
     const item = object(entry, field, fail, ["id", "path", "sha256", "access", "parameters", "columns"]);
-    if (typeof item.id !== "string" || !STATEMENT_ID.test(item.id) || statementIds.has(item.id)) fail(`${field}.id`);
-    statementIds.add(item.id as string);
+    if (typeof item.id !== "string" || !STATEMENT_ID.test(item.id) || statementsById.has(item.id)) fail(`${field}.id`);
     const kind = access(item.access, `${field}.access`, fail);
     const columns = array(item.columns, `${field}.columns`, fail).map((column, at) => dataField(column, `${field}.columns[${at}]`, fail));
     if ((kind === "read") !== (columns.length > 0)) fail(`${field}.columns`);
-    return {id: item.id as string, path: resource(item.path, `${field}.path`), sha256: digest(item.sha256, `${field}.sha256`, fail), access: kind,
+    const decoded: PluginDataStatement = {id: item.id as string, path: resource(item.path, `${field}.path`), sha256: digest(item.sha256, `${field}.sha256`, fail), access: kind,
       parameters: array(item.parameters, `${field}.parameters`, fail).map((parameter, at) => dataField(parameter, `${field}.parameters[${at}]`, fail)), columns};
+    statementsById.set(decoded.id, decoded);
+    return decoded;
   });
   const operationNames = new Set<string>();
   const operations = array(raw.operations, "data.operations", fail).map((entry, index): PluginDataOperation => {
@@ -136,6 +146,25 @@ export function decodePluginData(value: unknown, fail: Fail, resource: (value: u
     if (typeof item.capability !== "string" || !provides.includes(item.capability)) fail(`${field}.capability`);
     return {name: item.name as string, capability: item.capability as string, access: access(item.access, `${field}.access`, fail)};
   });
+  const deleteEntities = new Set<string>();
+  const onDelete = raw.onDelete === undefined ? [] : array(raw.onDelete, "data.onDelete", fail).map((entry, index): PluginDataDeleteHandler => {
+    const field = `data.onDelete[${index}]`, item = object(entry, field, fail, ["entity", "statements"]);
+    if (typeof item.entity !== "string" || !ENTITY.test(item.entity) || deleteEntities.has(item.entity)) fail(`${field}.entity`);
+    deleteEntities.add(item.entity as string);
+    const list = array(item.statements, `${field}.statements`, fail);
+    if (list.length === 0) fail(`${field}.statements`);
+    const seen = new Set<string>();
+    const ids = list.map((statementId, at): string => {
+      const statement = typeof statementId === "string" ? statementsById.get(statementId) : undefined;
+      if (statement === undefined || seen.has(statement.id) || statement.access !== "write" || statement.columns.length !== 0
+        || statement.parameters.length !== 1 || statement.parameters[0]?.dataType !== "text" || statement.parameters[0]?.nullable !== false) {
+        fail(`${field}.statements[${at}]`);
+      }
+      seen.add(statement.id);
+      return statement.id;
+    });
+    return {entity: item.entity as string, statements: ids};
+  });
   if (operations.length > 0 && !hasBackend) fail("backend");
-  return {adopts, foreignKeyTargets, triggers, views, reads, migrations, statements, operations};
+  return {adopts, foreignKeyTargets, triggers, views, reads, migrations, statements, operations, onDelete};
 }

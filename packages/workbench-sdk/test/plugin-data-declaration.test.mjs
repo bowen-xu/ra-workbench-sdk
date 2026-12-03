@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {assertPluginCompatibility, decodePluginManifest} from "../lib/index.js";
 import {decodePluginData, pluginTablePrefix} from "../../workbench-backend-sdk/lib/plugin-data.js";
+import {decodeBackendMessage, encodeFrame} from "../../workbench-backend-sdk/lib/plugin-backend.js";
 
 const sha = "a".repeat(64);
 function manifest(overrides = {}) {
@@ -72,4 +73,30 @@ test("versions 1 and 2 do not accept data", () => {
   const {backend, data, ...base} = manifest({formatVersion: 2, native: {protocolVersion: 1, os: "macos", arch: "aarch64", entry: "host"}});
   assert.ok(backend && data);
   assert.equal("data" in decodePluginManifest({...base, data}), false);
+});
+test("onDelete registers verified single-text-parameter write statements without requiring a backend", () => {
+  const data = manifest().data;
+  const decode = (input, hasBackend = false) => decodePluginData(input, () => assert.fail(), value => value, ["sample.storage"], hasBackend);
+  assert.deepEqual(decode(data, true).onDelete, []);
+  const declared = decode({...data, operations: [], onDelete: [{entity: "demo.item", statements: ["put"]}]}, false);
+  assert.deepEqual(declared.onDelete, [{entity: "demo.item", statements: ["put"]}]);
+  strict(manifest({data: {...data, onDelete: [{entity: "Bad Entity", statements: ["put"]}]}}), "data.onDelete[0].entity");
+  strict(manifest({data: {...data, onDelete: [{entity: "demo.item", statements: ["put"]}, {entity: "demo.item", statements: ["put"]}]}}), "data.onDelete[1].entity");
+  strict(manifest({data: {...data, onDelete: [{entity: "demo.item", statements: []}]}}), "data.onDelete[0].statements");
+  strict(manifest({data: {...data, onDelete: [{entity: "demo.item", statements: ["missing"]}]}}), "data.onDelete[0].statements[0]");
+  strict(manifest({data: {...data, onDelete: [{entity: "demo.item", statements: ["list"]}]}}), "data.onDelete[0].statements[0]");
+  strict(manifest({data: {...data, onDelete: [{entity: "demo.item", statements: ["put", "put"]}]}}), "data.onDelete[0].statements[1]");
+  const nullablePut = {...data.statements[1], parameters: [{dataType: "text", nullable: true}]};
+  strict(manifest({data: {...data, statements: [data.statements[0], nullablePut], onDelete: [{entity: "demo.item", statements: ["put"]}]}}), "data.onDelete[0].statements[0]");
+  const intPut = {...data.statements[1], parameters: [{dataType: "integer", nullable: false}]};
+  strict(manifest({data: {...data, statements: [data.statements[0], intPut], onDelete: [{entity: "demo.item", statements: ["put"]}]}}), "data.onDelete[0].statements[0]");
+  strict(manifest({data: {...data, onDelete: [{entity: "demo.item", statements: ["put"], extra: true}]}}), "data.onDelete[0].extra");
+});
+test("plugin backend protocol round-trips notifyDelete frames and rejects malformed ones", () => {
+  const frame = encodeFrame({type: "notifyDelete", id: "req-1", sequence: 2, entity: "demo.item", recordId: "rec-9"});
+  assert.equal(frame.at(-1), 0x0a);
+  assert.deepEqual(decodeBackendMessage(frame.subarray(0, -1)), {type: "notifyDelete", id: "req-1", sequence: 2, entity: "demo.item", recordId: "rec-9"});
+  assert.throws(() => decodeBackendMessage(new TextEncoder().encode(JSON.stringify({type: "notifyDelete", id: "req-1", sequence: 0, entity: "", recordId: "r"}))));
+  assert.throws(() => decodeBackendMessage(new TextEncoder().encode(JSON.stringify({type: "notifyDelete", id: "req-1", sequence: 0, entity: "demo.item", recordId: ""}))));
+  assert.throws(() => decodeBackendMessage(new TextEncoder().encode(JSON.stringify({type: "notifyDelete", id: "req-1", sequence: 0, entity: "demo.item", recordId: "r", extra: 1}))));
 });

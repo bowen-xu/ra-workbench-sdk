@@ -61,10 +61,14 @@ export interface PluginDataDeclaration {
   readonly statements: readonly PluginDataStatement[];
   readonly operations: readonly PluginDataOperation[];
   readonly onDelete: readonly PluginDataDeleteHandler[];
+  /** Core-owned participants (e.g. `core.notes`, `core.content-objects`,
+   * `core.hbs`, `core.process`) that this backend is permitted to invoke. */
+  readonly participants: readonly string[];
 }
 const NAME = /^[a-z][a-z0-9_]{0,63}$/u;
 const STATEMENT_ID = /^[a-z][a-z0-9_.-]{0,127}$/u;
 const ENTITY = /^[a-z][a-z0-9_.:-]{0,127}$/u;
+const PARTICIPANT = /^[a-z][a-z0-9._-]{0,127}$/u;
 const OBJECT = /^[a-z][a-z0-9_]{0,127}$/u;
 
 /** The table name prefix of a plugin: its id in lower case, with `-` as `_`,
@@ -103,7 +107,7 @@ function dataField(value: unknown, field: string, fail: Fail): PluginDataField {
  * capabilities. Unknown fields are refused. */
 export function decodePluginData(value: unknown, fail: Fail, resource: (value: unknown, field: string) => string,
   provides: readonly string[], hasBackend: boolean): PluginDataDeclaration {
-  const raw = object(value, "data", fail, ["adopts", "foreignKeyTargets", "triggers", "views", "reads", "migrations", "statements", "operations", "onDelete"]);
+  const raw = object(value, "data", fail, ["adopts", "foreignKeyTargets", "triggers", "views", "reads", "migrations", "statements", "operations", "onDelete", "participants"]);
   /** Lower-case table, trigger or view names; none repeats within its list or
    * in `taken`. */
   const names = (list: unknown, field: string, taken: ReadonlySet<string> = new Set()): readonly string[] => {
@@ -165,6 +169,12 @@ export function decodePluginData(value: unknown, fail: Fail, resource: (value: u
     });
     return {entity: item.entity as string, statements: ids};
   });
-  if (operations.length > 0 && !hasBackend) fail("backend");
-  return {adopts, foreignKeyTargets, triggers, views, reads, migrations, statements, operations, onDelete};
+  const seenParticipants = new Set<string>();
+  const participants = raw.participants === undefined ? [] : array(raw.participants, "data.participants", fail).map((entry, index): string => {
+    if (typeof entry !== "string" || !PARTICIPANT.test(entry) || seenParticipants.has(entry)) fail(`data.participants[${index}]`);
+    seenParticipants.add(entry as string);
+    return entry as string;
+  });
+  if ((operations.length > 0 || participants.length > 0) && !hasBackend) fail("backend");
+  return {adopts, foreignKeyTargets, triggers, views, reads, migrations, statements, operations, onDelete, participants};
 }

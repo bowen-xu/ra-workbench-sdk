@@ -31,6 +31,7 @@ export type HostMessage =
   | {readonly type: 'hello'; readonly protocolVersion: number; readonly pluginId: string; readonly packageKey: string}
   | {readonly type: 'operation'; readonly id: string; readonly operation: string; readonly access: 'read' | 'write'; readonly payload: JsonValue}
   | {readonly type: 'result'; readonly id: string; readonly sequence: number; readonly result: DataResult}
+  | {readonly type: 'participantResult'; readonly id: string; readonly sequence: number; readonly result: JsonValue}
   | {readonly type: 'error'; readonly id: string; readonly sequence: number; readonly error: BackendError}
   | {readonly type: 'shutdown'};
 /** Messages from the backend to Core. */
@@ -38,6 +39,7 @@ export type BackendMessage =
   | {readonly type: 'ready'; readonly protocolVersion: number}
   | {readonly type: 'execute'; readonly id: string; readonly sequence: number; readonly statement: string; readonly arguments: readonly DataValue[]}
   | {readonly type: 'notifyDelete'; readonly id: string; readonly sequence: number; readonly entity: string; readonly recordId: string}
+  | {readonly type: 'participant'; readonly id: string; readonly sequence: number; readonly participant: string; readonly action: string; readonly payload: JsonValue}
   | {readonly type: 'complete'; readonly id: string; readonly result: JsonValue}
   | {readonly type: 'fail'; readonly id: string; readonly error: BackendError};
 
@@ -129,6 +131,11 @@ export function decodeBackendMessage(bytes: Uint8Array): BackendMessage {
       const frame = fields(value, ['type', 'id', 'sequence', 'entity', 'recordId']);
       return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), entity: text(frame.entity, 'entity'), recordId: text(frame.recordId, 'recordId')};
     }
+    case 'participant': {
+      const frame = fields(value, ['type', 'id', 'sequence', 'participant', 'action', 'payload']);
+      return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence),
+        participant: text(frame.participant, 'participant'), action: text(frame.action, 'action'), payload: frame.payload ?? null};
+    }
     case 'complete': {const frame = fields(value, ['type', 'id', 'result']); return {type, id: text(frame.id, 'id'), result: frame.result ?? null};}
     case 'fail': {const frame = fields(value, ['type', 'id', 'error']); return {type, id: text(frame.id, 'id'), error: error(frame.error)};}
     default: return invalid('type');
@@ -144,6 +151,8 @@ export function decodeHostMessage(bytes: Uint8Array): HostMessage {
       return {type, id: text(frame.id, 'id'), operation: text(frame.operation, 'operation'), access: frame.access, payload: frame.payload ?? null};}
     case 'result': {const frame = fields(value, ['type', 'id', 'sequence', 'result']);
       return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), result: dataResult(frame.result ?? null)};}
+    case 'participantResult': {const frame = fields(value, ['type', 'id', 'sequence', 'result']);
+      return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), result: frame.result ?? null};}
     case 'error': {const frame = fields(value, ['type', 'id', 'sequence', 'error']);
       return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), error: error(frame.error)};}
     case 'shutdown': fields(value, ['type']); return {type};
@@ -181,6 +190,8 @@ export interface OperationContext {
   write(statement: string, args?: readonly DataValue[]): Promise<bigint>;
   /** Notifies plugins registered for `entity` in this same write transaction. */
   notifyDelete(entity: string, recordId: string): Promise<bigint>;
+  /** Invokes a Core-owned participant declared under `data.participants`. */
+  callParticipant(participant: string, action: string, payload?: JsonValue): Promise<JsonValue>;
 }
 /** A handler's thrown `BackendFailure` rolls back with its code; anything else
  * is reported as `plugin_backend_operation_failed`. */
@@ -216,10 +227,20 @@ export async function serveBackend(handlers: Readonly<Record<string, OperationHa
       if (reply.type === 'error') throw new BackendFailure(reply.error.code, reply.error.message, reply.error.details);
       return reply.result;
     };
+    const sendParticipant = async (participant: string, action: string, payload: JsonValue): Promise<JsonValue> => {
+      const sequence = counter++;
+      io.write(encodeFrame({type: 'participant', id, sequence, participant, action, payload}));
+      const reply = await next();
+      if ((reply?.type !== 'participantResult' && reply?.type !== 'error') || reply.id !== id || reply.sequence !== sequence)
+        throw new PluginBackendProtocolError('plugin_backend_reply_unexpected');
+      if (reply.type === 'error') throw new BackendFailure(reply.error.code, reply.error.message, reply.error.details);
+      return reply.result;
+    };
     const context: OperationContext = {operation, access, payload,
       read: async (statement, args = []) => {const result = await sendRequest({type: 'execute', statement, arguments: args}); return result.kind === 'rows' ? result.value.rows : invalid('read result');},
       write: async (statement, args = []) => {const result = await sendRequest({type: 'execute', statement, arguments: args}); return result.kind === 'affected' ? result.value : invalid('write result');},
-      notifyDelete: async (entity, recordId) => {const result = await sendRequest({type: 'notifyDelete', entity, recordId}); return result.kind === 'affected' ? result.value : invalid('notifyDelete result');}};
+      notifyDelete: async (entity, recordId) => {const result = await sendRequest({type: 'notifyDelete', entity, recordId}); return result.kind === 'affected' ? result.value : invalid('notifyDelete result');},
+      callParticipant: (participant, action, input = {}) => sendParticipant(participant, action, input)};
     const handler = handlers[operation];
     try {
       if (!handler) throw new BackendFailure('plugin_backend_operation_unknown', `Operation ${operation} is not served.`);

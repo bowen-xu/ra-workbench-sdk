@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {assertPluginCompatibility, decodePluginManifest} from "../lib/index.js";
 import {decodePluginData, pluginTablePrefix} from "../../workbench-backend-sdk/lib/plugin-data.js";
-import {decodeBackendMessage, encodeFrame} from "../../workbench-backend-sdk/lib/plugin-backend.js";
+import {decodeBackendMessage, decodeHostMessage, encodeFrame} from "../../workbench-backend-sdk/lib/plugin-backend.js";
 
 const sha = "a".repeat(64);
 function manifest(overrides = {}) {
@@ -99,4 +99,23 @@ test("plugin backend protocol round-trips notifyDelete frames and rejects malfor
   assert.throws(() => decodeBackendMessage(new TextEncoder().encode(JSON.stringify({type: "notifyDelete", id: "req-1", sequence: 0, entity: "", recordId: "r"}))));
   assert.throws(() => decodeBackendMessage(new TextEncoder().encode(JSON.stringify({type: "notifyDelete", id: "req-1", sequence: 0, entity: "demo.item", recordId: ""}))));
   assert.throws(() => decodeBackendMessage(new TextEncoder().encode(JSON.stringify({type: "notifyDelete", id: "req-1", sequence: 0, entity: "demo.item", recordId: "r", extra: 1}))));
+});
+test("participants require a backend, valid unique names, and participant frames round-trip", () => {
+  const data = manifest().data;
+  const decode = (input, hasBackend = true) => decodePluginData(input, () => assert.fail(), value => value, ["sample.storage"], hasBackend);
+  assert.deepEqual(decode(data, true).participants, []);
+  const declared = decode({...data, participants: ["core.notes", "core.content-objects", "core.process"]}, true);
+  assert.deepEqual(declared.participants, ["core.notes", "core.content-objects", "core.process"]);
+  strict(manifest({data: {...data, participants: ["Bad Name"]}}), "data.participants[0]");
+  strict(manifest({data: {...data, participants: ["core.notes", "core.notes"]}}), "data.participants[1]");
+  const noBackend = {...manifest({data: {...data, operations: [], participants: ["core.notes"]}})};
+  delete noBackend.backend;
+  strict(noBackend, "backend");
+
+  const req = encodeFrame({type: "participant", id: "req-2", sequence: 1, participant: "core.notes", action: "createPage", payload: {title: "Demo"}});
+  assert.deepEqual(decodeBackendMessage(req.subarray(0, -1)), {type: "participant", id: "req-2", sequence: 1, participant: "core.notes", action: "createPage", payload: {title: "Demo"}});
+  const res = encodeFrame({type: "participantResult", id: "req-2", sequence: 1, result: {id: "p1"}});
+  assert.deepEqual(decodeHostMessage(res.subarray(0, -1)), {type: "participantResult", id: "req-2", sequence: 1, result: {id: "p1"}});
+  assert.throws(() => decodeBackendMessage(new TextEncoder().encode(JSON.stringify({type: "participant", id: "req-2", sequence: 1, participant: "", action: "a", payload: {}}))));
+  assert.throws(() => decodeHostMessage(new TextEncoder().encode(JSON.stringify({type: "participantResult", id: "req-2", sequence: 1, result: {}, extra: 1}))));
 });

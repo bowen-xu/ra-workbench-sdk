@@ -5,8 +5,8 @@ import {resolveBuiltinPlugins} from "../lib/composition.js";
 
 function manifest(overrides = {}) {
   return {
-    formatVersion: 1, id: "note_manager", version: "1.0.0", apiVersion: 1,
-    entry: "assets/note-manager.js", styles: ["assets/note-manager.css"], uiRuntime: WORKBENCH_UI_RUNTIME,
+    formatVersion: 1, id: "notes_fixture", version: "1.0.0", apiVersion: 1,
+    entry: "assets/notes-fixture.js", styles: ["assets/notes-fixture.css"], uiRuntime: WORKBENCH_UI_RUNTIME,
     dependencies: {required: [], optional: []}, provides: [], consumes: {required: [], optional: []},
     ...overrides,
   };
@@ -19,7 +19,7 @@ test("decoded compatible package resolves with the existing dependency policy", 
   const resolved = resolveBuiltinPlugins([decoded], [decoded.id], []);
   assert.deepEqual(resolved.activationOrder, [decoded]);
   raw.styles.push("later.css");
-  assert.deepEqual(decoded.styles, ["assets/note-manager.css"]);
+  assert.deepEqual(decoded.styles, ["assets/notes-fixture.css"]);
 });
 
 test("API/runtime mismatch retains identity and expected/actual versions before import", () => {
@@ -28,7 +28,7 @@ test("API/runtime mismatch retains identity and expected/actual versions before 
     [{uiRuntime: "react@other"}, {code: "plugin_ui_runtime_incompatible", expectedVersion: WORKBENCH_UI_RUNTIME, actualVersion: "react@other"}],
   ]) {
     assert.throws(() => assertPluginCompatibility(decodePluginManifest(manifest(changes))), error => {
-      assert.deepEqual(error.diagnostic, {pluginId: "note_manager", ...expected}); return true;
+      assert.deepEqual(error.diagnostic, {pluginId: "notes_fixture", ...expected}); return true;
     });
   }
 });
@@ -86,7 +86,7 @@ test("a package publishes its own bounded display metadata for every format vers
 
 function nativeManifest(overrides = {}) {
   const {entry: _entry, styles: _styles, uiRuntime: _uiRuntime, ...metadata} = manifest();
-  return {...metadata, formatVersion: 2, id: "writing_projects",
+  return {...metadata, formatVersion: 2, id: "project_fixture",
     native: {protocolVersion: 1, os: "macos", arch: "aarch64", entry: "native/writing-host"}, ...overrides};
 }
 
@@ -154,7 +154,7 @@ test("native entry uses the same canonical relative path policy", () => {
 test("native protocol compatibility is distinct from UI compatibility and host platform support", () => {
   const decoded = decodePluginManifest(nativeManifest({native: {...nativeManifest().native, protocolVersion: 3}}));
   assert.throws(() => assertPluginCompatibility(decoded), error => {
-    assert.deepEqual(error.diagnostic, {pluginId: "writing_projects", code: "plugin_native_protocol_incompatible",
+    assert.deepEqual(error.diagnostic, {pluginId: "project_fixture", code: "plugin_native_protocol_incompatible",
       expectedVersion: "1|2", actualVersion: 3}); return true;
   });
   for (const os of ["macos", "linux", "windows"]) for (const arch of ["aarch64", "x86_64"])
@@ -165,8 +165,8 @@ test("native protocol compatibility is distinct from UI compatibility and host p
 
 test("native protocol metadata compatibility is independent of plugin identity", () => {
   assert.equal(WORKBENCH_NATIVE_PROTOCOL_VERSION, 1, "the original public v1 constant remains unchanged");
-  for (const id of ["literature_library", "writing_projects"]) for (const protocolVersion of [1, 2]) {
-    const provides = id === "literature_library" ? ["literature.note-trace-decision"]
+  for (const id of ["source_fixture", "project_fixture"]) for (const protocolVersion of [1, 2]) {
+    const provides = id === "source_fixture" ? ["literature.note-trace-decision"]
       : protocolVersion === 1 ? ["writing.import-preview"] : ["writing.project-files", "writing.import-preview"];
     const decoded = decodePluginManifest(nativeManifest({id,
       provides: provides.map(id => ({id, version: 1})),
@@ -175,7 +175,7 @@ test("native protocol metadata compatibility is independent of plugin identity",
     assert.deepEqual(resolveBuiltinPlugins([decoded], [decoded.id], []).activationOrder, [decoded]);
   }
   for (const [id, protocolVersion, expectedVersion] of [
-    ["literature_library", 3, "1|2"], ["writing_projects", 3, "1|2"], ["other_native", 3, "1|2"],
+    ["source_fixture", 3, "1|2"], ["project_fixture", 3, "1|2"], ["other_native", 3, "1|2"],
   ]) assert.throws(() => assertPluginCompatibility(decodePluginManifest(nativeManifest({id,
     native: {...nativeManifest().native, protocolVersion}}))), error => {
     assert.deepEqual(error.diagnostic, {pluginId: id, code: "plugin_native_protocol_incompatible", expectedVersion,
@@ -189,7 +189,7 @@ test("duplicate-review metadata decodes in native-only and combined packages wit
     "literature.nal-query-collections", "literature.nal-bootstrap", "literature.nal-annotation",
     "literature.nal-mutation", "literature.duplicate-review"].map(id => ({id, version: 1}));
   for (const frontend of [false, true]) {
-    const raw = nativeManifest({id: "literature_library",
+    const raw = nativeManifest({id: "source_fixture",
       native: {...nativeManifest().native, protocolVersion: 2},
       provides: frontend ? [{id: "literature.catalog", version: 1},
         {id: "literature.citations", version: 1}, ...provides] : provides,

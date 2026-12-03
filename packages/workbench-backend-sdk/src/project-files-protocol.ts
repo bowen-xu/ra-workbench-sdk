@@ -11,15 +11,16 @@ import {type PreviewOutcome, PreviewOutcomeSerde} from "./protocol.js";
 
 export const PROTOCOL_VERSION = 2;
 
-export const PLUGIN_ID = "native";
+/** The v2 project envelope keeps its deployed identity for compatibility. */
+export const PLUGIN_ID = "writing_projects";
 
-export const CAPABILITY_ID = "native.project";
+export const CAPABILITY_ID = "writing.project-files";
 
 export const CAPABILITY_VERSION = 1;
 
 export const MAX_FRAME_BYTES = 64 * 1024 * 1024;
 
-export const INPUT_FAILURE_CODE = "native_project_input_invalid";
+export const INPUT_FAILURE_CODE = "writing_project_input_invalid";
 
 export type FailureKind =
   "inputInvalid"

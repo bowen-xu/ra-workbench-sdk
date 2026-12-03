@@ -57,7 +57,7 @@ describe('original writing preview protocol v1', () => {
   });
 
   test('preserves canonical UUID spelling and exact SHA-256 package keys', () => {
-    for (const patch of [{protocolVersion: 2}, {pluginId: 'literature_library'},
+    for (const patch of [{protocolVersion: 2}, {pluginId: 'other'},
       {packageKey: 'AB'.repeat(32)}, {packageKey: 'a'.repeat(63)},
       {instanceId: '10000000000040008000000000000001'}, {requestId: 'not-a-uuid'}]) {
       expect(errorCode(() => validateRequest({...request(), ...patch}))).toBe('InvalidEnvelope');

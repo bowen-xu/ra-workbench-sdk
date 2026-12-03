@@ -14,9 +14,10 @@ import {type TraceRejection, TraceRejectionSerde} from "./retrieval-trace.js";
 
 export const PROTOCOL_VERSION = 2;
 
-export const PLUGIN_ID = "native";
+/** The v2 trace envelope keeps its deployed identity for compatibility. */
+export const PLUGIN_ID = "literature_library";
 
-export const CAPABILITY_ID = "native.source";
+export const CAPABILITY_ID = "literature.note-trace-decision";
 
 export const CAPABILITY_VERSION = 1;
 

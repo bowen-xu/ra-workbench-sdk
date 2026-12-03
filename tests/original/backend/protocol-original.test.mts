@@ -21,7 +21,7 @@ test('wire_shape_is_camel_case_and_replies_match_complete_identity_and_kind', ()
 });
 test('rejects_unknown_methods_fields_versions_and_noncanonical_identities', () => {
   const original = object(toValue(p.RequestSerde, request({kind: 'initialize'})));
-  for (const [field, value] of [['protocolVersion', 2n], ['pluginId', 'literature_library'], ['packageKey', 'AB'.repeat(32)], ['packageKey', 'a'.repeat(63)], ['instanceId', '10000000000040008000000000000001'], ['requestId', 'not-a-uuid']] satisfies [string, JsonValue][]) {const invalid = structuredClone(original); invalid[field] = value; rejected(() => p.decodeRequest(encodeJsonValue(invalid)), 'InvalidEnvelope');}
+  for (const [field, value] of [['protocolVersion', 2n], ['pluginId', 'other'], ['packageKey', 'AB'.repeat(32)], ['packageKey', 'a'.repeat(63)], ['instanceId', '10000000000040008000000000000001'], ['requestId', 'not-a-uuid']] satisfies [string, JsonValue][]) {const invalid = structuredClone(original); invalid[field] = value; rejected(() => p.decodeRequest(encodeJsonValue(invalid)), 'InvalidEnvelope');}
   for (const invalid of [{kind: 'initialize', extra: true}, {kind: 'shutdown', extra: true}, {kind: 'shellExec'}, {kind: 'previewImport', sourcePath: '/tmp/a', extra: true}]) {const value = structuredClone(original); value.body = invalid; rejected(() => p.decodeRequest(encodeJsonValue(value)), 'InvalidFrame');}
   const invalid = {...original, extra: true}; rejected(() => p.decodeRequest(encodeJsonValue(invalid)), 'InvalidFrame'); for (const value of [Uint8Array.of(255), Buffer.from('{}{}'), Buffer.from('{}\n'), Buffer.from('{'), Buffer.from('[]')]) rejected(() => p.decodeRequest(value), 'InvalidFrame');
 });

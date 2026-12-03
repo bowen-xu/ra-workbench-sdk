@@ -1,7 +1,7 @@
 import * as wire from './wire.js';
 import * as preview from './protocol.js';
 import {snapshotMatches} from './native-snapshot.js';
-/** Migrated from packages/workbench-native-sdk/src/writing_projects_protocol.rs at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
+/** Migrated from the native project-file protocol at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
 import type {JsonValue} from "./json-wire.js";
 import type {SerdeResult, Serde, Shape} from "./serde.js";
 import {defineSerde} from "./serde.js";
@@ -11,15 +11,15 @@ import {type PreviewOutcome, PreviewOutcomeSerde} from "./protocol.js";
 
 export const PROTOCOL_VERSION = 2;
 
-export const PLUGIN_ID = "writing_projects";
+export const PLUGIN_ID = "native";
 
-export const CAPABILITY_ID = "writing.project-files";
+export const CAPABILITY_ID = "native.project";
 
 export const CAPABILITY_VERSION = 1;
 
 export const MAX_FRAME_BYTES = 64 * 1024 * 1024;
 
-export const INPUT_FAILURE_CODE = "writing_project_input_invalid";
+export const INPUT_FAILURE_CODE = "native_project_input_invalid";
 
 export type FailureKind =
   "inputInvalid"

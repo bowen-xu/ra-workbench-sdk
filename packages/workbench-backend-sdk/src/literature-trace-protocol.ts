@@ -14,9 +14,9 @@ import {type TraceRejection, TraceRejectionSerde} from "./retrieval-trace.js";
 
 export const PROTOCOL_VERSION = 2;
 
-export const PLUGIN_ID = "literature_library";
+export const PLUGIN_ID = "native";
 
-export const CAPABILITY_ID = "literature.note-trace-decision";
+export const CAPABILITY_ID = "native.source";
 
 export const CAPABILITY_VERSION = 1;
 

@@ -69,7 +69,7 @@ export * as writing_directory from './writing-directory.js';
 export * as writing_file from './writing-file.js';
 export * as writing_note_asset from './writing-note-asset.js';
 export * as writing_project from './writing-project.js';
-export * as writing_projects_protocol from './writing-projects-protocol.js';
+export * as project_files_protocol from './project-files-protocol.js';
 export * as writing_transfer from './writing-transfer.js';
 export * as concept_retrieval from './concept-retrieval.js';
 export * as semantic_index from './semantic-index.js';

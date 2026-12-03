@@ -14,9 +14,9 @@ import type {ProtocolError} from "./protocol.js";
 
 export const PROTOCOL_VERSION = 1;
 
-export const PLUGIN_ID = "writing_projects";
+export const PLUGIN_ID = "native";
 
-export const CAPABILITY_ID = "writing.import-preview";
+export const CAPABILITY_ID = "native.preview";
 
 export const MAX_FRAME_BYTES = 64 * 1024 * 1024;
 

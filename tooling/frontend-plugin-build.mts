@@ -81,7 +81,7 @@ async function buildLiteratureRuntimeHost(project: string, output: string, stagi
     formatVersion: 2, id: "literature_library", version, apiVersion: 1,
     provides: literatureRuntimeCapabilities.map(id => ({id, version: 1})),
     dependencies: {required: [], optional: []}, consumes: {required: [], optional: []},
-    native: {protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry},
+    native: {role: "source", protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry},
   };
   return {nativeManifest, nativeEntry, executable, bytes: (await fs.stat(executable)).size, dataOutput};
 }
@@ -120,7 +120,7 @@ async function buildWritingRuntimeHost(project: string, output: string, staging:
   const nativeManifest = {formatVersion: 2, id: "writing_projects", version, apiVersion: 1,
     provides: [{id: "writing.project-files", version: 1}, {id: "writing.import-preview", version: 1}],
     dependencies: {required: [], optional: []}, consumes: {required: [], optional: []},
-    native: {protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry}};
+     native: {role: "project", protocolVersion: 2, os: nativeOs, arch: nativeArch, entry: nativeEntry}};
   return {nativeManifest, nativeEntry, bytes: (await fs.stat(executable)).size, dataOutput};
 }
 

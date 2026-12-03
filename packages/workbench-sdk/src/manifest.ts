@@ -24,6 +24,8 @@ interface RuntimePluginFrontendEntry {
 }
 
 export interface RuntimeNativePluginEntry {
+  /** Core selects a native process by role, never by the package id. */
+  readonly role?: "preview" | "project" | "source";
   readonly protocolVersion: number;
   readonly os: "macos" | "linux" | "windows";
   readonly arch: "aarch64" | "x86_64";
@@ -127,14 +129,22 @@ function resource(value: unknown, pluginId: string, field: string): string {
 function nativeEntry(value: unknown, pluginId: string): RuntimeNativePluginEntry {
   const native = object(value, pluginId, "native");
   for (const field of Object.keys(native)) {
-    if (!["protocolVersion", "os", "arch", "entry"].includes(field)) invalid(pluginId, `native.${field}`);
+    if (!["role", "protocolVersion", "os", "arch", "entry"].includes(field)) invalid(pluginId, `native.${field}`);
   }
+  const role = native.role === undefined ? undefined : text(native.role, pluginId, "native.role");
+  if (role !== undefined && role !== "preview" && role !== "project" && role !== "source") invalid(pluginId, "native.role");
   const protocolVersion = version(native.protocolVersion, pluginId, "native.protocolVersion");
   const os = text(native.os, pluginId, "native.os");
   if (os !== "macos" && os !== "linux" && os !== "windows") invalid(pluginId, "native.os");
   const arch = text(native.arch, pluginId, "native.arch");
   if (arch !== "aarch64" && arch !== "x86_64") invalid(pluginId, "native.arch");
-  return {protocolVersion, os, arch, entry: resource(native.entry, pluginId, "native.entry")};
+  const entry: Omit<RuntimeNativePluginEntry, "role"> = {
+    protocolVersion,
+    os: os as RuntimeNativePluginEntry["os"],
+    arch: arch as RuntimeNativePluginEntry["arch"],
+    entry: resource(native.entry, pluginId, "native.entry"),
+  };
+  return role === undefined ? entry : {...entry, role: role as NonNullable<RuntimeNativePluginEntry["role"]>};
 }
 
 function backendEntry(value: unknown, pluginId: string): RuntimePluginBackend {

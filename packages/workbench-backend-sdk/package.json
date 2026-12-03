@@ -120,7 +120,7 @@
     "./writing-file": "./src/writing-file.ts",
     "./writing-note-asset": "./src/writing-note-asset.ts",
     "./writing-project": "./src/writing-project.ts",
-    "./writing-projects-protocol": "./src/writing-projects-protocol.ts",
+    "./project-files-protocol": "./src/project-files-protocol.ts",
     "./writing-transfer": "./src/writing-transfer.ts",
     "./concept-retrieval": "./src/concept-retrieval.ts",
     "./semantic-index": "./src/semantic-index.ts",

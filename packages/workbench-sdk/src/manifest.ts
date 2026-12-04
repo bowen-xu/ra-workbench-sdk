@@ -61,6 +61,10 @@ interface RuntimePluginManifestV3Base extends RuntimePluginMetadata {
    * declaration before executing any of it; the workbench only displays it. */
   readonly data?: Readonly<Record<string, unknown>>;
   readonly backend?: RuntimePluginBackend;
+  /** What the package offers Agent sessions: tools over its own read operations and
+   * the kinds of context source it reads. As with `data`, Core validates it with the
+   * package's declaration before using any of it; the workbench only displays it. */
+  readonly agent?: Readonly<Record<string, unknown>>;
 }
 interface RuntimePluginManifestV3Frontend extends RuntimePluginManifestV3Base, RuntimePluginFrontendEntry {}
 interface RuntimePluginManifestV3Headless extends RuntimePluginManifestV3Base {
@@ -233,7 +237,8 @@ export function decodePluginManifest(value: unknown): RuntimePluginManifest {
     const backend = "backend" in raw ? backendEntry(raw.backend, id) : undefined;
     const data = "data" in raw ? object(raw.data, id, "data") : undefined;
     if (data && Array.isArray(data.operations) && data.operations.length > 0 && !backend) invalid(id, "backend");
-    const extensions = {...(native ? {native} : {}), ...(backend ? {backend} : {}), ...(data ? {data} : {})};
+    const agent = "agent" in raw ? object(raw.agent, id, "agent") : undefined;
+    const extensions = {...(native ? {native} : {}), ...(backend ? {backend} : {}), ...(data ? {data} : {}), ...(agent ? {agent} : {})};
     if (frontend) return {formatVersion: 3, ...metadata, ...frontend, ...extensions};
     if (!native && !backend) invalid(id, "entry");
     return {formatVersion: 3, ...metadata, ...extensions};

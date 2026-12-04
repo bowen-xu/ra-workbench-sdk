@@ -112,7 +112,8 @@ export async function buildFrontendPlugin(configuration, arguments_ = process.ar
   if (!profile || typeof profile.role !== "string" || typeof profile.manifestExport !== "string"
     || !Array.isArray(profile.nativeCapabilities)
     || (profile.nativeOperations !== undefined && !Array.isArray(profile.nativeOperations))
-    || (profile.backendEntry !== undefined && typeof profile.backendEntry !== "string")) {
+    || (profile.backendEntry !== undefined && typeof profile.backendEntry !== "string")
+    || (profile.agent !== undefined && (profile.agent === null || typeof profile.agent !== "object" || Array.isArray(profile.agent)))) {
     throw new Error("frontend_plugin_build_configuration_invalid");
   }
   const role = profile.role;
@@ -524,7 +525,9 @@ async function buildFrontendPackage(profile, arguments_, context) {
         backendSdk.decodePluginData(dataDeclaration, (field: string) => {throw new Error(`plugin_data_declaration_invalid: ${field}`);},
           (value: unknown) => String(value), capabilities.map(item => item.id), backendDeclaration !== undefined);
         manifest = installedSdk.decodePluginManifest({...manifest, formatVersion: 3, native: nativeManifest.native,
-          ...(backendDeclaration === undefined ? {} : {backend: backendDeclaration}), data: dataDeclaration, provides: capabilities});
+          ...(backendDeclaration === undefined ? {} : {backend: backendDeclaration}), data: dataDeclaration, provides: capabilities,
+          // What the package offers Agent sessions, as the package declares it; Core checks it with the data.
+          ...(profile.agent === undefined ? {} : {agent: profile.agent})});
       } else {
         manifest = installedSdk.decodePluginManifest({...manifest, formatVersion: 2, native: nativeManifest.native,
           provides: capabilities});

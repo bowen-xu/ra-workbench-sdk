@@ -212,3 +212,18 @@ test("duplicate-review metadata decodes in native-only and combined packages wit
     assert.deepEqual(resolveBuiltinPlugins([decoded], [decoded.id], []).activationOrder, [decoded]);
   }
 });
+
+test("version 3 keeps the package's agent section as declared, for Core to check with its data", () => {
+  const base = {formatVersion: 3, backend: {protocolVersion: 1, entry: "backend/main.mjs"}};
+  const agent = {tools: [{name: "lookup", description: "Look up.", parameters: {type: "object"}, operation: "lookup_entry"}],
+    contextSources: [{kind: "note", operation: "read_context_source"}]};
+  const decoded = decodePluginManifest(manifest({...base, agent}));
+  assertPluginCompatibility(decoded);
+  assert.deepEqual(decoded.agent, agent);
+  assert.equal("agent" in decodePluginManifest(manifest(base)), false);
+  for (const value of [null, [], "tools"]) assert.throws(() => decodePluginManifest(manifest({...base, agent: value})), error => {
+    assert.equal(error.code, "plugin_manifest_invalid"); assert.equal(error.diagnostic.field, "agent"); return true;
+  });
+  // The earlier formats have no such section.
+  for (const formatVersion of [1, 2]) assert.equal("agent" in decodePluginManifest(manifest({formatVersion, agent})), false);
+});

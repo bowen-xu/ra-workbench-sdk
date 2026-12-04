@@ -44,6 +44,11 @@ test('packed transport declarations keep the package identity and execution owne
       void transport.request({capability: 'example.read', operation: 'list_examples', payload: 'a'});
       const settlement = transport.prepareSettlement({capability: 'example.read', operation: 'reject_example'});
       const settled: Promise<void> = settlement.settle<void>({id: 'a'}); settlement.release();
+      // A settlement reserved for a declared write carries that request id; a read needs none.
+      const writeSettlement = transport.prepareSettlement({capability: 'example.read', operation: 'reject_example', requestId: 'reject-1'});
+      writeSettlement.release();
+      // @ts-expect-error A request id is a string.
+      void transport.prepareSettlement({capability: 'example.read', operation: 'reject_example', requestId: 1});
       // @ts-expect-error Plugins receive neither an invoke function nor a connection.
       void transport.invoke;
       const code: PluginTransportErrorCode = 'plugin_operation_unavailable';

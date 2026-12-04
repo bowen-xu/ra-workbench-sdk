@@ -39,7 +39,11 @@ export interface PluginTransport {
    * has no packaged data service, as in previews. */
   readonly packageKey: string | undefined;
   request<TResponse>(request: PluginTransportRequest): Promise<TResponse>;
-  prepareSettlement(request: {readonly capability: string; readonly operation: string}): PluginTransportSettlement;
+  /** `requestId` follows the rule of `PluginTransportRequest.requestId` and is
+   * checked now, while the plugin is still active: a settlement reserved for a
+   * declared write operation without one would otherwise be refused by the host
+   * data service at the only moment it can be sent. */
+  prepareSettlement(request: {readonly capability: string; readonly operation: string; readonly requestId?: string}): PluginTransportSettlement;
   isActive(): boolean;
   /** Called once when the plugin instance ends. Returns an unsubscribe function. */
   onClose(listener: () => void): () => void;

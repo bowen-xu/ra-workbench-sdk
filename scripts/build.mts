@@ -8,7 +8,11 @@ import {compilerExecutable} from './typescript-compiler.mts';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const compiler = compilerExecutable();
 const names = ['core', 'writing', 'data', 'workbench-sdk', 'agent-api',
-  'semantic-engine-api', 'workbench-backend-sdk', 'note-query', 'common-components'] as const;
+  'semantic-engine-api', 'workbench-backend-sdk', 'note-query', 'common-components', 'agent-core'] as const;
+/** The shared Agent lifecycle contracts are published beside the SDK packages so a
+ * plugin's backend consumes the same helpers the host does (plan 5.18, fourth step,
+ * seventh slice); the sources live in the Workbench checkout beside this repository. */
+const externalSources: Record<string, string> = {"agent-core": path.join(root, '..', 'ra-workbench', 'packages', 'agent-core')};
 
 interface PackageMetadata {
   name: string;
@@ -46,18 +50,20 @@ const work = await mkdtemp(path.join(cache, 'build-'));
 const artifacts: {file: string; name: string; version: string; sha256: string; kind: 'web' | 'tooling'}[] = [];
 try {
   for (const name of names) {
-    const source = path.join(root, 'packages', name);
+    const source = externalSources[name] ?? path.join(root, 'packages', name);
     const stage = path.join(work, name);
     await mkdir(stage, {recursive: true});
     const metadata: PackageMetadata = JSON.parse(await readFile(path.join(source, 'package.json'), 'utf8'));
+    // A Workbench package whose imports end in .mts rewrites them in the emitted JavaScript.
+    const rewrite = name === 'agent-core' ? {rewriteRelativeImportExtensions: true} : {};
     const configuration = {
       extends: path.join(source, 'tsconfig.json'),
       compilerOptions: {noEmit: false, declaration: true, declarationMap: false, composite: false,
         module: 'NodeNext', moduleResolution: 'NodeNext',
         strict: true, noUncheckedIndexedAccess: true, exactOptionalPropertyTypes: true,
         skipLibCheck: false, types: [],
-        lib: name === 'core' || name === 'writing' ? ['ES2022', 'ESNext.Disposable'] : ['ES2022', 'DOM', 'ESNext.Disposable'],
-        rootDir: path.join(source, 'src'), outDir: path.join(stage, 'lib')},
+        lib: ['ES2023', 'DOM', 'ESNext.Disposable', 'ESNext.Array'],
+        rootDir: path.join(source, 'src'), outDir: path.join(stage, 'lib'), ...rewrite},
       include: [path.join(source, 'src')],
       exclude: ['**/*.test.ts', '**/*.test.tsx', '**/*.testSupport.ts'].map(pattern => path.join(source, pattern)),
     };

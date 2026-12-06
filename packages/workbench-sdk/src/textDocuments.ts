@@ -9,6 +9,9 @@ export interface TextDocumentRequest {
   readonly reopen?: TextDocumentReopen;
   readonly id: string;
   readonly path: string;
+  /** Optional `source://` address of the document object, without a locator. Source links,
+   * hints and navigation then address this tab; `path` remains its display name. */
+  readonly source?: string;
   readonly title?: string;
   readonly owner?: WorkspaceView;
   readonly content: string;

@@ -11,9 +11,26 @@ export interface ProjectSourceFile {
   readonly relativePath: string;
   readonly kind: string;
 }
+export interface ProjectTextFile {
+  readonly projectId: string;
+  readonly relativePath: string;
+}
+export interface ProjectTextContent {
+  readonly content: string;
+  readonly sha256: string;
+}
+/** Capability contract `project.sources` v1. Several plugins may each own projects under
+ * `source://writings`; the Workbench merges their listings and never lets plugins consume it. */
 export interface ProjectSourceAccess {
   readonly listProjects: () => Promise<readonly ProjectSourceSummary[]>;
   readonly listFiles: (projectId: string) => Promise<readonly ProjectSourceFile[]>;
+  /** Optional text files of these projects. When present, the Workbench opens them in its
+   * shared text editor. A write whose `expectedSha256` differs from the stored file is rejected. */
+  readonly readTextFile?: (file: ProjectTextFile) => Promise<ProjectTextContent>;
+  readonly writeTextFile?: (file: ProjectTextFile & {
+    readonly content: string;
+    readonly expectedSha256?: string;
+  }) => Promise<{readonly sha256: string}>;
 }
 
 /** Capability contract `source.citations` v1, implemented by its provider

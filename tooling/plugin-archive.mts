@@ -6,8 +6,20 @@ import path from 'node:path';
 const LOCAL_SIGNATURE = 0x04034b50;
 const CENTRAL_SIGNATURE = 0x02014b50;
 const END_SIGNATURE = 0x06054b50;
+const MARKET_METADATA_FORMAT_VERSION = 1;
 const MAX_ENTRIES = 4096;
 const MAX_BYTES = 256 * 1024 * 1024;
+
+function computePackageKey(entries: readonly (readonly [string, Uint8Array])[]): string {
+  const key = createHash('sha256').update('research-assistant-runtime-package-v1\0');
+  for (const [name, bytes] of [...entries].sort(([a], [b]) => Buffer.compare(Buffer.from(a), Buffer.from(b)))) {
+    const encoded = Buffer.from(name);
+    const length = Buffer.alloc(8);
+    length.writeBigUInt64BE(BigInt(encoded.length));
+    key.update(length).update(encoded).update(createHash('sha256').update(bytes).digest());
+  }
+  return key.digest('hex');
+}
 
 const crcTable = (() => {
   const table = new Uint32Array(256);
@@ -44,16 +56,20 @@ async function files(root: string, relative = ''): Promise<string[]> {
   return result;
 }
 
-/** Create the deterministic, single-file `.rax` plugin package. The payload is ZIP-compatible. */
-export async function createPluginArchive(source: string, destination: string): Promise<{readonly bytes: number; readonly sha256: string}> {
+/** Create the deterministic, single-file `.rax` plugin package and its sibling
+ * `.rax.json` market metadata sidecar. The archive payload is ZIP-compatible. */
+export async function createPluginArchive(source: string, destination: string): Promise<{readonly bytes: number; readonly sha256: string; readonly packageKey: string}> {
   const names = await files(source);
   if (!names.includes('manifest.json')) throw new Error('plugin_archive_manifest_missing');
   if (names.length > MAX_ENTRIES) throw new Error('plugin_archive_entry_limit');
   const {date, time} = dosDateTime();
-  const local: Buffer[] = [], central: Buffer[] = [];
+  const local: Buffer[] = [], central: Buffer[] = [], rawEntries: [string, Uint8Array][] = [];
   let offset = 0, total = 0;
+  let manifestSource: Uint8Array | undefined;
   for (const name of names) {
     const raw = await readFile(path.join(source, name));
+    rawEntries.push([name, raw]);
+    if (name === 'manifest.json') manifestSource = raw;
     total += raw.length;
     if (total > MAX_BYTES) throw new Error('plugin_archive_size_limit');
     const compressed = deflateRawSync(raw, {level: 9});
@@ -81,10 +97,24 @@ export async function createPluginArchive(source: string, destination: string): 
   end.writeUInt16LE(names.length, 8); end.writeUInt16LE(names.length, 10); end.writeUInt32LE(centralBytes.length, 12);
   end.writeUInt32LE(localBytes.length, 16); end.writeUInt16LE(0, 20);
   const archive = Buffer.concat([localBytes, centralBytes, end]);
+  const sha256 = createHash('sha256').update(archive).digest('hex');
+  const packageKey = computePackageKey(rawEntries);
   await mkdir(path.dirname(destination), {recursive: true});
   const temporary = `${destination}.${process.pid}.tmp`;
   await writeFile(temporary, archive, {mode: 0o644}); await rename(temporary, destination);
-  return {bytes: archive.length, sha256: createHash('sha256').update(archive).digest('hex')};
+  if (manifestSource !== undefined) {
+    try {
+      const manifest = JSON.parse(Buffer.from(manifestSource).toString('utf8')) as {id?: unknown; version?: unknown};
+      if (typeof manifest.id === 'string' && typeof manifest.version === 'string') {
+        const sidecar = `${destination}.json`, sidecarTemporary = `${sidecar}.${process.pid}.tmp`;
+        const metadata = {formatVersion: MARKET_METADATA_FORMAT_VERSION, version: manifest.version,
+          file: `${manifest.id}/${manifest.version}.rax`, bytes: archive.length, sha256, packageKey, manifest};
+        await writeFile(sidecarTemporary, `${JSON.stringify(metadata, null, 2)}\n`, {mode: 0o644});
+        await rename(sidecarTemporary, sidecar);
+      }
+    } catch {/* Invalid manifest is rejected by ensurePluginArchive or consumer validation. */}
+  }
+  return {bytes: archive.length, sha256, packageKey};
 }
 
 export async function ensurePluginArchive(source: string, destination: string) {

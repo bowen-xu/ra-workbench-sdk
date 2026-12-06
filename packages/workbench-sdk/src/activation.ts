@@ -115,11 +115,29 @@ export interface PluginCapabilityRegistration {
   /** Idempotent. Retained references reject every later call. */
   dispose(): void;
 }
+/** Core-owned byte cache of one plugin instance (`core.cache` v1). Values are
+ * disposable: Core chooses where they live, may evict them at any time, and a
+ * plugin cannot address another plugin's entries. Anything kept here must be
+ * rebuildable from the plugin's own data. A failed call rejects with an Error
+ * whose `code` starts with `plugin_cache_`; an unreadable entry is a miss. */
+export interface PluginCache {
+  /** The stored value with its media type, or undefined when absent. */
+  get(key: string): Promise<Blob | undefined>;
+  /** Replaces any value under `key`. A key is 1 to 512 characters without
+   * control characters; a value is 1 byte to 8 MiB. */
+  put(key: string, value: Blob): Promise<void>;
+  /** Resolves whether or not the key exists. */
+  remove(key: string): Promise<void>;
+}
 export interface PluginActivationContext {
   readonly pluginId: string;
   readonly apiVersion: 1;
   /** Capability-scoped Core transport bound to this plugin instance. */
   readonly transport: PluginTransport;
+  /** Byte cache bound to this plugin instance; it ends with the instance. A
+   * Workbench always provides it. It is absent only in an older host and in test
+   * doubles; a plugin then keeps its disposable values for the session instead. */
+  readonly cache?: PluginCache | undefined;
   /** Offer a declared capability while this instance is ready. */
   readonly provideCapability: (contribution: PluginCapabilityContribution) => PluginCapabilityRegistration;
   readonly registerView: (view: PluginViewContribution) => PluginViewRegistration;

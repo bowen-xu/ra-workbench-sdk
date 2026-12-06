@@ -51,9 +51,23 @@ export function useThumbnails<T extends {readonly id: string}>({items, keyOf, ca
   };
   const showRef = useRef(show);
   showRef.current = show;
+  const alive = useRef(true);
 
   useEffect(() => {
-    let cancelled = false;
+    alive.current = true;
+    return () => {
+      // A picture that arrives after the list is gone is neither shown nor kept.
+      alive.current = false;
+      for (const url of urls.current) URL.revokeObjectURL(url);
+      urls.current.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    // A read is not tied to the list that asked for it. A development build
+    // mounts the list twice, and a list may change before its first read
+    // answers: the next mount skips the key as already requested, so a
+    // cancelled read would leave the key neither loaded nor requested.
     for (const item of items) {
       const key = keyOf(item);
       if (requested.current.has(key)) continue;
@@ -61,20 +75,12 @@ export function useThumbnails<T extends {readonly id: string}>({items, keyOf, ca
       // A cache that cannot answer counts as empty: the picture is taken instead.
       cache.get(key)
         .then(picture => {
-          if (!cancelled && picture) showRef.current(item.id, key, picture);
+          if (picture && alive.current) showRef.current(item.id, key, picture);
         })
         .catch(() => undefined)
-        .finally(() => {
-          if (!cancelled) setLoaded(current => new Set(current).add(key));
-          else requested.current.delete(key);
-        });
+        .finally(() => setLoaded(current => new Set(current).add(key)));
     }
-    return () => { cancelled = true; };
   }, [items, keyOf, cache]);
-  useEffect(() => () => {
-    for (const url of urls.current) URL.revokeObjectURL(url);
-    urls.current.clear();
-  }, []);
 
   const next = active
     ? items.find(item => {

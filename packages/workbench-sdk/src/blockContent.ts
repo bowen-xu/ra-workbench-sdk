@@ -29,6 +29,9 @@ type BaseBlockSchema = DefaultBlockSchema & {
     };
   };
   blockCaption: BlockConfig<"blockCaption", {readonly ownerId: {readonly default: ""}}, "inline">;
+  /** A reference to content that a plugin owns; see `NoteEmbedProvider`. */
+  embed: BlockConfig<"embed", {readonly kind: {readonly default: string}; readonly targetId: {readonly default: string};
+    readonly labelSnapshot: {readonly default: string}}, "none">;
 };
 type BaseInlineContentSchema = DefaultInlineContentSchema & {
   inlineFormula: {
@@ -160,6 +163,10 @@ export function NoteEditorSurface<Block extends BlockTreeNode>(props: {
   readonly onClickCapture?: MouseEventHandler<HTMLDivElement>;
   readonly onAuxClickCapture?: MouseEventHandler<HTMLDivElement>;
   readonly additionalSlashItems?: readonly DefaultReactSuggestionItem[];
+  /** Lists the embed content that plugins offer in the `/` menu, each kind as
+   * one entry, and mounts the chooser it opens. Off by default: a host turns it
+   * on when its durable format keeps `embed` blocks, as `NoteDocumentV1` does. */
+  readonly embeds?: boolean;
   readonly blockSourcePath?: readonly string[];
   readonly sourceNavigation?: BlockSourceNavigation | undefined;
   readonly onOpenSourceLink?: (href: string) => void;

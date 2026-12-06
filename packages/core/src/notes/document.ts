@@ -90,6 +90,20 @@ export interface NoteUnsupportedContentV1 {
   readonly rawJson: string;
 }
 
+/** A kind names the content type a plugin offers for embedding. Providers
+ * choose it; it is unique among the providers of one run. */
+export const NOTE_EMBED_KIND_PATTERN = /^[a-z][a-z0-9_.-]{0,63}$/u;
+
+/** A reference to content that a plugin owns. The note keeps only the kind, the
+ * provider's target id and the label seen when the reference was made; the
+ * content itself stays with its provider. */
+export interface NoteEmbedContentV1 {
+  readonly kind: "embed";
+  readonly embedKind: string;
+  readonly targetId: string;
+  readonly labelSnapshot: string;
+}
+
 export type NoteBlockContentV1 =
   | NoteInlineBlockContentV1
   | NoteTableContentV1
@@ -97,7 +111,8 @@ export type NoteBlockContentV1 =
   | NoteFormulaContentV1
   | NoteReferenceContentV1
   | NoteEmptyContentV1
-  | NoteUnsupportedContentV1;
+  | NoteUnsupportedContentV1
+  | NoteEmbedContentV1;
 
 export type NoteBlockType =
   | "paragraph"
@@ -116,7 +131,8 @@ export type NoteBlockType =
   | "childPage"
   | "readingNoteReference"
   | "researchObjectReference"
-  | "unsupported";
+  | "unsupported"
+  | "embed";
 
 export interface NoteBlockV1 {
   readonly id: NoteBlockId;
@@ -137,7 +153,7 @@ export interface NoteDocumentV1 {
 const BLOCK_TYPES = new Set<NoteBlockType>([
   "paragraph", "heading", "bulletListItem", "numberedListItem", "checkListItem", "toggleListItem",
   "quote", "codeBlock", "divider", "table", "image", "file", "formulaBlock",
-  "childPage", "readingNoteReference", "researchObjectReference", "unsupported",
+  "childPage", "readingNoteReference", "researchObjectReference", "unsupported", "embed",
 ]);
 const TEXT_STYLES = new Set<NoteTextStyle>(["bold", "italic", "underline", "strike", "code"]);
 
@@ -227,6 +243,15 @@ function decodeContent(value: unknown): NoteBlockContentV1 {
     };
   }
   if (content.kind === "formula") return { kind: "formula", source: asString(content.source, "公式", 32_768) };
+  if (content.kind === "embed") {
+    const embedKind = asString(content.embedKind, "嵌入内容类型", 64);
+    if (!NOTE_EMBED_KIND_PATTERN.test(embedKind)) throw new Error("嵌入内容类型无效");
+    return {
+      kind: "embed", embedKind,
+      targetId: asString(content.targetId, "嵌入目标", 128),
+      labelSnapshot: asString(content.labelSnapshot, "嵌入标签", 1_000),
+    };
+  }
   if (content.kind === "asset") {
     return {
       kind: "asset", assetId: asString(content.assetId, "资产 ID", 128),
@@ -337,6 +362,7 @@ export function noteDocumentPlainText(document: NoteDocumentV1): string {
     else if (block.content.kind === "reference") lines.push([block.content.labelSnapshot, block.content.quoteSnapshot].filter(Boolean).join(" "));
     else if (block.content.kind === "table") lines.push(...block.content.rows.map((row) => row.map(appendInline).join("\t")));
     else if (block.content.kind === "unsupported") lines.push(`[不支持的块：${block.content.originalType}]`);
+    else if (block.content.kind === "embed") lines.push(block.content.labelSnapshot);
     block.children.forEach(visit);
   };
   document.blocks.forEach(visit);

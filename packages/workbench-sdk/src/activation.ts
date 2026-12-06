@@ -7,6 +7,7 @@ import type {PluginTransport} from "./transport.js";
 import type {AgentDomainSessionProps} from "./agentPresentation.js";
 import type {AgentDomainExtensionFacets} from "./agentExtensions.js";
 import type {WritingSourceNavigation} from "./sourceNavigation.js";
+import type {ReferenceNotifier} from "./domainCapabilities.js";
 
 /** Existing source-workspace inputs, projected by the owning Core/App host.
  * Navigation acknowledgments retain their original operation identities. */
@@ -138,6 +139,11 @@ export interface PluginActivationContext {
    * Workbench always provides it. It is absent only in an older host and in test
    * doubles; a plugin then keeps its disposable values for the session instead. */
   readonly cache?: PluginCache | undefined;
+  /** Reference notifications (`core.references` v1): tells the holders of the
+   * references a plugin recorded that its content was stored, each after a
+   * handshake. A Workbench always provides it. It is absent in an older host
+   * and in test doubles; a plugin then keeps its record without telling. */
+  readonly references?: ReferenceNotifier | undefined;
   /** Offer a declared capability while this instance is ready. */
   readonly provideCapability: (contribution: PluginCapabilityContribution) => PluginCapabilityRegistration;
   readonly registerView: (view: PluginViewContribution) => PluginViewRegistration;

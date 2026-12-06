@@ -126,6 +126,13 @@ try {
       requestId: sequence => {const value: number = sequence; return String(value);}});
     // @ts-expect-error Sequence remains numeric at the public package boundary.
     HbsSession.open({...options, requestId: (sequence: string) => sequence});
+    // A note keeps only a reference to plugin content; its kind id is a public rule.
+    import {NOTE_EMBED_KIND_PATTERN, type NoteEmbedContentV1} from '@research-assistant/core/notes';
+    const embedContent: NoteEmbedContentV1 = {kind: 'embed', embedKind: 'diagram', targetId: 'd-1', labelSnapshot: '架构草图'};
+    const embedKindAccepted: boolean = NOTE_EMBED_KIND_PATTERN.test(embedContent.embedKind);
+    // @ts-expect-error A reference names its kind and target; a title alone is not one.
+    const notEmbedContent: NoteEmbedContentV1 = {kind: 'embed', title: '架构草图'};
+    void embedKindAccepted; void notEmbedContent;
     void opened; void AgentConversationController;
   `);
   await writeFile(path.join(temporary, 'ui.ts'), uiImports.join('\n') + `
@@ -137,6 +144,24 @@ try {
     const same: Facade = shared;
     const galleryView: GalleryViewState<'all', 'edited'> = {filter: 'all', sort: 'edited', layout: 'grid'};
     const status: AutosaveStatus = 'saved';
+    // A plugin offers content to note embeds from the public contract alone.
+    import type {NoteEmbedDisplay, NoteEmbedItem, NoteEmbedKind, NoteEmbedProvider, NoteEmbedReference} from '@research-assistant/workbench-sdk/domain-capabilities';
+    const embedKinds: readonly NoteEmbedKind[] = [{kind: 'diagram', title: '图稿', menu: {subtext: '插入图稿的引用', aliases: ['矢量图'], group: '嵌入内容'}}];
+    const embedItem: NoteEmbedItem = {targetId: 'd-1', title: '架构草图'};
+    // The provider chooses what a block shows: here the content itself as a picture.
+    const embedDisplay: NoteEmbedDisplay = {form: 'preview', image: new Blob(['picture']), width: 1600, height: 900};
+    const embedProvider: NoteEmbedProvider = {kinds: async () => embedKinds,
+      describe: async (kind, targetIds) => targetIds.map(targetId => ({targetId, state: 'available', title: kind, display: embedDisplay})),
+      search: async (_kind, query) => ({items: [embedItem], nextCursor: query.cursor === null ? 'next' : null}),
+      open: async (reference: NoteEmbedReference) => {const target: string = reference.targetId; void target;},
+      onDeleted: async (note, removal) => {const permanent: boolean = removal.permanent; void permanent; void note.embeds[0];},
+    };
+    // @ts-expect-error A card state is available or missing; a provider cannot invent one.
+    embedProvider.describe = async () => [{targetId: 'd-1', state: 'removed'}];
+    // @ts-expect-error A display takes a form the editor draws; a provider cannot invent one.
+    const inventedDisplay: NoteEmbedDisplay = {form: 'hologram'};
+    void inventedDisplay;
+    void embedProvider;
     void same; void GalleryShell; void galleryView; void CanvasEditorHeader; void status;
   `);
   const compiler = compilerExecutable();
@@ -158,7 +183,7 @@ try {
     import {AgentConversationController as DataController} from '@research-assistant/data/agent';
     import {AgentConversationController as FacadeController} from '@research-assistant/workbench-sdk/agent-conversations';
     import {HbsSession, createNoteDocumentAdapter} from '@research-assistant/core/hbs';
-    import {notePageId} from '@research-assistant/core/notes';
+    import {notePageId, NOTE_EMBED_KIND_PATTERN} from '@research-assistant/core/notes';
     import {parseManuscriptPath} from '@research-assistant/writing/manuscript-path';
     import {rustEqual, rustTrim, utf8Length, jsonField, compareUnicode} from '@research-assistant/workbench-backend-sdk/rust-values';
     import {CheckpointDecisionSerde} from '@research-assistant/workbench-backend-sdk/writing-checkpoint';
@@ -210,6 +235,9 @@ try {
     assert.throws(() => decodePluginManifest({}), {code: 'plugin_manifest_invalid'});
     assert.equal(parseManuscriptPath('chapters/main.tex'), 'chapters/main.tex');
     assert.throws(() => parseManuscriptPath('../main.tex'));
+    // Embed kind ids stay lower-case words, so a note can also print them in text.
+    for (const accepted of ['diagram', 'a', 'x-y_1.z']) assert.equal(NOTE_EMBED_KIND_PATTERN.test(accepted), true, accepted);
+    for (const refused of ['', 'Diagram', '1chart', '-chart', 'x'.repeat(65), 'char t', '图']) assert.equal(NOTE_EMBED_KIND_PATTERN.test(refused), false, refused);
     const document = {schemaVersion: 1, pageId: notePageId('consumer-page'), blocks: []};
     let snapshot = {version: 0, saved: document, baseline: document};
     let checkpoint;

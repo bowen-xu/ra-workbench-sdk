@@ -68,3 +68,40 @@ it("persists collapsible blocks, rich titles and child IDs across storage and re
   expect(editorToBlocks(blocksToEditor(reopened))).toEqual(blocks);
   expect(reopened[0]?.children[0]?.props.isToggleable).toBe(true);
 });
+
+describe("plugin embed references", () => {
+  const embed = { kind: "diagram.sample", targetId: "target-1", labelSnapshot: "流程图" };
+
+  it("stores only the provider kind, the target and the label, and reopens losslessly", () => {
+    const blocks = editorToBlocks([{ id: "embed", type: "embed", props: embed, children: [] }]);
+    expect(blocks[0]).toEqual({ id: "embed", type: "embed", props: {},
+      content: { kind: "embed", embedKind: "diagram.sample", targetId: "target-1", labelSnapshot: "流程图" }, children: [] });
+    const reopened = decodeNoteBlocks(JSON.parse(JSON.stringify(blocks)) as unknown);
+    expect(editorToBlocks(blocksToEditor(reopened))).toEqual(blocks);
+    expect(blocksToEditor(reopened)[0]?.props).toEqual(embed);
+  });
+
+  it.each(["", "Diagram", "1diagram", "diagram sample", "-diagram", "d".repeat(65)])("rejects a stored embed kind %j", embedKind => {
+    expect(() => decodeNoteBlocks([{ id: "embed", type: "embed", props: {},
+      content: { kind: "embed", embedKind, targetId: "target-1", labelSnapshot: "流程图" }, children: [] }])).toThrow(/嵌入内容类型\s*无效/);
+  });
+
+  it("keeps renderer-only properties out of the stored block", () => {
+    const blocks = editorToBlocks([{ id: "embed", type: "embed", props: { ...embed, previewWidth: 320, url: "blob:temporary" } }]);
+    expect(blocks[0]?.props).toEqual({});
+  });
+
+  it("keeps the width a reader chose for a picture, and reopens with it", () => {
+    const blocks = editorToBlocks([{ id: "embed", type: "embed", props: { ...embed, previewScale: 55, previewWidth: 320 } }]);
+    expect(blocks[0]?.props).toEqual({ previewScale: 55 });
+    const reopened = decodeNoteBlocks(JSON.parse(JSON.stringify(blocks)) as unknown);
+    expect(blocksToEditor(reopened)[0]?.props).toEqual({ ...embed, previewScale: 55 });
+    expect(editorToBlocks(blocksToEditor(reopened))).toEqual(blocks);
+  });
+
+  it.each([0, 4, 53, 101, Number.NaN, "50"])("drops a width step that is not one of an image's: %j", previewScale => {
+    expect(editorToBlocks([{ id: "embed", type: "embed", props: { ...embed, previewScale } }])[0]?.props).toEqual({});
+    expect(blocksToEditor([{ id: "embed", type: "embed", props: { previewScale }, children: [],
+      content: { kind: "embed", embedKind: "diagram.sample", targetId: "target-1", labelSnapshot: "流程图" } }])[0]?.props).toEqual(embed);
+  });
+});

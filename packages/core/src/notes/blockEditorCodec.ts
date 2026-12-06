@@ -147,6 +147,14 @@ function imageProps(value: unknown): Readonly<Record<string, string | number>> {
   };
 }
 
+/** The one property an embed block keeps besides its reference: how wide a
+ * picture the provider lets the reader narrow is shown, in the steps images
+ * use. Anything else of the editor's is the editor's own. */
+function embedProps(value: unknown): Readonly<Record<string, number>> {
+  const { previewScale } = asRecord(value);
+  return typeof previewScale === "number" && previewScale >= 5 && previewScale <= 100 && previewScale % 5 === 0 ? { previewScale } : {};
+}
+
 function inlineText(content: NoteInlineBlockContentV1): string {
   return content.items.map((item) => {
     if (item.type === "text") return item.text;
@@ -174,6 +182,12 @@ export function blocksToEditor(blocks: readonly NoteBlockV1[]): PortableEditorBl
         ...(type === "referenceLink" ? { referenceType: block.type } : {}),
         targetKind: block.content.targetKind, targetId: block.content.targetId,
         labelSnapshot: block.content.labelSnapshot, quoteSnapshot: block.content.quoteSnapshot,
+      } } as PortableEditorBlock;
+    }
+    if (block.content.kind === "embed") {
+      return { ...base, type: "embed", props: {
+        kind: block.content.embedKind, targetId: block.content.targetId, labelSnapshot: block.content.labelSnapshot,
+        ...embedProps(block.props),
       } } as PortableEditorBlock;
     }
     if (block.content.kind === "asset") {
@@ -226,6 +240,12 @@ function editorContent(block: PortableEditorBlock): NoteBlockContentV1 {
       quoteSnapshot: String(props.quoteSnapshot ?? ""),
     };
   }
+  if (type === "embed") {
+    // The kind is the provider's own id. Its shape is checked when the block
+    // is decoded as a note block, like every other reference identity.
+    return { kind: "embed", embedKind: String(props.kind ?? ""),
+      targetId: String(props.targetId ?? ""), labelSnapshot: String(props.labelSnapshot ?? "") };
+  }
   if (type === "managedImage" || type === "managedFile" || type === "image" || type === "file") {
     return {
       kind: "asset", assetId: String(props.assetId ?? props.url ?? ""),
@@ -266,6 +286,7 @@ function domainProps(editorType: string, value: unknown): Readonly<Record<string
     return { originalType: typeof props.originalType === "string" ? props.originalType : "unknown" };
   }
   if (editorType === "managedImage" || editorType === "image") return imageProps(value);
+  if (editorType === "embed") return embedProps(value);
   if ([
     "formulaBlock",
     "childPage",
@@ -285,6 +306,7 @@ function appBlockType(editorType: string, props: unknown): NoteBlockType {
   if (editorType === "managedImage") return "image";
   if (editorType === "managedFile") return "file";
   if (editorType === "unsupportedBlock") return "unsupported";
+  if (editorType === "embed") return "embed";
   if (["paragraph", "heading", "bulletListItem", "numberedListItem", "checkListItem", "toggleListItem", "quote", "codeBlock", "divider", "table", "image", "file", "formulaBlock", "childPage"].includes(editorType)) {
     return editorType as NoteBlockType;
   }

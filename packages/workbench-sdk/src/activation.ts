@@ -53,14 +53,30 @@ export interface PluginWritingWorkspaceHostProps {
 }
 /** The private file owner stays inside Runtime; Core receives its local scope
  * and original close preparation after that owner has registered its boundary. */
-export interface PluginWritingRuntimeBinding {
+export interface PluginSessionOwnerBinding {
   readonly Scope: ComponentType<{readonly children: ReactNode}>;
   readonly prepareClose: () => Promise<boolean>;
 }
-export interface PluginWritingRuntimeProps {
-  readonly onReady: (binding: PluginWritingRuntimeBinding) => () => void;
+export interface PluginSessionOwnerProps {
+  readonly onReady: (binding: PluginSessionOwnerBinding) => () => void;
   readonly isDisabled: () => boolean;
   readonly subscribe: (listener: () => void) => () => void;
+}
+/** Names retained for packages using the original writing contribution. */
+export type PluginWritingRuntimeBinding = PluginSessionOwnerBinding;
+export type PluginWritingRuntimeProps = PluginSessionOwnerProps;
+
+/** The view and its sessions share this one owner and its save boundary. */
+export interface PluginSessionOwnerContribution {
+  readonly Runtime: ComponentType<PluginSessionOwnerProps>;
+}
+/** Core treats this binding as an opaque identity; its provider interprets it. */
+export interface PluginBoundSessionProps extends Omit<AgentDomainSessionProps, "directory"> {
+  readonly binding: {readonly kind: string; readonly resourceId: string};
+}
+export interface PluginSessionContribution {
+  readonly kind: string;
+  readonly Session: ComponentType<PluginBoundSessionProps>;
 }
 /** These roles share the view registration and its original file owner. */
 export interface PluginWritingContributions {
@@ -95,6 +111,13 @@ export interface PluginViewContribution {
   readonly restore?: PluginWorkspaceRestore;
   readonly reading?: PluginReadingContributions;
   readonly writing?: PluginWritingContributions;
+  /** Sessions are explicitly assigned to this view, never selected by view order.
+   * Kinds must be uniquely contributed within this package and declared by its
+   * backend; the host confirms the package identity before mounting a session. */
+  readonly sessions?: readonly PluginSessionContribution[];
+  /** If present, this single runtime owns this view's sessions and close gate.
+   * With no owner, each session must be self-contained and receives no Scope. */
+  readonly sessionOwner?: PluginSessionOwnerContribution;
   /** Optional domain Agent ports owned by this view's plugin instance. */
   readonly agent?: AgentDomainExtensionFacets;
 }
@@ -155,4 +178,39 @@ export interface RuntimePluginModule {
   readonly configuration?: PluginConfigurationDeclaration;
   activate(context: PluginActivationContext): void | Promise<void>;
   deactivate?(): void | Promise<void>;
+}
+
+/** Validate a single package's complete registered set before routing sessions.
+ * `declaredKinds` comes from the package manifest, not the component's claim;
+ * this check does not establish authority. The host must still match each kind
+ * to Core's verified provider and the active package before use. An old package
+ * with no contributions stays valid. */
+export function validatePluginSessionContributions(
+  views: readonly Pick<PluginViewContribution, "id" | "sessions" | "sessionOwner" | "writing">[],
+  declaredKinds: readonly string[],
+): void {
+  const kindPattern = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/u;
+  const declared = new Set(declaredKinds), seen = new Set<string>();
+  const component = (value: unknown): boolean => typeof value === "function"
+    || (typeof value === "object" && value !== null && "$$typeof" in value
+      && (value.$$typeof === Symbol.for("react.memo") || value.$$typeof === Symbol.for("react.forward_ref")));
+  for (const view of views) {
+    if (view.sessionOwner !== undefined) {
+      if (!view.sessionOwner || typeof view.sessionOwner !== "object" || Array.isArray(view.sessionOwner)
+        || Reflect.ownKeys(view.sessionOwner).length !== 1 || !component(view.sessionOwner.Runtime)
+        || view.writing !== undefined && view.writing.Runtime !== view.sessionOwner.Runtime)
+        throw new Error("plugin_session_owner_invalid");
+    }
+    if (view.sessions === undefined) continue;
+    if (!Array.isArray(view.sessions) || view.sessions.length === 0 || view.sessions.length > 16)
+      throw new Error("plugin_session_contribution_invalid");
+    for (const session of view.sessions) {
+      if (!session || typeof session !== "object" || Array.isArray(session)
+        || Reflect.ownKeys(session).length !== 2 || typeof session.kind !== "string"
+        || !kindPattern.test(session.kind) || !component(session.Session) || !declared.has(session.kind))
+        throw new Error("plugin_session_contribution_invalid");
+      if (seen.has(session.kind)) throw new Error("plugin_session_kind_duplicate");
+      seen.add(session.kind);
+    }
+  }
 }

@@ -19,6 +19,8 @@ test('the public SDK declares one generic transport and no domain gateway', () =
     + fs.readFileSync(path.join(root, 'packages/workbench-sdk/src/hostPorts.ts'), 'utf8')
     + fs.readFileSync(path.join(root, 'packages/workbench-sdk/src/activation.ts'), 'utf8');
   assert.doesNotMatch(source, /source_fixture|project_fixture|notes_fixture|map_fixture|RuntimeLiteraturePort/u);
+  const capabilities = fs.readFileSync(path.join(root, "packages/workbench-sdk/src/domainCapabilities.ts"), "utf8");
+  assert.doesNotMatch(capabilities, /LiteratureInteroperability|getOptionalLiteratureGateway|@research-assistant\/core\/literature/u);
 });
 
 test('packed transport declarations keep the package identity and execution owner with the host', async () => {

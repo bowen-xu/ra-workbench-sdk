@@ -283,3 +283,16 @@ export function useBoundConversationCreation(binding: AgentConversationBinding |
     submit: id => retained(value => value.submit(id)), check: () => retained(value => value.check()), retryOriginal: () => retained(value => value.retryOriginal()), readCurrent: () => retained(value => value.readCurrent()),
     consumeAdoption: adopt => owner.current?.consumeAdoption(adopt) ?? false, clearAdopted: () => owner.current?.clearAdopted() ?? false, finishKnown: () => owner.current?.finishKnown() ?? false};
 }
+
+/** Available on desktop with `core.agent.conversation-bindings` v1. The provider
+ * is the unique owner in Core's provider snapshot, not proof the instance is ready;
+ * revalidate its package identity and lifecycle before use.
+ * Core-owned kinds and kinds with no unique provider have a null provider. This
+ * is a compatibility declaration in the trusted renderer, not a plugin sandbox. */
+export interface ConversationBindingProvider {readonly pluginId: string; readonly packageKey: string}
+export interface ConversationBindingWithProvider {
+    readonly kind: string;
+    readonly resourceId: string;
+    readonly provider: ConversationBindingProvider | null;
+}
+export declare function readConversationBindings(conversationId: string): Promise<readonly ConversationBindingWithProvider[]>;

@@ -350,6 +350,19 @@ async function buildFrontendPackage(profile, arguments_, context) {
     const metadata = JSON.parse(await fs.readFile(path.join(stagedProject, "package.json"), "utf8"));
     const commonComponents = metadata.dependencies?.["@research-assistant/common-components"]
       ? await packagePublicDomain("common-components") : undefined;
+    // A plugin may use the backend SDK in its backend or source host. Preserve
+    // those declared dependencies in this isolated install and resolve their
+    // SDK-owned transitive dependencies from the same verified distribution.
+    const sections = ["dependencies", "devDependencies", "optionalDependencies"];
+    const backendNames = ["workbench-backend-sdk", "agent-api", "semantic-engine-api"];
+    const declares = name => sections.some(section => metadata[section]?.["@research-assistant/" + name] !== undefined);
+    const neededBackendNames = backendNames.filter(name => declares(name) || declares("workbench-backend-sdk") && name !== "workbench-backend-sdk");
+    const backendArchives = new Map();
+    for (const name of neededBackendNames) backendArchives.set(name, await packagePublicDomain(name));
+    for (const section of sections) for (const [name, archive] of backendArchives) {
+      const key = "@research-assistant/" + name;
+      if (metadata[section]?.[key] !== undefined) metadata[section][key] = "file:" + archive;
+    }
     metadata.scripts = {typecheck: "tsc -p tsconfig.json", build: "vite build"};
     metadata.dependencies["@research-assistant/core"] = "file:" + core;
     metadata.dependencies["@research-assistant/data"] = "file:" + data;
@@ -369,6 +382,7 @@ async function buildFrontendPackage(profile, arguments_, context) {
       "  '@research-assistant/writing': " + JSON.stringify("file:" + writing),
       "  '@research-assistant/data': " + JSON.stringify("file:" + data),
       ...(commonComponents ? ["  '@research-assistant/common-components': " + JSON.stringify("file:" + commonComponents)] : []),
+      ...[...backendArchives].map(([name, archive]) => "  " + JSON.stringify("@research-assistant/" + name) + ": " + JSON.stringify("file:" + archive)),
       ...(patch ? ["patchedDependencies:", "  " + JSON.stringify(patch.id) + ": " + JSON.stringify(patch.file)] : []), "",
     ].join("\n"));
     if (patch) {
@@ -584,7 +598,7 @@ async function buildFrontendPackage(profile, arguments_, context) {
         artifact: workers[0], closure: path.join(receiptRoot, "worker-source-closure.json")};
     }
     if (receipt.artifacts.reduce((sum, value) => sum + value.bytes, 0) > 256 * 1024 * 1024) throw new Error("frontend_package_exceeds_256mib");
-    receipt.publicArtifacts = await Promise.all(["core", "writing", "data", "workbench-sdk"].map(async name => ({file: name + ".tgz", sha256: digest(await fs.readFile(path.join(receiptRoot, name + ".tgz")))})));
+    receipt.publicArtifacts = await Promise.all(["core", "writing", "data", "workbench-sdk", ...backendArchives.keys()].map(async name => ({file: name + ".tgz", sha256: digest(await fs.readFile(path.join(receiptRoot, name + ".tgz")))})));
     receipt.status = "passed";
     receipt.output = output;
   } catch (error) {

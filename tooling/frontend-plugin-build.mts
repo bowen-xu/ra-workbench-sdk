@@ -10,6 +10,7 @@ import {assertNativeBuildManifest, buildNativePlugin} from "./native-plugin-buil
 import {verifyFirstPartyPublicArtifact, verifyWritingPublicArtifact} from "./writing-public-artifact.mts";
 import {ensurePluginArchive} from "./plugin-archive.mts";
 import {buildPluginBackend} from "./plugin-backend-build.mts";
+import {resolveProjectBackendAliases} from "./project-build-dependencies.mts";
 
 const root = process.cwd();
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
@@ -72,12 +73,7 @@ async function buildProjectRuntimeHost(project: string, output: string, staging:
   const sdkWeb = path.join(project, ".dependencies/sdk/web");
   const sdkAliases = ["agent-api", "workbench-backend-sdk", "semantic-engine-api", "note-query", "workbench-sdk", "core", "data", "writing", "common-components"]
     .map(name => ({find: `@research-assistant/${name}`, replacement: path.join(sdkWeb, name, "lib")}));
-  const cborgRoot = path.join(project, "../../ra-workbench/node_modules/.pnpm/cborg@7.0.0/node_modules/cborg");
-  sdkAliases.push({find: "cborg/json", replacement: path.join(cborgRoot, "lib/json/json.js")});
-  sdkAliases.push({find: "cborg", replacement: path.join(cborgRoot, "cborg.js")});
-  const nobleHashesRoot = path.join(project, "../../ra-workbench/node_modules/.pnpm/@noble+hashes@2.4.0/node_modules/@noble/hashes");
-  sdkAliases.push({find: "@noble/hashes/sha2.js", replacement: path.join(nobleHashesRoot, "sha2.js")});
-  sdkAliases.push({find: "@noble/hashes/utils.js", replacement: path.join(nobleHashesRoot, "utils.js")});
+  sdkAliases.push(...await resolveProjectBackendAliases(project));
    const hostOutput = path.join(staging, "project-host");
   await fs.rm(hostOutput, {recursive: true, force: true}); await fs.mkdir(hostOutput, {recursive: true});
   const previousNodeEnv = process.env.NODE_ENV;

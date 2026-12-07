@@ -41,11 +41,12 @@
     "build": "node scripts/build.mts",
     "test": "vitest run",
     "test:contracts": "node --test packages/workbench-sdk/test/*.test.mjs",
+    "test:tooling": "node --experimental-strip-types --test tests/tooling/project-build-dependencies.test.mts",
     "typecheck": "tsc -p tsconfig.scripts.json && tsc -p tsconfig.validation.json",
     "check:consumer": "node scripts/verify-consumer.mts",
     "check:no-rust": "node scripts/verify-no-rust.mts",
     "check:query-text": "node tests/compatibility/query-text-contract.mts",
-    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm test:contracts && pnpm check:consumer && pnpm check:icu-query && pnpm check:query-text",
+    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm test:contracts && pnpm test:tooling && pnpm check:consumer && pnpm check:icu-query && pnpm check:query-text",
     "check:icu-query": "node tests/compatibility/icu-query-contract.mts",
     "typecheck:validation": "tsc -p tsconfig.validation.json"
   }

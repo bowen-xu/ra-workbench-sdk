@@ -49,6 +49,16 @@ test("operations name a provided capability and need a backend", () => {
   assert.ok(backend);
   field({...withoutBackend, entry: "a.js", styles: [], uiRuntime: "x"}, "backend");
 });
+test("operation exact JSON encoding is explicit; existing declarations keep their shape", () => {
+  const data = manifest().data;
+  const decode = input => decodePluginData(input, () => assert.fail(), value => value, ["sample.storage"], true);
+  assert.deepEqual(decode(data).operations, [{name: "list_notes", capability: "sample.storage", access: "read"}]);
+  const operation = {...data.operations[0], encoding: "exact-json"};
+  assert.deepEqual(decode({...data, operations: [operation]}).operations, [operation]);
+  for (const encoding of ["json", "EXACT-JSON", null, 1]) {
+    strict(manifest({data: {...data, operations: [{...operation, encoding}]}}), "data.operations[0].encoding");
+  }
+});
 test("an unknown backend protocol is incompatible before any process starts", () => {
   assert.throws(() => assertPluginCompatibility(decodePluginManifest(manifest({backend: {protocolVersion: 9, entry: "b.mjs"}}))),
     error => {assert.equal(error.code, "plugin_backend_protocol_incompatible"); return true;});

@@ -13,6 +13,14 @@ export interface PluginTransportRequest {
   readonly signal?: AbortSignal;
 }
 
+/** Exact JSON values: integer tokens are bigint, floating tokens are number.
+ * Both directions use this distinction; finite reals include negative zero. */
+export type PluginExactJsonValue = null | boolean | string | number | bigint
+  | readonly PluginExactJsonValue[] | {readonly [key: string]: PluginExactJsonValue};
+export interface PluginTransportExactRequest extends Omit<PluginTransportRequest, "payload"> {
+  readonly payload?: Readonly<Record<string, PluginExactJsonValue>>;
+}
+
 /** Host diagnostics of the transport itself. Domain failures keep the code,
  * identifiers and details their owner reported. */
 export type PluginTransportErrorCode =
@@ -39,6 +47,9 @@ export interface PluginTransport {
    * has no packaged data service, as in previews. */
   readonly packageKey: string | undefined;
   request<TResponse>(request: PluginTransportRequest): Promise<TResponse>;
+  /** Requires `core.plugin-transport.exact-json` v1 and an operation explicitly
+   * declared with exact-json encoding. Unavailable in previews without a lossless path. */
+  requestExact?<TResponse extends PluginExactJsonValue>(request: PluginTransportExactRequest): Promise<TResponse>;
   /** `requestId` follows the rule of `PluginTransportRequest.requestId` and is
    * checked now, while the plugin is still active: a settlement reserved for a
    * declared write operation without one would otherwise be refused by the host

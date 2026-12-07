@@ -30,6 +30,8 @@ export interface PluginDataOperation {
   readonly name: string;
   readonly capability: string;
   readonly access: PluginDataAccess;
+  /** Exact JSON values require an explicitly marked request and backend protocol 2. */
+  readonly encoding?: "exact-json";
 }
 /** Fixed write statements Core runs in the deleting caller's transaction when a
  * record of `entity` is deleted. Each statement takes one non-null text
@@ -144,11 +146,13 @@ export function decodePluginData(value: unknown, fail: Fail, resource: (value: u
   });
   const operationNames = new Set<string>();
   const operations = array(raw.operations, "data.operations", fail).map((entry, index): PluginDataOperation => {
-    const field = `data.operations[${index}]`, item = object(entry, field, fail, ["name", "capability", "access"]);
+    const field = `data.operations[${index}]`, item = object(entry, field, fail, ["name", "capability", "access", "encoding"]);
     if (typeof item.name !== "string" || !NAME.test(item.name) || operationNames.has(item.name)) fail(`${field}.name`);
     operationNames.add(item.name as string);
     if (typeof item.capability !== "string" || !provides.includes(item.capability)) fail(`${field}.capability`);
-    return {name: item.name as string, capability: item.capability as string, access: access(item.access, `${field}.access`, fail)};
+    if (item.encoding !== undefined && item.encoding !== "exact-json") fail(`${field}.encoding`);
+    return {name: item.name as string, capability: item.capability as string, access: access(item.access, `${field}.access`, fail),
+      ...(item.encoding === undefined ? {} : {encoding: "exact-json" as const})};
   });
   const deleteEntities = new Set<string>();
   const onDelete = raw.onDelete === undefined ? [] : array(raw.onDelete, "data.onDelete", fail).map((entry, index): PluginDataDeleteHandler => {

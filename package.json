@@ -41,7 +41,7 @@
     "build": "node scripts/build.mts",
     "test": "vitest run",
     "test:contracts": "node --test packages/workbench-sdk/test/*.test.mjs",
-    "test:tooling": "node --experimental-strip-types --test tests/tooling/project-build-dependencies.test.mts",
+    "test:tooling": "node --experimental-strip-types --test tests/tooling/project-build-dependencies.test.mts tests/tooling/plugin-backend-build.test.mts",
     "typecheck": "tsc -p tsconfig.scripts.json && tsc -p tsconfig.validation.json",
     "check:consumer": "node scripts/verify-consumer.mts",
     "check:no-rust": "node scripts/verify-no-rust.mts",

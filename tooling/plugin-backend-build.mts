@@ -4,9 +4,14 @@ import {createRequire} from "node:module";
 import {pathToFileURL} from "node:url";
 
 export interface BuiltPluginBackend {
-  readonly declaration: {readonly protocolVersion: 1; readonly entry: "backend/main.mjs"};
+  readonly declaration: {readonly protocolVersion: 1 | 2; readonly entry: "backend/main.mjs"};
   readonly entry: "backend/main.mjs";
   readonly bytes: number;
+}
+
+export function pluginBackendProtocolVersion(value: unknown = 1): 1 | 2 {
+  if (value !== 1 && value !== 2) throw new Error("plugin_backend_protocol_version_invalid");
+  return value;
 }
 
 /** Bundle a plugin's Node backend entry into a single executable ESM file at
@@ -17,7 +22,9 @@ export async function buildPluginBackend(
   output: string,
   staging: string,
   entryRelativePath: string,
+  requestedProtocolVersion: 1 | 2 = 1,
 ): Promise<BuiltPluginBackend> {
+  const protocolVersion = pluginBackendProtocolVersion(requestedProtocolVersion);
   const normalized = path.posix.normalize(entryRelativePath.replaceAll("\\", "/"));
   if (entryRelativePath.length === 0 || path.isAbsolute(entryRelativePath)
     || normalized === "." || normalized === ".." || normalized.startsWith("../")) {
@@ -72,5 +79,5 @@ export async function buildPluginBackend(
     {mode: 0o755},
   );
   await fs.chmod(executable, 0o755);
-  return {declaration: {protocolVersion: 1, entry}, entry, bytes: (await fs.stat(executable)).size};
+  return {declaration: {protocolVersion, entry}, entry, bytes: (await fs.stat(executable)).size};
 }

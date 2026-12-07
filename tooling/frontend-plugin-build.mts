@@ -9,11 +9,16 @@ import {fileURLToPath, pathToFileURL} from "node:url";
 import {assertNativeBuildManifest, buildNativePlugin} from "./native-plugin-build.mts";
 import {verifyFirstPartyPublicArtifact, verifyWritingPublicArtifact} from "./writing-public-artifact.mts";
 import {ensurePluginArchive} from "./plugin-archive.mts";
-import {buildPluginBackend} from "./plugin-backend-build.mts";
+import {buildPluginBackend, pluginBackendProtocolVersion} from "./plugin-backend-build.mts";
 import {resolveProjectBackendAliases} from "./project-build-dependencies.mts";
 
 const root = process.cwd();
 const digest = value => crypto.createHash("sha256").update(value).digest("hex");
+
+export function frontendPluginCacheArguments(role: string, hasBackend: boolean, version: 1 | 2, arguments_: readonly string[]): string[] {
+  return [role, ...(hasBackend && version === 2 ? ["backend-protocol-version=2"] : []),
+    ...arguments_.filter(value => value !== "--project-files")];
+}
 async function buildSourceRuntimeHost(project: string, output: string, staging: string, version: string,
   pluginId: string, capabilities: readonly string[], operations: readonly string[]) {
   const require = createRequire(path.join(project, "package.json"));
@@ -112,14 +117,22 @@ export async function buildFrontendPlugin(configuration, arguments_ = process.ar
     || (profile.agent !== undefined && (profile.agent === null || typeof profile.agent !== "object" || Array.isArray(profile.agent)))) {
     throw new Error("frontend_plugin_build_configuration_invalid");
   }
+  if (profile.backendProtocolVersion !== undefined && (profile.backendEntry === undefined
+    || profile.pluginData === undefined || !["source", "project"].includes(profile.role))) {
+    throw new Error("frontend_plugin_backend_protocol_without_entry");
+  }
+  const backendProtocolVersion = pluginBackendProtocolVersion(profile.backendProtocolVersion);
   const role = profile.role;
   const receipt = await withCachedBuild({
     root, kind: "plugin", native: role === "project" && arguments_.includes("--project-files"),
     inputs: ["src", "backend", "host", "native", "scripts", "resources", "patches", "native-build.json", "package.json", "pnpm-lock.yaml",
       "pnpm-workspace.yaml", "sdk-dependency.json", "tsconfig.json", "vite.config.ts", "LICENSE", "NOTICE", ".cargo"],
-    args: [role, ...arguments_.filter(value => value !== "--project-files")],
+    args: frontendPluginCacheArguments(role, profile.backendEntry !== undefined, backendProtocolVersion, arguments_),
   }, context => buildFrontendPackage(profile, arguments_, context));
   if (receipt.status === "passed") {
+    if (receipt.backendBuild !== undefined) {
+      receipt.backendBuild = {...receipt.backendBuild, protocolVersion: backendProtocolVersion};
+    }
     const manifest = JSON.parse(await fs.readFile(path.join(receipt.output, "manifest.json"))) as {id: string; version: string};
     const archiveDirectory = process.env.RESEARCH_ASSISTANT_PLUGIN_MARKET_DIRECTORY === undefined
       ? path.join(root, 'dist/plugins') : path.resolve(process.env.RESEARCH_ASSISTANT_PLUGIN_MARKET_DIRECTORY);
@@ -526,10 +539,11 @@ async function buildFrontendPackage(profile, arguments_, context) {
         };
         const builtBackend = profile.backendEntry === undefined
           ? undefined
-          : await buildPluginBackend(project, output, staging, profile.backendEntry);
+          : await buildPluginBackend(project, output, staging, profile.backendEntry, pluginBackendProtocolVersion(profile.backendProtocolVersion));
         const backendDeclaration = builtBackend?.declaration ?? profile.backend;
         if (builtBackend !== undefined) {
-          receipt.backendBuild = {status: "passed", entry: builtBackend.entry, bytes: builtBackend.bytes};
+          receipt.backendBuild = {status: "passed", entry: builtBackend.entry, bytes: builtBackend.bytes,
+            protocolVersion: builtBackend.declaration.protocolVersion};
         }
         const backendSdk = await import(pathToFileURL(path.join(root, ".dependencies/sdk/web/workbench-backend-sdk/lib/plugin-data.js")).href);
         backendSdk.decodePluginData(dataDeclaration, (field: string) => {throw new Error(`plugin_data_declaration_invalid: ${field}`);},

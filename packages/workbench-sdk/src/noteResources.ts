@@ -1,4 +1,4 @@
-import type { NoteBlockV1, NoteLink, NoteMetadataBatchReceipt, NotePageId, NotePage, NoteMetadataAction, NoteMetadataReplayRequest } from "@research-assistant/core/notes";
+import type { NoteBlockV1, NoteDocumentV1, NoteLink, NoteMetadataBatchReceipt, NotePageId, NotePage, NoteMetadataAction, NoteMetadataReplayRequest } from "@research-assistant/core/notes";
 import type { NoteDocumentSnapshot, NotesGateway } from "@research-assistant/data/notes";
 
 /** Committed resource invalidation, not a second document snapshot or write owner. */
@@ -94,4 +94,9 @@ export declare function commitNoteMetadata(client: NoteResourceAccess, ids: read
   readonly receipt: NoteMetadataBatchReceipt; readonly pages: readonly NotePage[]; readonly warnings: readonly string[];
 }>;
 export declare function applyNotePageStatus(client: NoteResourceAccess, id: NotePageId, status: "active" | "archived" | "trashed"): Promise<NotePage>;
+/** Wait for every open owner of this page to save before trashing it. */
+export declare function requestNotePageTrash(id: NotePageId): Promise<void>;
+/** Stage a recovered document without replacing the active recovery draft.
+ * A different document in the recovery slot throws `NoteRecoveryConflictError`. */
+export declare function stageRecoveredNoteDocument(id: NotePageId, baseRevision: number, document: NoteDocumentV1): void;
 export declare function publishNoteMetadataReceipt(client: NoteResourceAccess, receipt: NoteMetadataBatchReceipt, action: NoteMetadataAction): void;

@@ -36,6 +36,9 @@ test('packed transport declarations keep the package identity and execution owne
     fs.writeFileSync(path.join(temporary, 'consumer.ts'), `
       import type {PluginTransport, PluginTransportErrorCode} from '@research-assistant/workbench-sdk/transport';
       import {resolveHostPort} from '@research-assistant/workbench-sdk/host-ports';
+      import {getOptionalCapability} from '@research-assistant/workbench-sdk/domain-capabilities';
+      // @ts-expect-error Domain-specific gateway lookup is owned by plugins.
+      import {getOptionalLiteratureGateway} from '@research-assistant/workbench-sdk/domain-capabilities';
       declare const transport: PluginTransport;
       const controller = new AbortController();
       const rows: Promise<readonly string[]> = transport.request<readonly string[]>({
@@ -55,6 +58,8 @@ test('packed transport declarations keep the package identity and execution owne
       void transport.invoke;
       const code: PluginTransportErrorCode = 'plugin_operation_unavailable';
       const port: {read(): string} = resolveHostPort('example.port', {read: () => 'browser'});
+      const provider = getOptionalCapability<{read(): Promise<string>}>('example.read', 1);
+      void provider; void getOptionalLiteratureGateway;
       void rows; void settled; void code; void port;
     `);
     const compiled = spawnSync(compilerExecutable(), ['--noEmit', '--strict', '--exactOptionalPropertyTypes', '--skipLibCheck', '--target', 'ES2022', '--lib', 'ES2022,DOM',

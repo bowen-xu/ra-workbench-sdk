@@ -4,6 +4,7 @@ export const WORKBENCH_API_VERSION = 1;
 export const WORKBENCH_UI_RUNTIME = "react@19.2.8/react-dom@19.2.8";
 export const WORKBENCH_NATIVE_PROTOCOL_VERSION = 1;
 export const PLUGIN_BACKEND_PROTOCOL_VERSION = 1;
+const SUPPORTED_BACKEND_PROTOCOL_VERSIONS = new Set([PLUGIN_BACKEND_PROTOCOL_VERSION, 2]);
 const SUPPORTED_NATIVE_PROTOCOL_VERSIONS = new Set([WORKBENCH_NATIVE_PROTOCOL_VERSION, 2]);
 export type RuntimeNativePluginRole = "preview" | "project" | "source";
 
@@ -258,7 +259,7 @@ export function assertPluginCompatibility(manifest: RuntimePluginManifest): void
     code: "plugin_ui_runtime_incompatible", pluginId: manifest.id,
     expectedVersion: WORKBENCH_UI_RUNTIME, actualVersion: manifest.uiRuntime,
   });
-  if (manifest.formatVersion === 3 && manifest.backend && manifest.backend.protocolVersion !== PLUGIN_BACKEND_PROTOCOL_VERSION) throw new PluginPackageError({
+  if (manifest.formatVersion === 3 && manifest.backend && !SUPPORTED_BACKEND_PROTOCOL_VERSIONS.has(manifest.backend.protocolVersion)) throw new PluginPackageError({
     code: "plugin_backend_protocol_incompatible", pluginId: manifest.id,
     expectedVersion: PLUGIN_BACKEND_PROTOCOL_VERSION, actualVersion: manifest.backend.protocolVersion,
   });

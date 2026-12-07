@@ -53,6 +53,12 @@ test("an unknown backend protocol is incompatible before any process starts", ()
   assert.throws(() => assertPluginCompatibility(decodePluginManifest(manifest({backend: {protocolVersion: 9, entry: "b.mjs"}}))),
     error => {assert.equal(error.code, "plugin_backend_protocol_incompatible"); return true;});
 });
+
+test("backend protocol v2 is accepted only by a host that supports it", () => {
+  const decoded = decodePluginManifest(manifest({backend: {protocolVersion: 2, entry: "b.mjs"}}));
+  assert.doesNotThrow(() => assertPluginCompatibility(decoded));
+  assert.equal(decoded.backend.protocolVersion, 2);
+});
 test("a plugin declares the Core tables it references, its own triggers and views, and the Core views it reads", () => {
   const data = manifest().data;
   const decode = input => decodePluginData(input, () => assert.fail(), value => value, ["sample.storage"], true);

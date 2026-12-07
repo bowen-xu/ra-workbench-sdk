@@ -296,3 +296,13 @@ export interface ConversationBindingWithProvider {
     readonly provider: ConversationBindingProvider | null;
 }
 export declare function readConversationBindings(conversationId: string): Promise<readonly ConversationBindingWithProvider[]>;
+
+/** Desktop `core.agent.conversation-binding-resolutions` v1. Status describes
+ * the startup selection, not the currently mounted renderer instance. Unknown
+ * means the selected package inventory could not be fully inspected. */
+export type ConversationBindingResolution = {
+    readonly kind: string;
+    readonly resourceId: string;
+} & ({readonly status: "provider"; readonly provider: ConversationBindingProvider}
+  | {readonly status: "core" | "missing" | "conflict" | "unknown"; readonly provider: null});
+export declare function readConversationBindingResolutions(conversationId: string): Promise<readonly ConversationBindingResolution[]>;

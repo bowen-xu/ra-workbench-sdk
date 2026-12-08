@@ -306,3 +306,24 @@ export type ConversationBindingResolution = {
 } & ({readonly status: "provider"; readonly provider: ConversationBindingProvider}
   | {readonly status: "core" | "missing" | "conflict" | "unknown"; readonly provider: null});
 export declare function readConversationBindingResolutions(conversationId: string): Promise<readonly ConversationBindingResolution[]>;
+
+/** Data preparation for the uniquely selected provider in Core's startup
+ * snapshot. `ready` requires a ready schema and the same selected package key;
+ * it does not prove that the backend, renderer, or bound resource is ready. */
+export type ConversationSessionDataReadiness = "ready" | "notPrepared" | "refused" | "identityMismatch";
+
+/** Reserved for desktop `core.agent.conversation-session-readiness` v1. The
+ * current Workbench does not yet advertise this capability or provide its public
+ * facade; this declaration alone is not a guarantee of availability. The resolution and
+ * preparation state are observed together; non-provider resolutions never
+ * carry a provider or data state. `unknown` is not evidence of absence. */
+export type ConversationSessionReadiness = {
+    readonly kind: string;
+    readonly resourceId: string;
+} & ({readonly resolution: "provider"; readonly provider: ConversationBindingProvider; readonly data: ConversationSessionDataReadiness}
+  | {readonly resolution: "core" | "missing" | "conflict" | "unknown"; readonly provider: null; readonly data: null});
+
+/** Reads existing bindings without starting a plugin or changing stored data.
+ * This is a startup/schema snapshot: callers must separately validate the
+ * current renderer instance and resource scope before use. */
+export declare function readConversationSessionReadiness(conversationId: string): Promise<readonly ConversationSessionReadiness[]>;

@@ -38,6 +38,8 @@ test('packed transport declarations keep the package identity and execution owne
       import type {PluginBackgroundWorkTicket} from '@research-assistant/workbench-sdk';
       import {resolveHostPort} from '@research-assistant/workbench-sdk/host-ports';
       import {getOptionalCapability} from '@research-assistant/workbench-sdk/domain-capabilities';
+      import {readConversationBindings, readConversationBindingResolutions, readConversationSessionReadiness} from '@research-assistant/workbench-sdk/agent-conversations';
+      import type {ConversationBindingWithProvider, ConversationBindingResolution, ConversationSessionReadiness} from '@research-assistant/workbench-sdk/agent-conversations';
       // @ts-expect-error Domain-specific gateway lookup is owned by plugins.
       import {getOptionalLiteratureGateway} from '@research-assistant/workbench-sdk/domain-capabilities';
       declare const transport: PluginTransport;
@@ -78,6 +80,27 @@ test('packed transport declarations keep the package identity and execution owne
       const code: PluginTransportErrorCode = 'plugin_operation_unavailable';
       const port: {read(): string} = resolveHostPort('example.port', {read: () => 'browser'});
       const provider = getOptionalCapability<{read(): Promise<string>}>('example.read', 1);
+      const oldBindings: Promise<readonly ConversationBindingWithProvider[]> = readConversationBindings('conversation');
+      const oldResolutions: Promise<readonly ConversationBindingResolution[]> = readConversationBindingResolutions('conversation');
+      const readiness: Promise<readonly ConversationSessionReadiness[]> = readConversationSessionReadiness('conversation');
+      for (const row of await readiness) {
+        if (row.resolution === 'provider') {
+          const packageKey: string = row.provider.packageKey;
+          const state: 'ready' | 'notPrepared' | 'refused' | 'identityMismatch' = row.data;
+          void packageKey; void state;
+        } else {
+          const provider: null = row.provider;
+          const data: null = row.data;
+          void provider; void data;
+        }
+      }
+      // @ts-expect-error A provider needs both its package identity and data state.
+      const missingProvider: ConversationSessionReadiness = {kind: 'example', resourceId: 'id', resolution: 'provider', provider: null, data: null};
+      // @ts-expect-error Unknown is not evidence of a selected or ready provider.
+      const guessedProvider: ConversationSessionReadiness = {kind: 'example', resourceId: 'id', resolution: 'unknown', provider: {pluginId: 'p', packageKey: 'key'}, data: 'ready'};
+      // @ts-expect-error The conversation identity is a string.
+      void readConversationSessionReadiness(1);
+      void oldBindings; void oldResolutions; void missingProvider; void guessedProvider;
       void provider; void getOptionalLiteratureGateway;
       void rows; void settled; void code; void port; void compatible;
     `);

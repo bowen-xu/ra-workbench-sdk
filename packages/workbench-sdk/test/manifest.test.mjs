@@ -109,6 +109,53 @@ test("model transforms retain absent and empty metadata without requiring suppor
     });
 });
 
+const fileCapability = {id: "core.plugin-file-results", version: 1, provider: "core"};
+const fileManifest = (overrides = {}) => manifest({formatVersion: 3,
+  backend: {protocolVersion: 2, entry: "backend/main.mjs"},
+  provides: [{id: "example.storage", version: 1}],
+  consumes: {required: [fileCapability], optional: []},
+  data: {fileResults: [{name: "list_file", capability: "example.storage", operation: "list", statement: "list"}]},
+  ...overrides});
+
+test("file result metadata requires an exact backend and supported Core capability", () => {
+  for (const frontend of [true, false]) {
+    const raw = fileManifest();
+    if (!frontend) {delete raw.entry; delete raw.styles; delete raw.uiRuntime;}
+    const decoded = decodePluginManifest(raw);
+    assertPluginCompatibility(decoded);
+    assert.throws(() => resolveBuiltinPlugins([decoded], [decoded.id], []), {code: "plugin_capability_missing"});
+    assert.deepEqual(resolveBuiltinPlugins([decoded], [decoded.id], [fileCapability]).activationOrder, [decoded]);
+    assert.throws(() => resolveBuiltinPlugins([decoded], [decoded.id], [{...fileCapability, version: 2}]), {code: "plugin_capability_incompatible"});
+  }
+  for (const consumes of [
+    {required: [], optional: [fileCapability]},
+    {required: [{...fileCapability, version: 2}], optional: []},
+    {required: [{...fileCapability, provider: "other"}], optional: []},
+    {required: [{id: fileCapability.id, version: 1}], optional: []},
+  ]) assert.throws(() => decodePluginManifest(fileManifest({consumes})), error => {
+    assert.equal(error.diagnostic.field, "consumes.required"); return true;
+  });
+  assert.throws(() => decodePluginManifest(fileManifest({backend: {protocolVersion: 1, entry: "backend/main.mjs"}})), error => {
+    assert.equal(error.diagnostic.field, "backend.protocolVersion"); return true;
+  });
+});
+
+test("absent and empty file result metadata keep the previous activation path", () => {
+  const consumes = {required: [], optional: []};
+  const absent = decodePluginManifest(manifest({formatVersion: 3, backend: {protocolVersion: 1, entry: "backend/main.mjs"}, consumes}));
+  assert.equal(Object.hasOwn(absent, "data"), false);
+  const empty = decodePluginManifest(fileManifest({data: {fileResults: []}, consumes, backend: {protocolVersion: 1, entry: "backend/main.mjs"}}));
+  assert.deepEqual(empty.data, {fileResults: []});
+  assert.deepEqual(resolveBuiltinPlugins([empty], [empty.id], []).activationOrder, [empty]);
+  const {backend, ...withoutBackend} = fileManifest();
+  assert.ok(backend);
+  assert.throws(() => decodePluginManifest(withoutBackend), error => {assert.equal(error.diagnostic.field, "backend"); return true;});
+  for (const fileResults of [null, {}, Array.from({length: 17}, () => ({}))])
+    assert.throws(() => decodePluginManifest(fileManifest({data: {fileResults}})), error => {
+      assert.equal(error.diagnostic.field, "data.fileResults"); return true;
+    });
+});
+
 test("API/runtime mismatch retains identity and expected/actual versions before import", () => {
   for (const [changes, expected] of [
     [{apiVersion: 2}, {code: "plugin_api_incompatible", expectedVersion: 1, actualVersion: 2}],

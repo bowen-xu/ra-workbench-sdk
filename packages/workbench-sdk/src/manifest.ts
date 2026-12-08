@@ -254,6 +254,15 @@ export function decodePluginManifest(value: unknown): RuntimePluginManifest {
           && requirement.version === 1 && requirement.provider === "core")) invalid(id, "consumes.required");
       }
     }
+    if (data?.fileResults !== undefined) {
+      if (!Array.isArray(data.fileResults) || data.fileResults.length > 16) invalid(id, "data.fileResults");
+      if (data.fileResults.length > 0) {
+        if (!backend) invalid(id, "backend");
+        if (backend.protocolVersion !== 2) invalid(id, "backend.protocolVersion");
+        if (!metadata.consumes.required.some(requirement => requirement.id === "core.plugin-file-results"
+          && requirement.version === 1 && requirement.provider === "core")) invalid(id, "consumes.required");
+      }
+    }
     const agent = "agent" in raw ? object(raw.agent, id, "agent") : undefined;
     const extensions = {...(native ? {native} : {}), ...(backend ? {backend} : {}), ...(data ? {data} : {}), ...(agent ? {agent} : {})};
     if (frontend) return {formatVersion: 3, ...metadata, ...frontend, ...extensions};

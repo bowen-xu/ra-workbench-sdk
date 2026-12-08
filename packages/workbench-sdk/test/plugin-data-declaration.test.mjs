@@ -116,6 +116,53 @@ const transforms = () => {
     {name: "parse", capability: "sample.storage", access: "read"},
   ], modelTransforms: [{name: "explain", capability: "sample.storage", prepare: "prepare", parse: "parse"}]}};
 };
+const fileResults = () => {
+  const base = manifest(), operation = {...base.data.operations[0], encoding: "exact-json"};
+  return {...base, backend: {...base.backend, protocolVersion: 2}, data: {...base.data, operations: [operation],
+    fileResults: [{name: "notes_file", capability: "sample.storage", operation: operation.name, statement: "list"}]}};
+};
+test("file results are optional and pin an exact read operation to one declared text statement", () => {
+  const decode = input => decodePluginData(input.data, () => assert.fail(), value => value, input.provides.map(item => item.id), true);
+  const original = decode(manifest());
+  assert.equal(Object.hasOwn(original, "fileResults"), false);
+  assert.deepEqual(decode({...manifest(), data: {...manifest().data, fileResults: []}}).fileResults, []);
+  const input = fileResults(), decoded = decode(input);
+  assert.deepEqual(decoded.fileResults, input.data.fileResults);
+  assert.notEqual(decoded.fileResults[0], input.data.fileResults[0]);
+  input.data.fileResults[0].name = "changed";
+  assert.equal(decoded.fileResults[0].name, "notes_file");
+  const shared = fileResults(), second = {...shared.data.operations[0], name: "another_read"};
+  shared.data.operations.push(second);
+  shared.data.fileResults.push({...shared.data.fileResults[0], name: "another_file", operation: second.name});
+  assert.equal(decode(shared).fileResults.length, 2);
+  const many = fileResults(), template = many.data.operations[0];
+  many.data.operations = Array.from({length: 16}, (_, index) => ({...template, name: `read_${index}`}));
+  many.data.fileResults = many.data.operations.map((operation, index) => ({...many.data.fileResults[0], name: `file_${index}`, operation: operation.name}));
+  assert.equal(decode(many).fileResults.length, 16);
+});
+test("file results reject malformed declarations and references outside their read contract", () => {
+  const input = fileResults(), file = input.data.fileResults[0];
+  for (const [entry, suffix] of [
+    [{...file, extra: true}, "extra"], [{...file, name: "Bad"}, "name"],
+    [{...file, capability: "other"}, "capability"], [{...file, operation: "missing"}, "operation"],
+    [{...file, statement: "missing"}, "statement"], [{...file, statement: "put"}, "statement"],
+  ]) strict({...input, data: {...input.data, fileResults: [entry]}}, `data.fileResults[0].${suffix}`);
+  strict({...input, data: {...input.data, fileResults: [file, file]}}, "data.fileResults[1].name");
+  strict({...input, data: {...input.data, fileResults: [file, {...file, name: "second"}]}}, "data.fileResults[1].operation");
+  for (const value of [null, {}, Array.from({length: 17}, () => file)])
+    strict({...input, data: {...input.data, fileResults: value}}, "data.fileResults");
+  for (const change of [{access: "write"}, {encoding: undefined}, {capability: "other.storage"}]) {
+    const operations = input.data.operations.map(operation => ({...operation, ...change}));
+    strict({...input, provides: [...input.provides, {id: "other.storage", version: 1}], data: {...input.data, operations}}, "data.fileResults[0].operation");
+  }
+  for (const columns of [[], [{dataType: "integer", nullable: false}], [input.data.statements[0].columns[0], input.data.statements[0].columns[0]]]) {
+    const statements = [{...input.data.statements[0], columns}, input.data.statements[1]];
+    strict({...input, data: {...input.data, statements}}, columns.length === 0 ? "data.statements[0].columns" : "data.fileResults[0].statement");
+  }
+  const {backend, ...withoutBackend} = input;
+  assert.ok(backend);
+  strict(withoutBackend, "backend");
+});
 test("model transforms preserve absence and empty shape and bind distinct ordinary read operations", () => {
   const decode = input => decodePluginData(input.data, () => assert.fail(), value => value, input.provides.map(item => item.id), true);
   assert.equal(Object.hasOwn(decode(manifest()), "modelTransforms"), false);

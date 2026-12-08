@@ -538,6 +538,7 @@ async function buildFrontendPackage(profile, arguments_, context) {
           ...(pluginData.participants?.length ? {participants: pluginData.participants} : {}),
           ...(pluginData.backgroundWork === undefined ? {} : {backgroundWork: pluginData.backgroundWork}),
           ...(pluginData.modelTransforms === undefined ? {} : {modelTransforms: pluginData.modelTransforms}),
+          ...(pluginData.fileResults === undefined ? {} : {fileResults: pluginData.fileResults}),
         };
         const builtBackend = profile.backendEntry === undefined
           ? undefined

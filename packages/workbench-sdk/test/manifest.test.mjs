@@ -22,6 +22,49 @@ test("decoded compatible package resolves with the existing dependency policy", 
   assert.deepEqual(decoded.styles, ["assets/notes-fixture.css"]);
 });
 
+const backgroundCapability = {id: "core.plugin-background-work", version: 1, provider: "core"};
+const backgroundManifest = (overrides = {}) => manifest({formatVersion: 3,
+  backend: {protocolVersion: 1, entry: "backend/main.mjs"},
+  provides: [{id: "example.lookup", version: 1}],
+  consumes: {required: [backgroundCapability], optional: []},
+  data: {backgroundWork: [{name: "lookup", capability: "example.lookup", start: "start", advance: "advance", inspect: "inspect"}]},
+  ...overrides});
+
+test("background work requires the versioned Core capability before a consumer can activate", () => {
+  for (const protocolVersion of [1, 2]) {
+    const decoded = decodePluginManifest(backgroundManifest({backend: {protocolVersion, entry: "backend/main.mjs"}}));
+    assertPluginCompatibility(decoded);
+    assert.throws(() => resolveBuiltinPlugins([decoded], [decoded.id], []), {code: "plugin_capability_missing"});
+    assert.deepEqual(resolveBuiltinPlugins([decoded], [decoded.id], [backgroundCapability]).activationOrder, [decoded]);
+    assert.throws(() => resolveBuiltinPlugins([decoded], [decoded.id], [{...backgroundCapability, version: 2}]), {code: "plugin_capability_incompatible"});
+  }
+  for (const consumes of [
+    {required: [], optional: [backgroundCapability]},
+    {required: [{...backgroundCapability, version: 2}], optional: []},
+    {required: [{...backgroundCapability, provider: "another_plugin"}], optional: []},
+    {required: [{id: backgroundCapability.id, version: 1}], optional: []},
+  ]) assert.throws(() => decodePluginManifest(backgroundManifest({consumes})), error => {
+    assert.equal(error.diagnostic.field, "consumes.required"); return true;
+  });
+});
+
+test("background work leaves absent and empty declarations on their original paths", () => {
+  const noRequirement = {required: [], optional: []};
+  const absent = decodePluginManifest(manifest({formatVersion: 3, backend: {protocolVersion: 1, entry: "backend/main.mjs"}, consumes: noRequirement}));
+  assert.equal(Object.hasOwn(absent, "data"), false);
+  const empty = decodePluginManifest(backgroundManifest({data: {backgroundWork: []}, consumes: noRequirement}));
+  assert.deepEqual(empty.data, {backgroundWork: []});
+  assert.deepEqual(resolveBuiltinPlugins([empty], [empty.id], []).activationOrder, [empty]);
+  const {backend, ...withoutBackend} = backgroundManifest();
+  assert.ok(backend);
+  assert.throws(() => decodePluginManifest(withoutBackend), error => {assert.equal(error.diagnostic.field, "backend"); return true;});
+  for (const backgroundWork of [null, {}, Array.from({length: 17}, () => ({}))]) {
+    assert.throws(() => decodePluginManifest(backgroundManifest({data: {backgroundWork}})), error => {
+      assert.equal(error.diagnostic.field, "data.backgroundWork"); return true;
+    });
+  }
+});
+
 test("API/runtime mismatch retains identity and expected/actual versions before import", () => {
   for (const [changes, expected] of [
     [{apiVersion: 2}, {code: "plugin_api_incompatible", expectedVersion: 1, actualVersion: 2}],

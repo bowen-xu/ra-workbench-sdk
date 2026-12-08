@@ -21,6 +21,31 @@ export interface PluginTransportExactRequest extends Omit<PluginTransportRequest
   readonly payload?: Readonly<Record<string, PluginExactJsonValue>>;
 }
 
+/** A work declared by this package under its own provided capability.
+ * The host supplies the package identity; it is never caller-controlled. */
+export interface PluginBackgroundWorkStartRequest {
+  readonly capability: string;
+  readonly name: string;
+  readonly requestId: string;
+  readonly input: Readonly<Record<string, unknown>>;
+  /** Stops only this observation, including while awaiting admission. Accepted
+   * work remains owned by the application and is not cancelled. */
+  readonly signal?: AbortSignal;
+}
+/** Stable opaque identity of one accepted attempt, scoped to this package and
+ * work name. A confirmed failure may be retried as a new attempt with a new
+ * workId; observers of the old ticket still observe the old attempt. */
+export interface PluginBackgroundWorkTicket {
+  readonly workId: string;
+}
+export interface PluginBackgroundWorkWaitRequest {
+  readonly capability: string;
+  readonly name: string;
+  readonly workId: string;
+  /** Stops this waiter only; it never cancels accepted work. */
+  readonly signal?: AbortSignal;
+}
+
 /** Host diagnostics of the transport itself. Domain failures keep the code,
  * identifiers and details their owner reported. */
 export type PluginTransportErrorCode =
@@ -50,6 +75,14 @@ export interface PluginTransport {
   /** Requires `core.plugin-transport.exact-json` v1 and an operation explicitly
    * declared with exact-json encoding. Unavailable in previews without a lossless path. */
   requestExact?<TResponse extends PluginExactJsonValue>(request: PluginTransportExactRequest): Promise<TResponse>;
+  /** Requires `core.plugin-background-work` v1 and a matching nonempty
+   * `data.backgroundWork` declaration. Its stages belong to this dedicated
+   * host path, not ordinary request or settlement calls. */
+  startBackground?(request: PluginBackgroundWorkStartRequest): Promise<PluginBackgroundWorkTicket>;
+  /** Requires `core.plugin-background-work` v1. Observe the ticket's own
+   * attempt. A terminal failure rejects with the plugin's committed domain
+   * error; stopping observation does not undo work. */
+  waitBackground?<TResponse>(request: PluginBackgroundWorkWaitRequest): Promise<TResponse>;
   /** `requestId` follows the rule of `PluginTransportRequest.requestId` and is
    * checked now, while the plugin is still active: a settlement reserved for a
    * declared write operation without one would otherwise be refused by the host

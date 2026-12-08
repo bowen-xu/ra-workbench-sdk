@@ -35,6 +35,7 @@ test('packed transport declarations keep the package identity and execution owne
     fs.writeFileSync(path.join(temporary, 'package.json'), JSON.stringify({private: true, type: 'module'}));
     fs.writeFileSync(path.join(temporary, 'consumer.ts'), `
       import type {PluginTransport, PluginTransportErrorCode} from '@research-assistant/workbench-sdk/transport';
+      import type {PluginBackgroundWorkTicket} from '@research-assistant/workbench-sdk';
       import {resolveHostPort} from '@research-assistant/workbench-sdk/host-ports';
       import {getOptionalCapability} from '@research-assistant/workbench-sdk/domain-capabilities';
       // @ts-expect-error Domain-specific gateway lookup is owned by plugins.
@@ -54,13 +55,31 @@ test('packed transport declarations keep the package identity and execution owne
       writeSettlement.release();
       // @ts-expect-error A request id is a string.
       void transport.prepareSettlement({capability: 'example.read', operation: 'reject_example', requestId: 1});
+      // Existing hosts remain structurally compatible with both methods absent.
+      declare const oldTransport: Omit<PluginTransport, 'startBackground' | 'waitBackground'>;
+      const compatible: PluginTransport = oldTransport;
+      if (transport.startBackground && transport.waitBackground) {
+        const ticket: Promise<PluginBackgroundWorkTicket> = transport.startBackground({
+          capability: 'example.lookup', name: 'lookup', requestId: 'user-1', input: {query: 'a'}, signal: controller.signal});
+        const done: Promise<{value: string}> = transport.waitBackground<{value: string}>({
+          capability: 'example.lookup', name: 'lookup', workId: 'attempt-1', signal: controller.signal});
+        // @ts-expect-error Admission requires the user request identity.
+        void transport.startBackground({capability: 'example.lookup', name: 'lookup', input: {}});
+        // @ts-expect-error The input is an object, as in ordinary transport requests.
+        void transport.startBackground({capability: 'example.lookup', name: 'lookup', requestId: 'user-1', input: 'a'});
+        // @ts-expect-error Package identities are always supplied by the host.
+        void transport.startBackground({capability: 'example.lookup', name: 'lookup', requestId: 'user-1', input: {}, packageKey: 'caller'});
+        // @ts-expect-error A work ticket has an opaque string identity.
+        void transport.waitBackground({capability: 'example.lookup', name: 'lookup', workId: 1});
+        void ticket; void done;
+      }
       // @ts-expect-error Plugins receive neither an invoke function nor a connection.
       void transport.invoke;
       const code: PluginTransportErrorCode = 'plugin_operation_unavailable';
       const port: {read(): string} = resolveHostPort('example.port', {read: () => 'browser'});
       const provider = getOptionalCapability<{read(): Promise<string>}>('example.read', 1);
       void provider; void getOptionalLiteratureGateway;
-      void rows; void settled; void code; void port;
+      void rows; void settled; void code; void port; void compatible;
     `);
     const compiled = spawnSync(compilerExecutable(), ['--noEmit', '--strict', '--exactOptionalPropertyTypes', '--skipLibCheck', '--target', 'ES2022', '--lib', 'ES2022,DOM',
       '--module', 'NodeNext', '--moduleResolution', 'NodeNext', path.join(temporary, 'consumer.ts')], {cwd: temporary, encoding: 'utf8'});

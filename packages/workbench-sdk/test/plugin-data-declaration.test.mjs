@@ -59,6 +59,56 @@ test("operation exact JSON encoding is explicit; existing declarations keep thei
     strict(manifest({data: {...data, operations: [{...operation, encoding}]}}), "data.operations[0].encoding");
   }
 });
+const background = () => {
+  const base = manifest();
+  return {...base, data: {...base.data, operations: [
+    {name: "start", capability: "sample.storage", access: "write"},
+    {name: "advance", capability: "sample.storage", access: "write"},
+    {name: "inspect", capability: "sample.storage", access: "read"},
+  ], backgroundWork: [{name: "lookup", capability: "sample.storage", start: "start", advance: "advance", inspect: "inspect"}]}};
+};
+test("background work is optional and binds fixed operations of the same capability", () => {
+  const decode = input => decodePluginData(input.data, () => assert.fail(), value => value, input.provides.map(item => item.id), true);
+  const original = decode(manifest());
+  assert.equal(Object.hasOwn(original, "backgroundWork"), false);
+  const empty = decode({...manifest(), data: {...manifest().data, backgroundWork: []}});
+  assert.deepEqual(empty.backgroundWork, []);
+  const input = background(), decoded = decode(input);
+  assert.deepEqual(decoded.backgroundWork, input.data.backgroundWork);
+  assert.notEqual(decoded.backgroundWork[0], input.data.backgroundWork[0]);
+  const sixteen = {...input, data: {...input.data, backgroundWork: Array.from({length: 16}, (_, index) => ({...input.data.backgroundWork[0], name: `work_${index}`}))}};
+  assert.equal(decode(sixteen).backgroundWork.length, 16);
+});
+test("background work refuses unknown fields, invalid identities and incompatible operation references", () => {
+  const input = background(), work = input.data.backgroundWork[0];
+  for (const [entry, expected] of [
+    [{...work, extra: true}, "extra"], [{...work, name: "Bad"}, "name"], [{...work, capability: "other"}, "capability"],
+    [{...work, start: "missing"}, "start"], [{...work, advance: "inspect"}, "advance"], [{...work, inspect: "start"}, "inspect"],
+    [{...work, start: null}, "start"], [{...work, inspect: undefined}, "inspect"],
+  ]) strict({...input, data: {...input.data, backgroundWork: [entry]}}, `data.backgroundWork[0].${expected}`);
+  strict({...input, data: {...input.data, backgroundWork: [work, work]}}, "data.backgroundWork[1].name");
+  strict({...input, data: {...input.data, backgroundWork: null}}, "data.backgroundWork");
+  strict({...input, data: {...input.data, backgroundWork: Array.from({length: 17}, (_, index) => ({...work, name: `work_${index}`}))}}, "data.backgroundWork");
+  for (const name of ["start", "advance", "inspect"]) {
+    const operations = input.data.operations.map(operation => operation.name === name ? {...operation, capability: "other"} : operation);
+    strict({...input, provides: [...input.provides, {id: "other", version: 1}], data: {...input.data, operations}}, `data.backgroundWork[0].${name}`);
+  }
+  const {backend, ...withoutBackend} = input;
+  assert.ok(backend);
+  strict(withoutBackend, "backend");
+});
+test("background work stages require ordinary JSON without restricting unrelated exact operations", () => {
+  const input = background();
+  for (const name of ["start", "advance", "inspect"]) {
+    const operations = input.data.operations.map(operation => operation.name === name ? {...operation, encoding: "exact-json"} : operation);
+    strict({...input, data: {...input.data, operations}}, `data.backgroundWork[0].${name}`);
+  }
+  const ordinaryExact = {name: "read_exact", capability: "sample.storage", access: "read", encoding: "exact-json"};
+  const decoded = decodePluginData({...input.data, operations: [...input.data.operations, ordinaryExact]},
+    () => assert.fail(), value => value, ["sample.storage"], true);
+  assert.deepEqual(decoded.operations.at(-1), ordinaryExact);
+  assert.deepEqual(decoded.backgroundWork, input.data.backgroundWork);
+});
 test("an unknown backend protocol is incompatible before any process starts", () => {
   assert.throws(() => assertPluginCompatibility(decodePluginManifest(manifest({backend: {protocolVersion: 9, entry: "b.mjs"}}))),
     error => {assert.equal(error.code, "plugin_backend_protocol_incompatible"); return true;});

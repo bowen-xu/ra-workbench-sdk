@@ -33,6 +33,17 @@ export interface PluginDataOperation {
   /** Exact JSON values require an explicitly marked request and backend protocol 2. */
   readonly encoding?: "exact-json";
 }
+/** Short, receipted stages of one declared background work. The host releases
+ * its SQL guard and backend slot between stages; the declaration grants no
+ * additional statements, participants or protocol frames. Stage operations
+ * are reserved for this dedicated host path, not ordinary direct requests. */
+export interface PluginBackgroundWorkDeclaration {
+  readonly name: string;
+  readonly capability: string;
+  readonly start: string;
+  readonly advance: string;
+  readonly inspect: string;
+}
 /** Fixed write statements Core runs in the deleting caller's transaction when a
  * record of `entity` is deleted. Each statement takes one non-null text
  * parameter (the deleted record id) and runs under this plugin's authorization. */
@@ -66,6 +77,9 @@ export interface PluginDataDeclaration {
   /** Core-owned participants (e.g. `core.notes`, `core.content-objects`,
    * `core.hbs`, `core.process`) that this backend is permitted to invoke. */
   readonly participants: readonly string[];
+  /** Optional version-1 background work. An absent field keeps the original
+   * declaration shape; an empty list declares no background work. */
+  readonly backgroundWork?: readonly PluginBackgroundWorkDeclaration[];
 }
 const NAME = /^[a-z][a-z0-9_]{0,63}$/u;
 const STATEMENT_ID = /^[a-z][a-z0-9_.-]{0,127}$/u;
@@ -109,7 +123,7 @@ function dataField(value: unknown, field: string, fail: Fail): PluginDataField {
  * capabilities. Unknown fields are refused. */
 export function decodePluginData(value: unknown, fail: Fail, resource: (value: unknown, field: string) => string,
   provides: readonly string[], hasBackend: boolean): PluginDataDeclaration {
-  const raw = object(value, "data", fail, ["adopts", "foreignKeyTargets", "triggers", "views", "reads", "migrations", "statements", "operations", "onDelete", "participants"]);
+  const raw = object(value, "data", fail, ["adopts", "foreignKeyTargets", "triggers", "views", "reads", "migrations", "statements", "operations", "onDelete", "participants", "backgroundWork"]);
   /** Lower-case table, trigger or view names; none repeats within its list or
    * in `taken`. */
   const names = (list: unknown, field: string, taken: ReadonlySet<string> = new Set()): readonly string[] => {
@@ -154,6 +168,22 @@ export function decodePluginData(value: unknown, fail: Fail, resource: (value: u
     return {name: item.name as string, capability: item.capability as string, access: access(item.access, `${field}.access`, fail),
       ...(item.encoding === undefined ? {} : {encoding: "exact-json" as const})};
   });
+  const workNames = new Set<string>();
+  const backgroundWork = raw.backgroundWork === undefined ? undefined : array(raw.backgroundWork, "data.backgroundWork", fail).map((entry, index): PluginBackgroundWorkDeclaration => {
+    if (index >= 16) fail("data.backgroundWork");
+    const field = `data.backgroundWork[${index}]`, item = object(entry, field, fail, ["name", "capability", "start", "advance", "inspect"]);
+    if (typeof item.name !== "string" || !NAME.test(item.name) || workNames.has(item.name)) fail(`${field}.name`);
+    workNames.add(item.name as string);
+    if (typeof item.capability !== "string" || !provides.includes(item.capability)) fail(`${field}.capability`);
+    const stage = (key: "start" | "advance" | "inspect", access: PluginDataAccess): string => {
+      const operation = typeof item[key] === "string" ? operations.find(candidate => candidate.name === item[key]) : undefined;
+      if (operation === undefined || operation.access !== access || operation.capability !== item.capability
+        || operation.encoding !== undefined) fail(`${field}.${key}`);
+      return operation.name;
+    };
+    return {name: item.name as string, capability: item.capability as string,
+      start: stage("start", "write"), advance: stage("advance", "write"), inspect: stage("inspect", "read")};
+  });
   const deleteEntities = new Set<string>();
   const onDelete = raw.onDelete === undefined ? [] : array(raw.onDelete, "data.onDelete", fail).map((entry, index): PluginDataDeleteHandler => {
     const field = `data.onDelete[${index}]`, item = object(entry, field, fail, ["entity", "statements"]);
@@ -179,6 +209,7 @@ export function decodePluginData(value: unknown, fail: Fail, resource: (value: u
     seenParticipants.add(entry as string);
     return entry as string;
   });
-  if ((operations.length > 0 || participants.length > 0) && !hasBackend) fail("backend");
-  return {adopts, foreignKeyTargets, triggers, views, reads, migrations, statements, operations, onDelete, participants};
+  if ((operations.length > 0 || participants.length > 0 || (backgroundWork?.length ?? 0) > 0) && !hasBackend) fail("backend");
+  return {adopts, foreignKeyTargets, triggers, views, reads, migrations, statements, operations, onDelete, participants,
+    ...(backgroundWork === undefined ? {} : {backgroundWork})};
 }

@@ -238,6 +238,14 @@ export function decodePluginManifest(value: unknown): RuntimePluginManifest {
     const backend = "backend" in raw ? backendEntry(raw.backend, id) : undefined;
     const data = "data" in raw ? object(raw.data, id, "data") : undefined;
     if (data && Array.isArray(data.operations) && data.operations.length > 0 && !backend) invalid(id, "backend");
+    if (data?.backgroundWork !== undefined) {
+      if (!Array.isArray(data.backgroundWork) || data.backgroundWork.length > 16) invalid(id, "data.backgroundWork");
+      if (data.backgroundWork.length > 0) {
+        if (!backend) invalid(id, "backend");
+        if (!metadata.consumes.required.some(requirement => requirement.id === "core.plugin-background-work"
+          && requirement.version === 1 && requirement.provider === "core")) invalid(id, "consumes.required");
+      }
+    }
     const agent = "agent" in raw ? object(raw.agent, id, "agent") : undefined;
     const extensions = {...(native ? {native} : {}), ...(backend ? {backend} : {}), ...(data ? {data} : {}), ...(agent ? {agent} : {})};
     if (frontend) return {formatVersion: 3, ...metadata, ...frontend, ...extensions};

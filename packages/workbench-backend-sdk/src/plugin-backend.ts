@@ -27,12 +27,17 @@ export const PLUGIN_BACKEND_PROTOCOL = 1;
 export type PluginBackendProtocolVersion = 1 | 2;
 /** Larger frames end the connection. */
 export const MAX_PLUGIN_BACKEND_FRAME_BYTES = 16 * 1024 * 1024;
+/** Per-block bound for the not-yet-supported Core file-result protocol. */
+export const MAX_PLUGIN_FILE_CHUNK_BYTES = 64 * 1024;
 
 export interface BackendError<T extends ExactJsonValue = JsonValue> {readonly code: string; readonly message: string; readonly details?: T}
 /** Messages from Core to the backend. */
 export type HostMessage<T extends ExactJsonValue = JsonValue> =
   | {readonly type: 'hello'; readonly protocolVersion: number; readonly pluginId: string; readonly packageKey: string}
   | {readonly type: 'operation'; readonly id: string; readonly operation: string; readonly access: 'read' | 'write'; readonly payload: T}
+  | {readonly type: 'fileOperation'; readonly id: string; readonly operation: string; readonly payload: T}
+  | {readonly type: 'fileReady' | 'fileAck'; readonly id: string; readonly sequence: number}
+  | {readonly type: 'fileInput'; readonly id: string; readonly sequence: number; readonly bytesBase64: string; readonly eof: boolean}
   | {readonly type: 'result'; readonly id: string; readonly sequence: number; readonly result: DataResult}
   | {readonly type: 'participantResult'; readonly id: string; readonly sequence: number; readonly result: T}
   | {readonly type: 'error'; readonly id: string; readonly sequence: number; readonly error: BackendError<T>}
@@ -41,6 +46,9 @@ export type HostMessage<T extends ExactJsonValue = JsonValue> =
 export type BackendMessage<T extends ExactJsonValue = JsonValue> =
   | {readonly type: 'ready'; readonly protocolVersion: number}
   | {readonly type: 'execute'; readonly id: string; readonly sequence: number; readonly statement: string; readonly arguments: readonly DataValue[]}
+  | {readonly type: 'fileOpen'; readonly id: string; readonly sequence: number; readonly statement: string; readonly arguments: readonly DataValue[]}
+  | {readonly type: 'fileRead'; readonly id: string; readonly sequence: number}
+  | {readonly type: 'fileWrite'; readonly id: string; readonly sequence: number; readonly bytesBase64: string}
   | {readonly type: 'notifyDelete'; readonly id: string; readonly sequence: number; readonly entity: string; readonly recordId: string}
   | {readonly type: 'participant'; readonly id: string; readonly sequence: number; readonly participant: string; readonly action: string; readonly payload: T}
   | {readonly type: 'complete'; readonly id: string; readonly result: T}
@@ -50,6 +58,21 @@ export class PluginBackendProtocolError extends Error {
   constructor(message: string) {super(message); this.name = 'PluginBackendProtocolError';}
 }
 const invalid = (what: string): never => {throw new PluginBackendProtocolError(`plugin_backend_protocol_invalid: ${what}`);};
+function fileBytes(value: ExactJsonValue | undefined, empty: boolean): Uint8Array {
+  if (typeof value !== 'string' || value.length > Math.ceil(MAX_PLUGIN_FILE_CHUNK_BYTES / 3) * 4
+    || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/u.test(value)) return invalid('file bytes');
+  let decoded: string;
+  try {decoded = atob(value);} catch {return invalid('file bytes');}
+  if (btoa(decoded) !== value || decoded.length > MAX_PLUGIN_FILE_CHUNK_BYTES || (decoded.length === 0) !== empty) return invalid('file bytes');
+  return Uint8Array.from(decoded, character => character.charCodeAt(0));
+}
+function fileBase64(bytes: Uint8Array): string {
+  if (!(bytes instanceof Uint8Array) || bytes.length === 0 || bytes.length > MAX_PLUGIN_FILE_CHUNK_BYTES) return invalid('file bytes');
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(text);
+}
+function fileProtocol(protocolVersion: PluginBackendProtocolVersion): void {if (protocolVersion !== 2) invalid('file protocol version');}
 
 const INTEGER = /^-?(?:0|[1-9][0-9]{0,18})$/u;
 function integer(value: ExactJsonValue | undefined): bigint {
@@ -106,7 +129,10 @@ function fields(value: ExactJsonValue, allowed: readonly string[]): {readonly [k
 
 export function encodeFrame(message: HostMessage<ExactJsonValue> | BackendMessage<ExactJsonValue>, protocolVersion: PluginBackendProtocolVersion = 1): Uint8Array {
   if (protocolVersion !== 1 && protocolVersion !== 2) return invalid('protocol version');
-  const value: ExactJsonValue = message.type === 'execute' ? {...message, arguments: message.arguments.map(dataValueJson)}
+  if (message.type.startsWith('file')) fileProtocol(protocolVersion);
+  if (message.type === 'fileWrite') fileBytes(message.bytesBase64, false);
+  if (message.type === 'fileInput') fileBytes(message.bytesBase64, message.eof);
+  const value: ExactJsonValue = message.type === 'execute' || message.type === 'fileOpen' ? {...message, arguments: message.arguments.map(dataValueJson)}
     : message.type === 'result' ? {...message, result: resultJson(message.result)} : message as unknown as ExactJsonValue;
   let text: string;
   try {text = protocolVersion === 2 ? new TextDecoder().decode(encodeJsonValue({
@@ -136,6 +162,13 @@ export function decodeBackendMessage(bytes: Uint8Array, protocolVersion: PluginB
   const value = parse(bytes, protocolVersion), type = isJsonObject(value) ? value.type : undefined;
   switch (type) {
     case 'ready': {const frame = fields(value, ['type', 'protocolVersion']); return {type, protocolVersion: sequence(frame.protocolVersion)};}
+    case 'fileOpen': {fileProtocol(protocolVersion); const frame = fields(value, ['type', 'id', 'sequence', 'statement', 'arguments']);
+      if (!Array.isArray(frame.arguments)) return invalid('arguments');
+      return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), statement: text(frame.statement, 'statement'), arguments: frame.arguments.map(dataValue)};}
+    case 'fileRead': {fileProtocol(protocolVersion); const frame = fields(value, ['type', 'id', 'sequence']);
+      return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence)};}
+    case 'fileWrite': {fileProtocol(protocolVersion); const frame = fields(value, ['type', 'id', 'sequence', 'bytesBase64']);
+      fileBytes(frame.bytesBase64, false); return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), bytesBase64: frame.bytesBase64 as string};}
     case 'execute': {
       const frame = fields(value, ['type', 'id', 'sequence', 'statement', 'arguments']);
       if (!Array.isArray(frame.arguments)) return invalid('arguments');
@@ -166,6 +199,13 @@ export function decodeHostMessage(bytes: Uint8Array, protocolVersion: PluginBack
     case 'operation': {const frame = fields(value, ['type', 'id', 'operation', 'access', 'payload']);
       if (frame.access !== 'read' && frame.access !== 'write') return invalid('access');
       return {type, id: text(frame.id, 'id'), operation: text(frame.operation, 'operation'), access: frame.access, payload: frame.payload ?? null};}
+    case 'fileOperation': {fileProtocol(protocolVersion); const frame = fields(value, ['type', 'id', 'operation', 'payload']);
+      return {type, id: text(frame.id, 'id'), operation: text(frame.operation, 'operation'), payload: frame.payload ?? null};}
+    case 'fileReady': case 'fileAck': {fileProtocol(protocolVersion); const frame = fields(value, ['type', 'id', 'sequence']);
+      return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence)};}
+    case 'fileInput': {fileProtocol(protocolVersion); const frame = fields(value, ['type', 'id', 'sequence', 'bytesBase64', 'eof']);
+      if (typeof frame.eof !== 'boolean') return invalid('file eof');
+      fileBytes(frame.bytesBase64, frame.eof); return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), bytesBase64: frame.bytesBase64 as string, eof: frame.eof};}
     case 'result': {const frame = fields(value, ['type', 'id', 'sequence', 'result']);
       return {type, id: text(frame.id, 'id'), sequence: sequence(frame.sequence), result: dataResult(frame.result ?? null)};}
     case 'participantResult': {const frame = fields(value, ['type', 'id', 'sequence', 'result']);
@@ -209,6 +249,14 @@ export interface OperationContext<T extends ExactJsonValue = JsonValue> {
   notifyDelete(entity: string, recordId: string): Promise<bigint>;
   /** Invokes a Core-owned participant declared under `data.participants`. */
   callParticipant(participant: string, action: string, payload?: T): Promise<T>;
+  /** Present only for a file operation. Core still owns all files; this is a
+   * bounded, sequential byte exchange, not a path or file handle. */
+  readonly fileResult?: PluginFileResultContext;
+}
+export interface PluginFileResultContext {
+  open(statement: string, args?: readonly DataValue[]): Promise<void>;
+  read(): Promise<Uint8Array | null>;
+  write(bytes: Uint8Array): Promise<void>;
 }
 /** A handler's thrown `BackendFailure` rolls back with its code; anything else
  * is reported as `plugin_backend_operation_failed`. */
@@ -234,8 +282,8 @@ export async function serveBackend<T extends ExactJsonValue = JsonValue>(handler
   io.write(encodeFrame({type: 'ready', protocolVersion}, protocolVersion));
   for (let message = await next(); message !== undefined; message = await next()) {
     if (message.type === 'shutdown') return;
-    if (message.type !== 'operation') throw new PluginBackendProtocolError('plugin_backend_message_unexpected');
-    const {id, operation, access, payload} = message;
+    if (message.type !== 'operation' && message.type !== 'fileOperation') throw new PluginBackendProtocolError('plugin_backend_message_unexpected');
+    const {id, operation, payload} = message, fileMode = message.type === 'fileOperation', access = message.type === 'fileOperation' ? 'read' : message.access;
     let counter = 0;
     const sendRequest = async (frame: {readonly type: 'execute'; readonly statement: string; readonly arguments: readonly DataValue[]}
       | {readonly type: 'notifyDelete'; readonly entity: string; readonly recordId: string}): Promise<DataResult> => {
@@ -256,15 +304,52 @@ export async function serveBackend<T extends ExactJsonValue = JsonValue>(handler
       if (reply.type === 'error') throw new BackendFailure(reply.error.code, reply.error.message, reply.error.details);
       return reply.result as T;
     };
+    const file = {state: 'initial' as 'initial' | 'reading' | 'eof', inFlight: false, wrote: false};
+    const fileExchange = async (frame: {readonly type: 'fileOpen'; readonly statement: string; readonly arguments: readonly DataValue[]}
+      | {readonly type: 'fileRead'} | {readonly type: 'fileWrite'; readonly bytesBase64: string}, expected: 'fileReady' | 'fileInput' | 'fileAck'): Promise<HostMessage<ExactJsonValue>> => {
+      if (file.inFlight) return invalid('concurrent file request');
+      file.inFlight = true;
+      try {
+        const sequence = counter++;
+        io.write(encodeFrame({...frame, id, sequence}, protocolVersion));
+        const reply = await next();
+        if (reply?.type === 'error' && reply.id === id && reply.sequence === sequence)
+          throw new BackendFailure(reply.error.code, reply.error.message, reply.error.details);
+        if (reply?.type !== expected || reply.id !== id || reply.sequence !== sequence) return invalid('file reply');
+        return reply;
+      } finally {file.inFlight = false;}
+    };
+    const fileResult: PluginFileResultContext = {
+      open: async (statement, args = []) => {
+        if (file.state !== 'initial') return invalid('file open');
+        await fileExchange({type: 'fileOpen', statement, arguments: args}, 'fileReady'); file.state = 'reading';
+      },
+      read: async () => {
+        if (file.state !== 'reading') return invalid('file read');
+        const reply = await fileExchange({type: 'fileRead'}, 'fileInput');
+        if (reply.type !== 'fileInput') return invalid('file reply');
+        const bytes = fileBytes(reply.bytesBase64, reply.eof);
+        if (reply.eof) {file.state = 'eof'; return null;} return bytes;
+      },
+      write: async bytes => {
+        if (file.state !== 'eof') return invalid('file write');
+        await fileExchange({type: 'fileWrite', bytesBase64: fileBase64(bytes)}, 'fileAck');
+        file.wrote = true;
+      },
+    };
+    const ordinary = (): void => {if (fileMode) invalid('ordinary operation in file result');};
     const context: OperationContext<T> = {operation, access, payload: payload as T,
-      read: async (statement, args = []) => {const result = await sendRequest({type: 'execute', statement, arguments: args}); return result.kind === 'rows' ? result.value.rows : invalid('read result');},
-      write: async (statement, args = []) => {const result = await sendRequest({type: 'execute', statement, arguments: args}); return result.kind === 'affected' ? result.value : invalid('write result');},
-      notifyDelete: async (entity, recordId) => {const result = await sendRequest({type: 'notifyDelete', entity, recordId}); return result.kind === 'affected' ? result.value : invalid('notifyDelete result');},
-      callParticipant: (participant, action, input) => sendParticipant(participant, action, (input ?? {}) as T)};
+      read: async (statement, args = []) => {ordinary(); const result = await sendRequest({type: 'execute', statement, arguments: args}); return result.kind === 'rows' ? result.value.rows : invalid('read result');},
+      write: async (statement, args = []) => {ordinary(); const result = await sendRequest({type: 'execute', statement, arguments: args}); return result.kind === 'affected' ? result.value : invalid('write result');},
+      notifyDelete: async (entity, recordId) => {ordinary(); const result = await sendRequest({type: 'notifyDelete', entity, recordId}); return result.kind === 'affected' ? result.value : invalid('notifyDelete result');},
+      callParticipant: (participant, action, input) => {ordinary(); return sendParticipant(participant, action, (input ?? {}) as T);},
+      ...(fileMode ? {fileResult} : {})};
     const handler = handlers[operation];
     try {
       if (!handler) throw new BackendFailure('plugin_backend_operation_unknown', `Operation ${operation} is not served.`);
-      io.write(encodeFrame({type: 'complete', id, result: await handler(context)}, protocolVersion));
+      const result = await handler(context);
+      if (fileMode && (file.inFlight || file.state !== 'eof' || !file.wrote || result !== null)) invalid('file completion');
+      io.write(encodeFrame({type: 'complete', id, result}, protocolVersion));
     } catch (cause) {
       if (cause instanceof PluginBackendProtocolError) throw cause;
       const failure = cause instanceof BackendFailure ? cause : new BackendFailure('plugin_backend_operation_failed', cause instanceof Error ? cause.message : String(cause));

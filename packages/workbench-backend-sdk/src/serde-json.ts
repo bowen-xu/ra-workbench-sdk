@@ -238,7 +238,7 @@ export function decodeSerdeJsonStream(source: JsonReadPort, onDecoded?: (locatio
         if ((continuation & 0xc0) !== 0x80) at('syntax', Math.max(0, absolute - 1));
         bytes[index] = continuation;
       }
-      try {result += new TextDecoder('utf-8', {fatal: true}).decode(bytes);}
+      try {result += new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(bytes);}
       catch {at('syntax', Math.max(0, absolute - count));}
     }
     locations.token('scalar', result, start, absolute);

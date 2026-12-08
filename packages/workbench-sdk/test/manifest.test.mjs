@@ -65,6 +65,50 @@ test("background work leaves absent and empty declarations on their original pat
   }
 });
 
+const transformCapability = {id: "core.plugin-model-transforms", version: 1, provider: "core"};
+const transformManifest = (overrides = {}) => manifest({formatVersion: 3,
+  backend: {protocolVersion: 1, entry: "backend/main.mjs"},
+  provides: [{id: "example.explain", version: 1}],
+  consumes: {required: [transformCapability], optional: []},
+  data: {modelTransforms: [{name: "explain", capability: "example.explain", prepare: "prepare", parse: "parse"}]},
+  ...overrides});
+
+test("model transforms require versioned Core support before frontend or headless activation", () => {
+  for (const protocolVersion of [1, 2]) for (const frontend of [true, false]) {
+    const raw = transformManifest({backend: {protocolVersion, entry: "backend/main.mjs"}});
+    if (!frontend) {delete raw.entry; delete raw.styles; delete raw.uiRuntime;}
+    const decoded = decodePluginManifest(raw);
+    assertPluginCompatibility(decoded);
+    assert.throws(() => resolveBuiltinPlugins([decoded], [decoded.id], []), {code: "plugin_capability_missing"});
+    assert.deepEqual(resolveBuiltinPlugins([decoded], [decoded.id], [transformCapability]).activationOrder, [decoded]);
+    assert.throws(() => resolveBuiltinPlugins([decoded], [decoded.id], [{...transformCapability, version: 2}]), {code: "plugin_capability_incompatible"});
+  }
+  for (const consumes of [
+    {required: [], optional: [transformCapability]},
+    {required: [{...transformCapability, version: 2}], optional: []},
+    {required: [{...transformCapability, provider: "another_plugin"}], optional: []},
+    {required: [{id: transformCapability.id, version: 1}], optional: []},
+  ]) assert.throws(() => decodePluginManifest(transformManifest({consumes})), error => {
+    assert.equal(error.diagnostic.field, "consumes.required"); return true;
+  });
+});
+
+test("model transforms retain absent and empty metadata without requiring support", () => {
+  const consumes = {required: [], optional: []};
+  const absent = decodePluginManifest(manifest({formatVersion: 3, backend: {protocolVersion: 1, entry: "backend/main.mjs"}, consumes}));
+  assert.equal(Object.hasOwn(absent, "data"), false);
+  const empty = decodePluginManifest(transformManifest({data: {modelTransforms: []}, consumes}));
+  assert.deepEqual(empty.data, {modelTransforms: []});
+  assert.deepEqual(resolveBuiltinPlugins([empty], [empty.id], []).activationOrder, [empty]);
+  const {backend, ...withoutBackend} = transformManifest();
+  assert.ok(backend);
+  assert.throws(() => decodePluginManifest(withoutBackend), error => {assert.equal(error.diagnostic.field, "backend"); return true;});
+  for (const modelTransforms of [null, {}, Array.from({length: 17}, () => ({}))])
+    assert.throws(() => decodePluginManifest(transformManifest({data: {modelTransforms}})), error => {
+      assert.equal(error.diagnostic.field, "data.modelTransforms"); return true;
+    });
+});
+
 test("API/runtime mismatch retains identity and expected/actual versions before import", () => {
   for (const [changes, expected] of [
     [{apiVersion: 2}, {code: "plugin_api_incompatible", expectedVersion: 1, actualVersion: 2}],

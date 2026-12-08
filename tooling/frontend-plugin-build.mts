@@ -537,6 +537,7 @@ async function buildFrontendPackage(profile, arguments_, context) {
           ...(pluginData.onDelete?.length ? {onDelete: pluginData.onDelete} : {}),
           ...(pluginData.participants?.length ? {participants: pluginData.participants} : {}),
           ...(pluginData.backgroundWork === undefined ? {} : {backgroundWork: pluginData.backgroundWork}),
+          ...(pluginData.modelTransforms === undefined ? {} : {modelTransforms: pluginData.modelTransforms}),
         };
         const builtBackend = profile.backendEntry === undefined
           ? undefined

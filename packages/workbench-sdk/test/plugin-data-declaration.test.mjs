@@ -109,6 +109,56 @@ test("background work stages require ordinary JSON without restricting unrelated
   assert.deepEqual(decoded.operations.at(-1), ordinaryExact);
   assert.deepEqual(decoded.backgroundWork, input.data.backgroundWork);
 });
+const transforms = () => {
+  const base = manifest();
+  return {...base, data: {...base.data, operations: [
+    {name: "prepare", capability: "sample.storage", access: "read"},
+    {name: "parse", capability: "sample.storage", access: "read"},
+  ], modelTransforms: [{name: "explain", capability: "sample.storage", prepare: "prepare", parse: "parse"}]}};
+};
+test("model transforms preserve absence and empty shape and bind distinct ordinary read operations", () => {
+  const decode = input => decodePluginData(input.data, () => assert.fail(), value => value, input.provides.map(item => item.id), true);
+  assert.equal(Object.hasOwn(decode(manifest()), "modelTransforms"), false);
+  assert.deepEqual(decode({...manifest(), data: {...manifest().data, modelTransforms: []}}).modelTransforms, []);
+  const input = transforms(), decoded = decode(input);
+  assert.deepEqual(decoded.modelTransforms, input.data.modelTransforms);
+  assert.notEqual(decoded.modelTransforms[0], input.data.modelTransforms[0]);
+  input.data.modelTransforms[0].parse = "changed";
+  assert.equal(decoded.modelTransforms[0].parse, "parse");
+  const many = Array.from({length: 16}, (_, index) => ({name: `action_${index}`, capability: "sample.storage", prepare: `prepare_${index}`, parse: `parse_${index}`}));
+  const operations = many.flatMap(item => [item.prepare, item.parse].map(name => ({name, capability: item.capability, access: "read"})));
+  assert.equal(decode({...transforms(), data: {...transforms().data, operations, modelTransforms: many}}).modelTransforms.length, 16);
+});
+test("model transforms reject invalid names, fields, shared phases and incompatible operation references", () => {
+  const input = transforms(), transform = input.data.modelTransforms[0];
+  for (const [entry, expected] of [
+    [{...transform, extra: true}, "extra"], [{...transform, name: "Bad"}, "name"], [{...transform, capability: "other"}, "capability"],
+    [{...transform, prepare: "missing"}, "prepare"], [{...transform, parse: undefined}, "parse"],
+    [{...transform, prepare: null}, "prepare"], [{...transform, parse: "prepare"}, "parse"],
+  ]) strict({...input, data: {...input.data, modelTransforms: [entry]}}, `data.modelTransforms[0].${expected}`);
+  strict({...input, data: {...input.data, modelTransforms: [transform, transform]}}, "data.modelTransforms[1].name");
+  strict({...input, data: {...input.data, modelTransforms: [transform, {...transform, name: "second"}]}}, "data.modelTransforms[1].prepare");
+  for (const modelTransforms of [null, {}, Array.from({length: 17}, () => transform)])
+    strict({...input, data: {...input.data, modelTransforms}}, "data.modelTransforms");
+  for (const name of ["prepare", "parse"]) for (const changes of [
+    {access: "write"}, {encoding: "exact-json"}, {capability: "other"},
+  ]) {
+    const operations = input.data.operations.map(operation => operation.name === name ? {...operation, ...changes} : operation);
+    strict({...input, provides: [...input.provides, {id: "other", version: 1}], data: {...input.data, operations}}, `data.modelTransforms[0].${name}`);
+  }
+  const {backend, ...withoutBackend} = input;
+  assert.ok(backend); strict(withoutBackend, "backend");
+});
+test("model transforms cannot share background stages and leave unrelated exact operations unchanged", () => {
+  const input = transforms(), work = background(), transform = input.data.modelTransforms[0];
+  strict({...input, data: {...input.data, operations: [...input.data.operations, ...work.data.operations], backgroundWork: work.data.backgroundWork,
+    modelTransforms: [{...transform, prepare: "inspect"}]}}, "data.modelTransforms[0].prepare");
+  const ordinaryExact = {name: "read_exact", capability: "sample.storage", access: "read", encoding: "exact-json"};
+  const decoded = decodePluginData({...input.data, operations: [...input.data.operations, ordinaryExact]},
+    () => assert.fail(), value => value, ["sample.storage"], true);
+  assert.deepEqual(decoded.operations.at(-1), ordinaryExact);
+  assert.deepEqual(decoded.modelTransforms, input.data.modelTransforms);
+});
 test("an unknown backend protocol is incompatible before any process starts", () => {
   assert.throws(() => assertPluginCompatibility(decodePluginManifest(manifest({backend: {protocolVersion: 9, entry: "b.mjs"}}))),
     error => {assert.equal(error.code, "plugin_backend_protocol_incompatible"); return true;});

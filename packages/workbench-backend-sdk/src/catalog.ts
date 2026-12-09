@@ -18,8 +18,7 @@ export type CatalogOperation =
   | "prepareSemanticIndex"
   | "projectContextMetadata"
   | "projectAnalysisHistory"
-  | "decideAnalysisWorkflow"
-  | "preparePaperConfirmation";
+  | "decideAnalysisWorkflow";
 
 export const CatalogOperationSerde: Serde<CatalogOperation> = defineSerde<CatalogOperation>({kind:'enum',variants:[
 {name:"prepareLiteratureAttachment",shape:{kind:'unit'},unit:true},
@@ -31,8 +30,7 @@ export const CatalogOperationSerde: Serde<CatalogOperation> = defineSerde<Catalo
 {name:"prepareSemanticIndex",shape:{kind:'unit'},unit:true},
 {name:"projectContextMetadata",shape:{kind:'unit'},unit:true},
 {name:"projectAnalysisHistory",shape:{kind:'unit'},unit:true},
-{name:"decideAnalysisWorkflow",shape:{kind:'unit'},unit:true},
-{name:"preparePaperConfirmation",shape:{kind:'unit'},unit:true}
+{name:"decideAnalysisWorkflow",shape:{kind:'unit'},unit:true}
 ]});
 
 export type CatalogRequest =

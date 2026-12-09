@@ -28,7 +28,6 @@ export * as literature_trace_protocol from './literature-trace-protocol.js';
 export * as metadata from './metadata.js';
 export * as native_snapshot from './native-snapshot.js';
 export * as note_document from './note-document.js';
-export * as paper_confirmation from './paper-confirmation.js';
 export * as paper_context from './paper-context.js';
 export * as paper_context_prepare from './paper-context-prepare.js';
 export * as paper_context_preview from './paper-context-preview.js';

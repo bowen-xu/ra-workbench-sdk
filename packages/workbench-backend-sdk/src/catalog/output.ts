@@ -2,7 +2,6 @@ import type {CatalogOperation} from '../catalog.js';
 /** Migrated from packages/workbench-native-sdk/src/catalog/output.rs at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
 import type {Serde} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {type PaperConfirmationWireOutcomeV1, PaperConfirmationWireOutcomeV1Serde} from "../paper-confirmation/wire.js";
 import {type WorkflowWireOutcomeV1, WorkflowWireOutcomeV1Serde} from "../analysis-workflow/wire.js";
 import {type HistoryWireOutcomeV1, HistoryWireOutcomeV1Serde} from "../analysis-history.js";
 import {type AttachmentPreparationV1, AttachmentPreparationV1Serde} from "../attachments.js";
@@ -15,8 +14,7 @@ import {type ConceptRetrievalWireOutcomeV1, ConceptRetrievalWireOutcomeV1Serde} 
 import {type ContextMetadataOutcomeV1, ContextMetadataOutcomeV1Serde} from "../context-metadata.js";
 
 export type CatalogOutput =
-  {readonly "kind": "paperConfirmation"; readonly "outcome": PaperConfirmationWireOutcomeV1}
-  | {readonly "kind": "analysisWorkflow"; readonly "outcome": WorkflowWireOutcomeV1}
+  {readonly "kind": "analysisWorkflow"; readonly "outcome": WorkflowWireOutcomeV1}
   | {readonly "kind": "analysisHistory"; readonly "outcome": HistoryWireOutcomeV1}
   | {readonly "kind": "literatureAttachmentPreparation"; readonly "outcome": AttachmentPreparationV1}
   | {readonly "kind": "structuredValidation"; readonly "outcome": StructuredValidationOutcomeV1}
@@ -28,9 +26,6 @@ export type CatalogOutput =
   | {readonly "kind": "contextMetadata"; readonly "outcome": ContextMetadataOutcomeV1};
 
 export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutput>({kind:'enum',tag:"kind",variants:[
-{name:"paperConfirmation",shape:{kind:'struct',denyUnknown:true,fields:{
-  "outcome": {shape: {kind: 'ref', resolve: () => PaperConfirmationWireOutcomeV1Serde.shape}}
-}}},
 {name:"analysisWorkflow",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => WorkflowWireOutcomeV1Serde.shape}}
 }}},
@@ -63,4 +58,4 @@ export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutpu
 }}}
 ]});
 
-export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"paperConfirmation":"preparePaperConfirmation","analysisWorkflow":"decideAnalysisWorkflow","analysisHistory":"projectAnalysisHistory","literatureAttachmentPreparation":"prepareLiteratureAttachment","structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","semanticIndex":"prepareSemanticIndex","conceptRetrieval":"prepareConceptRetrieval","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}
+export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"analysisWorkflow":"decideAnalysisWorkflow","analysisHistory":"projectAnalysisHistory","literatureAttachmentPreparation":"prepareLiteratureAttachment","structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","semanticIndex":"prepareSemanticIndex","conceptRetrieval":"prepareConceptRetrieval","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}

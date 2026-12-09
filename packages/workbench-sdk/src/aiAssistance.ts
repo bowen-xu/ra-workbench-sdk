@@ -1,6 +1,5 @@
 import type {
-  AiCandidate, AiCandidateRevisionDraft, AiOverviewConfirmationResult,
-  AiOverviewConfirmationUndoDraft, AiOverviewFieldConfirmationDraft, AiRun,
+  AiRun,
   AiTaskPreview, AiTaskSpecDraft, LlmConfiguration, LlmModelRouteDraft,
   LlmProviderId, LlmProviderModels, PaperAiReadingPrepareResult,
   PaperAnalysisStartDraft, PaperAnalysisWorkflow, ConceptRetrievalPreviewDraft, ConceptRetrievalPreview,
@@ -21,11 +20,6 @@ export interface AiAssistanceGateway {
   startPaperAnalysis(draft: PaperAnalysisStartDraft): Promise<PaperAnalysisWorkflow>;
   cancelPaperAnalysis(clientRequestId: string): Promise<boolean>;
   getLatestPaperAnalysisWorkflow(paperId: string): Promise<PaperAnalysisWorkflow | undefined>;
-  listCandidates(projectId?: string, scope?: {readonly paperId: string}): Promise<readonly AiCandidate[]>;
-  reviseCandidate(draft: AiCandidateRevisionDraft): Promise<AiCandidate>;
-  confirmOverviewFields(draft: AiOverviewFieldConfirmationDraft): Promise<AiOverviewConfirmationResult>;
-  undoOverviewConfirmation(draft: AiOverviewConfirmationUndoDraft): Promise<AiOverviewConfirmationResult>;
-  recordEvidenceInspection(candidateId: string, candidateRevision: number, evidenceItemId: string): Promise<boolean>;
   preparePaperReadingContext(paperId: string, attachmentIds: readonly string[]): Promise<PaperAiReadingPrepareResult>;
   previewConceptRetrieval(draft: ConceptRetrievalPreviewDraft): Promise<ConceptRetrievalPreview>;
   cancelConceptRetrievalPreview(clientRequestId: string): Promise<boolean>;

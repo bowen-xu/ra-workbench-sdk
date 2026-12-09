@@ -170,7 +170,7 @@ export interface ChatGptLoginStart {
 }
 
 export interface AiScopeItemDraft {
-  readonly itemKind: "paper" | "attachment" | "note" | "anchor";
+  readonly itemKind: string;
   readonly objectId: string;
   readonly parentObjectId?: string;
   readonly contentSha256?: string;

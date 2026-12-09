@@ -5,19 +5,13 @@ export {encodeJsonValue, encodeCanonicalJsonValue, decodeJsonValue, JsonWireErro
 export type {JsonValue, JsonEncodeValue} from './json-wire.js';
 export {InvalidRelativePath, isRecoveryFileName, isNoteInput, validateRelativePath, writingNoteAssetPath} from './resource-path.js';
 
-export * as analysis_attempt from './analysis-attempt.js';
-export * as analysis_workflow from './analysis-workflow.js';
 export * as candidate_contracts from './candidate-contracts.js';
 export * as catalog from './catalog.js';
-export * as concepts from './concepts.js';
 export * as context_metadata from './context-metadata.js';
 export * as data from './data.js';
-export * as derived_view from './derived-view.js';
 export * as editable_template from './editable-template.js';
 export * as evidence_matrix from './evidence-matrix.js';
 export * as generation from './generation.js';
-export * as knowledge_promotion from './knowledge-promotion.js';
-export * as knowledge_snapshot from './knowledge-snapshot.js';
 export * as literature_trace_protocol from './literature-trace-protocol.js';
 export * as native_snapshot from './native-snapshot.js';
 export * as note_document from './note-document.js';
@@ -26,7 +20,6 @@ export * as paper_context_prepare from './paper-context-prepare.js';
 export * as paper_context_preview from './paper-context-preview.js';
 export * as paper_context_wire from './paper-context-wire.js';
 export * as protocol from './protocol.js';
-export * as reference_records from './reference-records.js';
 export * as resource_path from './resource-path.js';
 export * as retrieval_trace from './retrieval-trace.js';
 export * as review_selection from './review-selection.js';
@@ -38,7 +31,6 @@ export * as writing_context from './writing-context.js';
 export * as writing_file from './writing-file.js';
 export * as writing_project from './writing-project.js';
 export * as project_files_protocol from './project-files-protocol.js';
-export * as research_export from './research-export.js';
 
 export * as agent_wire from './agent-shapes.js';
 export * as semantic_wire from './semantic-shapes.js';

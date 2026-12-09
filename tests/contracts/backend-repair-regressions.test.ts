@@ -1,6 +1,6 @@
 /** Regression coverage for source-transfer errors found by the strict repair pass. */
 import {expect, test} from 'vitest';
-import {knowledge_promotion, paper_context_wire, writing_project} from '@research-assistant/workbench-backend-sdk';
+import {paper_context_wire, writing_project} from '@research-assistant/workbench-backend-sdk';
 import {defineSerde} from '@research-assistant/workbench-backend-sdk/serde';
 import {decodeJsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
 
@@ -43,11 +43,4 @@ test('project envelopes retain the original distinct nested wire owners', () => 
     expect(writing_project.DecisionSerde.decode(writing_project.DecisionSerde.encode(value))).toEqual(value);
     expect(paper_context_wire.decodePayload(paper_context_wire.encodePayload(value, writing_project.DecisionSerde), writing_project.DecisionSerde)).toEqual(value);
   }
-});
-
-test('foundation unit rejection retains the original deny_unknown_fields boundary', () => {
-  const codec = knowledge_promotion.foundations.FoundationRejectionV1Serde;
-  expect(codec.decode(text.encode('{"kind":"notFound"}'))).toEqual({kind: 'notFound'});
-  expect(() => codec.decode(text.encode('{"kind":"notFound","extra":true}'))).toThrow();
-  expect(() => codec.decode(text.encode('"notFound"'))).toThrow();
 });

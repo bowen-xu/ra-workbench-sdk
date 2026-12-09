@@ -13,16 +13,14 @@ export type CatalogOperation =
   | "selectUnreviewedFields"
   | "validateEditableTemplate"
   | "preparePaperContext"
-  | "projectContextMetadata"
-  | "decideAnalysisWorkflow";
+  | "projectContextMetadata";
 
 export const CatalogOperationSerde: Serde<CatalogOperation> = defineSerde<CatalogOperation>({kind:'enum',variants:[
 {name:"validateStructured",shape:{kind:'unit'},unit:true},
 {name:"selectUnreviewedFields",shape:{kind:'unit'},unit:true},
 {name:"validateEditableTemplate",shape:{kind:'unit'},unit:true},
 {name:"preparePaperContext",shape:{kind:'unit'},unit:true},
-{name:"projectContextMetadata",shape:{kind:'unit'},unit:true},
-{name:"decideAnalysisWorkflow",shape:{kind:'unit'},unit:true}
+{name:"projectContextMetadata",shape:{kind:'unit'},unit:true}
 ]});
 
 export type CatalogRequest =

@@ -2,7 +2,6 @@ import type {CatalogOperation} from '../catalog.js';
 /** Migrated from packages/workbench-native-sdk/src/catalog/output.rs at 864a8e559bad8324e60bd030f61c1c7e3c06fc43. */
 import type {Serde} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {type WorkflowWireOutcomeV1, WorkflowWireOutcomeV1Serde} from "../analysis-workflow/wire.js";
 import {type StructuredValidationOutcomeV1, StructuredValidationOutcomeV1Serde} from "../structured-validation.js";
 import {type UnreviewedSelectionV1, UnreviewedSelectionV1Serde} from "../review-selection.js";
 import {type EditableTemplateOutcomeV1, EditableTemplateOutcomeV1Serde} from "../editable-template.js";
@@ -10,17 +9,13 @@ import {type PaperContextOutcomeV1, PaperContextOutcomeV1Serde} from "../paper-c
 import {type ContextMetadataOutcomeV1, ContextMetadataOutcomeV1Serde} from "../context-metadata.js";
 
 export type CatalogOutput =
-  {readonly "kind": "analysisWorkflow"; readonly "outcome": WorkflowWireOutcomeV1}
-  | {readonly "kind": "structuredValidation"; readonly "outcome": StructuredValidationOutcomeV1}
+  {readonly "kind": "structuredValidation"; readonly "outcome": StructuredValidationOutcomeV1}
   | {readonly "kind": "unreviewedFields"; readonly "selection": UnreviewedSelectionV1}
   | {readonly "kind": "editableTemplate"; readonly "outcome": EditableTemplateOutcomeV1}
   | {readonly "kind": "paperContext"; readonly "outcome": PaperContextOutcomeV1}
   | {readonly "kind": "contextMetadata"; readonly "outcome": ContextMetadataOutcomeV1};
 
 export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutput>({kind:'enum',tag:"kind",variants:[
-{name:"analysisWorkflow",shape:{kind:'struct',denyUnknown:true,fields:{
-  "outcome": {shape: {kind: 'ref', resolve: () => WorkflowWireOutcomeV1Serde.shape}}
-}}},
 {name:"structuredValidation",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => StructuredValidationOutcomeV1Serde.shape}}
 }}},
@@ -38,4 +33,4 @@ export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutpu
 }}}
 ]});
 
-export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"analysisWorkflow":"decideAnalysisWorkflow","structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}
+export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}

@@ -48,10 +48,10 @@ describe("explicit session contributions", () => {
       {kind: "example", Session, extra: true} as unknown as NonNullable<PluginViewContribution["sessions"]>[number]]}], ["example"]))
       .toThrow("plugin_session_contribution_invalid");
   });
-  it("allows one shared runtime for old and new interfaces and rejects two distinct owners", () => {
+  it("allows one shared runtime for editor and sessionOwner and rejects two distinct owners", () => {
     const base = view("one", "example");
-    expect(() => validatePluginSessionContributions([{...base, writing: {Runtime, Session}}], ["example"])).not.toThrow();
-    expect(() => validatePluginSessionContributions([{...base, writing: {Runtime: () => null, Session}}], ["example"]))
+    expect(() => validatePluginSessionContributions([{...base, editor: {Runtime, Session}}], ["example"])).not.toThrow();
+    expect(() => validatePluginSessionContributions([{...base, editor: {Runtime: () => null, Session}}], ["example"]))
       .toThrow("plugin_session_owner_invalid");
   });
   it("accepts React memo and forwardRef components without evaluating them", () => {

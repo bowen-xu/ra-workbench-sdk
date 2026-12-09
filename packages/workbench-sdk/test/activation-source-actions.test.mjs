@@ -31,11 +31,11 @@ test('packed workbench-sdk exports role-based PluginSourceActionsContribution on
     const Session = () => null;
     assert.doesNotThrow(() => mod.validatePluginSessionContributions([
       {id: 'library', sourceRole: 'reader', sourceActions: {openDetail: () => undefined}},
-      {id: 'writing', sourceRole: 'editor', editor: {Runtime, Session}, sessionOwner: {Runtime}},
+      {id: 'editor', sourceRole: 'editor', editor: {Runtime, Session}, sessionOwner: {Runtime}},
     ], []));
     assert.throws(() => mod.validatePluginSessionContributions([
-      {id: 'both', editor: {Runtime, Session}, writing: {Runtime, Session}},
-    ], []), /plugin_view_invalid/u);
+      {id: 'mismatch', editor: {Runtime, Session}, sessionOwner: {Runtime: () => null}},
+    ], []), /plugin_session_owner_invalid/u);
   } finally {
     fs.rmSync(temporary, {recursive: true, force: true});
   }

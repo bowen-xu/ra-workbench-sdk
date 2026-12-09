@@ -40,17 +40,6 @@ export interface PluginSourceActionsContribution {
   readonly TemplateDialog?: ComponentType<PluginSourceTemplateProps>;
   readonly openDetail?: (id: string) => void;
 }
-/** @deprecated Use `PluginSourceActionsProps` via `PluginViewContribution.sourceActions`. */
-export type PluginReadingActionsProps = PluginSourceActionsProps;
-/** @deprecated Use `PluginSourceTemplateProps` via `PluginViewContribution.sourceActions`. */
-export type PluginReadingTemplateProps = PluginSourceTemplateProps;
-/** The three legacy reading presentation/navigation contributions kept during Stage 6
- * transition. Prefer `PluginViewContribution.sourceActions`. */
-export interface PluginReadingContributions {
-  readonly ReadingActions?: ComponentType<PluginReadingActionsProps>;
-  readonly ReadingTemplateDialog?: ComponentType<PluginReadingTemplateProps>;
-  readonly requestPortraitDetail?: (id: string) => void;
-}
 /** Role-based editor workspace inputs, supplied by the owning App host. */
 export interface PluginEditorWorkspaceHostProps {
   readonly sourceNavigation?: WritingSourceNavigation | undefined;
@@ -59,18 +48,6 @@ export interface PluginEditorWorkspaceHostProps {
   readonly onOperationBusyChange?: (busy: boolean) => void;
   readonly openTargetId: string | undefined;
   readonly onTargetOpened: () => void;
-  readonly onFocusModeChange?: (focused: boolean) => void;
-  readonly onEditorVisibilityChange?: (visible: boolean) => void;
-}
-/** Original writing workspace inputs, supplied by the owning App host.
- * @deprecated Prefer `PluginEditorWorkspaceHostProps` via `PluginViewProps.editorWorkspace`. */
-export interface PluginWritingWorkspaceHostProps {
-  readonly sourceNavigation?: WritingSourceNavigation | undefined;
-  readonly tabHost?: HTMLElement | null;
-  readonly tabsActive?: boolean;
-  readonly onOperationBusyChange?: (busy: boolean) => void;
-  readonly openManuscriptId: string | undefined;
-  readonly onManuscriptOpened: () => void;
   readonly onFocusModeChange?: (focused: boolean) => void;
   readonly onEditorVisibilityChange?: (visible: boolean) => void;
 }
@@ -105,20 +82,11 @@ export interface PluginEditorContribution {
   readonly Runtime: ComponentType<PluginEditorRuntimeProps>;
   readonly Session: ComponentType<AgentDomainSessionProps>;
 }
-/** Names retained for packages using the original writing contribution.
- * @deprecated Use `PluginEditorRuntimeBinding` / `PluginEditorRuntimeProps` / `PluginEditorContribution`. */
-export type PluginWritingRuntimeBinding = PluginEditorRuntimeBinding;
-export type PluginWritingRuntimeProps = PluginEditorRuntimeProps;
-/** These roles share the view registration and its original file owner.
- * @deprecated Use `PluginViewContribution.editor` (`PluginEditorContribution`). */
-export type PluginWritingContributions = PluginEditorContribution;
 export interface PluginViewProps {
   readonly active: boolean;
   readonly ref?: Ref<WorkspaceClosePort>;
   readonly workspace?: PluginWorkspaceHostProps;
   readonly editorWorkspace?: PluginEditorWorkspaceHostProps;
-  /** @deprecated Prefer `editorWorkspace`. */
-  readonly writingWorkspace?: PluginWritingWorkspaceHostProps;
 }
 /** Core sets the size and stroke, so icons of all plugins match. */
 export interface PluginViewIconProps {
@@ -141,9 +109,7 @@ export interface PluginViewContribution {
   readonly render: (props: PluginViewProps) => ReactNode;
   readonly restore?: PluginWorkspaceRestore;
   readonly sourceActions?: PluginSourceActionsContribution;
-  readonly reading?: PluginReadingContributions;
   readonly editor?: PluginEditorContribution;
-  readonly writing?: PluginWritingContributions;
   /** Sessions are explicitly assigned to this view, never selected by view order.
    * Kinds must be uniquely contributed within this package and declared by its
    * backend; the host confirms the package identity before mounting a session. */
@@ -219,7 +185,7 @@ export interface RuntimePluginModule {
  * to Core's verified provider and the active package before use. An old package
  * with no contributions stays valid. */
 export function validatePluginSessionContributions(
-  views: readonly Pick<PluginViewContribution, "id" | "sessions" | "sessionOwner" | "editor" | "writing">[],
+  views: readonly Pick<PluginViewContribution, "id" | "sessions" | "sessionOwner" | "editor">[],
   declaredKinds: readonly string[],
 ): void {
   const kindPattern = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/u;
@@ -228,13 +194,11 @@ export function validatePluginSessionContributions(
     || (typeof value === "object" && value !== null && "$$typeof" in value
       && (value.$$typeof === Symbol.for("react.memo") || value.$$typeof === Symbol.for("react.forward_ref")));
   for (const view of views) {
-    if (view.editor !== undefined && view.writing !== undefined)
-      throw new Error("plugin_view_invalid");
-    const editorRuntime = view.editor?.Runtime ?? view.writing?.Runtime;
+    const editorRuntime = view.editor?.Runtime;
     if (view.sessionOwner !== undefined) {
       if (!view.sessionOwner || typeof view.sessionOwner !== "object" || Array.isArray(view.sessionOwner)
         || Reflect.ownKeys(view.sessionOwner).length !== 1 || !component(view.sessionOwner.Runtime)
-        || (view.editor !== undefined || view.writing !== undefined) && editorRuntime !== view.sessionOwner.Runtime)
+        || view.editor !== undefined && editorRuntime !== view.sessionOwner.Runtime)
         throw new Error("plugin_session_owner_invalid");
     }
     if (view.sessions === undefined) continue;

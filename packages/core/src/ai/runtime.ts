@@ -47,54 +47,11 @@ export const AI_STAGE_KINDS = [
 
 export type AiRunStageKind = (typeof AI_STAGE_KINDS)[number];
 export type AiRunStageStatus = "queued" | "running" | "succeeded" | "failed" | "canceled" | "discarded";
-export type AiProviderKind = "generation" | "embedding";
-export type AiThinkingMode = "disabled" | "enabled";
-
-export interface AiProviderSettingsDraft {
-  readonly providerId: "fixture-generation" | "deepseek" | "qwen-embedding";
-  readonly enabled: boolean;
-  readonly baseUrl: string;
-  readonly region: string;
-  readonly modelId: string;
-  readonly thinkingMode: AiThinkingMode;
-  readonly timeoutMs: number;
-}
-
-export interface AiProviderSettings extends AiProviderSettingsDraft {
-  readonly providerKind: AiProviderKind;
-  readonly isCloud: boolean;
-  readonly credentialConfigured: boolean;
-  readonly credentialMask?: string;
-  readonly updatedAt: string;
-}
-
-export interface AiProviderCapabilities {
-  readonly providerId: string;
-  readonly providerKind: AiProviderKind;
-  readonly isCloud: boolean;
-  readonly supportsStructuredOutput: boolean;
-  readonly supportsStreaming: boolean;
-  readonly supportsCancellation: boolean;
-  readonly supportsUsage: boolean;
-  readonly supportsVisionInput?: boolean;
-}
-
-export interface AiProviderOverview {
-  readonly settings: AiProviderSettings;
-  readonly capabilities: AiProviderCapabilities;
-}
 
 export interface AiCredentialSummary {
   readonly providerId: "deepseek" | "qwen" | "qwen-embedding";
   readonly configured: boolean;
   readonly maskedValue?: string;
-}
-
-export interface AiProviderTestResult {
-  readonly providerId: string;
-  readonly modelId: string;
-  readonly reachable: boolean;
-  readonly message: string;
 }
 
 export interface AiCredentialUpdate {
@@ -236,47 +193,12 @@ export interface PaperAiReadingSessionSummary {
   readonly updatedAt: string;
 }
 
-export interface PaperAiReadingTurn {
-  readonly id: string;
-  readonly sessionId: string;
-  readonly ordinal: number;
-  readonly userMessage: string;
-  readonly assistantMessage: string;
-  readonly messages: readonly PaperAiReadingMessage[];
-  readonly providerId: LlmProviderId;
-  readonly modelId: string;
-  readonly reasoningEffort?: LlmReasoningEffort;
-  readonly contextWindowTokens?: number;
-  readonly contextWindowSource?: LlmContextWindowSource;
-  readonly status: "running" | "succeeded" | "failed" | "canceled";
-  readonly inputHash?: string;
-  readonly outputHash?: string;
-  readonly inputTokens?: number;
-  readonly outputTokens?: number;
-  readonly errorCode?: string;
-  readonly errorMessage?: string;
-  readonly conceptRetrievalEnabled: boolean;
-  readonly conceptRetrievalTraceId?: string;
-  readonly createdAt: string;
-  readonly finishedAt?: string;
-}
-
 export interface PaperAiReadingMessage {
   readonly id: string;
   readonly role: "user" | "assistant";
   readonly content: string;
   /** Assistant text remains item-scoped even when several items share a turn. */
   readonly phase?: "commentary" | "reasoning" | "finalAnswer";
-}
-
-export interface PaperAiReadingTurnDebugData {
-  readonly turnId: string;
-  readonly rawRequest: unknown | null;
-  readonly rawResponse: unknown | null;
-}
-
-export interface PaperAiReadingSessionDetail extends PaperAiReadingSessionSummary {
-  readonly turns: readonly PaperAiReadingTurn[];
 }
 
 export interface PaperAiReadingPrepareResult {
@@ -293,41 +215,6 @@ export interface PaperAiReadingPrepareResult {
 export interface PaperAiReadingImageAssetDraft {
   readonly contextItemId: string;
   readonly dataUrl: string;
-}
-
-export interface PaperAiReadingStreamEvent {
-  readonly clientRequestId: string;
-  readonly paperId: string;
-  readonly sessionId: string;
-  readonly turnId: string;
-  readonly ordinal: number;
-  readonly status: "started" | "delta" | "completed";
-  readonly messageId?: string;
-  readonly delta?: string;
-  readonly accumulated: string;
-}
-
-export interface PaperAiReadingSteerResult {
-  readonly status: "accepted" | "notReady" | "unsupported" | "notActive";
-  readonly message?: PaperAiReadingMessage;
-}
-
-export interface PaperAiReadingCancelResult {
-  readonly accepted: boolean;
-  readonly resubmitMessages: readonly PaperAiReadingMessage[];
-}
-
-export interface PaperAiReadingTurnDraft {
-  readonly clientRequestId?: string;
-  readonly sessionId?: string;
-  readonly bootstrapKind?: PaperReadingBootstrapKind;
-  readonly sourceWorkflowId?: string;
-  readonly conceptRetrievalTraceId?: string;
-  readonly paperId: string;
-  readonly attachmentIds: readonly string[];
-  readonly userMessage: string;
-  readonly modelSelection: LlmModelSelection;
-  readonly imageAssets: readonly PaperAiReadingImageAssetDraft[];
 }
 
 export type PaperReadingBootstrapKind = "fresh_paper" | "structured_history";

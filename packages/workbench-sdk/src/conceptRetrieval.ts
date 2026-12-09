@@ -9,7 +9,7 @@ export interface PendingConceptRetrieval {
 
 /** Original Core presentation. The host owns query execution, cancellation,
  * source confirmation and the existing trace identity. */
-export declare function PaperConceptRetrievalControl(props: {
+export declare function ConceptRetrievalControl(props: {
   readonly checked: boolean;
   readonly disabled: boolean;
   readonly pending?: PendingConceptRetrieval;

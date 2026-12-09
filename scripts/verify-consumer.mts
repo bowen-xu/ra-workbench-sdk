@@ -184,7 +184,6 @@ try {
     import {AgentConversationController as FacadeController} from '@research-assistant/workbench-sdk/agent-conversations';
     import {HbsSession, createNoteDocumentAdapter} from '@research-assistant/core/hbs';
     import {notePageId, NOTE_EMBED_KIND_PATTERN} from '@research-assistant/core/notes';
-    import {parseManuscriptPath} from '@research-assistant/writing/manuscript-path';
     import {rustEqual, rustTrim, utf8Length, jsonField, compareUnicode} from '@research-assistant/workbench-backend-sdk/rust-values';
     import {CheckpointDecisionSerde} from '@research-assistant/workbench-backend-sdk/writing-checkpoint';
     import {FileChangeActionSerde} from '@research-assistant/workbench-backend-sdk/writing-file';
@@ -233,8 +232,6 @@ try {
     assertPluginCompatibility(manifest);
     assert.equal(resolveBuiltinPlugins([manifest], [manifest.id], []).activationOrder[0].id, manifest.id);
     assert.throws(() => decodePluginManifest({}), {code: 'plugin_manifest_invalid'});
-    assert.equal(parseManuscriptPath('chapters/main.tex'), 'chapters/main.tex');
-    assert.throws(() => parseManuscriptPath('../main.tex'));
     // Embed kind ids stay lower-case words, so a note can also print them in text.
     for (const accepted of ['diagram', 'a', 'x-y_1.z']) assert.equal(NOTE_EMBED_KIND_PATTERN.test(accepted), true, accepted);
     for (const refused of ['', 'Diagram', '1chart', '-chart', 'x'.repeat(65), 'char t', '图']) assert.equal(NOTE_EMBED_KIND_PATTERN.test(refused), false, refused);

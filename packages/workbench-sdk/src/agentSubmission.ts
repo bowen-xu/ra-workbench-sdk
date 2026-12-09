@@ -2,7 +2,7 @@ import type {
   AgentConversationProjection, AgentInputDraft, AgentNoteQueueResponse, AgentNoteQueueScope,
   AgentNoteSteeringScope, 
   AgentQueueEdit, AgentQueueState, AgentSteeringHandoffIntent, AgentUserInput,
-  AgentWritingQueuePreviewRequest, AgentWritingQueueResponse, AgentWritingQueueScope, AgentWritingSteerRequest,
+  AgentWritingQueueResponse, AgentWritingQueueScope, AgentWritingSteerRequest,
 } from "@research-assistant/core/agent";
 import type {
   AgentInputQueueController, AgentInputQueueRegistry, AgentInputQueueState, AgentQueueGateway,
@@ -186,10 +186,6 @@ export interface AgentQueueAutoPrepareInput {
 }
 export declare function useAgentQueueAutoPrepare(running: boolean, queue: AgentQueueAutoPrepareInput | null,
   blocked: boolean, prepare: (input: AgentQueueAutoPrepareInput) => void | false): {readonly markQueued: () => void};
-export declare function holdRejectedQueuePreparation(lease: {
-  readonly controller: AgentInputQueueController<AgentWritingQueueScope, AgentWritingQueueResponse>;
-  readonly release: () => void;
-} | null, intent: AgentWritingQueuePreviewRequest, eligible?: () => boolean): Promise<void>;
 
 interface RejectedSteerQueueOwner {
   getSnapshot(): {readonly queue: AgentQueueState | null};
@@ -226,26 +222,6 @@ export declare function dispatchQueuedAgentCommand(options: {
   readonly transfer?: () => {apply: () => Promise<boolean>; release: () => void} | null;
   readonly executeQueued?: () => Promise<boolean>;
 }): Promise<boolean | null>;
-
-interface WritingQueuePresentationOwner {
-  readonly phase: string;
-  readonly error: unknown;
-  readonly preparation?: {
-    readonly phase: string; readonly recovered: boolean; readonly intent: {readonly inputId: string} | null;
-  } | undefined;
-  readonly startRecovery?: {
-    readonly phase: string;
-    readonly recovered: boolean;
-    readonly turnId: string | null;
-    readonly intent: {
-      readonly inputId: string;
-      readonly start: {readonly conversationId: string; readonly requestId: string};
-    } | null;
-    readonly result: {readonly conversationId: string; readonly requestId: string; readonly turnId: string} | null;
-  } | undefined;
-}
-export declare function writingQueuePreparingPresentation(inputId: string | null | undefined,
-  owner: WritingQueuePresentationOwner | null, activeDispatchInputId?: string | null): "none" | "sending" | "sent" | "recovery";
 
 export {ReviewedSubmissionController, ReviewedSubmissionOwnerRegistry} from "@research-assistant/data/agent";
 export type {

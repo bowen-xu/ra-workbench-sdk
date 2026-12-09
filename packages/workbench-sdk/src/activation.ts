@@ -51,7 +51,19 @@ export interface PluginReadingContributions {
   readonly ReadingTemplateDialog?: ComponentType<PluginReadingTemplateProps>;
   readonly requestPortraitDetail?: (id: string) => void;
 }
-/** Original writing workspace inputs, supplied by the owning App host. */
+/** Role-based editor workspace inputs, supplied by the owning App host. */
+export interface PluginEditorWorkspaceHostProps {
+  readonly sourceNavigation?: WritingSourceNavigation | undefined;
+  readonly tabHost?: HTMLElement | null;
+  readonly tabsActive?: boolean;
+  readonly onOperationBusyChange?: (busy: boolean) => void;
+  readonly openTargetId: string | undefined;
+  readonly onTargetOpened: () => void;
+  readonly onFocusModeChange?: (focused: boolean) => void;
+  readonly onEditorVisibilityChange?: (visible: boolean) => void;
+}
+/** Original writing workspace inputs, supplied by the owning App host.
+ * @deprecated Prefer `PluginEditorWorkspaceHostProps` via `PluginViewProps.editorWorkspace`. */
 export interface PluginWritingWorkspaceHostProps {
   readonly sourceNavigation?: WritingSourceNavigation | undefined;
   readonly tabHost?: HTMLElement | null;
@@ -104,6 +116,8 @@ export interface PluginViewProps {
   readonly active: boolean;
   readonly ref?: Ref<WorkspaceClosePort>;
   readonly workspace?: PluginWorkspaceHostProps;
+  readonly editorWorkspace?: PluginEditorWorkspaceHostProps;
+  /** @deprecated Prefer `editorWorkspace`. */
   readonly writingWorkspace?: PluginWritingWorkspaceHostProps;
 }
 /** Core sets the size and stroke, so icons of all plugins match. */

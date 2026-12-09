@@ -155,9 +155,9 @@
       "types": "./lib/aiAssistance.d.ts",
       "default": "./lib/aiAssistance.js"
     },
-    "./concept-retrieval": {
-      "types": "./lib/conceptRetrieval.d.ts",
-      "default": "./lib/conceptRetrieval.js"
+    "./source-retrieval": {
+      "types": "./lib/sourceRetrieval.d.ts",
+      "default": "./lib/sourceRetrieval.js"
     },
     "./configuration-hooks": {
       "types": "./lib/configurationHooks.d.ts",

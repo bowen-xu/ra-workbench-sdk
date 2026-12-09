@@ -85,7 +85,6 @@
     "./writing-file": "./src/writing-file.ts",
     "./writing-project": "./src/writing-project.ts",
     "./project-files-protocol": "./src/project-files-protocol.ts",
-    "./concept-retrieval": "./src/concept-retrieval.ts",
     "./research-export": "./src/research-export.ts"
   },
   "dependencies": {

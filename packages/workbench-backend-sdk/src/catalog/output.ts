@@ -8,7 +8,6 @@ import {type StructuredValidationOutcomeV1, StructuredValidationOutcomeV1Serde} 
 import {type UnreviewedSelectionV1, UnreviewedSelectionV1Serde} from "../review-selection.js";
 import {type EditableTemplateOutcomeV1, EditableTemplateOutcomeV1Serde} from "../editable-template.js";
 import {type PaperContextOutcomeV1, PaperContextOutcomeV1Serde} from "../paper-context-wire.js";
-import {type ConceptRetrievalWireOutcomeV1, ConceptRetrievalWireOutcomeV1Serde} from "../concept-retrieval.js";
 import {type ContextMetadataOutcomeV1, ContextMetadataOutcomeV1Serde} from "../context-metadata.js";
 
 export type CatalogOutput =
@@ -18,7 +17,6 @@ export type CatalogOutput =
   | {readonly "kind": "unreviewedFields"; readonly "selection": UnreviewedSelectionV1}
   | {readonly "kind": "editableTemplate"; readonly "outcome": EditableTemplateOutcomeV1}
   | {readonly "kind": "paperContext"; readonly "outcome": PaperContextOutcomeV1}
-  | {readonly "kind": "conceptRetrieval"; readonly "outcome": ConceptRetrievalWireOutcomeV1}
   | {readonly "kind": "contextMetadata"; readonly "outcome": ContextMetadataOutcomeV1};
 
 export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutput>({kind:'enum',tag:"kind",variants:[
@@ -40,12 +38,9 @@ export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutpu
 {name:"paperContext",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => PaperContextOutcomeV1Serde.shape}}
 }}},
-{name:"conceptRetrieval",shape:{kind:'struct',denyUnknown:true,fields:{
-  "outcome": {shape: {kind: 'ref', resolve: () => ConceptRetrievalWireOutcomeV1Serde.shape}}
-}}},
 {name:"contextMetadata",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => ContextMetadataOutcomeV1Serde.shape}}
 }}}
 ]});
 
-export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"analysisWorkflow":"decideAnalysisWorkflow","analysisHistory":"projectAnalysisHistory","structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","conceptRetrieval":"prepareConceptRetrieval","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}
+export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"analysisWorkflow":"decideAnalysisWorkflow","analysisHistory":"projectAnalysisHistory","structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}

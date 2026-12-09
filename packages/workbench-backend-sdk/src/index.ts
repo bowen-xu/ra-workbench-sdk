@@ -44,7 +44,6 @@ export * as writing_context from './writing-context.js';
 export * as writing_file from './writing-file.js';
 export * as writing_project from './writing-project.js';
 export * as project_files_protocol from './project-files-protocol.js';
-export * as concept_retrieval from './concept-retrieval.js';
 export * as research_export from './research-export.js';
 
 export * as agent_wire from './agent-shapes.js';

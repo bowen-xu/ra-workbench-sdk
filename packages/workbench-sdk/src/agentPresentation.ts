@@ -21,7 +21,7 @@ export interface AgentSubmitOptions {
   readonly contextScope: AgentContextScope;
   readonly goalMode?: boolean;
   readonly modelSelection?: LlmModelSelection;
-  readonly includeConceptRetrieval?: boolean;
+  readonly includeSourceRetrieval?: boolean;
 }
 export type ReadMessageData = (message: AgentMessage, options?: {readonly referencesOnly: true}) => Promise<unknown>;
 
@@ -78,6 +78,7 @@ export interface AgentPanelProps {
   readonly disabledReason?: string;
   readonly contextUsage?: AgentContextUsage;
   readonly modelGateway?: AgentModelGateway;
+  readonly sourceRetrievalAvailable?: boolean;
   readonly resourceGateways?: AgentResourceGateways;
   readonly commandGateway?: AgentCommandGateway;
   readonly commandExecution?: AgentCommandExecution;

@@ -130,12 +130,12 @@ export type {
   ChatGptLoginStart,
 } from "./runtime.js";
 export type {
-  ConceptRetrievalEdge,
-  ConceptRetrievalPreview,
-  ConceptRetrievalPreviewDraft,
-  ConceptRetrievalSeed,
-  ConceptRetrievalSource,
-} from "./conceptRetrieval.js";
+  SourceRetrievalItem,
+  SourceRetrievalPreview,
+  SourceRetrievalPreviewDraft,
+  SourceRetrievalService,
+  SourceRetrievalSource,
+} from "./sourceRetrieval.js";
 
 export * from "./paperPortrait.js";
 

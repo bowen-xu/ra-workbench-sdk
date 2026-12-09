@@ -13,7 +13,6 @@ export type CatalogOperation =
   | "selectUnreviewedFields"
   | "validateEditableTemplate"
   | "preparePaperContext"
-  | "prepareConceptRetrieval"
   | "projectContextMetadata"
   | "projectAnalysisHistory"
   | "decideAnalysisWorkflow";
@@ -23,7 +22,6 @@ export const CatalogOperationSerde: Serde<CatalogOperation> = defineSerde<Catalo
 {name:"selectUnreviewedFields",shape:{kind:'unit'},unit:true},
 {name:"validateEditableTemplate",shape:{kind:'unit'},unit:true},
 {name:"preparePaperContext",shape:{kind:'unit'},unit:true},
-{name:"prepareConceptRetrieval",shape:{kind:'unit'},unit:true},
 {name:"projectContextMetadata",shape:{kind:'unit'},unit:true},
 {name:"projectAnalysisHistory",shape:{kind:'unit'},unit:true},
 {name:"decideAnalysisWorkflow",shape:{kind:'unit'},unit:true}

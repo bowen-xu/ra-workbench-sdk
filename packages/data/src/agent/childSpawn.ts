@@ -9,14 +9,6 @@ export interface AgentChildSpawnResponse {
 }
 
 export interface AgentChildSpawnGateway {
-  spawnPaper(request: {
-    parentConversationId: string;
-    parentTurnId: string;
-    paperId: string;
-    paperContextSnapshotId: string;
-    expectedContextHash: string;
-    prompt: string;
-  }): Promise<AgentChildSpawnResponse>;
   spawnNote(request: {
     parentConversationId: string;
     parentTurnId: string;
@@ -43,12 +35,6 @@ function requirePrompt(prompt: string): void {
 
 export function createAgentChildSpawnGateway(invoke: AgentMetadataInvoke): AgentChildSpawnGateway {
   return {
-    async spawnPaper(request) {
-      if (![request.parentConversationId, request.parentTurnId].every((value) => uuid.test(value))) throw new Error("Invalid parent identity");
-      if (request.paperId.trim() === "" || request.paperContextSnapshotId.trim() === "" || request.expectedContextHash.trim() === "") throw new Error("Invalid paper scope");
-      requirePrompt(request.prompt);
-      return decode(await invoke("agent_spawn_paper_child", { request }));
-    },
     async spawnNote(request) {
       if (![request.parentConversationId, request.parentTurnId, request.pageId].every((value) => uuid.test(value))) throw new Error("Invalid note scope");
       requirePrompt(request.prompt);

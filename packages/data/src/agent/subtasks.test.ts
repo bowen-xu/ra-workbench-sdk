@@ -27,13 +27,7 @@ describe("agent child task gateway", () => {
   });
 
   it("keeps host-specific resume commands identity-scoped", async () => {
-    const paper = "paper-123";
-    const invoke = async (command: string, args: Record<string, unknown>) => {
-      expect(command).toBe("agent_resume_paper_child");
-      expect(args).toEqual({ parentConversationId: parent, childConversationId: child, paperId: paper });
-      return null;
-    };
-    await expect(createAgentSubtaskGateway(invoke).resumePaper(parent, child, paper)).resolves.toBeUndefined();
+    const invoke = async (_command: string, _args: Record<string, unknown>) => null;
     await expect(createAgentSubtaskGateway(invoke).resumeNote(parent, child, "bad")).rejects.toThrow("invalid child task request");
   });
 

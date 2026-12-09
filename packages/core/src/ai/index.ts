@@ -66,11 +66,6 @@ export {
   PAPER_CONCEPT_RELATION_KINDS,
   PAPER_CONCEPT_SURFACE_RELATIONS,
 } from "./paperConceptMapSchema.js";
-export type {
-  AiCandidateCitationMetrics,
-  AiCandidateInspection,
-} from "./evaluation.js";
-export { calculateCitationMetrics, inspectAiCandidatePayload } from "./evaluation.js";
 export {
   AI_RUN_STATUSES,
   AI_STAGE_KINDS,

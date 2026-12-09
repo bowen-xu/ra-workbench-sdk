@@ -13,21 +13,19 @@ const response = {
 };
 
 describe("agent child spawn gateway", () => {
-  it("keeps paper and note commands separate and validates responses", async () => {
+  it("validates note spawn commands and responses", async () => {
     const invoke = vi.fn(async (command: string) => {
-      expect(command).toBe("agent_spawn_paper_child");
+      expect(command).toBe("agent_spawn_note_child");
       return response;
     });
     const gateway = createAgentChildSpawnGateway(invoke);
-    await expect(gateway.spawnPaper({
+    await expect(gateway.spawnNote({
       parentConversationId: parent,
       parentTurnId: turn,
-      paperId: "paper-1",
-      paperContextSnapshotId: "snapshot-1",
-      expectedContextHash: "hash-1",
+      pageId: page,
       prompt: "compare the methods",
     })).resolves.toEqual(response);
-    expect(invoke).toHaveBeenCalledWith("agent_spawn_paper_child", expect.anything());
+    expect(invoke).toHaveBeenCalledWith("agent_spawn_note_child", expect.anything());
   });
 
   it("rejects unbounded prompts before invoking native", async () => {

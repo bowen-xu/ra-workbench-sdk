@@ -1,7 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import type { AgentWritingQueueResponse } from "@research-assistant/core/agent";
 import { createAgentInputQueueGateway } from "./inputQueue";
-import { createAgentPaperQueueGateway } from "./paperQueue";
 import { AgentInputQueueController } from "./inputQueueController";
 
 const conversationId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",requestId="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -74,18 +73,4 @@ it("preserves definitive lowercase rejection and refresh semantics without carry
   expect(f.controller.getSnapshot()).toMatchObject({pending:false,uncertain:false,error:"队列操作未应用，消息已保留。"});
   expect(f.controller.getPendingRequest()).toBeNull();expect(await f.controller.edit(edit,acknowledge)).toBe(true);
   expect(f.controller.getSnapshot().error).toBeNull();expect(acknowledge).toHaveBeenCalledOnce();
-});
-
-it("binds a legacy paper ID without rendering its private title in queue diagnostics",async()=>{
-  vi.useFakeTimers();const paperId=" 私有论文 ".repeat(40),paperScope={conversationId,paperId};
-  const failure={...storageFailure(),scope:{kind:"paper",paperId}};
-  const invoke=vi.fn(async(command:string)=>{
-    if(command==="agent_read_paper_input_queue")return {schemaVersion:1,...paperScope,revision:4,paused:false,preparingInputId:null,inputs:[]};
-    throw failure;
-  });
-  const controller=new AgentInputQueueController(createAgentPaperQueueGateway(invoke),paperScope,()=>requestId);
-  await controller.reload();const work=controller.edit(edit);await vi.advanceTimersByTimeAsync(1200);expect(await work).toBe(false);
-  expect(controller.getSnapshot().error).toContain("scope=paper");expect(controller.getSnapshot().error).toContain("QUEUE_STORAGE_FAILURE");
-  expect(controller.getSnapshot().error).not.toContain(paperId);expect(controller.getSnapshot().error).not.toContain("私有论文");
-  expect(controller.getPendingRequest()).toEqual({...paperScope,requestId,expectedRevision:4,edit});
 });

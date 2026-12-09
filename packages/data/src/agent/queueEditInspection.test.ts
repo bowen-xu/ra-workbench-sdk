@@ -1,7 +1,6 @@
 import {expect, it, vi} from "vitest";
 import {agentQueueEditIntentFromRequest, type AgentQueueState} from "@research-assistant/core/agent";
 import {createAgentInputQueueGateway} from "./inputQueue";
-import {createAgentPaperQueueGateway} from "./paperQueue";
 import {createAgentNoteQueueGateway} from "./noteQueue";
 import {createAgentContextQueueGateway} from "./contextQueue";
 import type {AgentMetadataInvoke} from "./index";
@@ -14,7 +13,6 @@ const request = {conversationId: c, requestId: r, expectedRevision: 0, edit: {ty
 type QueueUnderTest = AgentQueueEditInspection<unknown> & {edit(request: unknown): Promise<AgentQueueState>};
 const hosts: readonly {name: string; request: Record<string, unknown>; create(invoke: AgentMetadataInvoke): QueueUnderTest}[] = [
   {name: "writing", request: {...request, manuscriptId: m}, create: createAgentInputQueueGateway},
-  {name: "paper", request: {...request, paperId: " opaque paper α "}, create: createAgentPaperQueueGateway},
   {name: "note", request: {...request, scope: {kind: "note", resourceId: m}}, create: createAgentNoteQueueGateway},
   {name: "readingNote", request: {...request, scope: {kind: "readingNote", resourceId: m}}, create: createAgentNoteQueueGateway},
   {name: "context", request, create: createAgentContextQueueGateway},
@@ -38,13 +36,11 @@ it.each(hosts)("$name inspects only the original edit and returns the historical
   expect(invoke.mock.calls.every(call => !String(call[0]).includes("agent_edit_"))).toBe(true);
 });
 
-it.each(hosts.filter(host=>["writing","paper","note","readingNote"].includes(host.name)))("$name carries the epoch through edit and exact status lookup", async host=>{
+it.each(hosts.filter(host=>["writing","note","readingNote"].includes(host.name)))("$name carries the epoch through edit and exact status lookup", async host=>{
   const original={...host.request,expectedEpoch:epoch}, value=result(original);
   const response = host.name === "writing"
     ? {...value.status.queue, manuscriptId: m}
-    : host.name === "paper"
-      ? {...value.status.queue, paperId: host.request.paperId}
-      : {...value.status.queue, scope: host.request.scope};
+    : {...value.status.queue, scope: host.request.scope};
   const invoke=vi.fn(async (name:string,_args:Record<string,unknown>)=>name.startsWith("agent_edit_")?response:value),gateway=host.create(invoke);
   await gateway.edit(original);expect(await gateway.inspectEdit(original)).toEqual(value);
   expect(invoke.mock.calls.map(([name])=>name)).toEqual([`agent_edit_${host.name==="readingNote"?"note":host.name}_input_queue`,command(host.name)]);
@@ -122,7 +118,7 @@ it.each(hosts)("$name preserves source URI bytes in both edit and inspection", a
   const value = result(input);
   const invoke = vi.fn(async (cmd: string, _args: Record<string, unknown>) => cmd.includes("_edit_status") ? value : {
     ...value.status.queue,
-    ...(host.name === "writing" ? {manuscriptId: m} : host.name === "paper" ? {paperId: host.request.paperId}
+    ...(host.name === "writing" ? {manuscriptId: m}
       : ["note", "readingNote"].includes(host.name) ? {scope: host.request.scope} : {}),
   });
   const gateway = host.create(invoke);

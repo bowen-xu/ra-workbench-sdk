@@ -1,6 +1,6 @@
 import type {
   AgentConversationProjection, AgentInputDraft, AgentNoteQueueResponse, AgentNoteQueueScope,
-  AgentNoteSteeringScope, AgentPaperQueueResponse, AgentPaperQueueScope, AgentPaperSteerRequest,
+  AgentNoteSteeringScope, 
   AgentQueueEdit, AgentQueueState, AgentSteeringHandoffIntent, AgentUserInput,
   AgentWritingQueuePreviewRequest, AgentWritingQueueResponse, AgentWritingQueueScope, AgentWritingSteerRequest,
 } from "@research-assistant/core/agent";
@@ -70,14 +70,12 @@ export interface AgentSteeringOwners {
   handoffs: AgentSteeringHandoffRegistry;
   writing: AgentSteeringRegistry<Omit<AgentWritingSteerRequest, "inputId" | "text">>;
   notes: AgentSteeringRegistry<AgentNoteSteeringScope>;
-  papers: AgentSteeringRegistry<Omit<AgentPaperSteerRequest, "inputId" | "text">>;
 }
 export declare function useAgentSteeringOwners(): AgentSteeringOwners | null;
 export declare function useAgentQueueOwners(): {
   conversations: AgentInputQueueRegistry<{conversationId: string}, AgentQueueState>;
   writing: AgentInputQueueRegistry<AgentWritingQueueScope, AgentWritingQueueResponse>;
   notes: AgentInputQueueRegistry<AgentNoteQueueScope, AgentNoteQueueResponse>;
-  papers: AgentInputQueueRegistry<AgentPaperQueueScope, AgentPaperQueueResponse>;
 } | null;
 
 export interface PendingAgentSubmission {

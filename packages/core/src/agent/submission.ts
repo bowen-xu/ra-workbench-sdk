@@ -1,6 +1,6 @@
 import {decodeAgentUserInput, decodeAgentSkillInstructions, sameAgentSkillIdentity, type AgentUserInput, type AgentSkillInstructions} from "./userInput.js";
 import type {AgentConversationBinding} from "./catalog.js";
-import { isAgentPaperQueueId } from "./paperQueueIdentity.js";
+const isAgentPaperQueueId = (value: unknown): value is string => typeof value === "string" && !!value.trim() && !value.includes("\0") && [...value].length <= 256;
 import { decodeSubmissionSkills, type AgentSubmissionSkill } from "./skills.js";
 export type { AgentSubmissionSkill } from "./skills.js";
 import { decodeInstructionConfigs, type AgentInstructionConfigSnapshot } from "./instructionConfig.js";

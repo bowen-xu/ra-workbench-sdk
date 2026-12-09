@@ -2,17 +2,10 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {type ImportInput, ImportInputSerde} from "../writing-note-asset.js";
-import {type AdoptionInput, AdoptionInputSerde} from "../writing-bibliography/adoption.js";
-import {type PublicationInput, PublicationInputSerde} from "../writing-bibliography.js";
-import {type EntryInput, EntryInputSerde} from "../writing-bibliography.js";
 import {type DataRows, DataRowsSerde} from "../data.js";
 import {type CitationMetadataKind, CitationMetadataKindSerde} from "../writing-project.js";
 import {type ContextInput, ContextInputSerde} from "../writing-context.js";
 import {type CheckpointInput, CheckpointInputSerde} from "../writing-checkpoint.js";
-import {type QueryInput, QueryInputSerde} from "../writing-catalog-query.js";
-import {type CatalogInput, CatalogInputSerde} from "../writing-catalog.js";
-import {type DirectoryInput, DirectoryInputSerde} from "../writing-directory.js";
 import {type FileChangeRequest, FileChangeRequestSerde} from "../writing-file.js";
 import {type ManuscriptDraft, ManuscriptDraftSerde} from "../writing-project.js";
 import {type UpdateManuscriptRequest, UpdateManuscriptRequestSerde} from "../writing-project.js";
@@ -22,17 +15,11 @@ import {type SaveFileRequest, SaveFileRequestSerde} from "../writing-project.js"
 import {type FileSavePreparation, FileSavePreparationSerde} from "../writing-file.js";
 import {type NoteDocumentAnalysis, NoteDocumentAnalysisSerde} from "../note-document.js";
 import {type AgentFilePolicy, AgentFilePolicySerde} from "../writing-file.js";
-import {type AdoptionDecision, AdoptionDecisionSerde} from "../writing-bibliography/adoption.js";
-import {type PublicationDecision, PublicationDecisionSerde} from "../writing-bibliography.js";
-import {type EntryDecision, EntryDecisionSerde} from "../writing-bibliography.js";
 import {type HostResourceFile, HostResourceFileSerde} from "../writing-project.js";
 import {type CitationBinding, CitationBindingSerde} from "../writing-project.js";
 import {type BibliographyStatus, BibliographyStatusSerde} from "../writing-project.js";
 import {type ContextDecision, ContextDecisionSerde} from "../writing-context.js";
 import {type CheckpointDecision, CheckpointDecisionSerde} from "../writing-checkpoint.js";
-import {type QueryDecision, QueryDecisionSerde} from "../writing-catalog-query.js";
-import {type CatalogDecision, CatalogDecisionSerde} from "../writing-catalog.js";
-import {type DirectoryDecision, DirectoryDecisionSerde} from "../writing-directory.js";
 import {type FileChangePlan, FileChangePlanSerde} from "../writing-file.js";
 import {type FileSavePlan, FileSavePlanSerde} from "../writing-file.js";
 import {type Manuscript, ManuscriptSerde} from "../writing-project.js";
@@ -185,20 +172,11 @@ export type Operation =
   | "finishFileSave"
   | "prepareFileChange"
   | "planFileChange"
-  | "directory"
-  | "catalogPreparation"
-  | "catalogQuery"
   | "checkpoint"
   | "context"
   | "citationMetadata"
   | "hostFiles"
-  | "bibliographyEntries"
-  | "bibliographyPublication"
-  | "bibliographyAdoption"
-  | "bibliographyRekey"
-  | "bibliographyMutation"
   | "compile"
-  | "transfer"
   | "noteAsset";
 
 export const OperationSerde: Serde<Operation> = defineSerde<Operation>({kind:'enum',variants:[
@@ -225,40 +203,20 @@ export const OperationSerde: Serde<Operation> = defineSerde<Operation>({kind:'en
 {name:"finishFileSave",shape:{kind:'unit'},unit:true},
 {name:"prepareFileChange",shape:{kind:'unit'},unit:true},
 {name:"planFileChange",shape:{kind:'unit'},unit:true},
-{name:"directory",shape:{kind:'unit'},unit:true},
-{name:"catalogPreparation",shape:{kind:'unit'},unit:true},
-{name:"catalogQuery",shape:{kind:'unit'},unit:true},
 {name:"checkpoint",shape:{kind:'unit'},unit:true},
 {name:"context",shape:{kind:'unit'},unit:true},
 {name:"citationMetadata",shape:{kind:'unit'},unit:true},
 {name:"hostFiles",shape:{kind:'unit'},unit:true},
-{name:"bibliographyEntries",shape:{kind:'unit'},unit:true},
-{name:"bibliographyPublication",shape:{kind:'unit'},unit:true},
-{name:"bibliographyAdoption",shape:{kind:'unit'},unit:true},
-{name:"bibliographyRekey",shape:{kind:'unit'},unit:true},
-{name:"bibliographyMutation",shape:{kind:'unit'},unit:true},
-{name:"compile",shape:{kind:'unit'},unit:true},
-{name:"transfer",shape:{kind:'unit'},unit:true},
-{name:"noteAsset",shape:{kind:'unit'},unit:true}
+{name:"compile",shape:{kind:'unit'},unit:true}
 ]});
 
 export type Input =
-  {readonly "kind": "noteAsset"; readonly "input": ImportInput}
-  | {readonly "kind": "transfer"; readonly "input": TransferInput}
-  | {readonly "kind": "prepareAgentFileChanges"; readonly "relativePaths": readonly (string)[]}
+  {readonly "kind": "prepareAgentFileChanges"; readonly "relativePaths": readonly (string)[]}
   | {readonly "kind": "compile"; readonly "input": CompileInput}
-  | {readonly "kind": "bibliographyMutation"; readonly "input": BibliographyMutationInput}
-  | {readonly "kind": "bibliographyRekey"; readonly "input": BibliographyRekeyInput}
-  | {readonly "kind": "bibliographyAdoption"; readonly "input": AdoptionInput}
-  | {readonly "kind": "bibliographyPublication"; readonly "input": PublicationInput}
-  | {readonly "kind": "bibliographyEntries"; readonly "input": EntryInput}
   | {readonly "kind": "hostFiles"; readonly "manuscriptId": string; readonly "rows": DataRows}
   | {readonly "kind": "citationMetadata"; readonly "metadataKind": CitationMetadataKind; readonly "manuscriptId": string; readonly "manuscript": DataRows; readonly "data": (DataRows | null)}
   | {readonly "kind": "context"; readonly "input": ContextInput}
   | {readonly "kind": "checkpoint"; readonly "input": CheckpointInput}
-  | {readonly "kind": "catalogQuery"; readonly "input": QueryInput}
-  | {readonly "kind": "catalogPreparation"; readonly "input": CatalogInput}
-  | {readonly "kind": "directory"; readonly "input": DirectoryInput}
   | {readonly "kind": "prepareFileChange"; readonly "request": FileChangeRequest}
   | {readonly "kind": "planFileChange"; readonly "request": FileChangeRequest; readonly "manuscript": DataRows}
   | {readonly "kind": "listProjects"; readonly "rows": DataRows}
@@ -283,32 +241,11 @@ export type Input =
   | {readonly "kind": "finishFileSave"; readonly "preparation": FileSavePreparation; readonly "manuscript": DataRows; readonly "noteAnalysis": (NoteDocumentAnalysis | null)};
 
 export const InputSerde: Serde<Input> = defineSerde<Input>({kind:'enum',tag:"kind",variants:[
-{name:"noteAsset",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => ImportInputSerde.shape}}
-}}},
-{name:"transfer",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => TransferInputSerde.shape}}
-}}},
 {name:"prepareAgentFileChanges",shape:{kind:'struct',denyUnknown:true,fields:{
   "relativePaths": {shape: {kind: 'array', item: {kind: 'string'}}}
 }}},
 {name:"compile",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => CompileInputSerde.shape}}
-}}},
-{name:"bibliographyMutation",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => BibliographyMutationInputSerde.shape}}
-}}},
-{name:"bibliographyRekey",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => BibliographyRekeyInputSerde.shape}}
-}}},
-{name:"bibliographyAdoption",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => AdoptionInputSerde.shape}}
-}}},
-{name:"bibliographyPublication",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => PublicationInputSerde.shape}}
-}}},
-{name:"bibliographyEntries",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => EntryInputSerde.shape}}
 }}},
 {name:"hostFiles",shape:{kind:'struct',denyUnknown:true,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
@@ -325,15 +262,6 @@ export const InputSerde: Serde<Input> = defineSerde<Input>({kind:'enum',tag:"kin
 }}},
 {name:"checkpoint",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => CheckpointInputSerde.shape}}
-}}},
-{name:"catalogQuery",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => QueryInputSerde.shape}}
-}}},
-{name:"catalogPreparation",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => CatalogInputSerde.shape}}
-}}},
-{name:"directory",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => DirectoryInputSerde.shape}}
 }}},
 {name:"prepareFileChange",shape:{kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => FileChangeRequestSerde.shape}}
@@ -427,23 +355,13 @@ export const InputSerde: Serde<Input> = defineSerde<Input>({kind:'enum',tag:"kin
 ]});
 
 export type Decision =
-  {readonly "kind": "noteAsset"; readonly "decision": NoteAssetDecision}
-  | {readonly "kind": "transfer"; readonly "decision": TransferDecision}
-  | {readonly "kind": "agentFileChangesPrepared"; readonly "policies": readonly (AgentFilePolicy)[]}
+  {readonly "kind": "agentFileChangesPrepared"; readonly "policies": readonly (AgentFilePolicy)[]}
   | {readonly "kind": "compile"; readonly "decision": CompileDecision}
-  | {readonly "kind": "bibliographyMutation"; readonly "decision": BibliographyMutationDecision}
-  | {readonly "kind": "bibliographyRekey"; readonly "decision": BibliographyRekeyDecision}
-  | {readonly "kind": "bibliographyAdoption"; readonly "decision": AdoptionDecision}
-  | {readonly "kind": "bibliographyPublication"; readonly "decision": PublicationDecision}
-  | {readonly "kind": "bibliographyEntries"; readonly "decision": EntryDecision}
   | {readonly "kind": "hostFiles"; readonly "items": readonly (HostResourceFile)[]}
   | {readonly "kind": "citationBindings"; readonly "items": readonly (CitationBinding)[]}
   | {readonly "kind": "bibliographyStatus"; readonly "status": BibliographyStatus}
   | {readonly "kind": "context"; readonly "decision": ContextDecision}
   | {readonly "kind": "checkpoint"; readonly "decision": CheckpointDecision}
-  | {readonly "kind": "catalogQuery"; readonly "decision": QueryDecision}
-  | {readonly "kind": "catalogPreparation"; readonly "decision": CatalogDecision}
-  | {readonly "kind": "directory"; readonly "decision": DirectoryDecision}
   | {readonly "kind": "fileChangePrepared"; readonly "request": FileChangeRequest}
   | {readonly "kind": "fileChange"; readonly "plan": FileChangePlan}
   | {readonly "kind": "fileSavePrepared"; readonly "preparation": FileSavePreparation}
@@ -467,32 +385,11 @@ export type Decision =
   | {readonly "kind": "rejected"; readonly "reason": Rejection};
 
 export const DecisionSerde: Serde<Decision> = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
-{name:"noteAsset",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => NoteAssetDecisionSerde.shape}}
-}}},
-{name:"transfer",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => TransferDecisionSerde.shape}}
-}}},
 {name:"agentFileChangesPrepared",shape:{kind:'struct',denyUnknown:true,fields:{
   "policies": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AgentFilePolicySerde.shape}}}
 }}},
 {name:"compile",shape:{kind:'struct',denyUnknown:true,fields:{
   "decision": {shape: {kind: 'ref', resolve: () => CompileDecisionSerde.shape}}
-}}},
-{name:"bibliographyMutation",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => BibliographyMutationDecisionSerde.shape}}
-}}},
-{name:"bibliographyRekey",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => BibliographyRekeyDecisionSerde.shape}}
-}}},
-{name:"bibliographyAdoption",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => AdoptionDecisionSerde.shape}}
-}}},
-{name:"bibliographyPublication",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => PublicationDecisionSerde.shape}}
-}}},
-{name:"bibliographyEntries",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => EntryDecisionSerde.shape}}
 }}},
 {name:"hostFiles",shape:{kind:'struct',denyUnknown:true,fields:{
   "items": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => HostResourceFileSerde.shape}}}
@@ -508,15 +405,6 @@ export const DecisionSerde: Serde<Decision> = defineSerde<Decision>({kind:'enum'
 }}},
 {name:"checkpoint",shape:{kind:'struct',denyUnknown:true,fields:{
   "decision": {shape: {kind: 'ref', resolve: () => CheckpointDecisionSerde.shape}}
-}}},
-{name:"catalogQuery",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => QueryDecisionSerde.shape}}
-}}},
-{name:"catalogPreparation",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => CatalogDecisionSerde.shape}}
-}}},
-{name:"directory",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => DirectoryDecisionSerde.shape}}
 }}},
 {name:"fileChangePrepared",shape:{kind:'struct',denyUnknown:true,fields:{
   "request": {shape: {kind: 'ref', resolve: () => FileChangeRequestSerde.shape}}
@@ -628,12 +516,8 @@ export function rejectionMessage(value:Rejection):string{
  throw new Error('invalid Rejection');
 }
 
-import {type Input as TransferInput, InputSerde as TransferInputSerde, type Decision as TransferDecision, DecisionSerde as TransferDecisionSerde} from '../writing-transfer.js';
 
 import {type Input as CompileInput, InputSerde as CompileInputSerde, type Decision as CompileDecision, DecisionSerde as CompileDecisionSerde} from '../writing-compile.js';
 
-import {type Input as BibliographyMutationInput, InputSerde as BibliographyMutationInputSerde, type Decision as BibliographyMutationDecision, DecisionSerde as BibliographyMutationDecisionSerde} from '../writing-bibliography/mutation.js';
 
-import {type Input as BibliographyRekeyInput, InputSerde as BibliographyRekeyInputSerde, type Decision as BibliographyRekeyDecision, DecisionSerde as BibliographyRekeyDecisionSerde} from '../writing-bibliography/rekey.js';
 
-import {type Decision as NoteAssetDecision, DecisionSerde as NoteAssetDecisionSerde} from '../writing-note-asset.js';

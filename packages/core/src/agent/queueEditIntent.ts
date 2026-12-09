@@ -1,6 +1,6 @@
 import { catalogOperationId } from "./catalogOperationDecoding.js";
 import { decodeAgentNoteScope } from "./noteScope.js";
-import { decodeAgentPaperQueueScope } from "./paperQueue.js";
+const decodeOpaqueQueueId = (value: unknown): string => { if (typeof value !== "string" || !value.trim() || value.includes("\0") || [...value].length > 256) throw new Error("invalid_queue_scope"); return value; };
 import { decodeAgentRequestUserInput } from "./requestUserInput.js";
 import { AgentSubmissionDecodeError, decodeAgentQueueCommand, decodeAgentWritingQueueScope,
   type AgentQueueCommand } from "./submission.js";
@@ -43,7 +43,7 @@ export function decodeAgentQueueEditScope(value: unknown, conversationId: string
     }
     case "paper": {
       fields(row, ["kind", "paperId"]);
-      return {kind: "paper", paperId: decodeAgentPaperQueueScope({conversationId, paperId: row.paperId}).paperId};
+      return {kind: "paper", paperId: decodeOpaqueQueueId(row.paperId)};
     }
     case "note": case "readingNote": return decodeAgentNoteScope({conversationId, scope: row}).scope;
     case "context": fields(row, ["kind"]); return {kind: "context"};

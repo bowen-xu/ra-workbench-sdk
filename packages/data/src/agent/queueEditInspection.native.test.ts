@@ -2,7 +2,6 @@ import {expect, it, vi} from "vitest";
 import golden from "../../../../tests/fixtures/agent-queue-edit-status-native-v1.json";
 import {decodeAgentQueueStorageFailure} from "@research-assistant/core/agent";
 import {createAgentInputQueueGateway} from "./inputQueue";
-import {createAgentPaperQueueGateway} from "./paperQueue";
 import {createAgentNoteQueueGateway} from "./noteQueue";
 import {createAgentContextQueueGateway} from "./contextQueue";
 import type {AgentMetadataInvoke} from "./index";
@@ -10,12 +9,11 @@ import type {AgentQueueEditInspection} from "./queueEditInspection";
 
 const hosts: Record<string, {command: string; create(invoke: AgentMetadataInvoke): AgentQueueEditInspection<unknown>}> = {
   manuscript: {command: "agent_read_writing_input_queue_edit_status", create: createAgentInputQueueGateway},
-  paper: {command: "agent_read_paper_input_queue_edit_status", create: createAgentPaperQueueGateway},
   note: {command: "agent_read_note_input_queue_edit_status", create: createAgentNoteQueueGateway},
   readingNote: {command: "agent_read_note_input_queue_edit_status", create: createAgentNoteQueueGateway},
   context: {command: "agent_read_context_input_queue_edit_status", create: createAgentContextQueueGateway},
 };
-const scopes = golden.scopes.map(sample => ({kind: sample.committed.intent.scope.kind, ...sample}));
+const scopes = golden.scopes.map(sample => ({kind: sample.committed.intent.scope.kind, ...sample})).filter(sample => sample.kind in hosts);
 
 it.each(scopes)("$kind inspects real Native samples using only its original status command", async sample => {
   const host = hosts[sample.kind]!;

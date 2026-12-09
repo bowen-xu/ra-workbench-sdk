@@ -7,7 +7,6 @@ export interface AgentSubtaskGateway {
   subscribe?(parentConversationId: string, changed: () => void): Promise<() => void>;
   reconcile(parentConversationId: string, childConversationId: string): Promise<AgentChildTaskSummary>;
   resumeWriting(parentConversationId: string, childConversationId: string, manuscriptId: string): Promise<void>;
-  resumePaper(parentConversationId: string, childConversationId: string, paperId: string): Promise<void>;
   resumeNote(parentConversationId: string, childConversationId: string, pageId: string): Promise<void>;
   resumeReadingNote(parentConversationId: string, childConversationId: string, readingNoteId: string): Promise<void>;
 }
@@ -25,10 +24,6 @@ export function createAgentSubtaskGateway(invoke: AgentMetadataInvoke): AgentSub
     async resumeWriting(parentConversationId, childConversationId, manuscriptId) {
       if (![parentConversationId, childConversationId, manuscriptId].every((id) => uuid.test(id))) throw new Error("invalid child task request");
       await invoke("agent_resume_writing_child", { parentConversationId, childConversationId, manuscriptId });
-    },
-    async resumePaper(parentConversationId, childConversationId, paperId) {
-      if (![parentConversationId, childConversationId].every((id) => uuid.test(id)) || paperId.trim() === "") throw new Error("invalid child task request");
-      await invoke("agent_resume_paper_child", { parentConversationId, childConversationId, paperId });
     },
     async resumeNote(parentConversationId, childConversationId, pageId) {
       if (![parentConversationId, childConversationId, pageId].every((id) => uuid.test(id))) throw new Error("invalid child task request");

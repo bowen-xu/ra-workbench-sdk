@@ -73,9 +73,8 @@ export interface PluginSessionOwnerProps {
   readonly isDisabled: () => boolean;
   readonly subscribe: (listener: () => void) => () => void;
 }
-/** Names retained for packages using the original writing contribution. */
-export type PluginWritingRuntimeBinding = PluginSessionOwnerBinding;
-export type PluginWritingRuntimeProps = PluginSessionOwnerProps;
+export type PluginEditorRuntimeBinding = PluginSessionOwnerBinding;
+export type PluginEditorRuntimeProps = PluginSessionOwnerProps;
 
 /** The view and its sessions share this one owner and its save boundary. */
 export interface PluginSessionOwnerContribution {
@@ -89,11 +88,18 @@ export interface PluginSessionContribution {
   readonly kind: string;
   readonly Session: ComponentType<PluginBoundSessionProps>;
 }
-/** These roles share the view registration and its original file owner. */
-export interface PluginWritingContributions {
-  readonly Runtime: ComponentType<PluginWritingRuntimeProps>;
+/** Role-based editor runtime & session contributions owned by an editor view registration. */
+export interface PluginEditorContribution {
+  readonly Runtime: ComponentType<PluginEditorRuntimeProps>;
   readonly Session: ComponentType<AgentDomainSessionProps>;
 }
+/** Names retained for packages using the original writing contribution.
+ * @deprecated Use `PluginEditorRuntimeBinding` / `PluginEditorRuntimeProps` / `PluginEditorContribution`. */
+export type PluginWritingRuntimeBinding = PluginEditorRuntimeBinding;
+export type PluginWritingRuntimeProps = PluginEditorRuntimeProps;
+/** These roles share the view registration and its original file owner.
+ * @deprecated Use `PluginViewContribution.editor` (`PluginEditorContribution`). */
+export type PluginWritingContributions = PluginEditorContribution;
 export interface PluginViewProps {
   readonly active: boolean;
   readonly ref?: Ref<WorkspaceClosePort>;
@@ -122,6 +128,7 @@ export interface PluginViewContribution {
   readonly restore?: PluginWorkspaceRestore;
   readonly sourceActions?: PluginSourceActionsContribution;
   readonly reading?: PluginReadingContributions;
+  readonly editor?: PluginEditorContribution;
   readonly writing?: PluginWritingContributions;
   /** Sessions are explicitly assigned to this view, never selected by view order.
    * Kinds must be uniquely contributed within this package and declared by its
@@ -198,7 +205,7 @@ export interface RuntimePluginModule {
  * to Core's verified provider and the active package before use. An old package
  * with no contributions stays valid. */
 export function validatePluginSessionContributions(
-  views: readonly Pick<PluginViewContribution, "id" | "sessions" | "sessionOwner" | "writing">[],
+  views: readonly Pick<PluginViewContribution, "id" | "sessions" | "sessionOwner" | "editor" | "writing">[],
   declaredKinds: readonly string[],
 ): void {
   const kindPattern = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/u;
@@ -207,10 +214,13 @@ export function validatePluginSessionContributions(
     || (typeof value === "object" && value !== null && "$$typeof" in value
       && (value.$$typeof === Symbol.for("react.memo") || value.$$typeof === Symbol.for("react.forward_ref")));
   for (const view of views) {
+    if (view.editor !== undefined && view.writing !== undefined)
+      throw new Error("plugin_view_invalid");
+    const editorRuntime = view.editor?.Runtime ?? view.writing?.Runtime;
     if (view.sessionOwner !== undefined) {
       if (!view.sessionOwner || typeof view.sessionOwner !== "object" || Array.isArray(view.sessionOwner)
         || Reflect.ownKeys(view.sessionOwner).length !== 1 || !component(view.sessionOwner.Runtime)
-        || view.writing !== undefined && view.writing.Runtime !== view.sessionOwner.Runtime)
+        || (view.editor !== undefined || view.writing !== undefined) && editorRuntime !== view.sessionOwner.Runtime)
         throw new Error("plugin_session_owner_invalid");
     }
     if (view.sessions === undefined) continue;

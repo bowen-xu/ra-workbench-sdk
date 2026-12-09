@@ -21,11 +21,21 @@ test('packed workbench-sdk exports role-based PluginSourceActionsContribution on
     assert.match(dts, /export interface PluginSourceTemplateProps\b/u);
     assert.match(dts, /export interface PluginSourceActionsContribution\b/u);
     assert.match(dts, /readonly sourceActions\?: PluginSourceActionsContribution;/u);
+    assert.match(dts, /export type PluginEditorRuntimeBinding = PluginSessionOwnerBinding;/u);
+    assert.match(dts, /export type PluginEditorRuntimeProps = PluginSessionOwnerProps;/u);
+    assert.match(dts, /export interface PluginEditorContribution\b/u);
+    assert.match(dts, /readonly editor\?: PluginEditorContribution;/u);
 
     const mod = await import(pathToFileURL(path.join(installed, 'lib/activation.js')).href);
+    const Runtime = () => null;
+    const Session = () => null;
     assert.doesNotThrow(() => mod.validatePluginSessionContributions([
       {id: 'library', sourceRole: 'reader', sourceActions: {openDetail: () => undefined}},
+      {id: 'writing', sourceRole: 'editor', editor: {Runtime, Session}, sessionOwner: {Runtime}},
     ], []));
+    assert.throws(() => mod.validatePluginSessionContributions([
+      {id: 'both', editor: {Runtime, Session}, writing: {Runtime, Session}},
+    ], []), /plugin_view_invalid/u);
   } finally {
     fs.rmSync(temporary, {recursive: true, force: true});
   }

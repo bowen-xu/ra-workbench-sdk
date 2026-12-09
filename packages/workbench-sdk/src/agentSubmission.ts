@@ -248,3 +248,11 @@ interface WritingQueuePresentationOwner {
 }
 export declare function writingQueuePreparingPresentation(inputId: string | null | undefined,
   owner: WritingQueuePresentationOwner | null, activeDispatchInputId?: string | null): "none" | "sending" | "sent" | "recovery";
+
+export {ReviewedSubmissionController, ReviewedSubmissionOwnerRegistry} from "@research-assistant/data/agent";
+export type {
+  SubmissionReviewAdapter,
+  ReviewedSubmissionGateway,
+  ReviewedSubmissionSnapshot,
+  ReviewedSubmissionOwnerController,
+} from "@research-assistant/data/agent";

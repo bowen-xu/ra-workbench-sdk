@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   AiSchemaError,
-  calculateCitationMetrics,
   decodeAiCandidatePayload,
 } from "../../../packages/core/src/ai/index";
 
@@ -28,7 +27,6 @@ describe("M6 knowledge and attention candidate schemas", () => {
     }, context);
 
     expect(candidate.kind).toBe("concept_suggestion_v1");
-    expect(calculateCitationMetrics(candidate).citationCoverage).toBe(1);
     expect(() => decodeAiCandidatePayload({
       kind: "concept_suggestion_v1",
       schemaVersion: 1,

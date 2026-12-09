@@ -9,101 +9,31 @@ export const CAPABILITY_ID = "literature.catalog-read";
 export const CAPABILITY_VERSION = 1;
 
 export type CatalogOperation =
-  "bibliographySearch"
-  | "planBibliographyCandidates"
-  | "plan"
-  | "select"
-  | "project"
-  | "prepareSave"
-  | "readNalQueries"
-  | "prepareNalQuerySave"
-  | "prepareNalBootstrapProbes"
-  | "prepareNalBootstrap"
-  | "validateNalAnnotation"
-  | "prepareNalAnnotation"
-  | "prepareNalMutation"
-  | "projectDuplicateCandidates"
-  | "projectMergeOperations"
-  | "prepareDuplicateDecision"
-  | "finishDuplicateDecision"
-  | "prepareDuplicateUndo"
-  | "prepareDuplicateMerge"
-  | "prepareLiteratureLifecycle"
-  | "prepareTrashCleanup"
-  | "prepareMetadata"
-  | "prepareBibtex"
-  | "projectImportJobs"
-  | "doiPreview"
-  | "prepareReferenceRecord"
-  | "validateEvidenceMatrix"
-  | "decideDerivedView"
-  | "validateEvidenceWrite"
-  | "prepareLiteratureAttachment"
-  | "preparePdfImportHeader"
-  | "decodePdfImportCandidate"
-  | "prepareResearchConcept"
-  | "prepareReadingUnit"
+  "prepareLiteratureAttachment"
   | "validateStructured"
   | "selectUnreviewedFields"
   | "validateEditableTemplate"
   | "preparePaperContext"
-  | "decidePaperRetrievalTrace"
   | "prepareConceptRetrieval"
   | "prepareSemanticIndex"
   | "projectContextMetadata"
   | "projectAnalysisHistory"
   | "decideAnalysisWorkflow"
   | "prepareBrowserCapture"
-  | "projectReadingHistory"
   | "preparePaperConfirmation";
 
 export const CatalogOperationSerde: Serde<CatalogOperation> = defineSerde<CatalogOperation>({kind:'enum',variants:[
-{name:"bibliographySearch",shape:{kind:'unit'},unit:true},
-{name:"planBibliographyCandidates",shape:{kind:'unit'},unit:true},
-{name:"plan",shape:{kind:'unit'},unit:true},
-{name:"select",shape:{kind:'unit'},unit:true},
-{name:"project",shape:{kind:'unit'},unit:true},
-{name:"prepareSave",shape:{kind:'unit'},unit:true},
-{name:"readNalQueries",shape:{kind:'unit'},unit:true},
-{name:"prepareNalQuerySave",shape:{kind:'unit'},unit:true},
-{name:"prepareNalBootstrapProbes",shape:{kind:'unit'},unit:true},
-{name:"prepareNalBootstrap",shape:{kind:'unit'},unit:true},
-{name:"validateNalAnnotation",shape:{kind:'unit'},unit:true},
-{name:"prepareNalAnnotation",shape:{kind:'unit'},unit:true},
-{name:"prepareNalMutation",shape:{kind:'unit'},unit:true},
-{name:"projectDuplicateCandidates",shape:{kind:'unit'},unit:true},
-{name:"projectMergeOperations",shape:{kind:'unit'},unit:true},
-{name:"prepareDuplicateDecision",shape:{kind:'unit'},unit:true},
-{name:"finishDuplicateDecision",shape:{kind:'unit'},unit:true},
-{name:"prepareDuplicateUndo",shape:{kind:'unit'},unit:true},
-{name:"prepareDuplicateMerge",shape:{kind:'unit'},unit:true},
-{name:"prepareLiteratureLifecycle",shape:{kind:'unit'},unit:true},
-{name:"prepareTrashCleanup",shape:{kind:'unit'},unit:true},
-{name:"prepareMetadata",shape:{kind:'unit'},unit:true},
-{name:"prepareBibtex",shape:{kind:'unit'},unit:true},
-{name:"projectImportJobs",shape:{kind:'unit'},unit:true},
-{name:"doiPreview",shape:{kind:'unit'},unit:true},
-{name:"prepareReferenceRecord",shape:{kind:'unit'},unit:true},
-{name:"validateEvidenceMatrix",shape:{kind:'unit'},unit:true},
-{name:"decideDerivedView",shape:{kind:'unit'},unit:true},
-{name:"validateEvidenceWrite",shape:{kind:'unit'},unit:true},
 {name:"prepareLiteratureAttachment",shape:{kind:'unit'},unit:true},
-{name:"preparePdfImportHeader",shape:{kind:'unit'},unit:true},
-{name:"decodePdfImportCandidate",shape:{kind:'unit'},unit:true},
-{name:"prepareResearchConcept",shape:{kind:'unit'},unit:true},
-{name:"prepareReadingUnit",shape:{kind:'unit'},unit:true},
 {name:"validateStructured",shape:{kind:'unit'},unit:true},
 {name:"selectUnreviewedFields",shape:{kind:'unit'},unit:true},
 {name:"validateEditableTemplate",shape:{kind:'unit'},unit:true},
 {name:"preparePaperContext",shape:{kind:'unit'},unit:true},
-{name:"decidePaperRetrievalTrace",shape:{kind:'unit'},unit:true},
 {name:"prepareConceptRetrieval",shape:{kind:'unit'},unit:true},
 {name:"prepareSemanticIndex",shape:{kind:'unit'},unit:true},
 {name:"projectContextMetadata",shape:{kind:'unit'},unit:true},
 {name:"projectAnalysisHistory",shape:{kind:'unit'},unit:true},
 {name:"decideAnalysisWorkflow",shape:{kind:'unit'},unit:true},
 {name:"prepareBrowserCapture",shape:{kind:'unit'},unit:true},
-{name:"projectReadingHistory",shape:{kind:'unit'},unit:true},
 {name:"preparePaperConfirmation",shape:{kind:'unit'},unit:true}
 ]});
 
@@ -293,7 +223,6 @@ export const CatalogProjectionOutcomeSerde: Serde<CatalogProjectionOutcome> = de
 {name:"notFound",shape:{kind:'struct',denyUnknown:true,fields:{}}}
 ]});
 
-export * as bibliography from "./catalog/bibliography.js";
 export type {CatalogInput} from "./catalog/input.js";
 export {CatalogInputSerde} from "./catalog/input.js";
 export type {CatalogOutput} from "./catalog/output.js";

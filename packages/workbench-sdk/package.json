@@ -147,10 +147,6 @@
       "types": "./lib/hbs.d.ts",
       "default": "./lib/hbs.js"
     },
-    "./literature-notes": {
-      "types": "./lib/literatureNotes.d.ts",
-      "default": "./lib/literatureNotes.js"
-    },
     "./structured-resources": {
       "types": "./lib/structuredResources.d.ts",
       "default": "./lib/structuredResources.js"
@@ -306,18 +302,44 @@
     "@codemirror/legacy-modes": "6.5.3"
   },
   "peerDependenciesMeta": {
-    "@tiptap/pm": {"optional": true},
-    "@ariakit/react": {"optional": true},
-    "sonner": {"optional": true},
-    "@blocknote/core": {"optional": true},
-    "@blocknote/react": {"optional": true},
-    "@codemirror/state": {"optional": true},
-    "@codemirror/view": {"optional": true},
-    "@codemirror/autocomplete": {"optional": true},
-    "@codemirror/commands": {"optional": true},
-    "@codemirror/language": {"optional": true},
-    "@codemirror/merge": {"optional": true},
-    "@codemirror/search": {"optional": true},
-    "@codemirror/legacy-modes": {"optional": true}
+    "@tiptap/pm": {
+      "optional": true
+    },
+    "@ariakit/react": {
+      "optional": true
+    },
+    "sonner": {
+      "optional": true
+    },
+    "@blocknote/core": {
+      "optional": true
+    },
+    "@blocknote/react": {
+      "optional": true
+    },
+    "@codemirror/state": {
+      "optional": true
+    },
+    "@codemirror/view": {
+      "optional": true
+    },
+    "@codemirror/autocomplete": {
+      "optional": true
+    },
+    "@codemirror/commands": {
+      "optional": true
+    },
+    "@codemirror/language": {
+      "optional": true
+    },
+    "@codemirror/merge": {
+      "optional": true
+    },
+    "@codemirror/search": {
+      "optional": true
+    },
+    "@codemirror/legacy-modes": {
+      "optional": true
+    }
   }
 }

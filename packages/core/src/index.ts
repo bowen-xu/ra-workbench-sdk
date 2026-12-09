@@ -2,16 +2,6 @@ export type { ProjectDraft, ResearchProject } from "./project.js";
 export { normalizeProjectDraft } from "./project.js";
 export * from "./contentTrust.js";
 export type {
-  Claim,
-  ClaimDraft,
-  ClaimOrigin,
-  EvidenceLink,
-  EvidenceLinkDraft,
-  EvidenceStance,
-  NewEvidenceDraft,
-  SourceAnchorSummary,
-} from "./evidence.js";
-export type {
   AnnotationDraft,
   AttachmentSummary,
   DuplicateCandidate,

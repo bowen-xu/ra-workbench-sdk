@@ -219,14 +219,6 @@
       "types": "./lib/codeEditorExtensions.d.ts",
       "default": "./lib/codeEditorExtensions.js"
     },
-    "./git-versions": {
-      "types": "./lib/gitVersions.d.ts",
-      "default": "./lib/gitVersions.js"
-    },
-    "./git-worktrees": {
-      "types": "./lib/gitWorktrees.d.ts",
-      "default": "./lib/gitWorktrees.js"
-    },
     "./agent-gateways": {
       "types": "./lib/agentGateways.d.ts",
       "default": "./lib/agentGateways.js"

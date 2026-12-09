@@ -7,8 +7,7 @@
     "./hbs": "./src/hbs/index.ts",
     ".": "./src/index.ts",
     "./notes": "./src/notes/index.ts",
-    "./agent": "./src/agent/index.ts",
-    "./writing": "./src/writing/index.ts"
+    "./agent": "./src/agent/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

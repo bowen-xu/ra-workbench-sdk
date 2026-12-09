@@ -26,15 +26,26 @@ export interface PluginWorkspaceRestore {
   readonly homeTabId: string;
   readonly readActiveTabId: () => string;
 }
-export interface PluginReadingActionsProps {readonly note: ReadingNoteBlock; readonly disabled?: boolean;}
-export interface PluginReadingTemplateProps {
+export interface PluginSourceActionsProps {readonly note: ReadingNoteBlock; readonly disabled?: boolean;}
+export interface PluginSourceTemplateProps {
   readonly initialResourceId?: string;
   readonly onClose: () => void;
   /** Owner is retained for cleanup; preserve drafts but accept no new input. */
   readonly disabled?: boolean;
 }
-/** The three existing reading presentation/navigation contributions. They are
- * owned by the same view registration, not a separate global service catalog. */
+/** Role-based source presentation/navigation actions owned by a source view
+ * registration rather than a domain-named global service catalog. */
+export interface PluginSourceActionsContribution {
+  readonly ObjectActions?: ComponentType<PluginSourceActionsProps>;
+  readonly TemplateDialog?: ComponentType<PluginSourceTemplateProps>;
+  readonly openDetail?: (id: string) => void;
+}
+/** @deprecated Use `PluginSourceActionsProps` via `PluginViewContribution.sourceActions`. */
+export type PluginReadingActionsProps = PluginSourceActionsProps;
+/** @deprecated Use `PluginSourceTemplateProps` via `PluginViewContribution.sourceActions`. */
+export type PluginReadingTemplateProps = PluginSourceTemplateProps;
+/** The three legacy reading presentation/navigation contributions kept during Stage 6
+ * transition. Prefer `PluginViewContribution.sourceActions`. */
 export interface PluginReadingContributions {
   readonly ReadingActions?: ComponentType<PluginReadingActionsProps>;
   readonly ReadingTemplateDialog?: ComponentType<PluginReadingTemplateProps>;
@@ -109,6 +120,7 @@ export interface PluginViewContribution {
   readonly priority?: number;
   readonly render: (props: PluginViewProps) => ReactNode;
   readonly restore?: PluginWorkspaceRestore;
+  readonly sourceActions?: PluginSourceActionsContribution;
   readonly reading?: PluginReadingContributions;
   readonly writing?: PluginWritingContributions;
   /** Sessions are explicitly assigned to this view, never selected by view order.

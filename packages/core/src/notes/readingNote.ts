@@ -1,6 +1,21 @@
 import type { SourceRect } from "../literature.js";
-import type { SourceSelectorV2 } from "../reader/model.js";
 import type { NoteBlockId, NoteLifecycleStatus, NotePageId } from "./entities.js";
+
+export interface SourceSelectorSegmentV2 {
+  readonly pageIndex: number;
+  readonly pageLabel?: string;
+  readonly rects: readonly SourceRect[];
+  readonly exactText: string;
+  readonly prefix?: string;
+  readonly suffix?: string;
+}
+
+export interface SourceSelectorV2 {
+  readonly schemaVersion: 2;
+  readonly anchorId?: string;
+  readonly attachmentSha256: string;
+  readonly segments: readonly SourceSelectorSegmentV2[];
+}
 
 export type ReadingNoteType = "highlight" | "annotation" | "page_note";
 export type ReadingNoteSourceState = "exact" | "page_only" | "needs_relocation" | "paper_in_trash" | "unavailable";

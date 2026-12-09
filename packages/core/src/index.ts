@@ -26,9 +26,6 @@ export { emptyLiteratureDraft, LITERATURE_TYPES } from "./literature.js";
 export * from "./notes/index.js";
 export type { CitationStyle, StructuredExportFormat } from "./citation.js";
 export * from "./ai/index.js";
-export * from "./knowledge/index.js";
-export * from "./synthesis/index.js";
-export * from "./reader/index.js";
 export {
   exportLiterature,
   formatBibliography,

@@ -1,7 +1,22 @@
-import {
-  RELATION_PREDICATE_KINDS,
-  type RelationPredicateKind,
-} from "../knowledge/index.js";
+const RELATION_PREDICATE_KINDS = [
+  "broader_than",
+  "narrower_than",
+  "competes_with",
+  "historically_derived_from",
+  "approximately_corresponds_to",
+  "defines",
+  "discusses",
+  "supports",
+  "opposes",
+  "related_to",
+  "depends_on",
+  "builds_on",
+  "extends",
+  "redefines",
+  "contrasts_with",
+  "part_of",
+] as const;
+type RelationPredicateKind = (typeof RELATION_PREDICATE_KINDS)[number];
 import {
   AI_CANDIDATE_SCHEMA_VERSION,
   AI_EPISTEMIC_ROLES,

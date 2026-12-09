@@ -3,10 +3,19 @@ import type { PaperAnalysisWorkflowStatus, PaperAnalysisTurnKind } from "./paper
 import type { PaperTemplateRef, PaperTemplateSnapshot } from "./paperTemplate.js";
 import type { OverviewFieldId } from "./schema.js";
 import type { AiSuggestionCandidateKind } from "./knowledgeCandidateSchema.js";
-import type {
-  DerivedResearchViewKind,
-  DerivedViewInputRef,
-} from "../synthesis/index.js";
+
+type DerivedResearchViewKind =
+  | "taxonomy"
+  | "historical_context"
+  | "gap_hypothesis"
+  | "innovation_hypothesis";
+
+interface DerivedViewInputRef {
+  readonly objectKind: "matrix_cell";
+  readonly objectId: string;
+  readonly objectRevision: number;
+  readonly selectionReason: string;
+}
 
 export const AI_TASK_KINDS = [
   "provider_diagnostic",

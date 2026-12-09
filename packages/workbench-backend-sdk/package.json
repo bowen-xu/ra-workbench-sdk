@@ -97,8 +97,7 @@
     "./concept-retrieval": "./src/concept-retrieval.ts",
     "./semantic-index": "./src/semantic-index.ts",
     "./semantic-index/rules": "./src/semantic-index/rules.ts",
-    "./research-export": "./src/research-export.ts",
-    "./browser-capture": "./src/browser-capture.ts"
+    "./research-export": "./src/research-export.ts"
   },
   "dependencies": {
     "@research-assistant/agent-api": "workspace:*",

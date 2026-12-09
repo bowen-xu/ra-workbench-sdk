@@ -50,7 +50,6 @@ export * as project_files_protocol from './project-files-protocol.js';
 export * as concept_retrieval from './concept-retrieval.js';
 export * as semantic_index from './semantic-index.js';
 export * as research_export from './research-export.js';
-export * as browser_capture from './browser-capture.js';
 
 export * as agent_wire from './agent-shapes.js';
 export * as semantic_wire from './semantic-shapes.js';

@@ -19,7 +19,6 @@ export type CatalogOperation =
   | "projectContextMetadata"
   | "projectAnalysisHistory"
   | "decideAnalysisWorkflow"
-  | "prepareBrowserCapture"
   | "preparePaperConfirmation";
 
 export const CatalogOperationSerde: Serde<CatalogOperation> = defineSerde<CatalogOperation>({kind:'enum',variants:[
@@ -33,7 +32,6 @@ export const CatalogOperationSerde: Serde<CatalogOperation> = defineSerde<Catalo
 {name:"projectContextMetadata",shape:{kind:'unit'},unit:true},
 {name:"projectAnalysisHistory",shape:{kind:'unit'},unit:true},
 {name:"decideAnalysisWorkflow",shape:{kind:'unit'},unit:true},
-{name:"prepareBrowserCapture",shape:{kind:'unit'},unit:true},
 {name:"preparePaperConfirmation",shape:{kind:'unit'},unit:true}
 ]});
 

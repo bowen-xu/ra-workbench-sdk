@@ -3,8 +3,6 @@ import type {CatalogOperation} from '../catalog.js';
 import type {Serde} from "../serde.js";
 import {defineSerde} from "../serde.js";
 import {type PaperConfirmationWireOutcomeV1, PaperConfirmationWireOutcomeV1Serde} from "../paper-confirmation/wire.js";
-import {type BrowserCaptureInputV1, BrowserCaptureInputV1Serde} from "../browser-capture.js";
-import {type BrowserCapturePreparationV1, BrowserCapturePreparationV1Serde} from "../browser-capture.js";
 import {type WorkflowWireOutcomeV1, WorkflowWireOutcomeV1Serde} from "../analysis-workflow/wire.js";
 import {type HistoryWireOutcomeV1, HistoryWireOutcomeV1Serde} from "../analysis-history.js";
 import {type AttachmentPreparationV1, AttachmentPreparationV1Serde} from "../attachments.js";
@@ -18,7 +16,6 @@ import {type ContextMetadataOutcomeV1, ContextMetadataOutcomeV1Serde} from "../c
 
 export type CatalogOutput =
   {readonly "kind": "paperConfirmation"; readonly "outcome": PaperConfirmationWireOutcomeV1}
-  | {readonly "kind": "browserCapture"; readonly "input": BrowserCaptureInputV1; readonly "preparation": BrowserCapturePreparationV1}
   | {readonly "kind": "analysisWorkflow"; readonly "outcome": WorkflowWireOutcomeV1}
   | {readonly "kind": "analysisHistory"; readonly "outcome": HistoryWireOutcomeV1}
   | {readonly "kind": "literatureAttachmentPreparation"; readonly "outcome": AttachmentPreparationV1}
@@ -33,10 +30,6 @@ export type CatalogOutput =
 export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutput>({kind:'enum',tag:"kind",variants:[
 {name:"paperConfirmation",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => PaperConfirmationWireOutcomeV1Serde.shape}}
-}}},
-{name:"browserCapture",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => BrowserCaptureInputV1Serde.shape}},
-  "preparation": {shape: {kind: 'ref', resolve: () => BrowserCapturePreparationV1Serde.shape}}
 }}},
 {name:"analysisWorkflow",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => WorkflowWireOutcomeV1Serde.shape}}
@@ -70,4 +63,4 @@ export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutpu
 }}}
 ]});
 
-export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"paperConfirmation":"preparePaperConfirmation","browserCapture":"prepareBrowserCapture","analysisWorkflow":"decideAnalysisWorkflow","analysisHistory":"projectAnalysisHistory","literatureAttachmentPreparation":"prepareLiteratureAttachment","structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","semanticIndex":"prepareSemanticIndex","conceptRetrieval":"prepareConceptRetrieval","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}
+export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"paperConfirmation":"preparePaperConfirmation","analysisWorkflow":"decideAnalysisWorkflow","analysisHistory":"projectAnalysisHistory","literatureAttachmentPreparation":"prepareLiteratureAttachment","structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","semanticIndex":"prepareSemanticIndex","conceptRetrieval":"prepareConceptRetrieval","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}

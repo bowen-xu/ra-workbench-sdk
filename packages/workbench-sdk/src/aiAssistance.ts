@@ -17,7 +17,7 @@ export interface AiAssistanceGateway {
   startRun(draft: AiTaskSpecDraft): Promise<AiRun>;
   getRun(runId: string): Promise<AiRun>;
   cancelRun(runId: string): Promise<boolean>;
-  getLatestPaperPortraitRun(paperId: string): Promise<AiRun | undefined>;
+  getLatestRun(taskKind: string, scopeObjectId: string): Promise<AiRun | undefined>;
   startPaperAnalysis(draft: PaperAnalysisStartDraft): Promise<PaperAnalysisWorkflow>;
   cancelPaperAnalysis(clientRequestId: string): Promise<boolean>;
   getLatestPaperAnalysisWorkflow(paperId: string): Promise<PaperAnalysisWorkflow | undefined>;

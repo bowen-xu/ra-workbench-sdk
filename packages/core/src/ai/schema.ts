@@ -18,14 +18,6 @@ import {
   decodeAiKnowledgeCandidatePayload,
   type AiKnowledgeCandidatePayloadV1,
 } from "./knowledgeCandidateSchema.js";
-import {
-  decodeAiResearchCandidatePayload,
-  type AiResearchCandidatePayloadV1,
-} from "./researchCandidateSchema.js";
-import {
-  decodePaperConceptMapCandidate,
-  type PaperConceptMapCandidateV1,
-} from "./paperConceptMapSchema.js";
 
 import { decodePaperTemplateSnapshot, type PaperTemplateSnapshot } from "./paperTemplate.js";
 import type { PortraitEvidence } from "./paperPortrait.js";
@@ -112,9 +104,7 @@ export type AiCandidatePayloadV1 =
   | PaperPortraitCandidateV1
   | SelectionExplanationCandidateV1
   | PaperOverviewUnitCandidateV1
-  | PaperConceptMapCandidateV1
-  | AiKnowledgeCandidatePayloadV1
-  | AiResearchCandidatePayloadV1;
+  | AiKnowledgeCandidatePayloadV1;
 
 export function decodeAiCandidatePayload(
   input: unknown,
@@ -145,12 +135,8 @@ export function decodeAiCandidatePayload(
   if (kind === "paper_overview_unit_v1") {
     return decodePaperOverview(payload, context.allowedEvidenceItemIds, limits);
   }
-  const paperConceptMap = decodePaperConceptMapCandidate(payload, context);
-  if (paperConceptMap !== undefined) return paperConceptMap;
   const knowledgeCandidate = decodeAiKnowledgeCandidatePayload(payload, context);
   if (knowledgeCandidate !== undefined) return knowledgeCandidate;
-  const researchCandidate = decodeAiResearchCandidatePayload(payload, context);
-  if (researchCandidate !== undefined) return researchCandidate;
   throw new AiSchemaError("unknown_kind", "$.kind", `unsupported candidate kind ${kind}`);
 }
 

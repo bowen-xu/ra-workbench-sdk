@@ -35,37 +35,6 @@ export type {
   AiSuggestionCandidateKind,
 } from "./knowledgeCandidateSchema.js";
 export { AI_SUGGESTION_CANDIDATE_KINDS } from "./knowledgeCandidateSchema.js";
-export type {
-  AiDerivedResearchViewCandidateV1,
-  AiDerivedResearchViewItemV1,
-  AiReferenceFieldName,
-  AiReferenceFieldCandidateV1,
-  AiReferenceRecordCandidateV1,
-  AiResearchCandidateKind,
-  AiResearchCandidatePayloadV1,
-} from "./researchCandidateSchema.js";
-export { AI_RESEARCH_CANDIDATE_KINDS } from "./researchCandidateSchema.js";
-export type {
-  PaperConceptCandidateV1,
-  PaperConceptExplanationStatus,
-  PaperConceptFunction,
-  PaperConceptMapCandidateV1,
-  PaperConceptNoveltyStatus,
-  PaperConceptOmissionV1,
-  PaperConceptRelationCandidateV1,
-  PaperConceptRelationKind,
-  PaperConceptSurfaceFormV1,
-  PaperConceptSurfaceRelation,
-  PaperDefinitionCandidateV1,
-  PaperReferenceMentionV1,
-} from "./paperConceptMapSchema.js";
-export {
-  PAPER_CONCEPT_EXPLANATION_STATUSES,
-  PAPER_CONCEPT_FUNCTIONS,
-  PAPER_CONCEPT_NOVELTY_STATUSES,
-  PAPER_CONCEPT_RELATION_KINDS,
-  PAPER_CONCEPT_SURFACE_RELATIONS,
-} from "./paperConceptMapSchema.js";
 export {
   AI_RUN_STATUSES,
   AI_STAGE_KINDS,
@@ -94,19 +63,9 @@ export type {
   AiCitationSemanticRelation,
   AiEvidenceBundle,
   AiEvidenceItem,
-  AiOverviewConfirmationBatch,
-  AiOverviewConfirmationResult,
   AiOverviewConfirmationScopeKind,
-  AiOverviewConfirmationUndoDraft,
   AiOverviewFieldConfirmation,
-  AiOverviewFieldConfirmationDraft,
   AiOverviewFieldDecisionKind,
-  AiPaperReviewConfirmationBatch,
-  AiPaperReviewConfirmationDraft,
-  AiPaperReviewConfirmationResult,
-  AiPaperReviewConfirmationUndoDraft,
-  AiPaperReviewMetadataConfirmation,
-  AiPaperReviewOverviewTargetDraft,
   AiReviewAction,
   AiReviewDecision,
   AiReviewDecisionDraft,

@@ -199,9 +199,6 @@ export interface NotePageGateway {
   replayMetadataBatch?(request:import("@research-assistant/core/notes").NoteMetadataReplayRequest):Promise<NoteMetadataBatchReceipt>;
   listFavoritePageIds(): Promise<readonly NotePageId[]>;
   reorderFavorites(request: { readonly pageIds: readonly NotePageId[]; readonly expectedPageIds: readonly NotePageId[] }): Promise<void>;
-  /** Independent paper-linked documents, including unquoted page/position sticky notes. */
-  listLiteratureNotes(paperId: string): Promise<readonly LiteratureNoteSummary[]>;
-  createLiteratureNote(paperId: string): Promise<NoteDocumentSnapshot>;
   listPages(query?: NoteListQuery): Promise<readonly NotePage[]>;
   createPage(draft: NotePageDraft): Promise<NoteDocumentSnapshot>;
   updatePage(request: NotePageMetadataUpdate): Promise<NotePage>;
@@ -209,11 +206,6 @@ export interface NotePageGateway {
   duplicatePage(pageId: NotePageId): Promise<NoteDocumentSnapshot>;
   setPageStatus(request: NoteStatusUpdate<NotePageId>): Promise<NotePage>;
   permanentlyDeletePage(request: NotePermanentDeleteRequest<NotePageId>): Promise<NotePermanentDeleteReport>;
-}
-
-export interface LiteratureNoteSummary {
-  readonly page: NotePage;
-  readonly preview: string;
 }
 
 export interface NoteIndexDocument {
@@ -241,7 +233,6 @@ export interface ReadingNoteGateway {
   createReadingNote(draft: ReadingNoteDraft): Promise<ReadingNoteBlock>;
   updateReadingNote(request: ReadingNoteUpdate): Promise<ReadingNoteBlock>;
   setReadingNoteStatus(request: NoteStatusUpdate<NoteBlockId>): Promise<ReadingNoteBlock>;
-  permanentlyDeleteReadingNote(request: NotePermanentDeleteRequest<NoteBlockId>): Promise<NotePermanentDeleteReport>;
 }
 
 export interface NoteSourceLabel {

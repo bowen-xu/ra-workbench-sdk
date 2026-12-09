@@ -1,5 +1,4 @@
 import type { LlmReasoningEffort } from "./llmReasoning.js";
-import type { PaperAnalysisWorkflowStatus, PaperAnalysisTurnKind } from "./paperAnalysis.js";
 import type { PaperTemplateRef, PaperTemplateSnapshot } from "./paperTemplate.js";
 import type { OverviewFieldId } from "./schema.js";
 import type { AiSuggestionCandidateKind } from "./knowledgeCandidateSchema.js";
@@ -156,112 +155,6 @@ export interface PaperAiReadingContextItem {
   readonly text?: string;
   readonly tableJson?: unknown;
 }
-
-export interface PaperAiReadingImageRequest {
-  readonly contextItemId: string;
-  readonly attachmentId: string;
-  readonly pageIndex: number;
-  readonly regions: readonly PaperAiReadingRegion[];
-  readonly label?: string;
-}
-
-export interface PaperAiReadingAttachmentStatus {
-  readonly attachmentId: string;
-  readonly displayName: string;
-  readonly contentSha256: string;
-  readonly parseRunId?: string;
-  readonly parseStatus: "available" | "missing" | "stale";
-}
-
-export interface PaperAiReadingSessionSummary {
-  readonly id: string;
-  readonly paperId: string;
-  readonly contextSnapshotId?: string;
-  readonly attachmentIds: readonly string[];
-  readonly parseRunIds: readonly string[];
-  readonly providerId: LlmProviderId;
-  readonly modelId: string;
-  readonly reasoningEffort?: LlmReasoningEffort;
-  readonly bootstrapKind: PaperReadingBootstrapKind;
-  readonly sourceWorkflowId?: string;
-  readonly sourceWorkflowRevision?: number;
-  readonly bootstrapHash?: string;
-  readonly conceptRetrievalDefault: boolean;
-  readonly title: string;
-  readonly status: "active" | "failed" | "archived";
-  readonly createdAt: string;
-  readonly updatedAt: string;
-}
-
-export interface PaperAiReadingMessage {
-  readonly id: string;
-  readonly role: "user" | "assistant";
-  readonly content: string;
-  /** Assistant text remains item-scoped even when several items share a turn. */
-  readonly phase?: "commentary" | "reasoning" | "finalAnswer";
-}
-
-export interface PaperAiReadingPrepareResult {
-  readonly session?: PaperAiReadingSessionSummary;
-  readonly attachmentStatuses: readonly PaperAiReadingAttachmentStatus[];
-  readonly contextItems: readonly PaperAiReadingContextItem[];
-  readonly imageRequests: readonly PaperAiReadingImageRequest[];
-  readonly textItemCount: number;
-  readonly tableItemCount: number;
-  readonly pictureItemCount: number;
-  readonly model?: LlmModelSelection;
-}
-
-export interface PaperAiReadingImageAssetDraft {
-  readonly contextItemId: string;
-  readonly dataUrl: string;
-}
-
-export type PaperReadingBootstrapKind = "fresh_paper" | "structured_history";
-
-export interface PaperReadingStructuredHistoryOption {
-  readonly workflowId: string;
-  readonly workflowRevision: number;
-  readonly workflowStatus: PaperAnalysisWorkflowStatus;
-  readonly providerId: LlmProviderId;
-  readonly modelId: string;
-  readonly completedTurns: readonly PaperAnalysisTurnKind[];
-  readonly attachmentCount: number;
-  readonly updatedAt: string;
-}
-
-export interface PaperReadingBootstrapOptions {
-  readonly defaultKind: PaperReadingBootstrapKind;
-  readonly structuredHistory?: PaperReadingStructuredHistoryOption;
-  readonly unavailableReason?: string;
-}
-
-export interface DoclingPaperOverviewDraft {
-  readonly paperId: string;
-  readonly attachmentIds: readonly string[];
-  readonly contextSnapshotId?: string;
-  readonly overviewProfileSelectionRevision: number;
-  readonly paperTemplateRef?: PaperTemplateRef;
-  readonly modelSelection?: LlmModelSelection;
-  readonly imageAssets: readonly PaperAiReadingImageAssetDraft[];
-}
-
-export interface PaperAnalysisStartDraft {
-  /** Explicitly requested new generation; existing candidates and audit records are retained. */
-  readonly regenerate?: boolean;
-  readonly clientRequestId: string;
-  readonly paperId: string;
-  readonly attachmentIds: readonly string[];
-  readonly overviewProfileSelectionRevision: number;
-  readonly paperTemplateRef?: PaperTemplateRef;
-  readonly modelSelection?: LlmModelSelection;
-  readonly imageAssets: readonly PaperAiReadingImageAssetDraft[];
-  /** Explicit application skill source IDs frozen into this analysis submission. */
-  readonly skillSourceIds?: readonly string[];
-  readonly resourceInputs?: readonly import("../agent/userInput.js").AgentReferenceInput[];
-}
-
-export type { PaperAnalysisWorkflowStatus, PaperAnalysisTurnKind, PaperAnalysisTurnStatus, PaperAnalysisMessageKind, PaperAnalysisMessage, PaperAnalysisAttempt, PaperAnalysisTurn, PaperAnalysisWorkflow } from "./paperAnalysis.js";
 
 export interface ChatGptAccountStatus {
   readonly runtimeAvailable: boolean;

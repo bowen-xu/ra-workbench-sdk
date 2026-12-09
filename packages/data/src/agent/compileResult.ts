@@ -5,7 +5,6 @@ export interface AgentSynctexSourceLocation { readonly relativePath: string; rea
 
 export interface AgentCompileResultGateway {
   readPdf(result: AgentCompileResult): Promise<Uint8Array>;
-  readSynctex(result: AgentCompileResult): Promise<Uint8Array>;
   forwardSynctex(result: AgentCompileResult, relativePath: string, line: number, column: number): Promise<readonly AgentSynctexPdfLocation[]>;
   inverseSynctex(result: AgentCompileResult, page: number, x: number, y: number): Promise<readonly AgentSynctexSourceLocation[]>;
 }
@@ -26,11 +25,6 @@ export function createAgentCompileResultGateway(invoke: AgentMetadataInvoke): Ag
       const decoded = decodeAgentCompileResult(result);
       if (!decoded.retained || decoded.status !== "succeeded" || !decoded.artifacts.pdf) throw new AgentSubmissionDecodeError();
       return bytes(await invoke("read_agent_compile_pdf", args(decoded)));
-    },
-    async readSynctex(result) {
-      const decoded = decodeAgentCompileResult(result);
-      if (!decoded.retained || decoded.status !== "succeeded" || !decoded.artifacts.synctex) throw new AgentSubmissionDecodeError();
-      return bytes(await invoke("read_agent_compile_synctex", args(decoded)));
     },
     async forwardSynctex(result, relativePath, line, column) {
       const decoded = decodeAgentCompileResult(result);

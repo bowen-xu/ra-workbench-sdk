@@ -1,8 +1,7 @@
 import type {
   AiRun,
   AiTaskPreview, AiTaskSpecDraft, LlmConfiguration, LlmModelRouteDraft,
-  LlmProviderId, LlmProviderModels, PaperAiReadingPrepareResult,
-  PaperAnalysisStartDraft, PaperAnalysisWorkflow,
+  LlmProviderId, LlmProviderModels,
 } from "@research-assistant/core/ai";
 
 /** Existing literature consumers and their shared route picker. Execution,
@@ -17,10 +16,6 @@ export interface AiAssistanceGateway {
   getRun(runId: string): Promise<AiRun>;
   cancelRun(runId: string): Promise<boolean>;
   getLatestRun(taskKind: string, scopeObjectId: string): Promise<AiRun | undefined>;
-  startPaperAnalysis(draft: PaperAnalysisStartDraft): Promise<PaperAnalysisWorkflow>;
-  cancelPaperAnalysis(clientRequestId: string): Promise<boolean>;
-  getLatestPaperAnalysisWorkflow(paperId: string): Promise<PaperAnalysisWorkflow | undefined>;
-  preparePaperReadingContext(paperId: string, attachmentIds: readonly string[]): Promise<PaperAiReadingPrepareResult>;
 }
 
 /** Stable finite projection of the original live Core gateway. Reading a

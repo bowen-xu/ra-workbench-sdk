@@ -61,10 +61,6 @@ export type NoteAnnotationGateway = Pick<NotesGateway,
 export interface NoteAnnotationAccess extends NoteResourceObservation {
   readonly gateway: NoteAnnotationGateway;
 }
-export interface LiteratureNoteAccess extends NoteResourceObservation {
-  readonly list: (paperId: string) => ReturnType<NotesGateway["listLiteratureNotes"]>;
-  readonly create: (paperId: string) => Promise<NoteDocumentSnapshot>;
-}
 
 export interface NoteResourceAccess extends NoteResourceObservation {
   readonly gateway: NoteCommands;
@@ -89,7 +85,6 @@ export interface NoteResourceAccess extends NoteResourceObservation {
 export declare function useNoteResources(): NoteResourceAccess;
 export declare function useNoteResourceVersion(): number;
 export declare function useNoteAnnotations(): NoteAnnotationAccess;
-export declare function useLiteratureNotes(): LiteratureNoteAccess;
 export declare function commitNoteMetadata(client: NoteResourceAccess, ids: readonly NotePageId[], action: NoteMetadataAction, replay?: NoteMetadataReplayRequest): Promise<{
   readonly receipt: NoteMetadataBatchReceipt; readonly pages: readonly NotePage[]; readonly warnings: readonly string[];
 }>;

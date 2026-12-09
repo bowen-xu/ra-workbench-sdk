@@ -335,8 +335,8 @@ test("duplicate-review metadata decodes in native-only and combined packages wit
   for (const frontend of [false, true]) {
     const raw = nativeManifest({id: "source_fixture",
       native: {...nativeManifest().native, protocolVersion: 2},
-      provides: frontend ? [{id: "literature.catalog", version: 1},
-        {id: "literature.citations", version: 1}, ...provides] : provides,
+      provides: frontend ? [{id: "source.catalog", version: 1},
+        {id: "source.citations", version: 1}, ...provides] : provides,
       ...(frontend ? {entry: "index.js", styles: [], uiRuntime: WORKBENCH_UI_RUNTIME} : {})});
     const decoded = decodePluginManifest(raw);
     assertPluginCompatibility(decoded);

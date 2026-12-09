@@ -3,7 +3,6 @@ import type {CatalogOperation} from '../catalog.js';
 import type {Serde} from "../serde.js";
 import {defineSerde} from "../serde.js";
 import {type WorkflowWireOutcomeV1, WorkflowWireOutcomeV1Serde} from "../analysis-workflow/wire.js";
-import {type HistoryWireOutcomeV1, HistoryWireOutcomeV1Serde} from "../analysis-history.js";
 import {type StructuredValidationOutcomeV1, StructuredValidationOutcomeV1Serde} from "../structured-validation.js";
 import {type UnreviewedSelectionV1, UnreviewedSelectionV1Serde} from "../review-selection.js";
 import {type EditableTemplateOutcomeV1, EditableTemplateOutcomeV1Serde} from "../editable-template.js";
@@ -12,7 +11,6 @@ import {type ContextMetadataOutcomeV1, ContextMetadataOutcomeV1Serde} from "../c
 
 export type CatalogOutput =
   {readonly "kind": "analysisWorkflow"; readonly "outcome": WorkflowWireOutcomeV1}
-  | {readonly "kind": "analysisHistory"; readonly "outcome": HistoryWireOutcomeV1}
   | {readonly "kind": "structuredValidation"; readonly "outcome": StructuredValidationOutcomeV1}
   | {readonly "kind": "unreviewedFields"; readonly "selection": UnreviewedSelectionV1}
   | {readonly "kind": "editableTemplate"; readonly "outcome": EditableTemplateOutcomeV1}
@@ -22,9 +20,6 @@ export type CatalogOutput =
 export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutput>({kind:'enum',tag:"kind",variants:[
 {name:"analysisWorkflow",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => WorkflowWireOutcomeV1Serde.shape}}
-}}},
-{name:"analysisHistory",shape:{kind:'struct',denyUnknown:true,fields:{
-  "outcome": {shape: {kind: 'ref', resolve: () => HistoryWireOutcomeV1Serde.shape}}
 }}},
 {name:"structuredValidation",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => StructuredValidationOutcomeV1Serde.shape}}
@@ -43,4 +38,4 @@ export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutpu
 }}}
 ]});
 
-export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"analysisWorkflow":"decideAnalysisWorkflow","analysisHistory":"projectAnalysisHistory","structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}
+export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"analysisWorkflow":"decideAnalysisWorkflow","structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}

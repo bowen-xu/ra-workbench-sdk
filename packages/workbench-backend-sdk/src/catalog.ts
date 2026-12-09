@@ -14,7 +14,6 @@ export type CatalogOperation =
   | "validateEditableTemplate"
   | "preparePaperContext"
   | "projectContextMetadata"
-  | "projectAnalysisHistory"
   | "decideAnalysisWorkflow";
 
 export const CatalogOperationSerde: Serde<CatalogOperation> = defineSerde<CatalogOperation>({kind:'enum',variants:[
@@ -23,7 +22,6 @@ export const CatalogOperationSerde: Serde<CatalogOperation> = defineSerde<Catalo
 {name:"validateEditableTemplate",shape:{kind:'unit'},unit:true},
 {name:"preparePaperContext",shape:{kind:'unit'},unit:true},
 {name:"projectContextMetadata",shape:{kind:'unit'},unit:true},
-{name:"projectAnalysisHistory",shape:{kind:'unit'},unit:true},
 {name:"decideAnalysisWorkflow",shape:{kind:'unit'},unit:true}
 ]});
 

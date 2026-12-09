@@ -5,7 +5,6 @@ import type {AgentApplicationScope} from "@research-assistant/core/agent";
 export declare const agentApplicationGateway: ReturnType<typeof Agent.createAgentApplicationGateway>;
 export declare const agentCatalogGateway: Agent.AgentCatalogGateway;
 export declare const agentCompactionGateway: ReturnType<typeof Agent.createAgentCompactionGateway>;
-export declare const agentCompileResultGateway: ReturnType<typeof Agent.createAgentCompileResultGateway>;
 export declare const agentCreationGateway: ReturnType<typeof Agent.createAgentCreationGateway>;
 export declare const agentEditorRestorationGateway: ReturnType<typeof Agent.createAgentEditorRestorationGateway>;
 export declare const agentInputQueueGateway: ReturnType<typeof Agent.createAgentInputQueueGateway>;

@@ -101,7 +101,6 @@ export * from "./contextConfigurationSave.js";
 export * from "./contextConfigurationSeed.js";
 export * from "./contextConfigurationDocumentPort.js";
 export * from "./contextStartStatus.js";
-export * from "./compileResult.js";
 export * from "./subtasks.js";
 export * from "./childSpawn.js";
 

@@ -8,7 +8,6 @@ export {InvalidRelativePath, isRecoveryFileName, isNoteInput, validateRelativePa
 export * as analysis_attempt from './analysis-attempt.js';
 export * as analysis_history from './analysis-history.js';
 export * as analysis_workflow from './analysis-workflow.js';
-export * as attachments from './attachments.js';
 export * as candidate_contracts from './candidate-contracts.js';
 export * as catalog from './catalog.js';
 export * as catalog_save from './catalog-save.js';
@@ -33,7 +32,6 @@ export * as paper_context_prepare from './paper-context-prepare.js';
 export * as paper_context_preview from './paper-context-preview.js';
 export * as paper_context_wire from './paper-context-wire.js';
 export * as protocol from './protocol.js';
-export * as reading_units from './reading-units.js';
 export * as reference_records from './reference-records.js';
 export * as resource_path from './resource-path.js';
 export * as retrieval_trace from './retrieval-trace.js';
@@ -47,7 +45,6 @@ export * as writing_file from './writing-file.js';
 export * as writing_project from './writing-project.js';
 export * as project_files_protocol from './project-files-protocol.js';
 export * as concept_retrieval from './concept-retrieval.js';
-export * as semantic_index from './semantic-index.js';
 export * as research_export from './research-export.js';
 
 export * as agent_wire from './agent-shapes.js';

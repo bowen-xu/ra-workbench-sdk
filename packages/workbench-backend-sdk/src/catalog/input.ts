@@ -4,24 +4,20 @@ import type {Serde} from "../serde.js";
 import {defineSerde} from "../serde.js";
 import {type WorkflowWireInputV1, WorkflowWireInputV1Serde} from "../analysis-workflow/wire.js";
 import {type HistoryWireInputV1, HistoryWireInputV1Serde} from "../analysis-history.js";
-import {type AttachmentPrepareInputV1, AttachmentPrepareInputV1Serde} from "../attachments.js";
 import {type StructuredValidationInputV1, StructuredValidationInputV1Serde} from "../structured-validation.js";
 import {type UnreviewedSelectionInputV1, UnreviewedSelectionInputV1Serde} from "../review-selection.js";
 import {type EditableTemplateInputV1, EditableTemplateInputV1Serde} from "../editable-template.js";
 import {type PaperContextInputV1, PaperContextInputV1Serde} from "../paper-context-wire.js";
-import {type IndexWireInputV1, IndexWireInputV1Serde} from "../semantic-index/rules.js";
 import {type ConceptRetrievalWireInputV1, ConceptRetrievalWireInputV1Serde} from "../concept-retrieval.js";
 import {type ContextMetadataRequestV1, ContextMetadataRequestV1Serde} from "../context-metadata.js";
 
 export type CatalogInput =
   {readonly "kind": "decideAnalysisWorkflow"; readonly "input": WorkflowWireInputV1}
   | {readonly "kind": "projectAnalysisHistory"; readonly "input": HistoryWireInputV1}
-  | {readonly "kind": "prepareLiteratureAttachment"; readonly "input": AttachmentPrepareInputV1}
   | {readonly "kind": "validateStructured"; readonly "input": StructuredValidationInputV1}
   | {readonly "kind": "selectUnreviewedFields"; readonly "input": UnreviewedSelectionInputV1}
   | {readonly "kind": "validateEditableTemplate"; readonly "input": EditableTemplateInputV1}
   | {readonly "kind": "preparePaperContext"; readonly "input": PaperContextInputV1}
-  | {readonly "kind": "prepareSemanticIndex"; readonly "input": IndexWireInputV1}
   | {readonly "kind": "prepareConceptRetrieval"; readonly "input": ConceptRetrievalWireInputV1}
   | {readonly "kind": "projectContextMetadata"; readonly "input": ContextMetadataRequestV1};
 
@@ -31,9 +27,6 @@ export const CatalogInputSerde: Serde<CatalogInput> = defineSerde<CatalogInput>(
 }}},
 {name:"projectAnalysisHistory",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => HistoryWireInputV1Serde.shape}}
-}}},
-{name:"prepareLiteratureAttachment",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => AttachmentPrepareInputV1Serde.shape}}
 }}},
 {name:"validateStructured",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => StructuredValidationInputV1Serde.shape}}
@@ -47,9 +40,6 @@ export const CatalogInputSerde: Serde<CatalogInput> = defineSerde<CatalogInput>(
 {name:"preparePaperContext",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => PaperContextInputV1Serde.shape}}
 }}},
-{name:"prepareSemanticIndex",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => IndexWireInputV1Serde.shape}}
-}}},
 {name:"prepareConceptRetrieval",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => ConceptRetrievalWireInputV1Serde.shape}}
 }}},
@@ -58,4 +48,4 @@ export const CatalogInputSerde: Serde<CatalogInput> = defineSerde<CatalogInput>(
 }}}
 ]});
 
-export function catalogInputOperation(value:CatalogInput):CatalogOperation{return ({"decideAnalysisWorkflow":"decideAnalysisWorkflow","projectAnalysisHistory":"projectAnalysisHistory","prepareLiteratureAttachment":"prepareLiteratureAttachment","validateStructured":"validateStructured","selectUnreviewedFields":"selectUnreviewedFields","validateEditableTemplate":"validateEditableTemplate","preparePaperContext":"preparePaperContext","prepareSemanticIndex":"prepareSemanticIndex","prepareConceptRetrieval":"prepareConceptRetrieval","projectContextMetadata":"projectContextMetadata"} as const)[value["kind"]];}
+export function catalogInputOperation(value:CatalogInput):CatalogOperation{return ({"decideAnalysisWorkflow":"decideAnalysisWorkflow","projectAnalysisHistory":"projectAnalysisHistory","validateStructured":"validateStructured","selectUnreviewedFields":"selectUnreviewedFields","validateEditableTemplate":"validateEditableTemplate","preparePaperContext":"preparePaperContext","prepareConceptRetrieval":"prepareConceptRetrieval","projectContextMetadata":"projectContextMetadata"} as const)[value["kind"]];}

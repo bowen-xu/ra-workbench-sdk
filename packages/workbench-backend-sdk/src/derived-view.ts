@@ -149,5 +149,3 @@ export function derivedValidationSameRule(value: DerivedValidationInputV1, other
   if (value.kind === 'provenance' || value.kind === 'header') return true;
   return 'ordinal' in other && value.ordinal === other.ordinal;
 }
-
-export * as manual from "./derived-view/manual.js";

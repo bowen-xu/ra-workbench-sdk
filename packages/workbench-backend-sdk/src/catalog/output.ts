@@ -4,24 +4,20 @@ import type {Serde} from "../serde.js";
 import {defineSerde} from "../serde.js";
 import {type WorkflowWireOutcomeV1, WorkflowWireOutcomeV1Serde} from "../analysis-workflow/wire.js";
 import {type HistoryWireOutcomeV1, HistoryWireOutcomeV1Serde} from "../analysis-history.js";
-import {type AttachmentPreparationV1, AttachmentPreparationV1Serde} from "../attachments.js";
 import {type StructuredValidationOutcomeV1, StructuredValidationOutcomeV1Serde} from "../structured-validation.js";
 import {type UnreviewedSelectionV1, UnreviewedSelectionV1Serde} from "../review-selection.js";
 import {type EditableTemplateOutcomeV1, EditableTemplateOutcomeV1Serde} from "../editable-template.js";
 import {type PaperContextOutcomeV1, PaperContextOutcomeV1Serde} from "../paper-context-wire.js";
-import {type IndexWireOutcomeV1, IndexWireOutcomeV1Serde} from "../semantic-index/rules.js";
 import {type ConceptRetrievalWireOutcomeV1, ConceptRetrievalWireOutcomeV1Serde} from "../concept-retrieval.js";
 import {type ContextMetadataOutcomeV1, ContextMetadataOutcomeV1Serde} from "../context-metadata.js";
 
 export type CatalogOutput =
   {readonly "kind": "analysisWorkflow"; readonly "outcome": WorkflowWireOutcomeV1}
   | {readonly "kind": "analysisHistory"; readonly "outcome": HistoryWireOutcomeV1}
-  | {readonly "kind": "literatureAttachmentPreparation"; readonly "outcome": AttachmentPreparationV1}
   | {readonly "kind": "structuredValidation"; readonly "outcome": StructuredValidationOutcomeV1}
   | {readonly "kind": "unreviewedFields"; readonly "selection": UnreviewedSelectionV1}
   | {readonly "kind": "editableTemplate"; readonly "outcome": EditableTemplateOutcomeV1}
   | {readonly "kind": "paperContext"; readonly "outcome": PaperContextOutcomeV1}
-  | {readonly "kind": "semanticIndex"; readonly "outcome": IndexWireOutcomeV1}
   | {readonly "kind": "conceptRetrieval"; readonly "outcome": ConceptRetrievalWireOutcomeV1}
   | {readonly "kind": "contextMetadata"; readonly "outcome": ContextMetadataOutcomeV1};
 
@@ -31,9 +27,6 @@ export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutpu
 }}},
 {name:"analysisHistory",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => HistoryWireOutcomeV1Serde.shape}}
-}}},
-{name:"literatureAttachmentPreparation",shape:{kind:'struct',denyUnknown:true,fields:{
-  "outcome": {shape: {kind: 'ref', resolve: () => AttachmentPreparationV1Serde.shape}}
 }}},
 {name:"structuredValidation",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => StructuredValidationOutcomeV1Serde.shape}}
@@ -47,9 +40,6 @@ export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutpu
 {name:"paperContext",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => PaperContextOutcomeV1Serde.shape}}
 }}},
-{name:"semanticIndex",shape:{kind:'struct',denyUnknown:true,fields:{
-  "outcome": {shape: {kind: 'ref', resolve: () => IndexWireOutcomeV1Serde.shape}}
-}}},
 {name:"conceptRetrieval",shape:{kind:'struct',denyUnknown:true,fields:{
   "outcome": {shape: {kind: 'ref', resolve: () => ConceptRetrievalWireOutcomeV1Serde.shape}}
 }}},
@@ -58,4 +48,4 @@ export const CatalogOutputSerde: Serde<CatalogOutput> = defineSerde<CatalogOutpu
 }}}
 ]});
 
-export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"analysisWorkflow":"decideAnalysisWorkflow","analysisHistory":"projectAnalysisHistory","literatureAttachmentPreparation":"prepareLiteratureAttachment","structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","semanticIndex":"prepareSemanticIndex","conceptRetrieval":"prepareConceptRetrieval","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}
+export function catalogOutputOperation(value:CatalogOutput):CatalogOperation{return ({"analysisWorkflow":"decideAnalysisWorkflow","analysisHistory":"projectAnalysisHistory","structuredValidation":"validateStructured","unreviewedFields":"selectUnreviewedFields","editableTemplate":"validateEditableTemplate","paperContext":"preparePaperContext","conceptRetrieval":"prepareConceptRetrieval","contextMetadata":"projectContextMetadata"} as const)[value["kind"]];}

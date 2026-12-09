@@ -1,8 +1,9 @@
-import type {AgentWorkspaceConfirmation} from "@research-assistant/core/agent";
+import type {AgentWorkspaceConfirmation, AgentWorkspaceScope} from "@research-assistant/core/agent";
 import type {AgentWorkspaceSuccessorIdentity} from "@research-assistant/data/agent";
-import type {WritingSubmissionAdmission} from "./agentWriting.js";
 
-export interface WritingDeliveryToolRequest extends WritingSubmissionAdmission {
+export interface WritingDeliveryToolRequest {
+  readonly scope: AgentWorkspaceScope;
+  readonly turnId: string;
   readonly requestId: string;
   readonly binding: AgentWorkspaceConfirmation;
 }

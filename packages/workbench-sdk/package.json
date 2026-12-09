@@ -247,10 +247,6 @@
       "types": "./lib/textDiffStats.d.ts",
       "default": "./lib/textDiffStats.js"
     },
-    "./agent-writing": {
-      "types": "./lib/agentWriting.d.ts",
-      "default": "./lib/agentWriting.js"
-    },
     "./agent-drafts": {
       "types": "./lib/agentDrafts.d.ts",
       "default": "./lib/agentDrafts.js"

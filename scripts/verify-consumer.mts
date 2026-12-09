@@ -89,7 +89,7 @@ try {
   const pureImports: string[] = [];
   const uiImports: string[] = [];
   const runtimeEntries: {specifier: string; json: boolean}[] = [];
-  const standaloneSdkEntries = new Set(['.', './composition', './agent-writing', './agent-conversations']);
+  const standaloneSdkEntries = new Set(['.', './composition', './agent-conversations']);
   let importIndex = 0;
   for (const metadata of packages) {
     const isUiPackage = metadata.name.endsWith('/workbench-sdk') || metadata.name.endsWith('/common-components');

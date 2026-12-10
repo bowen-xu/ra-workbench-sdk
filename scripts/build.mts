@@ -7,7 +7,7 @@ import {compilerExecutable} from './typescript-compiler.mts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const compiler = compilerExecutable();
-const names = ['core', 'writing', 'data', 'workbench-sdk', 'agent-api',
+const names = ['core', 'data', 'workbench-sdk', 'agent-api',
   'semantic-engine-api', 'workbench-backend-sdk', 'note-query', 'common-components', 'agent-core'] as const;
 /** The shared Agent lifecycle contracts are published beside the SDK packages so a
  * plugin's backend consumes the same helpers the host does (plan 5.18, fourth step,

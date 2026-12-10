@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {test, type TestContext} from 'node:test';
 import {installationFiles, installArtifacts} from '../../scripts/install-artifacts.mts';
 
-const names = ['core', 'writing', 'data', 'workbench-sdk', 'agent-api', 'semantic-engine-api',
+const names = ['core', 'data', 'workbench-sdk', 'agent-api', 'semantic-engine-api',
   'workbench-backend-sdk', 'note-query', 'common-components'] as const;
 interface FixtureArtifact {
   file: string;
@@ -144,7 +144,7 @@ test('changed installation preserves mtimes of identical files and updates the c
   fixture.artifacts[0] = await writeArtifact(fixture, 'core', 2);
   await writeManifest(fixture);
   assert.equal(await installArtifacts(fixture.source, fixture.consumer), 'installed');
-  assert.equal((await fs.stat(path.join(fixture.installed, 'web/writing/lib/index.js'))).mtimeMs, epoch.getTime());
+  assert.equal((await fs.stat(path.join(fixture.installed, 'web/data/lib/index.js'))).mtimeMs, epoch.getTime());
   assert.equal((await fs.stat(path.join(fixture.installed, 'web/core/lib/index.d.ts'))).mtimeMs, epoch.getTime());
   assert.ok((await fs.stat(path.join(fixture.installed, 'web/core/lib/index.js'))).mtimeMs > epoch.getTime());
   assert.equal(await fs.readFile(path.join(fixture.installed, 'web/core/lib/index.js'), 'utf8'), 'export const revision = 2;\n');

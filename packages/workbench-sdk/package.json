@@ -269,8 +269,7 @@
   },
   "dependencies": {
     "@research-assistant/core": "workspace:*",
-    "@research-assistant/data": "workspace:*",
-    "@research-assistant/writing": "workspace:*"
+    "@research-assistant/data": "workspace:*"
   },
   "peerDependencies": {
     "react": "19.2.8",

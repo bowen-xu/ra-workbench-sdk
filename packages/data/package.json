@@ -13,8 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@research-assistant/core": "workspace:*",
-    "@research-assistant/writing": "workspace:*"
+    "@research-assistant/core": "workspace:*"
   },
   "devDependencies": {
     "typescript": "5.9.3"

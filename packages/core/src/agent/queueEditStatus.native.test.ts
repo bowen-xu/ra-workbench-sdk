@@ -9,7 +9,7 @@ const foreign = "00000000-1111-4222-8333-444444444444";
 
 it("contains the five actual Native host entry points, not locally constructed status DTOs", () => {
   expect(golden.schemaVersion).toBe(1);
-  expect(scopes.map(sample => sample.kind)).toEqual(["manuscript", "paper", "note", "readingNote", "context"]);
+  expect(scopes.map(sample => sample.kind)).toEqual(["workspace", "source", "note", "readingNote", "context"]);
 });
 
 it.each(scopes)("$kind decodes actual Native committed/notFound serde output and original W0", sample => {
@@ -33,7 +33,7 @@ it.each(scopes)("$kind retains the real changed-revision failure and its safe fu
   expect(() => decodeAgentQueueEditStatusResponse(sample.committed, request)).toThrow();
   expect(decodeAgentQueueStorageFailure({...sample.storageFailure, conversationId: foreign}, request)).toBeUndefined();
   expect(decodeAgentQueueStorageFailure({...sample.storageFailure, requestId: foreign}, request)).toBeUndefined();
-  expect(decodeAgentQueueStorageFailure({...sample.storageFailure, scope: {kind: "paper", paperId: "foreign"}}, request)).toBeUndefined();
+  expect(decodeAgentQueueStorageFailure({...sample.storageFailure, scope: {kind: "source", resourceId: "foreign"}}, request)).toBeUndefined();
 });
 
 it.each(scopes)("$kind does not copy unknown fields from a real Native failure", sample => {

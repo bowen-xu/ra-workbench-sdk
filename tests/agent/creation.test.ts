@@ -3,7 +3,7 @@ import { createAgentCreationGateway } from "../../packages/data/src/agent/index"
 import { AgentCatalogDecodeError } from "../../packages/core/src/agent/index";
 const id = "11111111-1111-4111-8111-111111111111", operationId = "22222222-2222-4222-8222-222222222222";
 const epoch = "33333333-3333-4333-8333-333333333333";
-const request = {operationId, id, binding: {kind: "manuscript" as const, resourceId: "one"}};
+const request = {operationId, id, binding: {kind: "workspace" as const, resourceId: "one"}};
 const proof = {schemaVersion: 1, operationId, conversationId: id, family: "agent.conversation.create_bound", epoch,
   sqlFence: "9007199254740993", replayed: true, result: null};
 const envelope = {schemaVersion: 1, operationId, conversationId: id};

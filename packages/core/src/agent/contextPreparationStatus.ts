@@ -36,10 +36,9 @@ function string(value: unknown): string {return typeof value === "string" ? valu
 export function decodeNativeAgentContextResource(value: unknown): AgentContextResource {
   if (!value || typeof value !== "object" || Array.isArray(value)) return fail();
   const row = {...value} as Record<string, unknown>;
-  const optional = row.kind === "paper" ? ["attachmentId", "pageIndex"] : ["structuredObject", "templateCatalog"].includes(String(row.kind)) ? ["access"]
-    : ["paperGroup", "manuscript", "noteGroup"].includes(String(row.kind)) ? ["groupAccess", "newMemberAccess"] : [];
+  const optional = Array.isArray(row.parts) ? ["groupAccess", "newMemberAccess"] : ["attachmentId", "pageIndex", "access", "path", "excludedNoteIds"];
   for (const key of optional) if (row[key] === null) delete row[key];
-  if (row.kind === "note" || row.kind === "manuscriptFile") row.resourceId = id(row.resourceId);
+  if (row.kind === "note" || typeof row.path === "string") row.resourceId = id(row.resourceId);
   if (Array.isArray(row.parts)) row.parts = row.parts.map(value => {const part = fields(value, ["resource", "label", "selected", "access"]); return {...part, resource: decodeNativeAgentContextResource(part.resource)};});
   return decodeAgentContextResource(row);
 }

@@ -23,7 +23,7 @@ it("checks its captured instance after owner persistence without consuming the d
   expect(await work).toBe(false); expect(send).not.toHaveBeenCalled(); expect(acknowledge).not.toHaveBeenCalled();
   expect(rejected).toHaveBeenCalledOnce(); expect(fallback).not.toHaveBeenCalled(); expect(confirmed).not.toHaveBeenCalled();
   expect(owner.getSnapshot()).toMatchObject({phase: "rejected", awaitingHistory: []});
-  expect(owner.getSnapshot().status).toMatch(/^WRITING_RUNTIME_UNAVAILABLE：/u); owner.dispose();
+  expect(owner.getSnapshot().status).toMatch(/^WORKSPACE_RUNTIME_UNAVAILABLE：/u); owner.dispose();
 });
 
 it("retains the exact attempted steer and acknowledgment through a disabled retry", async () => {

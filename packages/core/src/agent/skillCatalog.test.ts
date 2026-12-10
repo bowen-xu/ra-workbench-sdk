@@ -12,7 +12,7 @@ describe("application skill catalog", () => {
   });
 
   it.each([
-    { ...catalog, environmentId: "manuscript" },
+    { ...catalog, environmentId: "workspace" },
     { ...catalog, extra: true },
     { ...catalog, skills: [...catalog.skills, catalog.skills[0]] },
     { ...catalog, errors: [{ sourceId: "broken", code: "raw filesystem error" }] },

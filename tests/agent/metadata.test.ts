@@ -6,7 +6,7 @@ const conversation = { id, title: "Archived", archived: true, durableCount: 42,
   createdAt: "2026-09-10T00:00:00.000Z", updatedAt: "2026-09-10T00:00:00.000Z" };
 it("reads archived metadata with the exact host binding and no history or runtime command", async () => {
   const invoke = vi.fn(async () => ({ schemaVersion: 1, conversation }));
-  const request = { id, binding: { kind: "manuscript" as const, resourceId: "one" } };
+  const request = { id, binding: { kind: "workspace" as const, resourceId: "one" } };
   expect(await createAgentMetadataGateway(invoke).read(request)).toEqual(conversation);
   expect(invoke).toHaveBeenCalledExactlyOnceWith("agent_read_conversation_metadata", { request });
 });

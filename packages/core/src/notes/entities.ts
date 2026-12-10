@@ -16,8 +16,8 @@ export type NoteLifecycleStatus = "active" | "archived" | "trashed";
 export interface NotePage {
   readonly id: NotePageId;
   readonly title: string;
-  /** Derived from a page-level paper provenance link, never from the title. */
-  readonly literaturePaperId?: string;
+  /** Derived from a page-level source provenance link, never from the title. */
+  readonly sourceItemId?: string;
   readonly parentPageId?: NotePageId;
   readonly position: number;
   readonly status: NoteLifecycleStatus;

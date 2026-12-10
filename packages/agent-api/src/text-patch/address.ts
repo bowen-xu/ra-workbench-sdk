@@ -8,11 +8,16 @@ export class SourceAddressError extends Error {
 
 export function sourceRootAsString(root: SourceRoot): string {return root;}
 export function object(root: SourceRoot, segments: readonly string[]): string {return format([root, ...segments]);}
+const registeredReferenceRoots = new Map<string, SourceRoot>();
+export function registerReferenceRoot(kind: string, root: SourceRoot): void {
+  registeredReferenceRoots.set(kind, root);
+}
 export function reference(kind: string, id: string): string {
-  if (kind === 'paper') return object('library', [id]);
-  if (kind === 'manuscript') return object('writings', [id]);
+  const registered = registeredReferenceRoots.get(kind);
+  if (registered !== undefined) return object(registered, [id]);
   if (kind === 'claim') return object('assets', ['claims', id]);
-  return object('notes', [id]);
+  if (kind === 'note_page' || kind === 'reading_note') return object('notes', [id]);
+  return object('assets', [kind, id]);
 }
 
 export function parse(source: string): string[] {

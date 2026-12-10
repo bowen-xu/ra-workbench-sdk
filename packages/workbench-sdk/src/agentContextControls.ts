@@ -4,7 +4,7 @@ import type {
   AgentContextResource, AgentContextSelection, AgentContextState, AgentContextQueueEditRequest,
   AgentConversationProjection, AgentModelIdentity, AgentPickerResource, AgentQueueEditScope,
   AgentQueueState, AgentResourceScope, AgentSkillCatalog, AgentSkillIdentity,
-  AgentStartResponse, AgentSteerResponse, AgentUserInput, AgentWritingSteerRequest, SystemDocumentGateway,
+  AgentStartResponse, AgentSteerResponse, AgentUserInput, AgentWorkspaceSteerRequest, SystemDocumentGateway,
 } from "@research-assistant/core/agent";
 import type {
   AgentContextConfigurationSaveGateway, AgentContextConfigurationSeedGateway, AgentContextPrepareProvenGateway,
@@ -54,7 +54,7 @@ export interface AgentContextConfiguration {
   readonly state: AgentContextState;
 }
 export interface AgentContextDirectory {
-  readonly manuscriptId: string;
+  readonly resourceId: string;
   readonly title: string;
   readonly path: string;
 }
@@ -63,7 +63,7 @@ export interface AgentContextDirectoryGateway {
   read(conversationId: string): Promise<AgentContextDirectory | null>;
   set(conversationId: string, expectedDirectoryId: string | null, directoryId: string | null): Promise<AgentContextDirectory | null>;
 }
-export type AgentContextSteerRequest = Omit<AgentWritingSteerRequest, "manuscriptId">;
+export type AgentContextSteerRequest = Omit<AgentWorkspaceSteerRequest, "resourceId">;
 export interface AgentContextGateway {
   readonly steeringOwner?: object;
   readonly directories?: AgentContextDirectoryGateway;
@@ -120,7 +120,7 @@ export declare const agentContextGateway: AgentContextGateway;
 export declare function useAgentContextUsage(projection: AgentConversationProjection | null,
   reader?: AgentContextUsageReader, selectedModel?: Pick<AgentModelIdentity, "providerId" | "modelId">): AgentContextUsage | undefined;
 export declare function useContextContribution(id: string | null, disabled: boolean, existing?: AgentResourceGateways,
-  _manuscriptId?: string, pending?: boolean, gateway?: AgentContextGateway,
+  _resourceId?: string, pending?: boolean, gateway?: AgentContextGateway,
   access?: {readonly readOnly?: boolean}): AgentContextContribution;
 export declare function useConversationSteeringHandoff(id: string, gateway: AgentContextGateway,
   registry: AgentSteeringHandoffRegistry | undefined, ready: boolean, projection: AgentConversationProjection | null,

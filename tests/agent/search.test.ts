@@ -4,7 +4,7 @@ import { AgentCatalogDecodeError, decodeAgentSearchPage, type AgentSearchRequest
 import { createAgentSearchGateway } from "../../packages/data/src/agent/index";
 
 const request: AgentSearchRequest = { term: "  跨片段  ", scope: { archived: false, limit: 10, before: null,
-  binding: { kind: "manuscript", resourceId: "original-host" } } };
+  binding: { kind: "workspace", resourceId: "original-host" } } };
 it("reads the shared Rust search fixture without history, runtime, or provider calls", async () => {
   const invoke = vi.fn(async () => fixture);
   const result = await createAgentSearchGateway(invoke).search(request);

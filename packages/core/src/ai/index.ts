@@ -45,8 +45,9 @@ export type {
   LlmUseCaseRouteId,
 } from "./runtime.js";
 export type {
-  SourceRetrievalHit,
+  SourceRetrievalItem,
   SourceRetrievalPreview,
-  SourceRetrievalPreviewRequest,
+  SourceRetrievalPreviewDraft,
   SourceRetrievalService,
+  SourceRetrievalSource,
 } from "./sourceRetrieval.js";

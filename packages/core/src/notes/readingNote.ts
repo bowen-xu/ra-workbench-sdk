@@ -1,4 +1,4 @@
-import type { SourceRect } from "../literature.js";
+import type { PdfRect as SourceRect } from "../pdf-view/index.js";
 import type { NoteBlockId, NoteLifecycleStatus, NotePageId } from "./entities.js";
 
 export interface SourceSelectorSegmentV2 {
@@ -18,12 +18,12 @@ export interface SourceSelectorV2 {
 }
 
 export type ReadingNoteType = "highlight" | "annotation" | "page_note";
-export type ReadingNoteSourceState = "exact" | "page_only" | "needs_relocation" | "paper_in_trash" | "unavailable";
+export type ReadingNoteSourceState = "exact" | "page_only" | "needs_relocation" | "source_in_trash" | "unavailable";
 
 export interface ReadingNoteSource {
   readonly anchorId?: string;
-  readonly paperId: string;
-  readonly paperTitle: string;
+  readonly sourceId: string;
+  readonly sourceTitle: string;
   readonly attachmentId: string;
   readonly contentSha256: string;
   readonly pageIndex: number;

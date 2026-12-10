@@ -8,7 +8,7 @@ import type {
 import {decodeAgentQueueState} from "@research-assistant/core/agent";
 
 export interface ConversationDraftScope {
-  readonly hostKind: "manuscript" | "paper" | "note" | "readingNote";
+  readonly hostKind: string;
   readonly hostId: string;
   readonly conversationId: string | null;
 }
@@ -80,7 +80,7 @@ function draftScope(value: unknown): void {
   if (typeof value !== "string") throw new Error("AGENT_DRAFT_ACKNOWLEDGMENT_INVALID");
   let parsed: unknown;
   try { parsed = JSON.parse(value); } catch { throw new Error("AGENT_DRAFT_ACKNOWLEDGMENT_INVALID"); }
-  if (!Array.isArray(parsed) || parsed.length !== 3 || !["manuscript", "paper", "note", "readingNote"].includes(parsed[0] as string)
+  if (!Array.isArray(parsed) || parsed.length !== 3 || (typeof parsed[0] !== "string" || !/^[a-z][a-zA-Z0-9_-]{0,63}$/u.test(parsed[0]))
     || typeof parsed[1] !== "string" || (parsed[2] !== null && typeof parsed[2] !== "string") || JSON.stringify(parsed) !== value)
     throw new Error("AGENT_DRAFT_ACKNOWLEDGMENT_INVALID");
 }

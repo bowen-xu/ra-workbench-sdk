@@ -4,7 +4,7 @@ import { createAgentForkGateway } from "../../packages/data/src/agent";
 import fixture from "../fixtures/agent/conversation-fork.json";
 
 const request = { childId: fixture.conversation.id, parentId: fixture.parentId, throughTurnId: fixture.throughTurnId,
-  binding: { kind: "manuscript" as const, resourceId: "draft" } };
+  binding: { kind: "workspace" as const, resourceId: "draft" } };
 describe("fork protocol", () => {
   it("uses the Rust fixture and preserves later child state on replay", async () => {
     expect(decodeAgentForkResponse(fixture)).toEqual(fixture);
@@ -19,7 +19,7 @@ describe("fork protocol", () => {
     for (const invalid of [
       { ...request, childId: request.parentId }, { ...request, throughTurnId: "00000000-0000-0000-0000-000000000000" },
       { ...request, parentId: "bad" }, { ...request, startModel: true }, { ...request, binding: null },
-      { ...request, binding: { kind: "shell", resourceId: "draft" } },
+      { ...request, binding: { kind: "INVALID KIND!", resourceId: "draft" } },
       { ...request, binding: { kind: "note", resourceId: "🙂".repeat(257) } },
       { ...request, binding: { kind: "note", resourceId: "draft", permission: "write" } },
     ]) expect(() => decodeAgentForkRequest(invalid)).toThrow(AgentCatalogDecodeError);

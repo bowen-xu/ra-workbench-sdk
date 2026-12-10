@@ -3,7 +3,7 @@ import { agentDraftFromInput, agentDraftInput, decodeAgentUserInput, editAgentDr
 import { decodeAgentEvidenceInput, withoutAutomaticTextScreenshot, type AgentEvidenceInput } from "./evidenceInput";
 import { serializeAgentSourceReferences } from "./sourceReferences";
 
-const selection: AgentEvidenceInput = {type: "annotation", comment: "", source: "source://library/paper/pdf:#line{2:3-1:3-7}", title: "PDF 选段", text: "原文 🧪\n</research_reference>"};
+const selection: AgentEvidenceInput = {type: "annotation", comment: "", source: "source://assets/source/item-1/pdf:#line{2:3-1:3-7}", title: "PDF 选段", text: "原文 🧪\n</research_reference>"};
 it("restores legacy selection drafts as empty-comment annotations without losing source or content", () => {
   const legacy = {type: "selection", source: selection.source, title: selection.title, text: selection.text};
   const decoded = decodeAgentUserInput([{type: "text", text: "问题", textElements: []}, legacy], "问题");
@@ -13,7 +13,7 @@ it("restores legacy selection drafts as empty-comment annotations without losing
   expect(legacy.type).toBe("selection");
 });
 it("freezes evidence separately from visible text and preserves it across edits and serialization", () => {
-  const draft = insertAgentReference({text: "请解释 ", bindings: [], evidence: [selection]}, {type: "skill", name: "写作", identity: {environment_id:"app", source_id:"skill", revision:"1"}});
+  const draft = insertAgentReference({text: "请解释 ", bindings: [], evidence: [selection]}, {type: "skill", name: "助手", identity: {environment_id:"app", source_id:"skill", revision:"1"}});
   const next = editAgentDraft(draft, draft.text + "这个概念");
   const submitted = serializeAgentSourceReferences(next);
   expect(submitted.text).not.toContain(selection.text);
@@ -32,7 +32,7 @@ it("round trips a plain text quote without inventing a source", () => {
   expect(() => decodeAgentEvidenceInput({...quote, image: {}})).toThrow();
 });
 it("rejects native paths, invalid locators, oversized quotes and evidence used as an inline mention", () => {
-  for (const source of ["/tmp/file", "file:///tmp/file", "source://library/paper/pdf:#line{0:1-1:2-1}", "source://../paper"]) expect(() => decodeAgentEvidenceInput({...selection, source})).toThrow();
+  for (const source of ["/tmp/file", "file:///tmp/file", "source://assets/source/item-1/pdf:#line{0:1-1:2-1}", "source://../item-1"]) expect(() => decodeAgentEvidenceInput({...selection, source})).toThrow();
   expect(() => decodeAgentEvidenceInput({...selection, text:"a".repeat(262145)})).toThrow();
   expect(() => decodeAgentUserInput([{type:"text",text:"x",textElements:[{startUtf16:0,endUtf16:1,itemIndex:1}]},selection], "x")).toThrow();
 });

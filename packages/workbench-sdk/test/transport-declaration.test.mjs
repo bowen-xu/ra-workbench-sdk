@@ -13,13 +13,13 @@ const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 test('the public SDK declares one generic transport and no domain gateway', () => {
   const workbench = read('packages/workbench-sdk/package.json').exports, data = read('packages/data/package.json').exports;
   assert.ok(workbench['./transport']); assert.ok(workbench['./host-ports']);
-  assert.deepEqual(Object.keys(data).sort(), ['.', './agent', './ai', './hbs', './notes', './projects']);
+  assert.deepEqual(Object.keys(data).sort(), ['.', './agent', './hbs', './notes']);
   const source = fs.readFileSync(path.join(root, 'packages/workbench-sdk/src/transport.ts'), 'utf8')
     + fs.readFileSync(path.join(root, 'packages/workbench-sdk/src/hostPorts.ts'), 'utf8')
     + fs.readFileSync(path.join(root, 'packages/workbench-sdk/src/activation.ts'), 'utf8');
   assert.doesNotMatch(source, /source_fixture|project_fixture|notes_fixture|map_fixture/u);
   const capabilities = fs.readFileSync(path.join(root, "packages/workbench-sdk/src/domainCapabilities.ts"), "utf8");
-  assert.match(capabilities, /export function getOptionalCapability/u);
+  assert.match(capabilities, /export (?:declare )?function getOptionalCapability/u);
 });
 
 test('packed transport declarations keep the package identity and execution owner with the host', async () => {

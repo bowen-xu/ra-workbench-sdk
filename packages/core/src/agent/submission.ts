@@ -187,18 +187,18 @@ export function decodeAgentSubmissionInput(value: unknown): AgentSubmissionInput
   return { ...decodeServiceTier(input, model.providerId), ...(additionalKeys.includes("remoteCompactionV2") ? {remoteCompactionV2: input.remoteCompactionV2 as boolean | null} : {}), ...(additionalKeys.includes("userInput") ? {userInput} : {}), ...(additionalKeys.includes("skillInstructions") ? {skillInstructions} : {}), text, model: { providerId: modelName(model.providerId), modelId: modelName(model.modelId), revision: model.revision === null ? null : modelName(model.revision) }, reasoningEffort: nullableName(input.reasoningEffort), context, ...(instructions ? { instructions } : {}), ...(instructionConfigs ? { instructionConfigs } : {}), ...(skills ? { skills } : {}) };
 }
 
-export interface AgentWritingSteerRequest {
+export interface AgentWorkspaceSteerRequest {
   readonly conversationId: string;
-  readonly manuscriptId: string;
+  readonly resourceId: string;
   readonly turnId: string;
   readonly inputId: string;
   readonly text: string;
   readonly userInput?: readonly AgentUserInput[];
 }
 
-export interface AgentWritingQueueScope {
+export interface AgentWorkspaceQueueScope {
   readonly conversationId: string;
-  readonly manuscriptId: string;
+  readonly resourceId: string;
 }
 export type AgentQueueEdit =
   | { readonly type: "add" | "update"; readonly inputId: string; readonly text: string; readonly userInput?: readonly AgentUserInput[] }
@@ -211,8 +211,8 @@ export interface AgentQueueCommand {
   readonly expectedRevision: number;
   readonly edit: AgentQueueEdit;
 }
-export interface AgentWritingQueueEditRequest extends AgentWritingQueueScope, AgentQueueCommand {readonly expectedEpoch?: string}
-export interface AgentWritingQueueResponse extends AgentWritingQueueScope, AgentQueueState {}
+export interface AgentWorkspaceQueueEditRequest extends AgentWorkspaceQueueScope, AgentQueueCommand {readonly expectedEpoch?: string}
+export interface AgentWorkspaceQueueResponse extends AgentWorkspaceQueueScope, AgentQueueState {}
 export interface AgentQueueState {
   readonly conversationId: string;
   readonly schemaVersion: 1;
@@ -231,14 +231,14 @@ export function decodeAgentQueuedText(value: unknown): string {
   if (typeof value !== "string" || !value.trim() || utf8Bytes(value) > 65536) return fail();
   return value;
 }
-export function decodeAgentWritingQueueScope(value: unknown): AgentWritingQueueScope {
-  const row = object(value, ["conversationId", "manuscriptId"]);
-  return { conversationId: queueUuid(row.conversationId), manuscriptId: queueUuid(row.manuscriptId) };
+export function decodeAgentWorkspaceQueueScope(value: unknown): AgentWorkspaceQueueScope {
+  const row = object(value, ["conversationId", "resourceId"]);
+  return { conversationId: queueUuid(row.conversationId), resourceId: queueUuid(row.resourceId) };
 }
-export function decodeAgentWritingQueueEditRequest(value: unknown): AgentWritingQueueEditRequest {
+export function decodeAgentWorkspaceQueueEditRequest(value: unknown): AgentWorkspaceQueueEditRequest {
   const guarded = !!value && typeof value === "object" && Object.hasOwn(value, "expectedEpoch");
-  const row = object(value, ["conversationId", "manuscriptId", "requestId", "expectedRevision", "edit", ...(guarded ? ["expectedEpoch"] : [])]);
-  return { ...decodeAgentWritingQueueScope({conversationId:row.conversationId,manuscriptId:row.manuscriptId}),
+  const row = object(value, ["conversationId", "resourceId", "requestId", "expectedRevision", "edit", ...(guarded ? ["expectedEpoch"] : [])]);
+  return { ...decodeAgentWorkspaceQueueScope({conversationId:row.conversationId,resourceId:row.resourceId}),
     ...decodeAgentQueueCommand({requestId:row.requestId,expectedRevision:row.expectedRevision,edit:row.edit}), ...(guarded ? {expectedEpoch: queueUuid(row.expectedEpoch)} : {}) };
 }
 export function decodeAgentQueueCommand(value: unknown): AgentQueueCommand {
@@ -273,10 +273,10 @@ export function decodeAgentQueueCommand(value: unknown): AgentQueueCommand {
   } else return fail();
   return { requestId: queueUuid(row.requestId), expectedRevision: row.expectedRevision, edit };
 }
-export function decodeAgentWritingQueueResponse(value: unknown): AgentWritingQueueResponse {
-  const row = object(value, ["schemaVersion", "conversationId", "manuscriptId", "revision", "paused", "preparingInputId", "inputs"]);
-  const {manuscriptId,...state}=row;
-  return {...decodeAgentQueueState(state),manuscriptId:queueUuid(manuscriptId)};
+export function decodeAgentWorkspaceQueueResponse(value: unknown): AgentWorkspaceQueueResponse {
+  const row = object(value, ["schemaVersion", "conversationId", "resourceId", "revision", "paused", "preparingInputId", "inputs"]);
+  const {resourceId,...state}=row;
+  return {...decodeAgentQueueState(state),resourceId:queueUuid(resourceId)};
 }
 export function decodeAgentQueueState(value: unknown): AgentQueueState {
   const row = object(value,["schemaVersion","conversationId","revision","paused","preparingInputId","inputs"]);
@@ -314,8 +314,6 @@ export interface AgentSteerResponse {
   readonly turnId: string;
   readonly inputId: string;
 }
-export type AgentWritingSteerResponse = AgentSteerResponse;
-export const decodeAgentWritingSteerResponse = decodeAgentSteerResponse;
 export function decodeAgentSteerResponse(value: unknown): AgentSteerResponse {
   const row = object(value, ["schemaVersion", "conversationId", "turnId", "inputId"]);
   if (row.schemaVersion !== 1) return fail();

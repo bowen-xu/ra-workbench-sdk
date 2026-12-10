@@ -1,6 +1,6 @@
 import {expect,it,vi} from "vitest";
 import {AgentSteeringRegistry} from "./steeringRegistry";
-const scope={conversationId:"conversation",turnId:"turn",manuscriptId:"one"};
+const scope={conversationId:"conversation",turnId:"turn",resourceId:"one"};
 
 it("retains an in-flight request without a host and retries its original receipt after reattachment",async()=>{
   let fail!:(error:unknown)=>void;

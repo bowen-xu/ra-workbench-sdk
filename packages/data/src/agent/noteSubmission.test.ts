@@ -138,7 +138,7 @@ it("rejects unexpected note input sources and bad evidence without echoing sourc
   const p = preview(); const source = p.input.context[0]!;
   for (const invalid of [ {...p,schemaVersion:2}, {...p,permission:"granted"}, {...p,turnId:"00000000-0000-0000-0000-000000000000"},
     {...p,input:{...p.input,context:[]}}, {...p,input:{...p.input,context:[source,source]}},
-    {...p,input:{...p.input,images:[]}}, {...p,input:{...p.input,context:[{...source,kind:"paper"}]}},
+    {...p,input:{...p.input,images:[]}}, {...p,input:{...p.input,context:[{...source,kind:"source"}]}},
     {...p,input:{...p.input,instructions:[{environmentId:"note",scopeId:"note",sourceId:"rule",revision:"1",originalBytes:1,text:"x",disposition:"included"}]}},
     {...p,input:{...p.input,context:[{...source,text:"private malformed JSON"}]}},
     {...p,input:{...p.input,context:[{...source,resourceId:conversationId}]}},

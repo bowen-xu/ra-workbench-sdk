@@ -5,7 +5,7 @@ import { createAgentNoteReviewGateway } from "./noteReview";
 const scope={conversationId:"a1111111-1111-4111-8111-111111111111",pageId:"b1111111-1111-4111-8111-111111111111",turnId:"c1111111-1111-4111-8111-111111111111",itemId:"d1111111-1111-4111-8111-111111111111"};
 function fixture() {
   const content=(text:string)=>({kind:"inline",items:[{type:"text",text,styles:["bold"]},
-    {type:"mention",targetKind:"paper",targetId:"paper-1",labelSnapshot:"Evidence"}]});
+    {type:"mention",targetKind:"source",targetId:"source-1",labelSnapshot:"Evidence"}]});
   return {schemaVersion:1,scope:{...scope},currentRevision:4,baselineMatches:true,proposal:{
     schemaVersion:1,kind:"noteInlineRewrite",status:"proposed",proposalId:`note-rewrite:${"a".repeat(64)}`,
     conversationId:scope.conversationId,turnId:scope.turnId,pageId:scope.pageId,

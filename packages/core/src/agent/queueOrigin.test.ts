@@ -6,7 +6,7 @@ const state={schemaVersion:1,conversationId:id,revision:1,paused:false,preparing
 
 it("reads legacy unknown origins and preserves all typed origins in copied responses",()=>{
   expect(decodeAgentQueueState(state).inputs[0]?.origin).toBeUndefined();
-  for(const kind of ["manuscript","paper","note","readingNote"] as const){
+  for(const kind of ["workspace","source","note","readingNote"] as const){
     const origin={kind,resourceId:id};
     const decoded=decodeAgentQueueState({...state,inputs:[{inputId,text:"queued",origin}]});
     expect(decoded.inputs[0]?.origin).toEqual(origin);expect(decoded.inputs[0]?.origin).not.toBe(origin);
@@ -14,7 +14,7 @@ it("reads legacy unknown origins and preserves all typed origins in copied respo
 });
 
 it("rejects invalid or authority-bearing origins and never accepts origin from an edit request",()=>{
-  for(const origin of [null,{kind:"other",resourceId:id},{kind:"note",resourceId:"00000000-0000-0000-0000-000000000000"},{kind:"note",resourceId:id,permissions:["shell"]}]){
+  for(const origin of [null,{kind:"INVALID KIND!",resourceId:id},{kind:"note",resourceId:"00000000-0000-0000-0000-000000000000"},{kind:"note",resourceId:id,permissions:["shell"]}]){
     expect(()=>decodeAgentQueueState({...state,inputs:[{inputId,text:"queued",origin}]})).toThrow();
   }
   expect(()=>decodeAgentQueueCommand({requestId:id,expectedRevision:0,edit:{type:"add",inputId,text:"queued",origin:{kind:"note",resourceId:id}}})).toThrow();

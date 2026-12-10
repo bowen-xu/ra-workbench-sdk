@@ -2,7 +2,7 @@ import type {
   AgentConversationProjection, AgentInputDraft, AgentNoteQueueResponse, AgentNoteQueueScope,
   AgentNoteSteeringScope, 
   AgentQueueEdit, AgentQueueState, AgentSteeringHandoffIntent, AgentUserInput,
-  AgentWritingQueueResponse, AgentWritingQueueScope, AgentWritingSteerRequest,
+  AgentWorkspaceQueueResponse, AgentWorkspaceQueueScope, AgentWorkspaceSteerRequest,
 } from "@research-assistant/core/agent";
 import type {
   AgentInputQueueController, AgentInputQueueRegistry, AgentInputQueueState, AgentQueueGateway,
@@ -68,13 +68,13 @@ export interface AgentSteeringOwners {
   pendingOrder: PendingSteeringOrderStore;
   conversations: AgentSteeringRegistry<{conversationId: string; turnId: string}>;
   handoffs: AgentSteeringHandoffRegistry;
-  writing: AgentSteeringRegistry<Omit<AgentWritingSteerRequest, "inputId" | "text">>;
+  workspace: AgentSteeringRegistry<Omit<AgentWorkspaceSteerRequest, "inputId" | "text">>;
   notes: AgentSteeringRegistry<AgentNoteSteeringScope>;
 }
 export declare function useAgentSteeringOwners(): AgentSteeringOwners | null;
 export declare function useAgentQueueOwners(): {
   conversations: AgentInputQueueRegistry<{conversationId: string}, AgentQueueState>;
-  writing: AgentInputQueueRegistry<AgentWritingQueueScope, AgentWritingQueueResponse>;
+  workspace: AgentInputQueueRegistry<AgentWorkspaceQueueScope, AgentWorkspaceQueueResponse>;
   notes: AgentInputQueueRegistry<AgentNoteQueueScope, AgentNoteQueueResponse>;
 } | null;
 

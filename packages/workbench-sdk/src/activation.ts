@@ -6,7 +6,7 @@ import type {PluginConfigurationDeclaration} from "./configuration.js";
 import type {PluginTransport} from "./transport.js";
 import type {AgentDomainSessionProps} from "./agentPresentation.js";
 import type {AgentDomainExtensionFacets} from "./agentExtensions.js";
-import type {WritingSourceNavigation} from "./sourceNavigation.js";
+import type {WorkspaceSourceNavigation} from "./sourceNavigation.js";
 import type {ReferenceNotifier} from "./domainCapabilities.js";
 
 /** Existing source-workspace inputs, projected by the owning Core/App host.
@@ -42,7 +42,7 @@ export interface PluginSourceActionsContribution {
 }
 /** Role-based editor workspace inputs, supplied by the owning App host. */
 export interface PluginEditorWorkspaceHostProps {
-  readonly sourceNavigation?: WritingSourceNavigation | undefined;
+  readonly sourceNavigation?: WorkspaceSourceNavigation | undefined;
   readonly tabHost?: HTMLElement | null;
   readonly tabsActive?: boolean;
   readonly onOperationBusyChange?: (busy: boolean) => void;

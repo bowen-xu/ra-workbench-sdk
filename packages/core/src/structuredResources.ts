@@ -24,7 +24,7 @@ export interface StructuredResourceDraft {
 export interface StructuredResource {
   readonly id: string;
   readonly kind: StructuredResourceKind;
-  readonly paperId?: string;
+  readonly ownerId?: string;
   readonly sourceUri: string;
   readonly title: string;
   readonly revision: number;
@@ -84,7 +84,7 @@ export interface StructuredHistoryRequest {
   readonly requestId: string;
 }
 export interface StructuredTemplateBinding {
-  readonly paperId: string;
+  readonly ownerId: string;
   readonly templateId: string;
   readonly templateRevision: number;
   readonly expectedRevision: number;
@@ -94,7 +94,7 @@ export interface StructuredTemplateBinding {
 export interface StructuredLegacyImport {
   readonly requestId: string;
   readonly catalog?: unknown;
-  readonly paperId?: string;
+  readonly ownerId?: string;
   readonly presentation?: {
     readonly fields: readonly {
       readonly candidateId: string;
@@ -105,16 +105,16 @@ export interface StructuredLegacyImport {
 }
 export interface StructuredStartupImport {
   readonly catalog?: unknown;
-  readonly presentations: readonly {readonly paperId: string; readonly presentation: NonNullable<StructuredLegacyImport["presentation"]>}[];
+  readonly presentations: readonly {readonly ownerId: string; readonly presentation: NonNullable<StructuredLegacyImport["presentation"]>}[];
   /** Legacy cache is decoded after the native authority/deleted-conversation checks. */
   readonly contexts: readonly {readonly conversationId: string; readonly state: unknown}[];
 }
 export interface StructuredStartupImportResult {
-  readonly paperIds: readonly string[];
-  readonly importedPaperCount: number;
+  readonly ownerIds: readonly string[];
+  readonly importedOwnerCount: number;
   readonly importedTemplateCount: number;
   /** Original rows/preferences remain pending until their owner is selected. */
-  readonly deferredPaperIds?: readonly string[];
+  readonly deferredOwnerIds?: readonly string[];
   readonly deferredContextIds?: readonly string[];
 }
 export interface StructuredResourceField {
@@ -173,9 +173,9 @@ export function decodeStructuredResource(value: unknown): StructuredResource {
   const v = row(value), id = string(v.id), kind = string(v.kind);
   if (!["portrait", "structuredReading", "readingTemplate"].includes(kind))
     throw new Error("结构化资源类型无效");
-  const paperId = v.paperId == null ? undefined : string(v.paperId), sourceUri = string(v.sourceUri);
+  const ownerId = v.ownerId == null ? undefined : string(v.ownerId), sourceUri = string(v.sourceUri);
   const path = parseSourceLink(sourceUri).path;
-  const expected = kind === "readingTemplate" && paperId === undefined ? ["agents", "skills", "edit-structured-resources", "assets", "reading", `${id}.json`] : ["library", paperId, id];
+  const expected = kind === "readingTemplate" && ownerId === undefined ? ["agents", "skills", "edit-structured-resources", "assets", "reading", `${id}.json`] : ["library", ownerId, id];
   if (path.length !== expected.length || path.some((part, index) => part !== expected[index]))
     throw new Error("结构化资源来源身份不匹配");
   const template = v.templateRef == null ? undefined : row(v.templateRef);
@@ -192,7 +192,7 @@ export function decodeStructuredResource(value: unknown): StructuredResource {
     reviewBaseline: v.reviewBaseline ?? null,
     pendingFieldIds: strings(v.pendingFieldIds),
     reviewedFieldIds: strings(v.reviewedFieldIds),
-    ...(paperId ? { paperId } : {}),
+    ...(ownerId ? { ownerId } : {}),
     ...(template ? { templateRef: { resourceId: string(template.resourceId), revision: revision(template.revision) } } : {}),
     ...(draft ? { draft } : {})
   };
@@ -241,7 +241,8 @@ export function structuredResourceFields(content: unknown): readonly StructuredR
   if (!content || typeof content !== "object" || Array.isArray(content))
     return [];
   const body = content as Record<string, unknown>;
-  const template = body.paperTemplate && typeof body.paperTemplate === "object" ? body.paperTemplate as {
+  const rawTemplate = body.sourceTemplate ?? body.template;
+  const template = rawTemplate && typeof rawTemplate === "object" ? rawTemplate as {
     fields?: readonly {
       id: string;
       title: string;
@@ -295,7 +296,7 @@ export function structuredResourceDiffFields(content: unknown): readonly Structu
   if (!content || typeof content !== "object" || Array.isArray(content)) return fields;
   const body = content as Record<string, unknown>;
   const retained = Array.isArray(body.retainedFields) ? structuredResourceFields({
-    fields: body.retainedFields, paperTemplate: body.paperTemplate,
+    fields: body.retainedFields, sourceTemplate: body.sourceTemplate ?? body.template,
   }).map(field => ({...field, id: `$retained:${field.id}`, title: `保留的旧字段 · ${field.title}`})) : [];
   const metadata = Object.fromEntries(Object.entries(content).filter(([key]) =>
     !["claims", "fields", "retainedFields"].includes(key)));

@@ -2,7 +2,7 @@ import {afterEach, expect, it, vi} from "vitest";
 import type {AgentQueueCommand, AgentQueueState} from "@research-assistant/core/agent";
 import {AgentInputQueueController} from "./inputQueueController";
 
-const scope = {conversationId: "conversation", manuscriptId: "manuscript"};
+const scope = {conversationId: "conversation", resourceId: "workspace-1"};
 type Request = typeof scope & AgentQueueCommand;
 const initial: AgentQueueState = {schemaVersion: 1, conversationId: scope.conversationId,
   revision: 4, paused: true, preparingInputId: null, inputs: []};
@@ -31,7 +31,7 @@ it.each(["owner", "beforeSend"] as const)("retires an unissued edit after %s per
   expect(wait).toHaveBeenCalledOnce(); disabled = true; release();
   expect(await work).toBe(false); expect(gateway.edit).not.toHaveBeenCalled(); expect(acknowledge).not.toHaveBeenCalled();
   expect(owner.getPendingRequest()).toBeNull(); expect(owner.getSnapshot()).toMatchObject({pending: false, uncertain: false, editing: false});
-  expect(owner.getSnapshot().error).toMatch(/^WRITING_RUNTIME_UNAVAILABLE：/u);
+  expect(owner.getSnapshot().error).toMatch(/^WORKSPACE_RUNTIME_UNAVAILABLE：/u);
   // The caller can retain its draft and later perform original accepted cleanup.
   wait.mockResolvedValue(undefined);
   expect(await owner.edit({type: "pause"})).toBe(true); owner.dispose();

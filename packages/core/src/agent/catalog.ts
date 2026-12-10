@@ -28,7 +28,7 @@ export function decodeAgentConversationActivity(value: unknown): readonly AgentC
   return running;
 }
 export interface AgentRenameResponse { readonly schemaVersion: 1; readonly conversation: AgentConversationSummary }
-export interface AgentConversationBinding { readonly kind: "manuscript" | "paper" | "note" | "readingNote"; readonly resourceId: string }
+export interface AgentConversationBinding { readonly kind: string; readonly resourceId: string }
 export interface AgentMetadataRequest { readonly id: string; readonly binding?: AgentConversationBinding }
 export interface AgentCatalogRequest { readonly internal?: boolean; readonly archived: boolean; readonly limit: number; readonly before: AgentCatalogCursor | null; readonly binding?: AgentConversationBinding | null }
 export interface AgentRenameRequest { readonly operationId: string; readonly id: string; readonly expectedTitle: string; readonly title: string }

@@ -1,28 +1,13 @@
 /** Conversation-owned resource selection, independent of any Agent runner or UI. */
-export type AgentContextLeafResource = {
-    readonly kind: "structuredObject" | "templateCatalog";
+export interface AgentContextLeafResource {
+    readonly kind: string;
     readonly resourceId: string;
     readonly access?: "readOnly" | "readWrite";
-} | {
-    readonly kind: "paper";
-    readonly resourceId: string;
     readonly attachmentId?: string;
     readonly pageIndex?: number;
-} | {
-    readonly kind: "paperNotes";
-    readonly resourceId: string;
-    readonly excludedNoteIds: readonly string[];
-} | {
-    readonly kind: "note";
-    readonly resourceId: string;
-} | {
-    readonly kind: "manuscriptFile";
-    readonly resourceId: string;
-    readonly path: string;
-} | {
-    readonly kind: "paperMetadata" | "paperPortrait";
-    readonly resourceId: string;
-};
+    readonly excludedNoteIds?: readonly string[];
+    readonly path?: string;
+}
 export interface AgentContextPart {
     readonly resource: AgentContextLeafResource;
     readonly label: string;
@@ -30,7 +15,7 @@ export interface AgentContextPart {
     readonly access: "readOnly" | "readWrite";
 }
 export interface AgentContextGroupResource {
-    readonly kind: "paperGroup" | "manuscript" | "noteGroup";
+    readonly kind: string;
     readonly resourceId: string;
     readonly parts: readonly AgentContextPart[];
     /** Effective ceiling; child preferences remain stored when this is read-only. */
@@ -40,24 +25,25 @@ export interface AgentContextGroupResource {
 }
 export type AgentContextResource = AgentContextLeafResource | AgentContextGroupResource;
 export function isAgentContextGroup(resource: AgentContextResource): resource is AgentContextGroupResource {
-    return resource.kind === "paperGroup" || resource.kind === "manuscript" || resource.kind === "noteGroup";
+    return "parts" in resource && Array.isArray(resource.parts);
 }
+const KIND_TOKEN = /^[a-z][a-zA-Z0-9_-]{0,63}$/u;
 /** Object authority contains defaults and exceptions, never a UI inventory. */
 export function compactAgentContextResource(resource: AgentContextResource): AgentContextResource {
     if (!isAgentContextGroup(resource) || !resource.newMemberAccess) return resource;
     const access = resource.newMemberAccess;
     return {...resource, parts: resource.parts.filter(part => {
-        if (resource.kind === "paperGroup" && part.resource.kind === "note" && !part.selected) return false;
+        if (resource.kind !== "noteGroup" && part.resource.kind === "note" && !part.selected) return false;
         const inherited = canWriteAgentContext(part.resource) ? access : "readOnly";
-        return !part.selected || part.access !== inherited || resource.kind === "paperGroup" && part.resource.kind === "note"
-            || part.resource.kind === "paperNotes" && part.resource.excludedNoteIds.length > 0;
+        return !part.selected || part.access !== inherited || resource.kind !== "noteGroup" && part.resource.kind === "note"
+            || (part.resource.excludedNoteIds?.length ?? 0) > 0;
     }).map(part => ({...part, label: "权限覆盖"}))};
 }
 export function compactAgentContextSelection(selection: AgentContextSelection): AgentContextSelection {
     return {...selection,resource:compactAgentContextResource(selection.resource)};
 }
 export function canWriteAgentContext(resource: AgentContextLeafResource): boolean {
-    return resource.kind !== "paper";
+    return resource.access !== "readOnly" && resource.attachmentId === undefined && resource.pageIndex === undefined;
 }
 export interface AgentContextSelection {
     readonly resource: AgentContextResource;
@@ -70,19 +56,23 @@ export interface AgentContextState {
 }
 export const EMPTY_AGENT_CONTEXT: AgentContextState = { schemaVersion: 1, persistent: [], temporary: [] };
 export function agentContextKey(resource: AgentContextResource): string {
-    return JSON.stringify(resource.kind === "paper"
-        ? [resource.kind, resource.resourceId, resource.attachmentId ?? null, resource.pageIndex ?? null]
-        : resource.kind === "manuscriptFile" ? [resource.kind, resource.resourceId, resource.path]
-            : [resource.kind, resource.resourceId]);
+    if (isAgentContextGroup(resource)) return JSON.stringify([resource.kind, resource.resourceId]);
+    if (resource.path !== undefined) return JSON.stringify([resource.kind, resource.resourceId, resource.path]);
+    if (resource.attachmentId !== undefined || resource.pageIndex !== undefined)
+        return JSON.stringify([resource.kind, resource.resourceId, resource.attachmentId ?? null, resource.pageIndex ?? null]);
+    return JSON.stringify([resource.kind, resource.resourceId]);
 }
 export function decodeAgentContextResource(value: unknown): AgentContextResource {
     if (!value || typeof value !== "object" || Array.isArray(value))
         throw new Error("上下文身份无效");
     const r = value as Record<string, unknown>;
     const safe = (v: unknown): v is string => typeof v === "string" && !!v.trim() && v.length <= 1024 && !/[\u0000-\u001f\u007f]/u.test(v);
-    if (!safe(r.resourceId))
+    if (typeof r.kind !== "string" || !KIND_TOKEN.test(r.kind) || !safe(r.resourceId))
         throw new Error("上下文身份无效");
-    if ((r.kind === "paperGroup" || r.kind === "manuscript" || r.kind === "noteGroup") && Object.keys(r).every(k => ["kind", "resourceId", "parts", "newMemberAccess", "groupAccess"].includes(k)) && Array.isArray(r.parts) && (r.parts.length > 0 || r.newMemberAccess !== undefined) && r.parts.length <= 256) {
+    if (Object.hasOwn(r, "parts")) {
+        if (Object.keys(r).some(k => !["kind", "resourceId", "parts", "newMemberAccess", "groupAccess"].includes(k))
+            || !Array.isArray(r.parts) || (r.parts.length === 0 && r.newMemberAccess === undefined) || r.parts.length > 256)
+            throw new Error("上下文类型无效");
         const kind = r.kind, id = r.resourceId;
         if (r.groupAccess !== undefined && !["readOnly", "readWrite"].includes(String(r.groupAccess))) throw new Error("上下文组权限无效");
         if (r.newMemberAccess !== undefined && (kind === "noteGroup" && r.groupAccess === undefined || !["readOnly", "readWrite"].includes(String(r.newMemberAccess)))) throw new Error("上下文范围权限无效");
@@ -90,31 +80,36 @@ export function decodeAgentContextResource(value: unknown): AgentContextResource
             if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("上下文子项无效");
             const part = value as Record<string, unknown>, resource = decodeAgentContextResource(part.resource);
             if (isAgentContextGroup(resource) || Object.keys(part).some(k => !["resource", "label", "selected", "access"].includes(k)) || !safe(part.label) || typeof part.selected !== "boolean" || !["readOnly", "readWrite"].includes(String(part.access))) throw new Error("上下文子项无效");
-            if (part.access === "readWrite" && !canWriteAgentContext(resource)) throw new Error("PDF 仅支持只读");
-            if (kind === "manuscript" ? resource.kind !== "manuscriptFile" || resource.resourceId !== id : kind === "noteGroup" ? resource.kind !== "note" || resource.resourceId !== id : resource.kind === "manuscriptFile" || resource.kind === "templateCatalog" || resource.kind !== "note" && resource.kind !== "structuredObject" && resource.resourceId !== id) throw new Error("上下文子项不属于此对象");
+            if (part.access === "readWrite" && !canWriteAgentContext(resource)) throw new Error("该来源仅支持只读");
+            if (kind === "noteGroup" ? resource.kind !== "note" || resource.resourceId !== id : resource.kind === "templateCatalog" || resource.kind !== "note" && resource.kind !== "structuredObject" && resource.resourceId !== id) throw new Error("上下文子项不属于此对象");
             return {resource, label: part.label, selected: part.selected, access: part.access as AgentContextPart["access"]};
         });
         if (new Set(parts.map(part => agentContextKey(part.resource))).size !== parts.length) throw new Error("上下文子项重复");
         return {kind, resourceId: id, parts, ...(r.groupAccess === undefined ? {} : {groupAccess:r.groupAccess as "readOnly" | "readWrite"}), ...(r.newMemberAccess === undefined ? {} : {newMemberAccess:r.newMemberAccess as "readOnly" | "readWrite"})};
     }
-    if ((r.kind === "structuredObject" || r.kind === "templateCatalog") && Object.keys(r).every(k => ["kind", "resourceId", "access"].includes(k)) && (r.access === undefined || r.access === "readOnly" || r.access === "readWrite")) return {kind:r.kind,resourceId:r.resourceId,...(r.access === undefined ? {} : {access:r.access})};
-    if (r.kind === "paperNotes" && Object.keys(r).every(k => ["kind", "resourceId", "excludedNoteIds"].includes(k)) && Array.isArray(r.excludedNoteIds) && r.excludedNoteIds.length <= 256 && r.excludedNoteIds.every(safe) && new Set(r.excludedNoteIds).size === r.excludedNoteIds.length) {
-        return {kind: "paperNotes", resourceId: r.resourceId, excludedNoteIds: [...r.excludedNoteIds]};
-    }
-    if ((r.kind === "paperMetadata" || r.kind === "paperPortrait") && Object.keys(r).every(k => ["kind", "resourceId"].includes(k))) return {kind: r.kind, resourceId: r.resourceId};
-    if (r.kind === "note" && Object.keys(r).every(k => ["kind", "resourceId"].includes(k)))
-        return { kind: r.kind, resourceId: r.resourceId };
-    if (r.kind === "manuscriptFile" && safe(r.path) && Object.keys(r).every(k => ["kind", "resourceId", "path"].includes(k))) {
-        if (r.path.startsWith("/") || r.path.includes("\\") || r.path.split("/").some(p => !p || p === "." || p === ".."))
+    const allowedLeafKeys = new Set(["kind", "resourceId", "access", "attachmentId", "pageIndex", "excludedNoteIds", "path"]);
+    if (Object.keys(r).some(k => !allowedLeafKeys.has(k))) throw new Error("上下文类型无效");
+    if (r.access !== undefined && r.access !== "readOnly" && r.access !== "readWrite") throw new Error("上下文类型无效");
+    if (r.path !== undefined) {
+        if (!safe(r.path) || r.path.startsWith("/") || r.path.includes("\\") || r.path.split("/").some(p => !p || p === "." || p === ".."))
             throw new Error("上下文文件路径无效");
-        return { kind: r.kind, resourceId: r.resourceId, path: r.path };
     }
-    if (r.kind === "paper" && Object.keys(r).every(k => ["kind", "resourceId", "attachmentId", "pageIndex"].includes(k))
-        && (r.attachmentId === undefined || safe(r.attachmentId))
-        && (r.pageIndex === undefined || (typeof r.pageIndex === "number" && Number.isSafeInteger(r.pageIndex) && r.pageIndex >= 0 && r.pageIndex <= 0xffffffff))) {
-        return { kind: r.kind, resourceId: r.resourceId, ...(r.attachmentId === undefined ? {} : { attachmentId: r.attachmentId }), ...(r.pageIndex === undefined ? {} : { pageIndex: r.pageIndex }) };
+    if (r.excludedNoteIds !== undefined) {
+        if (!Array.isArray(r.excludedNoteIds) || r.excludedNoteIds.length > 256 || !r.excludedNoteIds.every(safe) || new Set(r.excludedNoteIds).size !== r.excludedNoteIds.length)
+            throw new Error("上下文类型无效");
     }
-    throw new Error("上下文类型无效");
+    if (r.attachmentId !== undefined && !safe(r.attachmentId)) throw new Error("上下文类型无效");
+    if (r.pageIndex !== undefined && (typeof r.pageIndex !== "number" || !Number.isSafeInteger(r.pageIndex) || r.pageIndex < 0 || r.pageIndex > 0xffffffff))
+        throw new Error("上下文类型无效");
+    return {
+        kind: r.kind,
+        resourceId: r.resourceId,
+        ...(r.access === undefined ? {} : { access: r.access }),
+        ...(r.path === undefined ? {} : { path: r.path as string }),
+        ...(r.attachmentId === undefined ? {} : { attachmentId: r.attachmentId as string }),
+        ...(r.pageIndex === undefined ? {} : { pageIndex: r.pageIndex as number }),
+        ...(r.excludedNoteIds === undefined ? {} : { excludedNoteIds: [...(r.excludedNoteIds as string[])] }),
+    };
 }
 /** Resolve inventory against durable scope/overrides without freezing resource bodies.
  * Preferences are for UI restoration only; tool callers use the effective default. */
@@ -122,7 +117,7 @@ export function agentContextGroupParts(current: AgentContextGroupResource, saved
     return current.parts.map(part => {
         const override = saved.parts.find(value => agentContextKey(value.resource) === agentContextKey(part.resource));
         const resolved: AgentContextPart = override ? {...override,label:part.label} : {
-            ...part, selected: saved.newMemberAccess !== undefined && !(saved.kind === "paperGroup" && part.resource.kind === "note"),
+            ...part, selected: saved.newMemberAccess !== undefined && !(saved.kind !== "noteGroup" && part.resource.kind === "note"),
             access: canWriteAgentContext(part.resource) ? saved.newMemberAccess ?? "readOnly" : "readOnly",
         };
         return {...resolved, access: !preferences && saved.groupAccess === "readOnly" ? "readOnly" : resolved.access};
@@ -130,9 +125,9 @@ export function agentContextGroupParts(current: AgentContextGroupResource, saved
 }
 /** Managed text-directory permission, with exact path overrides taking precedence. */
 export function agentContextPathAccess(group: AgentContextGroupResource, path: string, write = false): boolean {
-    if (group.kind !== "manuscript" || path.startsWith("/") || path.includes("\\") || path.split("/").some(part => !part || part === "." || part === "..")) return false;
+    if (path.startsWith("/") || path.includes("\\") || path.split("/").some(part => !part || part === "." || part === "..")) return false;
     if (write && group.groupAccess === "readOnly") return false;
-    const part = group.parts.find(part => part.resource.kind === "manuscriptFile" && part.resource.path === path);
+    const part = group.parts.find(part => part.resource.path === path);
     if (part) return part.selected && (!write || part.access === "readWrite");
     return /\.(tex|bib|sty|cls|bst|bbx|cbx)$/iu.test(path) && !!group.newMemberAccess && (!write || group.newMemberAccess === "readWrite");
 }

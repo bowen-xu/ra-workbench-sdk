@@ -52,7 +52,7 @@ it("rejects invalid or broader requests before reading native data", async () =>
 });
 
 it("rejects stale or mismatched identities at each nested boundary", () => {
-  for (const patch of [ {kind:"paper"}, {resourceId:otherId}, {sourceId:"note:unversioned"},
+  for (const patch of [ {kind:"source"}, {resourceId:otherId}, {sourceId:"note:unversioned"},
     {revision:`revision:3:sha256:${"b".repeat(64)}`}, {anchor:null},
     {anchor:JSON.stringify({schemaVersion:1,pageId:otherId,pageRevision:2,blockId:"root"})},
     {anchor:JSON.stringify({schemaVersion:1,pageId,pageRevision:2,blockId:null})},

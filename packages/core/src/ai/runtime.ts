@@ -26,8 +26,8 @@ export interface AiEvidenceItem {
   readonly citationKey: string;
   readonly ordinal: number;
   readonly anchorId: string;
-  readonly paperId: string;
-  readonly paperTitle: string;
+  readonly ownerId: string;
+  readonly ownerTitle: string;
   readonly attachmentId: string;
   readonly contentSha256: string;
   readonly pageIndex: number;
@@ -159,7 +159,7 @@ export interface AiTaskSpecDraft {
   readonly scopeItems: readonly AiScopeItemDraft[];
   readonly overviewFields?: readonly string[];
   readonly overviewProfileSelectionRevision?: number;
-  readonly paperTemplateRef?: unknown;
+  readonly templateRef?: unknown;
   readonly suggestionCandidateKind?: string;
   readonly matrixSynthesisContext?: unknown;
   readonly baseCandidateId?: string;
@@ -207,7 +207,7 @@ export interface AiTaskPreview {
 export interface AiEvidencePreview {
   readonly citationKey: string;
   readonly anchorId: string;
-  readonly paperTitle: string;
+  readonly ownerTitle: string;
   readonly attachmentId: string;
   readonly contentSha256: string;
   readonly pageIndex: number;

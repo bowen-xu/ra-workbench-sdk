@@ -28,7 +28,7 @@ export interface NoteInlineFormulaV1 {
 
 export interface NoteMentionContentV1 {
   readonly type: "mention";
-  readonly targetKind: "note_page" | "reading_note" | "paper" | "claim" | "manuscript";
+  readonly targetKind: string;
   readonly targetId: string;
   readonly labelSnapshot: string;
   readonly content?: readonly NoteTextContentV1[];
@@ -74,7 +74,7 @@ export interface NoteFormulaContentV1 {
 
 export interface NoteReferenceContentV1 {
   readonly kind: "reference";
-  readonly targetKind: "note_page" | "reading_note" | "paper" | "claim" | "manuscript";
+  readonly targetKind: string;
   readonly targetId: string;
   readonly labelSnapshot: string;
   readonly quoteSnapshot: string;
@@ -203,7 +203,7 @@ function decodeInline(value: unknown): NoteInlineContentV1 {
   }
   if (item.type === "mention") {
     const targetKind = item.targetKind as NoteMentionContentV1["targetKind"];
-    if (!["note_page", "reading_note", "paper", "claim", "manuscript"].includes(targetKind)) {
+    if (!/^[a-z][a-z0-9_]{0,63}$/u.test(targetKind)) {
       throw new Error("提及目标类型无效");
     }
     let content: NoteTextContentV1[] | undefined;
@@ -261,7 +261,7 @@ function decodeContent(value: unknown): NoteBlockContentV1 {
   }
   if (content.kind === "reference") {
     const targetKind = content.targetKind as NoteReferenceContentV1["targetKind"];
-    if (!["note_page", "reading_note", "paper", "claim", "manuscript"].includes(targetKind)) throw new Error("引用目标类型无效");
+    if (!/^[a-z][a-z0-9_]{0,63}$/u.test(targetKind)) throw new Error("引用目标类型无效");
     return {
       kind: "reference", targetKind, targetId: asString(content.targetId, "引用目标", 128),
       labelSnapshot: asString(content.labelSnapshot, "引用标签", 1_000),

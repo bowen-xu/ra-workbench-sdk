@@ -1,4 +1,4 @@
-/** Runtime view contracts. These do not identify attachments, notes or manuscripts. */
+/** Runtime view contracts. These do not identify attachments, notes or workspaces. */
 export interface PdfDocumentIdentity { readonly key: string; readonly revision: string }
 export interface PdfSource extends PdfDocumentIdentity { readonly bytes: Uint8Array }
 export interface PdfRect { readonly x: number; readonly y: number; readonly width: number; readonly height: number }

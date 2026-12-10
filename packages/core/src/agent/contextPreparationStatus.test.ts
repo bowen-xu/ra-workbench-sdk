@@ -1,7 +1,7 @@
 import {expect, it} from "vitest";
 import {decodeAgentContextPrepareIntent, decodeAgentContextPrepareStatusResponse, sameAgentContextPrepareIntent} from "./contextPreparationStatus";
 const id = (n: number) => `abcdef00-1234-4678-abcd-${String(n).padStart(12,"0")}`;
-const request = {conversationId:id(1),requestId:id(2),text:"Question",resources:[{kind:"paper" as const,resourceId:"paper"}]};
+const request = {conversationId:id(1),requestId:id(2),text:"Question",resources:[{kind:"source" as const,resourceId:"source-a"}]};
 const native = {...request,userInput:[],retrieval:null,model:null,queue:null};
 const detail = {operationId:id(2),epoch:id(3),sqlFence:"0",phase:"context-prepare-status",sqliteCode:null,sqliteExtendedCode:null,safeCause:"context_prepare_worker_unconfirmed"};
 const preview = {schemaVersion:1,conversationId:id(1),requestId:id(2),turnId:id(4),contextSnapshotId:id(5),
@@ -11,7 +11,7 @@ it("normalizes native defaults without changing the frozen original request", ()
   expect(sameAgentContextPrepareIntent(request,native)).toBe(true);
   expect(decodeAgentContextPrepareIntent(native)).toMatchObject({resources:request.resources,userInput:[],model:null,queue:null});
   expect(sameAgentContextPrepareIntent(request,{...request,text:"Changed"})).toBe(false);
-  expect(sameAgentContextPrepareIntent(request,{...request,resources:[{kind:"paper",resourceId:"another"}]})).toBe(false);
+  expect(sameAgentContextPrepareIntent(request,{...request,resources:[{kind:"source",resourceId:"another"}]})).toBe(false);
 });
 it("decodes unconfirmed status without treating absence as failure or permission", () => {
   const value = {schemaVersion:1,intent:native,expectedEpoch:null,status:{type:"unconfirmed",detail}};

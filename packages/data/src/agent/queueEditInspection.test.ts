@@ -12,7 +12,7 @@ const epoch = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", foreign = "ffffffff-ffff-4
 const request = {conversationId: c, requestId: r, expectedRevision: 0, edit: {type: "add" as const, inputId: i, text: " Original e\u0301\r\n "}};
 type QueueUnderTest = AgentQueueEditInspection<unknown> & {edit(request: unknown): Promise<AgentQueueState>};
 const hosts: readonly {name: string; request: Record<string, unknown>; create(invoke: AgentMetadataInvoke): QueueUnderTest}[] = [
-  {name: "writing", request: {...request, manuscriptId: m}, create: createAgentInputQueueGateway},
+  {name: "workspace", request: {...request, resourceId: m}, create: createAgentInputQueueGateway},
   {name: "note", request: {...request, scope: {kind: "note", resourceId: m}}, create: createAgentNoteQueueGateway},
   {name: "readingNote", request: {...request, scope: {kind: "readingNote", resourceId: m}}, create: createAgentNoteQueueGateway},
   {name: "context", request, create: createAgentContextQueueGateway},
@@ -36,10 +36,10 @@ it.each(hosts)("$name inspects only the original edit and returns the historical
   expect(invoke.mock.calls.every(call => !String(call[0]).includes("agent_edit_"))).toBe(true);
 });
 
-it.each(hosts.filter(host=>["writing","note","readingNote"].includes(host.name)))("$name carries the epoch through edit and exact status lookup", async host=>{
+it.each(hosts.filter(host=>["workspace","note","readingNote"].includes(host.name)))("$name carries the epoch through edit and exact status lookup", async host=>{
   const original={...host.request,expectedEpoch:epoch}, value=result(original);
-  const response = host.name === "writing"
-    ? {...value.status.queue, manuscriptId: m}
+  const response = host.name === "workspace"
+    ? {...value.status.queue, resourceId: m}
     : {...value.status.queue, scope: host.request.scope};
   const invoke=vi.fn(async (name:string,_args:Record<string,unknown>)=>name.startsWith("agent_edit_")?response:value),gateway=host.create(invoke);
   await gateway.edit(original);expect(await gateway.inspectEdit(original)).toEqual(value);
@@ -102,7 +102,7 @@ it.each(hosts)("$name preserves deleted/notFound/unconfirmed without making anot
 it.each(hosts)("$name rejects a different edit, scope or host before trusting its proof", async host => {
   const value = result(host.request);
   for (const intent of [{...value.intent, edit: {...request.edit, text: "different"}},
-    {...value.intent, expectedRevision: 2}, {...value.intent, scope: {kind: "paper", paperId: "foreign"}}])
+    {...value.intent, expectedRevision: 2}, {...value.intent, scope: {kind: "source", resourceId: "foreign"}}])
     await expect(host.create(async () => ({...value, intent})).inspectEdit(host.request)).rejects.toThrow();
   const invoke = vi.fn(async () => value);
   await expect(host.create(invoke).inspectEdit({...host.request, unexpected: true})).rejects.toThrow();
@@ -110,7 +110,7 @@ it.each(hosts)("$name rejects a different edit, scope or host before trusting it
 });
 
 it.each(hosts)("$name preserves source URI bytes in both edit and inspection", async host => {
-  const text = "file", sourceUrl = `source://writings/${m}/./%61.tex`;
+  const text = "file", sourceUrl = `source://assets/workspace/${m}/./%61.tex`;
   const input = {...host.request, edit: {...request.edit, text, userInput: [
     {type: "text", text, textElements: []},
     {type: "mention", name: "original", target: {kind: "file", sourceId: "frozen", resourceId: m, sourceUrl}},
@@ -118,7 +118,7 @@ it.each(hosts)("$name preserves source URI bytes in both edit and inspection", a
   const value = result(input);
   const invoke = vi.fn(async (cmd: string, _args: Record<string, unknown>) => cmd.includes("_edit_status") ? value : {
     ...value.status.queue,
-    ...(host.name === "writing" ? {manuscriptId: m}
+    ...(host.name === "workspace" ? {resourceId: m}
       : ["note", "readingNote"].includes(host.name) ? {scope: host.request.scope} : {}),
   });
   const gateway = host.create(invoke);

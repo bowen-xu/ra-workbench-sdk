@@ -18,12 +18,12 @@ it("passes an explicit reading-note binding unchanged through creation, director
   expect(invoke.mock.calls.map(([, args]) => args.request.binding)).toEqual([binding, binding, binding]);
   expect(invoke.mock.calls.map(([command]) => command)).toEqual(["agent_create_bound_conversation", "agent_list_conversations", "agent_read_conversation_fork_origin"]);
 });
-it("decodes reading-note fork scope independently and rejects invented kinds", () => {
+it("decodes reading-note fork scope independently and rejects malformed kinds", () => {
   const request = {childId: "22222222-2222-4222-8222-222222222222", parentId: conversationId,
     throughTurnId: "33333333-3333-4333-8333-333333333333", binding};
   expect(decodeAgentForkRequest(request).binding).toEqual(binding);
   expect(decodeAgentForkOriginRequest({conversationId, binding}).binding).toEqual(binding);
-  for (const kind of ["reading", "noteBlock", "reading_note", "unknown"]) {
+  for (const kind of ["", "123", "BAD", "bad/kind"]) {
     expect(() => decodeAgentForkRequest({...request, binding: {...binding, kind}})).toThrow();
     expect(() => decodeAgentForkOriginRequest({conversationId, binding: {...binding, kind}})).toThrow();
   }

@@ -3,7 +3,7 @@ export interface ResearchProject {
   readonly title: string;
   readonly summary: string;
   readonly createdAt: string;
-  readonly literatureCount: number;
+  readonly sourceCount: number;
   readonly evidenceCount: number;
 }
 

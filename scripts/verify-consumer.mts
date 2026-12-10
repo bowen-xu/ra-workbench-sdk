@@ -185,12 +185,8 @@ try {
     import {HbsSession, createNoteDocumentAdapter} from '@research-assistant/core/hbs';
     import {notePageId, NOTE_EMBED_KIND_PATTERN} from '@research-assistant/core/notes';
     import {rustEqual, rustTrim, utf8Length, jsonField, compareUnicode} from '@research-assistant/workbench-backend-sdk/rust-values';
-    import {CheckpointDecisionSerde} from '@research-assistant/workbench-backend-sdk/writing-checkpoint';
-    import {FileChangeActionSerde} from '@research-assistant/workbench-backend-sdk/writing-file';
     import {decodeJsonValue, encodeJsonValue, jsonErrorDiagnostic} from '@research-assistant/workbench-backend-sdk/json-wire';
-    import {SnapshotProjectionInputV1Serde} from '@research-assistant/workbench-backend-sdk/paper-context';
     import {defineSerde} from '@research-assistant/workbench-backend-sdk/serde';
-    import {encodePayload} from '@research-assistant/workbench-backend-sdk/paper-context-wire';
     let imported = 0;
     for (const entry of ${JSON.stringify(runtimeEntries)}) {
       const url = import.meta.resolve(entry.specifier);
@@ -200,9 +196,8 @@ try {
     }
     assert.equal(DataController, FacadeController);
     assert.equal(new TextDecoder().decode(encodeJsonValue(new Map([['10', 10n], ['2', 2n]]))), '{"10":10,"2":2}');
-    assert.equal(new TextDecoder().decode(SnapshotProjectionInputV1Serde.encode({paperId: 'synthetic-paper', attachmentStatuses: [], contextItems: [], imageHashes: {'2': 'b', '10': 'a'}})), '{"paperId":"synthetic-paper","attachmentStatuses":[],"contextItems":[],"imageHashes":{"10":"a","2":"b"}}');
     const stringMap = defineSerde({kind: 'map', item: {kind: 'string'}});
-    assert.equal(Buffer.from(encodePayload({'2': 'two', '10': 'ten'}, stringMap), 'base64').toString('hex'), 'a26231306374656e61326374776f');
+    assert.equal(new TextDecoder().decode(stringMap.encode({'2': 'two', '10': 'ten'})), '{"10":"ten","2":"two"}');
     assert.equal(rustEqual(NaN, NaN), false);
     assert.equal(rustEqual(-0, 0), true);
     assert.equal(rustEqual({items: [1, 2]}, {items: [1, 2]}), true);
@@ -218,14 +213,6 @@ try {
       assert.equal(error.code, 'InvalidJson');
       return true;
     });
-    for (const reason of ['checkpointConflict', 'invalidCheckpoint', {managedBibliography: 'refs.bib'}]) {
-      const decision = {phase: 'rejected', reason};
-      assert.deepEqual(CheckpointDecisionSerde.decode(CheckpointDecisionSerde.encode(decision)), decision);
-      assert.equal(new TextDecoder().decode(CheckpointDecisionSerde.encode(decision)), JSON.stringify(decision));
-    }
-    const rename = {kind: 'rename', touchDestination: false, onUnindexed: 'fileNotFound', rootMetadata: null};
-    assert.deepEqual(FileChangeActionSerde.decode(FileChangeActionSerde.encode(rename)), rename);
-    assert.equal(new TextDecoder().decode(FileChangeActionSerde.encode(rename)), JSON.stringify(rename));
     const manifest = decodePluginManifest({formatVersion: 1, id: 'external_consumer', version: '1.0.0', apiVersion: 1,
       entry: 'entry.js', styles: [], uiRuntime: WORKBENCH_UI_RUNTIME, dependencies: {required: [], optional: []},
       provides: [], consumes: {required: [], optional: []}});
@@ -252,9 +239,9 @@ try {
     const prompt = await readFile(new URL(import.meta.resolve('@research-assistant/core/prompts/structured-task.md')), 'utf8');
     assert.ok(prompt.length > 0);
     console.log(JSON.stringify({status: 'passed', imported, sameConversationConstructor: true,
-      checks: ['public export closure', 'manifest compatibility and stable diagnostics', 'manuscript path policy',
+      checks: ['public export closure', 'manifest compatibility and stable diagnostics',
         'HBS open, ordinary save and baseline', 'prompt resource', 'pure language value semantics',
-        'writing checkpoint rejection owner', 'safe JSON category and byte location']}));
+        'safe JSON category and byte location']}));
   `;
   await writeFile(path.join(temporary, 'runtime.mjs'), runtime);
   const runtimeResult = execFileSync(process.execPath, ['runtime.mjs'], {cwd: temporary, encoding: 'utf8'});

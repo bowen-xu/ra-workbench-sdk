@@ -4,7 +4,7 @@ import type {
   LlmProviderId, LlmProviderModels,
 } from "@research-assistant/core/ai";
 
-/** Existing literature consumers and their shared route picker. Execution,
+/** Existing source consumers and their shared route picker. Execution,
  * admission, cancellation and recovery remain with the original Core ports.
  * Credentials, login and provider configuration are outside this interface. */
 export interface AiAssistanceGateway {

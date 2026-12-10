@@ -14,7 +14,7 @@ import type {AgentCanvasMessage} from "./agentUi.js";
 
 export type {AgentMessage, ChildCreationRecoveryIdentity} from "./agentMessages.js";
 
-export type AgentContextScope = "current-file" | "manuscript";
+export type AgentContextScope = "current-file" | "workspace";
 export type AgentSizePreset = "compact" | "standard" | "comfortable" | "wide" | "maximum";
 export interface AgentSubmitOptions {
   readonly userInput?: readonly AgentUserInput[];

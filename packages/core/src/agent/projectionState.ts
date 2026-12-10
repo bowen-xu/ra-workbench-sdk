@@ -53,7 +53,7 @@ export interface AgentTurnProjection {
   readonly orderedOutputItems?: ReadonlySet<string>;
   readonly items: ReadonlyMap<string, AgentItemProjection>;
   readonly pendingToolReceipts?: ReadonlySet<string>;
-  readonly childCreationIntents?: ReadonlyMap<string, { readonly childId: string; readonly operationId: string; readonly submissionRequestId?: string; readonly binding: { readonly kind: "manuscript" | "paper" | "note" | "readingNote"; readonly resourceId: string } }>;
+  readonly childCreationIntents?: ReadonlyMap<string, { readonly childId: string; readonly operationId: string; readonly submissionRequestId?: string; readonly binding: { readonly kind: string; readonly resourceId: string } }>;
   readonly attemptOrder: readonly string[];
   readonly attempts: ReadonlyMap<string, AgentAttemptProjection>;
   readonly inputTokens: number | null;

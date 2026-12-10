@@ -38,7 +38,7 @@ function token(value: unknown): string {
   return typeof value === "string" && /^[a-zA-Z][a-zA-Z0-9_-]{0,100}$/u.test(value) ? value : fail();
 }
 const uuidKeys = ["conversationId", "requestId", "turnId", "operationId", "contextSnapshotId", "childConversationId", "childTurnId",
-  "childContextSnapshotId", "childArchiveOperationId", "manuscriptId", "leaseId", "resultId"] as const;
+  "childContextSnapshotId", "childArchiveOperationId", "resourceId", "leaseId", "resultId"] as const;
 const opaqueKeys = ["callId", "callRequestId", "targetRequestId", "journalRequestId"] as const;
 function diagnostic(value: unknown): AgentTaskDiagnostic {
   if (!value || typeof value !== "object" || Array.isArray(value)) return fail();

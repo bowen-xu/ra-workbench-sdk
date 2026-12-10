@@ -12,7 +12,7 @@ export function catalogId(value: unknown): string {
 }
 export function catalogBinding(value: unknown): AgentConversationBinding {
   const binding = catalogObject(value, ["kind", "resourceId"]);
-  if ((binding.kind !== "manuscript" && binding.kind !== "paper" && binding.kind !== "note" && binding.kind !== "readingNote")
+  if ((typeof binding.kind !== "string" || !/^[a-z][a-zA-Z0-9_-]{0,63}$/u.test(binding.kind))
     || typeof binding.resourceId !== "string" || !binding.resourceId.trim() || [...binding.resourceId].length > 256 || binding.resourceId.includes("\0")) throw new AgentCatalogDecodeError();
   return { kind: binding.kind, resourceId: binding.resourceId };
 }

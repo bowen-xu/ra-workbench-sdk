@@ -8,7 +8,7 @@ export interface AgentSubmissionSkill {
   };
   readonly explicit: boolean;
 }
-/** Mirrors native application skill admission for hosts without manuscript roots.
+/** Mirrors native application skill admission for hosts without workspace roots.
  * Metadata does not grant file access; native discovery/load remains authoritative. */
 export function validateApplicationSkills(skills: readonly AgentSubmissionSkill[] = []): void {
   for (const skill of skills) {

@@ -6,7 +6,7 @@ export interface AgentSubtaskGateway {
   /** Parent-scoped durable child state invalidation, without response content. */
   subscribe?(parentConversationId: string, changed: () => void): Promise<() => void>;
   reconcile(parentConversationId: string, childConversationId: string): Promise<AgentChildTaskSummary>;
-  resumeWriting(parentConversationId: string, childConversationId: string, manuscriptId: string): Promise<void>;
+  resumeWorkspace(parentConversationId: string, childConversationId: string, resourceId: string): Promise<void>;
   resumeNote(parentConversationId: string, childConversationId: string, pageId: string): Promise<void>;
   resumeReadingNote(parentConversationId: string, childConversationId: string, readingNoteId: string): Promise<void>;
 }
@@ -21,9 +21,9 @@ export function createAgentSubtaskGateway(invoke: AgentMetadataInvoke): AgentSub
       if (![parentConversationId, childConversationId].every((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))) throw new Error("invalid child task request");
       return decodeAgentChildTaskSummary(await invoke("agent_reconcile_child_task", { parentConversationId, childConversationId }));
     },
-    async resumeWriting(parentConversationId, childConversationId, manuscriptId) {
-      if (![parentConversationId, childConversationId, manuscriptId].every((id) => uuid.test(id))) throw new Error("invalid child task request");
-      await invoke("agent_resume_workspace_child", { parentConversationId, childConversationId, manuscriptId });
+    async resumeWorkspace(parentConversationId, childConversationId, resourceId) {
+      if (![parentConversationId, childConversationId, resourceId].every((id) => uuid.test(id))) throw new Error("invalid child task request");
+      await invoke("agent_resume_workspace_child", { parentConversationId, childConversationId, resourceId });
     },
     async resumeNote(parentConversationId, childConversationId, pageId) {
       if (![parentConversationId, childConversationId, pageId].every((id) => uuid.test(id))) throw new Error("invalid child task request");

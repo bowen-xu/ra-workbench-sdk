@@ -1,6 +1,6 @@
 import {systemDocumentPath} from "./systemDocuments.js";
-import { formatSourceLink, parseSourceLink } from "../sourceNavigation.js";
-import { decodeAgentContextResource } from "./contextSelection.js";
+import { formatSourceLink, parseSourceLink, referenceSourcePath } from "../sourceNavigation.js";
+import { decodeAgentContextResource, isAgentContextGroup } from "./contextSelection.js";
 import type { AgentResourceScope } from "./resourceCatalog.js";
 import { agentDraftFromInput, agentDraftInput, trimmedAgentDraftInput, type AgentInputDraft, type AgentReferenceInput } from "./userInput.js";
 
@@ -14,13 +14,17 @@ export function agentFileSourceLink(input: AgentReferenceInput, scope?: AgentRes
     const resource = decodeAgentContextResource(JSON.parse(target.sourceId.slice(8)));
     if (resource.kind === "structuredObject") return undefined;
     if (resource.kind === "templateCatalog") return "source://agents/skills/edit-structured-resources/assets/reading";
-    const path = resource.kind === "paper" && resource.attachmentId ? ["library", resource.resourceId, resource.attachmentId]
-      : resource.kind === "manuscriptFile" ? ["writings", resource.resourceId, ...resource.path.split("/")] : [resource.kind.startsWith("paper") ? "library" : resource.kind === "manuscript" ? "writings" : "notes", resource.resourceId];
+    const base = parseSourceLink(referenceSourcePath(resource.kind, resource.resourceId)).path;
+    const path = !isAgentContextGroup(resource) && resource.attachmentId ? [...base, resource.attachmentId]
+      : !isAgentContextGroup(resource) && resource.path ? [...base, ...resource.path.split("/")]
+      : base;
     return formatSourceLink({ path });
   }
-  if (scope?.kind === "manuscript") return formatSourceLink({ path: ["writings", scope.resourceId, ...target.resourceId.split("/")] });
-  if (scope?.kind === "paper") return formatSourceLink({ path: scope.resourceId === target.resourceId ? ["library", scope.resourceId] : ["library", scope.resourceId, target.resourceId] });
-  return scope ? formatSourceLink({ path: ["notes", target.resourceId] }) : undefined;
+  if (!scope) return undefined;
+  const base = parseSourceLink(referenceSourcePath(scope.kind, scope.resourceId)).path;
+  if (scope.kind === "note" || scope.kind === "readingNote") return formatSourceLink({ path: ["notes", target.resourceId] });
+  if (scope.resourceId === target.resourceId) return formatSourceLink({ path: base });
+  return formatSourceLink({ path: [...base, ...target.resourceId.split("/")] });
 }
 /** Composer chips keep their draft representation. Only the frozen wire text changes. */
 export function serializeAgentSourceReferences(draft: AgentInputDraft, scope?: AgentResourceScope) {

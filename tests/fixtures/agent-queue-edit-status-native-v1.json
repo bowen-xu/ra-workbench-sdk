@@ -14,8 +14,8 @@
           "expectedRevision": 0,
           "requestId": "f0864368-a0b0-4510-ae6a-cc827717c9d9",
           "scope": {
-            "kind": "manuscript",
-            "manuscriptId": "a9e92673-74a7-4e50-ac86-a76e7573fcfa"
+            "kind": "workspace",
+            "resourceId": "a9e92673-74a7-4e50-ac86-a76e7573fcfa"
           }
         },
         "schemaVersion": 1,
@@ -36,7 +36,7 @@
               {
                 "inputId": "811a079d-ffb9-4ad1-86c6-8012a1a5dcd6",
                 "origin": {
-                  "kind": "manuscript",
+                  "kind": "workspace",
                   "resourceId": "a9e92673-74a7-4e50-ac86-a76e7573fcfa"
                 },
                 "text": "Synthetic retained input"
@@ -62,8 +62,8 @@
           "expectedRevision": 0,
           "requestId": "f0864368-a0b0-4510-ae6a-cc827717c9d9",
           "scope": {
-            "kind": "manuscript",
-            "manuscriptId": "a9e92673-74a7-4e50-ac86-a76e7573fcfa"
+            "kind": "workspace",
+            "resourceId": "a9e92673-74a7-4e50-ac86-a76e7573fcfa"
           }
         },
         "schemaVersion": 1,
@@ -80,7 +80,7 @@
           "userInput": []
         },
         "expectedRevision": 0,
-        "manuscriptId": "a9e92673-74a7-4e50-ac86-a76e7573fcfa",
+        "resourceId": "a9e92673-74a7-4e50-ac86-a76e7573fcfa",
         "requestId": "f0864368-a0b0-4510-ae6a-cc827717c9d9"
       },
       "storageFailure": {
@@ -101,8 +101,8 @@
         },
         "requestId": "f0864368-a0b0-4510-ae6a-cc827717c9d9",
         "scope": {
-          "kind": "manuscript",
-          "manuscriptId": "a9e92673-74a7-4e50-ac86-a76e7573fcfa"
+          "kind": "workspace",
+          "resourceId": "a9e92673-74a7-4e50-ac86-a76e7573fcfa"
         }
       }
     },
@@ -119,8 +119,8 @@
           "expectedRevision": 0,
           "requestId": "e3ab0d94-a8c8-4e2e-8377-fe8bc7a5a41e",
           "scope": {
-            "kind": "paper",
-            "paperId": "450d9ccb-27f9-4d2c-8849-7bb382e93380"
+            "kind": "source",
+            "resourceId": "450d9ccb-27f9-4d2c-8849-7bb382e93380"
           }
         },
         "schemaVersion": 1,
@@ -141,7 +141,7 @@
               {
                 "inputId": "e5fe35f3-773d-4dfa-83ad-087c09311dc4",
                 "origin": {
-                  "kind": "paper",
+                  "kind": "source",
                   "resourceId": "450d9ccb-27f9-4d2c-8849-7bb382e93380"
                 },
                 "text": "Synthetic retained input"
@@ -167,8 +167,8 @@
           "expectedRevision": 0,
           "requestId": "e3ab0d94-a8c8-4e2e-8377-fe8bc7a5a41e",
           "scope": {
-            "kind": "paper",
-            "paperId": "450d9ccb-27f9-4d2c-8849-7bb382e93380"
+            "kind": "source",
+            "resourceId": "450d9ccb-27f9-4d2c-8849-7bb382e93380"
           }
         },
         "schemaVersion": 1,
@@ -185,8 +185,11 @@
           "userInput": []
         },
         "expectedRevision": 0,
-        "paperId": "450d9ccb-27f9-4d2c-8849-7bb382e93380",
-        "requestId": "e3ab0d94-a8c8-4e2e-8377-fe8bc7a5a41e"
+        "requestId": "e3ab0d94-a8c8-4e2e-8377-fe8bc7a5a41e",
+        "scope": {
+          "kind": "source",
+          "resourceId": "450d9ccb-27f9-4d2c-8849-7bb382e93380"
+        }
       },
       "storageFailure": {
         "code": "QUEUE_STORAGE_FAILURE",
@@ -206,8 +209,8 @@
         },
         "requestId": "e3ab0d94-a8c8-4e2e-8377-fe8bc7a5a41e",
         "scope": {
-          "kind": "paper",
-          "paperId": "450d9ccb-27f9-4d2c-8849-7bb382e93380"
+          "kind": "source",
+          "resourceId": "450d9ccb-27f9-4d2c-8849-7bb382e93380"
         }
       }
     },

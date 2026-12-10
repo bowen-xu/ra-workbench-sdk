@@ -17,11 +17,16 @@ export function sourcePath(root: SourceRoot, ...segments: string[]): string {
   return formatSourceLink({path: [root, ...segments]});
 }
 /** Object-reference kinds are metadata; their addresses use the same directory. */
+const registeredReferenceRoots = new Map<string, SourceRoot>();
+export function registerSourceReferenceRoot(kind: string, root: SourceRoot): void {
+  registeredReferenceRoots.set(kind, root);
+}
 export function referenceSourcePath(kind: string, id: string): string {
-  if (kind === "paper") return sourcePath("library", id);
-  if (kind === "manuscript") return sourcePath("writings", id);
+  const registered = registeredReferenceRoots.get(kind);
+  if (registered !== undefined) return sourcePath(registered, id);
   if (kind === "claim") return sourcePath("assets", "claims", id);
-  return sourcePath("notes", id);
+  if (kind === "note_page" || kind === "reading_note") return sourcePath("notes", id);
+  return sourcePath("assets", kind, id);
 }
 export class SourceLinkError extends Error {
   constructor(message = "来源链接格式无效") { super(message); this.name = "SourceLinkError"; }

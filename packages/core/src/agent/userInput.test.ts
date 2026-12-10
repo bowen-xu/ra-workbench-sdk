@@ -5,7 +5,7 @@ describe("Codex structured input bindings", () => {
   it("keeps several identities separate from their displayed text", () => {
     let draft: AgentInputDraft = {text: "请检查", bindings: []};
     draft = insertAgentReference(draft, skill);
-    draft = insertAgentReference(draft, {...skill, identity: {...skill.identity, environment_id: "manuscript:one"}});
+    draft = insertAgentReference(draft, {...skill, identity: {...skill.identity, environment_id: "workspace:one"}});
     const input = agentDraftInput(draft);
     expect(decodeAgentUserInput(input, draft.text)).toEqual(input);
     expect(input).toHaveLength(3);

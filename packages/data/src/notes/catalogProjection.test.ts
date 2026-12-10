@@ -13,7 +13,7 @@ const runtime: NoteCatalogRuntime = {
 };
 const page: NotePage = {id: notePageId("page"),title: "标题",position: 0,status: "active",isFavorite: true,revision: 17,schemaVersion: 1,projectIds: [],tagIds: [],createdAt: "2026-10-23T00:00:00Z",updatedAt: "2026-10-23T00:00:00Z"};
 const source: NoteReadingSource = {id: noteBlockId("source"),pageId: page.id,noteType: "highlight",color: "yellow",source: {
-  paperId: "paper",paperTitle: "来源",attachmentId: "attachment",contentSha256: "",pageIndex: 0,rects: [],quoteExact: "摘录",quotePrefix: "",quoteSuffix: "",state: "exact",
+  sourceId: "item-1",sourceTitle: "来源",attachmentId: "attachment",contentSha256: "",pageIndex: 0,rects: [],quoteExact: "摘录",quotePrefix: "",quoteSuffix: "",state: "exact",
 }};
 
 it("keeps object cursor order consistent with SQLite UTF-8 identity order", () => {
@@ -64,11 +64,11 @@ it("preserves independent position-note ownership and all lifecycle buckets", ()
   }
 });
 
-it("indexes the canonical provenance link when the page row has no legacy paper field", () => {
+it("indexes the canonical provenance link when the page row has no legacy source field", () => {
   const link = {id: noteLinkId("origin"),sourcePageId: page.id,relation: "derived_from" as const,isBroken: false,createdAt: page.createdAt,
-    target: {kind: "paper" as const,id: "canonical-paper-id",labelSnapshot: "文献标题"}};
+    target: {kind: "source_item" as const,id: "canonical-source-id",labelSnapshot: "文献标题"}};
   const header = projectNoteCatalogHeader({page,links: [link],bodyFirstLine: "",ordinal: 1},runtime);
-  expect(header.metadataText).toContain("canonical-paper-id");
+  expect(header.metadataText).toContain("canonical-source-id");
   expect(header.item.sourceLabel).toBe("文献标题");
 });
 

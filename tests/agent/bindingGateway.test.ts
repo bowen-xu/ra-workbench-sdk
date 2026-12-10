@@ -3,7 +3,7 @@ import { createAgentCatalogGateway, createAgentCreationGateway } from "../../pac
 import fixture from "../fixtures/agent-catalog-v1.json";
 
 it("passes the host binding through atomic creation and directory reads", async () => {
-  const binding = { kind: "manuscript" as const, resourceId: "draft-one" };
+  const binding = { kind: "workspace" as const, resourceId: "draft-one" };
   const request = { operationId: crypto.randomUUID(), id: fixture.conversations[0].id, binding };
   const proof = {schemaVersion: 1, operationId: request.operationId, conversationId: request.id,
     family: "agent.conversation.create_bound", epoch: crypto.randomUUID(), sqlFence: "0", replayed: false, result: null};

@@ -17,16 +17,16 @@ export function decodeAgentReadingNoteContextPreview(value: unknown, expected: A
     || source.sourceId !== `reading-note:${request.readingNoteId}` || source.anchor === null
     || !new RegExp(`^revision:${request.expectedRevision}:sha256:[0-9a-f]{64}$`).test(source.revision)) throw new Error("Mismatched reading note context");
   const content = row(JSON.parse(source.text), ["schemaVersion", "readingNoteId", "noteRevision", "noteType", "content", "source"]);
-  const anchor = row(JSON.parse(source.anchor), ["schemaVersion", "readingNoteId", "noteRevision", "sourceAnchorId", "paperId", "attachmentId", "contentSha256", "pageIndex", "locatorVersion"]);
-  const origin = row(content.source, ["anchorId", "paperId", "paperTitle", "attachmentId", "contentSha256", "pageIndex", "pageLabel", "rects", "quoteExact", "quotePrefix", "quoteSuffix", "selector", "locatorVersion"]);
+  const anchor = row(JSON.parse(source.anchor), ["schemaVersion", "readingNoteId", "noteRevision", "sourceAnchorId", "sourceId", "attachmentId", "contentSha256", "pageIndex", "locatorVersion"]);
+  const origin = row(content.source, ["anchorId", "sourceId", "sourceTitle", "attachmentId", "contentSha256", "pageIndex", "pageLabel", "rects", "quoteExact", "quotePrefix", "quoteSuffix", "selector", "locatorVersion"]);
   if (content.schemaVersion !== 1 || anchor.schemaVersion !== 1 || content.readingNoteId !== request.readingNoteId || anchor.readingNoteId !== request.readingNoteId
     || content.noteRevision !== request.expectedRevision || anchor.noteRevision !== request.expectedRevision
     || !["highlight", "annotation", "page_note"].includes(String(content.noteType))
     || !content.content || typeof content.content !== "object" || Array.isArray(content.content)
-    || anchor.sourceAnchorId !== origin.anchorId || ["paperId", "attachmentId", "contentSha256", "pageIndex", "locatorVersion"].some(key => anchor[key] !== origin[key])
+    || anchor.sourceAnchorId !== origin.anchorId || ["sourceId", "attachmentId", "contentSha256", "pageIndex", "locatorVersion"].some(key => anchor[key] !== origin[key])
     || typeof origin.pageIndex !== "number" || !Number.isSafeInteger(origin.pageIndex) || origin.pageIndex < 0
     || typeof origin.contentSha256 !== "string" || !/^[0-9a-f]{64}$/.test(origin.contentSha256)
-    || ["paperId", "paperTitle", "attachmentId", "quoteExact", "quotePrefix", "quoteSuffix"].some(key => typeof origin[key] !== "string")
+    || ["sourceId", "sourceTitle", "attachmentId", "quoteExact", "quotePrefix", "quoteSuffix"].some(key => typeof origin[key] !== "string")
     || !Array.isArray(origin.rects) || (origin.selector !== null && (typeof origin.selector !== "object" || Array.isArray(origin.selector)))
     || origin.locatorVersion !== (origin.selector === null ? 1 : 2)) throw new Error("Invalid reading note evidence");
   return {schemaVersion: 1, source};

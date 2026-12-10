@@ -27,7 +27,7 @@ export interface NoteListQuery {
 }
 
 export interface ReadingNoteListQuery extends NoteListQuery {
-  readonly paperId?: string;
+  readonly sourceId?: string;
   readonly noteType?: ReadingNoteBlock["noteType"];
   readonly sourceState?: ReadingNoteBlock["source"]["state"];
 }
@@ -221,7 +221,7 @@ export interface NoteSourceLabel {
 }
 
 export interface NoteLinkGateway {
-  /** Display-only paper/manuscript snapshots, at most 500 source pages. */
+  /** Display-only external source snapshots, at most 500 source pages. */
   listSourceLabels(pageIds: readonly NotePageId[]): Promise<readonly NoteSourceLabel[]>;
   upsertLink(draft: NoteLinkDraft): Promise<NoteLink>;
   removeLink(id: string): Promise<void>;

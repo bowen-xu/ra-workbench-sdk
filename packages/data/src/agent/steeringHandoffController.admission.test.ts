@@ -1,6 +1,6 @@
 import {expect, it, vi} from "vitest";
 import {decodeAgentSteeringHandoffIntent, type AgentQueueState, type AgentSteeringHandoffIntent,
-  type AgentSteeringHandoffProof, type AgentWritingSteerRequest} from "@research-assistant/core/agent";
+  type AgentSteeringHandoffProof, type AgentWorkspaceSteerRequest} from "@research-assistant/core/agent";
 import {createAgentSteeringGateway} from "./submission";
 import {createAgentSteeringHandoffGateway, agentSteeringHandoffResolvedId} from "./steeringHandoff";
 import {AgentSteeringHandoffController} from "./steeringHandoffController";
@@ -8,7 +8,7 @@ import {AgentSteeringHandoffController} from "./steeringHandoffController";
 const conversationId="11111111-1111-4111-8111-111111111111",turnId="22222222-2222-4222-8222-222222222222";
 const epoch="33333333-3333-4333-8333-333333333333",queueInputId="44444444-4444-4444-8444-444444444444";
 const operationId="55555555-5555-4555-8555-555555555555",steeringInputId="66666666-6666-4666-8666-666666666666";
-const foreign="77777777-7777-4777-8777-777777777777",scope={kind:"manuscript" as const,manuscriptId:foreign};
+const foreign="77777777-7777-4777-8777-777777777777",scope={kind:"workspace" as const,resourceId:foreign};
 const queue:AgentQueueState={schemaVersion:1,conversationId,revision:7,paused:false,preparingInputId:null,
   inputs:[{inputId:queueInputId,text:"original instruction"}]};
 function proof(intent:AgentSteeringHandoffIntent):AgentSteeringHandoffProof{
@@ -34,10 +34,10 @@ function fixture(){
     throw Error(`unexpected ${command}`);
   });
   const steerInvoke=vi.fn(async(_command:string,_args:Record<string,unknown>):Promise<unknown>=>({schemaVersion:1,conversationId,turnId,inputId:steeringInputId}));
-  const writing=createAgentSteeringGateway(steerInvoke);
-  const send=vi.fn((request:Omit<AgentWritingSteerRequest,"manuscriptId">)=>writing.steerWriting({...request,manuscriptId:scope.manuscriptId}));
+  const workspace=createAgentSteeringGateway(steerInvoke);
+  const send=vi.fn((request:Omit<AgentWorkspaceSteerRequest,"resourceId">)=>workspace.steerWorkspace({...request,resourceId:scope.resourceId}));
   const ids=[operationId,steeringInputId];
-  const owner=new AgentSteeringHandoffController(conversationId,createAgentSteeringHandoffGateway(invoke),send,()=>ids.shift()!,value=>value.kind==="manuscript");
+  const owner=new AgentSteeringHandoffController(conversationId,createAgentSteeringHandoffGateway(invoke),send,()=>ids.shift()!,value=>value.kind==="workspace");
   return {owner,prepare,invoke,steerInvoke,send,isDisabled:()=>disabled,disable:()=>{disabled=true;},enable:()=>{disabled=false;}};
 }
 
@@ -47,7 +47,7 @@ it("requires fresh admission after an operation-bound Native rollback while keep
   expect(await f.owner.submit(queue,turnId,queueInputId,scope,f.isDisabled)).toBe(false);
   const original=f.owner.getSnapshot().intent;f.disable();
   expect(await f.owner.retry()).toBe(false);expect(f.prepare).toHaveBeenCalledOnce();expect(f.send).not.toHaveBeenCalled();
-  expect(f.owner.getSnapshot().intent).toEqual(original);expect(f.owner.getSnapshot().message).toMatch(/^WRITING_RUNTIME_UNAVAILABLE：/u);
+  expect(f.owner.getSnapshot().intent).toEqual(original);expect(f.owner.getSnapshot().message).toMatch(/^WORKSPACE_RUNTIME_UNAVAILABLE：/u);
   f.enable();expect(await f.owner.retry()).toBe(true);expect(f.prepare.mock.calls[1]).toEqual(f.prepare.mock.calls[0]);
   expect(f.steerInvoke).toHaveBeenCalledOnce();expect(f.owner.getSnapshot().acceptedOperationIds).toEqual([operationId]);f.owner.dispose();
 });

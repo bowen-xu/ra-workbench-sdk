@@ -11,7 +11,7 @@
     "version": 2,
     "childId": "55555555-5555-4555-8555-555555555555",
     "operationId": "00000000-0000-0000-0000-00000000001f",
-    "binding": { "kind": "paper", "resourceId": " paper " },
+    "binding": { "kind": "source", "resourceId": " source " },
     "submissionRequestId": "6d90feef-86d9-5025-ac59-97cc834ae984"
   }
 }

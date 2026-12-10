@@ -22,7 +22,7 @@ export interface NoteDocumentMetadata {
   readonly rememberReadingNote: (note: ReadingNoteBlock) => void;
 }
 
-export type ResearchObjectTargetKind = "paper" | "claim" | "manuscript";
+export type ResearchObjectTargetKind = string;
 
 export interface ResearchObjectTarget {
   readonly id: string;

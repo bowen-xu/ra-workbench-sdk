@@ -6,9 +6,9 @@ import type { AgentContextConfigurationSaveGateway } from "./contextConfiguratio
 
 const conversationId="11111111-1111-4111-8111-111111111111", epoch="22222222-2222-4222-8222-222222222222";
 const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
-const resource=(name:string)=>({resource:{kind:"paperMetadata" as const,resourceId:name},label:name});
+const resource=(name:string)=>({resource:{kind:"sourceMetadata" as const,resourceId:name},label:name});
 const initial:AgentContextState={...EMPTY_AGENT_CONTEXT,temporary:[resource("temporary")]};
-const later:AgentContextState={schemaVersion:1,persistent:[resource("paper")],temporary:[]};
+const later:AgentContextState={schemaVersion:1,persistent:[resource("source")],temporary:[]};
 const adapter=createStructuredDocumentAdapter((a,b)=>a===b?[]:[{fromA:0,toA:a.length,fromB:0,toB:b.length}]) as HbsDocumentAdapter<AgentContextState>;
 const settle=async()=>{for(let n=0;n<100;n++)await Promise.resolve();};
 

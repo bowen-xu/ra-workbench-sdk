@@ -3,8 +3,8 @@ import type { SourceLocator, SourceLineRange } from "@research-assistant/core/so
 import type {AgentEvidenceInput} from "@research-assistant/core/agent";
 
 export interface SourceNavigationLocation { readonly getAnchorRect: () => DOMRect | null; }
-export interface WritingSourceNavigation {
-  readonly manuscriptId: string;
+export interface WorkspaceSourceNavigation {
+  readonly resourceId: string;
   readonly path: string;
   readonly locator?: SourceLocator;
   readonly locate?: boolean;

@@ -18,7 +18,7 @@ it("preserves binding intent and accepts the same UUID spellings as native serde
 });
 it("requires an independent operation and a closed valid binding without adding target heuristics", () => {
   for (const patch of [{operationId: undefined}, {operationId: "00000000-0000-0000-0000-000000000000"},
-    {id: "invalid"}, {binding: null}, {binding: {kind: "other", resourceId: "one"}},
+    {id: "invalid"}, {binding: null}, {binding: {kind: "INVALID KIND!", resourceId: "one"}},
     {binding: {kind: "note", resourceId: ""}}, {binding: {kind: "note", resourceId: "a\0b"}}, {extra: true}])
     expect(() => decodeAgentCreateBoundRequest({...request, ...patch})).toThrow();
 });

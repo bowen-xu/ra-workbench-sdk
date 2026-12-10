@@ -14,7 +14,7 @@ it("matches the Rust origin wire, keeps archived parents and distinguishes roots
 });
 it("rejects unknown fields, missing lineage, invalid scopes and mismatched response identities", async () => {
   for (const invalid of [{ ...request, permission: "write" }, { ...request, binding: null },
-    { ...request, conversationId: "00000000-0000-0000-0000-000000000000" }, { ...request, binding: { kind: "shell", resourceId: "note" } },
+    { ...request, conversationId: "00000000-0000-0000-0000-000000000000" }, { ...request, binding: { kind: "INVALID KIND!", resourceId: "note" } },
     { ...request, binding: { kind: "note", resourceId: "\0" } }]) expect(() => decodeAgentForkOriginRequest(invalid)).toThrow(AgentCatalogDecodeError);
   for (const invalid of [{ ...fixture, origin: undefined }, { ...fixture, schemaVersion: 2 }, { ...fixture, origin: { ...fixture.origin, parentEndSeq: 0 } },
     { ...fixture, origin: { ...fixture.origin, parentEndSeq: 9 } }, { ...fixture, origin: { ...fixture.origin, parentEndSeq: 1.5 } },

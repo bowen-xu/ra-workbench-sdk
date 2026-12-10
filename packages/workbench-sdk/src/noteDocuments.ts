@@ -100,5 +100,5 @@ export function NotePageToolbar(props: {
     createElement(ActionMenu, {label: "更多页面操作", trigger: "⋯", className: "note-page-menu", portal: true, children: props.children}));
 }
 export type NoteDocumentTabTarget = {readonly kind: "page"; readonly pageId: string}
-  | {readonly kind: "writing"; readonly manuscriptId: string; readonly path: string};
+  | {readonly kind: "workspace"; readonly resourceId: string; readonly path: string};
 export declare function openNoteDocumentTab(target: NoteDocumentTabTarget, onOpened?: () => void): Promise<void>;

@@ -1,17 +1,17 @@
 import { afterEach, expect, it, vi } from "vitest";
-import type { AgentWritingQueueResponse } from "@research-assistant/core/agent";
+import type { AgentWorkspaceQueueResponse } from "@research-assistant/core/agent";
 import { createAgentInputQueueGateway } from "./inputQueue";
 import { AgentInputQueueController } from "./inputQueueController";
 
 const conversationId="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",requestId="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
-const manuscriptId="cccccccc-cccc-4ccc-8ccc-cccccccccccc",foreign="dddddddd-dddd-4ddd-8ddd-dddddddddddd";
-const scope={conversationId,manuscriptId};
-const empty:AgentWritingQueueResponse={schemaVersion:1,...scope,revision:4,paused:false,preparingInputId:null,inputs:[]};
+const resourceId="cccccccc-cccc-4ccc-8ccc-cccccccccccc",foreign="dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+const scope={conversationId,resourceId};
+const empty:AgentWorkspaceQueueResponse={schemaVersion:1,...scope,revision:4,paused:false,preparingInputId:null,inputs:[]};
 const edit={type:"add" as const,inputId:"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",text:"Original draft with its input",userInput:[{type:"text" as const,text:"Original draft with its input",textElements:[]}]};
 const original={...scope,requestId,expectedRevision:4,edit};
 const queuedInput={inputId:edit.inputId,text:edit.text,userInput:edit.userInput};
 function storageFailure(operationId=requestId) {
-  return {code:"QUEUE_STORAGE_FAILURE",...scope,requestId,operationId:requestId,scope:{kind:"manuscript",manuscriptId},
+  return {code:"QUEUE_STORAGE_FAILURE",...scope,requestId,operationId:requestId,scope:{kind:"workspace",resourceId},
     reason:{code:"DATA_SQL_COMMIT_UNKNOWN",reason:{operationId,phase:"sql_commit",safeCause:"sql_commit_outcome_unknown",sqlFence:"42",
       sqliteCode:"SystemIoFailure",sqliteExtendedCode:778,sql:"select private data",raw:"Authorization: Bearer private-token"}}};
 }
@@ -34,7 +34,7 @@ it("keeps the exact original edit and draft through three storage failures, then
   await vi.advanceTimersByTimeAsync(1200);expect(await work).toBe(false);
   expect(f.write).toHaveBeenCalledTimes(3);expect(f.write.mock.calls.map(([request])=>request)).toEqual([original,original,original]);
   const status=f.controller.getSnapshot();expect(status).toMatchObject({pending:true,uncertain:true,editing:false,retrying:false});
-  for(const token of ["QUEUE_STORAGE_FAILURE","DATA_SQL_COMMIT_UNKNOWN",conversationId,requestId,manuscriptId,
+  for(const token of ["QUEUE_STORAGE_FAILURE","DATA_SQL_COMMIT_UNKNOWN",conversationId,requestId,resourceId,
     "sql_commit_outcome_unknown","sqlFence=42","SystemIoFailure","778","最近存储诊断","当前结果仍未确认"])expect(status.error).toContain(token);
   expect(status.error).not.toMatch(/select private|Bearer|private-token/u);expect(acknowledge).not.toHaveBeenCalled();
   expect(f.controller.getPendingRequest()).toEqual(original);

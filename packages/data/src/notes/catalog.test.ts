@@ -3,7 +3,7 @@ import {decodeNotePageCatalogPage} from "./catalog";
 
 const item = () => ({id:"page:note", title:"标题", snippet:"",category:"independent",updatedAt:"2026-10-23T00:00:00Z",status:"active",isFavorite:false,target:{kind:"page",pageId:"note"}});
 it("decodes bounded catalog headers and reading aliases without editable content", () => {
-  const value = {revision:4,items:[item(),{...item(),id:"page:reading",category:"dependent",owner:{kind:"highlight",id:"source",label:"Paper"},target:{kind:"reading",pageId:"reading",noteId:"source"}}],nextCursor:"opaque"};
+  const value = {revision:4,items:[item(),{...item(),id:"page:reading",category:"dependent",owner:{kind:"highlight",id:"source",label:"Source"},target:{kind:"reading",pageId:"reading",noteId:"source"}}],nextCursor:"opaque"};
   expect(decodeNotePageCatalogPage(value,20)).toEqual(value);
 });
 it.each([

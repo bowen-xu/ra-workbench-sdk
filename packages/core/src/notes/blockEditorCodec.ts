@@ -108,8 +108,8 @@ function inlineFromEditor(value: unknown): NoteInlineContentV1 | undefined {
     return { type: "inlineFormula", source: typeof props.source === "string" ? props.source : "" };
   }
   if (item.type === "researchMention") {
-    const targetKind = typeof props.targetKind === "string" ? props.targetKind : "paper";
-    if (!["note_page", "reading_note", "paper", "claim", "manuscript"].includes(targetKind)) return undefined;
+    const targetKind = typeof props.targetKind === "string" ? props.targetKind : "note_page";
+    if (!/^[a-z][a-z0-9_]{0,63}$/u.test(targetKind)) return undefined;
     const content = Array.isArray(item.content) ? item.content.map(inlineFromEditor).filter((part): part is NoteTextContentV1 => part?.type === "text") : undefined;
     const defaultLabel = content?.length === 1 && content[0]?.text === props.labelSnapshot
       && content[0]?.styles.length === 1 && content[0]?.styles[0] === "bold"
@@ -117,7 +117,7 @@ function inlineFromEditor(value: unknown): NoteInlineContentV1 | undefined {
     return {
       ...(content === undefined || defaultLabel ? {} : { content }),
       type: "mention",
-      targetKind: targetKind as "note_page" | "reading_note" | "paper" | "claim" | "manuscript",
+      targetKind,
       targetId: typeof props.targetId === "string" ? props.targetId : "",
       labelSnapshot: typeof props.labelSnapshot === "string" ? props.labelSnapshot : "研究对象",
     };
@@ -232,10 +232,10 @@ function editorContent(block: PortableEditorBlock): NoteBlockContentV1 {
   }
   if (type === "formulaBlock") return { kind: "formula", source: typeof props.source === "string" ? props.source : "" };
   if (type === "pageLink" || type === "childPage" || type === "referenceLink") {
-    const targetKind = type === "childPage" || type === "pageLink" ? "note_page" : String(props.targetKind ?? "paper");
+    const targetKind = type === "childPage" || type === "pageLink" ? "note_page" : String(props.targetKind ?? "note_page");
     return {
       kind: "reference",
-      targetKind: targetKind as "note_page" | "reading_note" | "paper" | "claim" | "manuscript",
+      targetKind,
       targetId: String(props.targetId ?? ""), labelSnapshot: String(props.labelSnapshot ?? "研究对象"),
       quoteSnapshot: String(props.quoteSnapshot ?? ""),
     };

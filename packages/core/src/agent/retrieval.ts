@@ -1,4 +1,4 @@
-/** A user-confirmed concept-network trace selected for one Agent submission. */
+/** A user-confirmed retrieval-graph trace selected for one Agent submission. */
 export interface AgentRetrievalSelection {
   readonly traceId: string;
   readonly query: string;

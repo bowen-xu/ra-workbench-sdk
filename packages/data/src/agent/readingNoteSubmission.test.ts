@@ -7,9 +7,9 @@ const receipt = {conversationId, requestId, readingNoteId};
 function request() { return {conversationId, requestId, text: "Explain this note", context: {readingNoteId, expectedRevision: 3},
   model: {providerId: "deepseek", modelId: "deepseek-v4-pro", reasoningEffort: null}}; }
 function preview(revision = 3) {
-  const source = {anchorId: null, paperId: "retained-paper", paperTitle: "Retained paper", attachmentId: "retained-pdf", contentSha256: "a".repeat(64),
+  const source = {anchorId: null, sourceId: "retained-source", sourceTitle: "Retained source", attachmentId: "retained-pdf", contentSha256: "a".repeat(64),
     pageIndex: 2, pageLabel: null, rects: [], quoteExact: "Retained quote", quotePrefix: "", quoteSuffix: "", selector: null, locatorVersion: 1};
-  const anchor = {schemaVersion: 1, readingNoteId, noteRevision: revision, sourceAnchorId: null, paperId: source.paperId, attachmentId: source.attachmentId,
+  const anchor = {schemaVersion: 1, readingNoteId, noteRevision: revision, sourceAnchorId: null, sourceId: source.sourceId, attachmentId: source.attachmentId,
     contentSha256: source.contentSha256, pageIndex: 2, locatorVersion: 1};
   return {schemaVersion: 1, ...receipt, turnId, contextSnapshotId, input: {text: request().text, model: {providerId: "deepseek", modelId: "deepseek-v4-pro", revision: null}, reasoningEffort: null,
     context: [{kind: "note", sourceId: `reading-note:${readingNoteId}`, resourceId: readingNoteId, revision: `revision:${revision}:sha256:${"b".repeat(64)}`,

@@ -3,9 +3,9 @@ import { decodeAgentReadingNoteContextPreview, decodeAgentNoteContextPreview } f
 import { createAgentReadingNoteContextGateway } from "./readingNoteContext";
 const request = {readingNoteId: "a1111111-1111-4111-8111-111111111111", expectedRevision: 3};
 function preview() {
-  const origin = {anchorId: null, paperId: "paper", paperTitle: "Retained title", attachmentId: "attachment", contentSha256: "a".repeat(64), pageIndex: 2,
+  const origin = {anchorId: null, sourceId: "source-1", sourceTitle: "Retained title", attachmentId: "attachment", contentSha256: "a".repeat(64), pageIndex: 2,
     pageLabel: null, rects: [], quoteExact: "Source quote", quotePrefix: "", quoteSuffix: "", selector: null, locatorVersion: 1};
-  const anchor = {schemaVersion: 1, readingNoteId: request.readingNoteId, noteRevision: 3, sourceAnchorId: null, paperId: origin.paperId,
+  const anchor = {schemaVersion: 1, readingNoteId: request.readingNoteId, noteRevision: 3, sourceAnchorId: null, sourceId: origin.sourceId,
     attachmentId: origin.attachmentId, contentSha256: origin.contentSha256, pageIndex: 2, locatorVersion: 1};
   const content = {schemaVersion: 1, readingNoteId: request.readingNoteId, noteRevision: 3, noteType: "annotation", content: {body: "My interpretation", retained: true}, source: origin};
   return {schemaVersion: 1, source: {kind: "note", sourceId: `reading-note:${request.readingNoteId}`, resourceId: request.readingNoteId,
@@ -26,7 +26,7 @@ it("refuses changed identities, revisions, mismatched anchors and invalid source
   for (const patch of [{sourceId: "note:other"}, {resourceId: "other"}, {revision: `revision:4:sha256:${"b".repeat(64)}`}, {anchor: null}]) {
     expect(() => decodeAgentReadingNoteContextPreview({...preview(), source: {...preview().source, ...patch}}, request)).toThrow();
   }
-  for (const patch of [{pageIndex: -1}, {paperId: "different"}, {locatorVersion: 2}, {contentSha256: "invalid"}]) {
+  for (const patch of [{pageIndex: -1}, {sourceId: "different"}, {locatorVersion: 2}, {contentSha256: "invalid"}]) {
     const value = preview(), body = JSON.parse(value.source.text); Object.assign(body.source, patch); value.source.text = JSON.stringify(body);
     expect(() => decodeAgentReadingNoteContextPreview(value, request)).toThrow();
   }

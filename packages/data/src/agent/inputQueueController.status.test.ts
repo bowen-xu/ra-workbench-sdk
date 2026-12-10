@@ -1,14 +1,14 @@
 import {afterEach, expect, it, vi} from "vitest";
 import {agentQueueEditIntentFromRequest, type AgentQueueEditStatusResponse,
-  type AgentWritingQueueEditRequest, type AgentWritingQueueResponse} from "@research-assistant/core/agent";
+  type AgentWorkspaceQueueEditRequest, type AgentWorkspaceQueueResponse} from "@research-assistant/core/agent";
 import {AgentInputQueueController} from "./inputQueueController";
 
-const scope = {conversationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", manuscriptId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"};
+const scope = {conversationId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", resourceId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"};
 const requestId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc", epoch = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 const inputId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", foreign = "ffffffff-ffff-4fff-8fff-ffffffffffff";
-const empty: AgentWritingQueueResponse = {schemaVersion: 1, ...scope, revision: 0, paused: false, preparingInputId: null, inputs: []};
+const empty: AgentWorkspaceQueueResponse = {schemaVersion: 1, ...scope, revision: 0, paused: false, preparingInputId: null, inputs: []};
 const edit = {type: "add" as const, inputId, text: "原意图 e\u0301\n"};
-const original = (): AgentWritingQueueEditRequest => ({...scope, requestId, expectedRevision: 0, edit});
+const original = (): AgentWorkspaceQueueEditRequest => ({...scope, requestId, expectedRevision: 0, edit});
 function response(): AgentQueueEditStatusResponse {
   return {schemaVersion: 1, intent: agentQueueEditIntentFromRequest(original()), status: {
     type: "committed", proof: {schemaVersion: 1, operationId: requestId, conversationId: scope.conversationId,
@@ -18,9 +18,9 @@ function response(): AgentQueueEditStatusResponse {
   }};
 }
 function setup() {
-  const gateway = {read: vi.fn<() => Promise<AgentWritingQueueResponse>>().mockResolvedValue(empty),
-    edit: vi.fn<(request: AgentWritingQueueEditRequest) => Promise<AgentWritingQueueResponse>>().mockRejectedValue({code: "closed"}),
-    inspectEdit: vi.fn<(request: AgentWritingQueueEditRequest) => Promise<AgentQueueEditStatusResponse>>().mockResolvedValue(response())};
+  const gateway = {read: vi.fn<() => Promise<AgentWorkspaceQueueResponse>>().mockResolvedValue(empty),
+    edit: vi.fn<(request: AgentWorkspaceQueueEditRequest) => Promise<AgentWorkspaceQueueResponse>>().mockRejectedValue({code: "closed"}),
+    inspectEdit: vi.fn<(request: AgentWorkspaceQueueEditRequest) => Promise<AgentQueueEditStatusResponse>>().mockResolvedValue(response())};
   const nextId = vi.fn(() => requestId), controller = new AgentInputQueueController(gateway, scope, nextId);
   return {gateway, nextId, controller};
 }
@@ -41,7 +41,7 @@ it("signs off an exact lost-reply proof once and reads current Q without install
 it("checks a restored original only after reliable persistence, without another edit or ID", async () => {
   const f = setup(), acknowledge = vi.fn(); await f.controller.reload();
   let saved = false;
-  const persist = vi.fn(async (request: AgentWritingQueueEditRequest) => {expect(request).toEqual(original()); saved = true;});
+  const persist = vi.fn(async (request: AgentWorkspaceQueueEditRequest) => {expect(request).toEqual(original()); saved = true;});
   f.gateway.inspectEdit.mockImplementation(async () => {expect(saved).toBe(true); return response();});
   expect(f.controller.restorePending(original(), acknowledge, persist)).toBe(true);
   expect(await f.controller.retry()).toBe(true);
@@ -75,7 +75,7 @@ it.each(["notFound", "unconfirmed", "deleted"] as const)("%s never signs off or 
 it.each(["echo", "proof", "queue"])("rejects a foreign %s even from an inspection-capable gateway", async part => {
   const f = setup(), acknowledge = vi.fn(), known = response();
   if (known.status.type !== "committed") throw new Error("fixture");
-  const changed = part === "echo" ? {...known, intent: {...known.intent, scope: {kind: "manuscript" as const, manuscriptId: foreign}}}
+  const changed = part === "echo" ? {...known, intent: {...known.intent, scope: {kind: "workspace" as const, resourceId: foreign}}}
     : part === "proof" ? {...known, status: {...known.status, proof: {...known.status.proof, operationId: foreign}}}
       : {...known, status: {...known.status, queue: {...known.status.queue, revision: 99}}};
   f.gateway.inspectEdit.mockResolvedValue(changed); f.controller.restorePending(original(), acknowledge);

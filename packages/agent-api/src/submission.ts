@@ -1,5 +1,5 @@
 /** Shared immutable submission contract from SDK 864a8e5 submission.rs. */
-export type ContextSourceKind = 'manuscript' | 'paper' | 'note' | 'retrieval' | 'userResource';
+export type ContextSourceKind = string;
 export interface ContextText {
   readonly sourceId: string;
   readonly kind: ContextSourceKind;

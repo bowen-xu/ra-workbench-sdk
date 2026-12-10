@@ -3,7 +3,7 @@ import {expect, test} from 'vitest';
 import {DataValueSerde, DataResourceGrantSerde, DataCallSerde, DataRowsSerde, DataResultSerde, DataValueError, DataValidationError, validateDataValue, validateDataCallFor, validateDataRowsFor, type DataType, type DataValue, type DataResourceGrant, type DataCall, type DataField} from '@research-assistant/workbench-backend-sdk/data';
 import {fromValue, toValue, roundtrip, object, array} from './fixture.mts';
 function field(dataType: DataType, nullable: boolean): DataField {return {dataType, nullable};}
-function grant(): DataResourceGrant {return {id: 'nal.annotation.by-target', version: 1, sha256: 'a1'.repeat(32), access: 'read', parameters: [field('text', false)], columns: [field('integer', false), field('text', true)]};}
+function grant(): DataResourceGrant {return {id: 'source.annotation.by-target', version: 1, sha256: 'a1'.repeat(32), access: 'read', parameters: [field('text', false)], columns: [field('integer', false), field('text', true)]};}
 function call(arguments_: readonly DataValue[]): DataCall {const declaration = grant(); return {id: declaration.id, version: declaration.version, arguments: arguments_};}
 function rejected(action: () => void): DataValidationError {try {action();} catch (cause) {expect(cause).toBeInstanceOf(DataValidationError); if (!(cause instanceof DataValidationError)) throw cause; return cause;} throw new Error('original validation unexpectedly succeeded');}
 test('tagged_values_preserve_integer_limits_bytes_null_and_finite_reals', () => {

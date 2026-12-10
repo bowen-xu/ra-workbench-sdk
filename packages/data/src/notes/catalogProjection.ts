@@ -120,20 +120,20 @@ export function projectNoteCatalogHeader(input: {
     throw new NotesGatewayError("index_failed", "note_catalog_ordinal_invalid：笔记搜索投影标识无效，请重建派生索引。");
   if (source && source.pageId !== page.id) throw new NotesGatewayError("invalid_input", "note_catalog_source_mismatch：笔记来源与页面不一致。");
   const dependent = source !== undefined && isDependentReadingNote(source);
-  const labels = input.links.filter(link => link.sourcePageId === page.id && (link.target.kind === "paper" || link.target.kind === "manuscript"))
+  const labels = input.links.filter(link => link.sourcePageId === page.id && !["note_page", "reading_note", "claim"].includes(link.target.kind))
     .map(link => link.target.labelSnapshot).filter(Boolean);
   const sourceLabel = labels.join(" · ");
   const title = source ? runtime.displayTitle(input.bodyFirstLine, source.source.quoteExact, page.title) : page.title;
   const item: NoteIndexItem = {
     id: `page:${page.id}`, title, snippet: "", category: dependent ? "dependent" : "independent",
-    ...(dependent ? {owner: {kind: "highlight", id: source!.id, label: source!.source.paperTitle}} : {}),
+    ...(dependent ? {owner: {kind: "highlight", id: source!.id, label: source!.source.sourceTitle}} : {}),
     ...(sourceLabel ? {sourceLabel} : {}), updatedAt: page.updatedAt, status: page.status,
     isFavorite: !dependent && page.isFavorite,
     ...(input.favoritePosition === undefined ? {} : {favoritePosition: input.favoritePosition}),
     target: source ? {kind: "reading",pageId: page.id,noteId: source.id} : {kind: "page",pageId: page.id},
   };
-  const provenance = input.links.find(link => link.sourcePageId === page.id && link.sourceBlockId === undefined && link.relation === "derived_from" && link.target.kind === "paper");
-  const metadataText = runtime.fold([title, sourceLabel, source?.source.quoteExact, source?.source.paperTitle, provenance?.target.id ?? page.literaturePaperId].filter(Boolean).join(" "));
+  const provenance = input.links.find(link => link.sourcePageId === page.id && link.sourceBlockId === undefined && link.relation === "derived_from" && !["note_page", "reading_note", "claim"].includes(link.target.kind));
+  const metadataText = runtime.fold([title, sourceLabel, source?.source.quoteExact, source?.source.sourceTitle, provenance?.target.id ?? page.sourceItemId].filter(Boolean).join(" "));
   return {item, bodyFirstLine: input.bodyFirstLine, metadataText, ordinal: input.ordinal, orderKeys: [...orderKeys(item, runtime),noteCatalogObjectOrderKey({item})]};
 }
 
@@ -150,17 +150,17 @@ export async function projectNoteCatalogHeaderAsync(input: {
     throw new NotesGatewayError("index_failed", "note_catalog_ordinal_invalid：笔记搜索投影标识无效，请重建派生索引。");
   if (source && source.pageId !== page.id) throw new NotesGatewayError("invalid_input", "note_catalog_source_mismatch：笔记来源与页面不一致。");
   const dependent = source !== undefined && isDependentReadingNote(source);
-  const labels = input.links.filter(link => link.sourcePageId === page.id && (link.target.kind === "paper" || link.target.kind === "manuscript"))
+  const labels = input.links.filter(link => link.sourcePageId === page.id && !["note_page", "reading_note", "claim"].includes(link.target.kind))
     .map(link => link.target.labelSnapshot).filter(Boolean);
   const sourceLabel = labels.join(" · ");
   const title = source ? runtime.displayTitle(input.bodyFirstLine, source.source.quoteExact, page.title) : page.title;
   const item: NoteIndexItem = {id: `page:${page.id}`, title, snippet: "", category: dependent ? "dependent" : "independent",
-    ...(dependent ? {owner: {kind: "highlight", id: source!.id, label: source!.source.paperTitle}} : {}),
+    ...(dependent ? {owner: {kind: "highlight", id: source!.id, label: source!.source.sourceTitle}} : {}),
     ...(sourceLabel ? {sourceLabel} : {}), updatedAt: page.updatedAt, status: page.status,
     isFavorite: !dependent && page.isFavorite, ...(input.favoritePosition === undefined ? {} : {favoritePosition: input.favoritePosition}),
     target: source ? {kind: "reading",pageId: page.id,noteId: source.id} : {kind: "page",pageId: page.id}};
-  const provenance = input.links.find(link => link.sourcePageId === page.id && link.sourceBlockId === undefined && link.relation === "derived_from" && link.target.kind === "paper");
-  const metadataText = runtime.fold([title, sourceLabel, source?.source.quoteExact, source?.source.paperTitle, provenance?.target.id ?? page.literaturePaperId].filter(Boolean).join(" "));
+  const provenance = input.links.find(link => link.sourcePageId === page.id && link.sourceBlockId === undefined && link.relation === "derived_from" && !["note_page", "reading_note", "claim"].includes(link.target.kind));
+  const metadataText = runtime.fold([title, sourceLabel, source?.source.quoteExact, source?.source.sourceTitle, provenance?.target.id ?? page.sourceItemId].filter(Boolean).join(" "));
   return {item, bodyFirstLine: input.bodyFirstLine, metadataText, ordinal: input.ordinal, orderKeys: [...await orderKeysAsync(item, runtime),noteCatalogObjectOrderKey({item})]};
 }
 

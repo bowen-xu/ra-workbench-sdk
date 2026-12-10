@@ -4,7 +4,7 @@ import { DocumentVersionConflict } from "./document";
 import { HbsSession } from "./session";
 
 const empty = { schemaVersion: 1, persistent: [], temporary: [] };
-const resource = (id: string) => ({ label: id, resource: { kind: "paperMetadata", resourceId: id } });
+const resource = (id: string) => ({ label: id, resource: { kind: "sourceMetadata", resourceId: id } });
 const local = { ...empty, persistent: [resource("local")] };
 const remote = { ...empty, persistent: [resource("remote")] };
 const diff = (a: string, b: string) => a === b ? [] : [{ fromA: 0, toA: a.length, fromB: 0, toB: b.length }];

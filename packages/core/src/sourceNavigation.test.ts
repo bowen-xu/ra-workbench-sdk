@@ -3,13 +3,13 @@ import { expect, it, vi } from "vitest";
 import { formatSourceLink, parseSourceLink, resolveSourcePath, sourcePath, type SourceDirectoryNode } from "./sourceNavigation";
 
 it("normalizes paths inside a namespace and preserves exact encoded identities", () => {
-  expect(parseSourceLink("source://library/paper/./a/../file").path).toEqual(["library", "paper", "file"]);
+  expect(parseSourceLink("source://library/item/./a/../file").path).toEqual(["library", "item", "file"]);
   expect(sourcePath("writings", "project", "引言.tex")).toBe("source://writings/project/%E5%BC%95%E8%A8%80.tex");
   const link = {path: ["writings", "project", "sections/引言.tex"], locator: {kind: "line" as const, range: {startLine: 2, startColumn: 3, endLine: 4, endColumn: 8}}};
   expect(parseSourceLink(formatSourceLink(link))).toEqual(link);
   expect(sourcePath("writings", "project", "a)b!.tex")).toBe("source://writings/project/a%29b%21.tex");
 });
-it.each(["source://paper", "source://system/structured-task", "source://library/../notes/id", "source://notes/%2E%2E/library/id", "source:///notes/id", "source://notes//id", "source://notes/%00", "source://notes/%zz", "source://notes/id?x=y", "file:///tmp/a"])("rejects old addresses and invalid namespace paths %s", href => {
+it.each(["source://unknown", "source://system/structured-task", "source://library/../notes/id", "source://notes/%2E%2E/library/id", "source:///notes/id", "source://notes//id", "source://notes/%00", "source://notes/%zz", "source://notes/id?x=y", "file:///tmp/a"])("rejects old addresses and invalid namespace paths %s", href => {
   expect(() => parseSourceLink(href)).toThrow();
 });
 it("resolves each exact child without inferring a type from its ID", async () => {
@@ -21,7 +21,7 @@ it("resolves each exact child without inferring a type from its ID", async () =>
 });
 it("preserves page, block and line locators", () => {
   const range = {startLine: 2, startColumn: 3, endLine: 4, endColumn: 5};
-  for (const link of [{path: ["library", "paper", "file"], locator: {kind: "line" as const, range, pageNumber: 7}}, {path: ["notes", "note"], locator: {kind: "block" as const, blockId: "b", range}}]) {
+  for (const link of [{path: ["library", "item", "file"], locator: {kind: "line" as const, range, pageNumber: 7}}, {path: ["notes", "note"], locator: {kind: "block" as const, blockId: "b", range}}]) {
     expect(parseSourceLink(formatSourceLink(link))).toEqual(link);
   }
   for (const fragment of ["line{0:2-1:2-2}", "block{b}#line{3:2-1:2-2}", "block{b}#line{4-1:2-1}", "line{1-1:2-2}#block{b}", "block{}", "line{1-1:9007199254740993-1}"]) {

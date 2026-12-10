@@ -3,7 +3,7 @@
     "schemaVersion": 1,
     "requestId": "00000000-0000-0000-0000-000000000002",
     "conversationId": "00000000-0000-0000-0000-000000000001",
-    "binding": { "kind": "manuscript", "resourceId": "fixture-manuscript" },
+    "binding": { "kind": "workspace", "resourceId": "fixture-workspace" },
     "expectedTitle": "研究对话",
     "expectedDurableCount": 12,
     "force": false

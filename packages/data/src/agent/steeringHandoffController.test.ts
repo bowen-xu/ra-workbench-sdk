@@ -88,7 +88,7 @@ it("persists the steering owner before handoff registration and never changes it
   expect(await f.owner.retry()).toBe(true);expect(ownerProof).toHaveBeenCalledTimes(2);expect(f.send).toHaveBeenCalledTimes(2);
 });
 it.each([
-  {kind:"manuscript",manuscriptId:epoch}, {kind:"paper",paperId:epoch},
+  {kind:"workspace",resourceId:epoch}, {kind:"source",resourceId:epoch},
   {kind:"note",resourceId:epoch}, {kind:"readingNote",resourceId:epoch},
 ] as const)("keeps the original $kind scope when a steer reply is lost",async scope=>{
   const f=fixture(()=>true);await f.owner.refresh(()=>false);
@@ -102,7 +102,7 @@ it.each([
 });
 it("does not route a bound scope through a context-only sender",async()=>{
   const f=fixture();await f.owner.refresh(()=>false);
-  expect(await f.owner.submit(queue,turnId,queueInputId,{kind:"manuscript",manuscriptId:epoch})).toBe(false);
+  expect(await f.owner.submit(queue,turnId,queueInputId,{kind:"workspace",resourceId:epoch})).toBe(false);
   expect(f.prepare).not.toHaveBeenCalled();expect(f.send).not.toHaveBeenCalled();
 });
 it("registers frozen identities before sending and finishes only on confirmed history",async()=>{

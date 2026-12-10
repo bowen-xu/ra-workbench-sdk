@@ -1,7 +1,7 @@
 /** Original non-serialization validation tests from SDK data/tests.rs. */
 import {expect,test} from 'vitest';
 import {data} from '@research-assistant/workbench-backend-sdk';
-const grant=():data.DataResourceGrant=>({id:'nal.annotation.by-target',version:1,sha256:'a1'.repeat(32),access:'read',parameters:[{dataType:'text',nullable:false}],columns:[{dataType:'integer',nullable:false},{dataType:'text',nullable:true}]});
+const grant=():data.DataResourceGrant=>({id:'source.annotation.by-target',version:1,sha256:'a1'.repeat(32),access:'read',parameters:[{dataType:'text',nullable:false}],columns:[{dataType:'integer',nullable:false},{dataType:'text',nullable:true}]});
 const call=(arguments_:readonly data.DataValue[]):data.DataCall=>({id:grant().id,version:1,arguments:arguments_});
 function rejected(action:()=>void,code:data.DataValidationErrorCode,details?:Partial<data.DataErrorDetails>):void{
  try{action();throw new Error('expected validation rejection');}catch(error){expect(error).toBeInstanceOf(data.DataValidationError);expect(error).toMatchObject({code,...(details===undefined?{}:{details})});}

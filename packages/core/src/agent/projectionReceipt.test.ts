@@ -46,13 +46,13 @@ it("preserves a child creation intent only for its accepted provider call", () =
   const call: AgentEventPayload = { type: "itemAccepted", turnId, itemId: callItem,
     kind: { type: "toolCall", callId, name: "research_spawn_subtask", providerCallId: "provider-call" }, text: "{}", phase: null, source: null };
   const prepared: AgentEventPayload = { type: "childCreationPrepared", turnId, callId, version: 1, childId: resultItem,
-    operationId: conversationId, binding: { kind: "paper", resourceId: " paper " } };
+    operationId: conversationId, binding: { kind: "source", resourceId: " source " } };
   const start = prefix[0]!;
   expect(() => project([start, prepared])).toThrow();
   expect(() => decodeAgentEvent({ schemaVersion: 1, conversationId, seq: 3, timestampMs: 1, requestId: turnId,
     payload: { ...prepared, version: 2 } })).toThrow();
   const state = project([start, call, prepared]);
-  expect(state.turns.get(turnId)?.childCreationIntents?.get(callId)).toEqual({ childId: resultItem, operationId: conversationId, binding: { kind: "paper", resourceId: " paper " } });
+  expect(state.turns.get(turnId)?.childCreationIntents?.get(callId)).toEqual({ childId: resultItem, operationId: conversationId, binding: { kind: "source", resourceId: " source " } });
   const preparedV2: AgentEventPayload = { ...prepared, version: 2, submissionRequestId: childCreationFixtureV2.payload.submissionRequestId };
   const stateV2 = project([start, call, preparedV2]);
   expect(stateV2.turns.get(turnId)?.childCreationIntents?.get(callId)?.submissionRequestId).toBe(childCreationFixtureV2.payload.submissionRequestId);

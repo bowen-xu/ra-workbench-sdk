@@ -223,7 +223,7 @@ export class AgentSteeringHandoffController {
   private blockAdmission(intent:AgentSteeringHandoffIntent):false{
     this.admissionBlocked=this.prepareMayHaveDispatched;
     this.update({phase:"error",...(!this.prepareMayHaveDispatched?{intent:null}:{}),
-      message:`WRITING_RUNTIME_UNAVAILABLE：写作插件未就绪，尚未发送新的队列引导，原队列与恢复记录已保留。[conversationId=${intent.conversationId}；operationId=${intent.operationId}；inputId=${intent.steeringInputId}；queueInputId=${intent.queueInputId}]`});
+      message:`WORKSPACE_RUNTIME_UNAVAILABLE：工作区插件未就绪，尚未发送新的队列引导，原队列与恢复记录已保留。[conversationId=${intent.conversationId}；operationId=${intent.operationId}；inputId=${intent.steeringInputId}；queueInputId=${intent.queueInputId}]`});
     return false;
   }
 }

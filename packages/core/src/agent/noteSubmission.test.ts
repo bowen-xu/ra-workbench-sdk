@@ -20,7 +20,7 @@ it("decodes prepared and restored note evidence with frozen application skills",
   };
   expect(decodeAgentNoteSubmissionPreview(response).input.skills).toEqual([skill]);
   expect(decodeAgentNoteSubmissionPreview(JSON.parse(JSON.stringify(response))).input.skills).toEqual([skill]);
-  skill.descriptor.identity.environment_id = "manuscript:other";
+  skill.descriptor.identity.environment_id = "workspace:other";
   expect(() => decodeAgentNoteSubmissionPreview(response)).toThrow();
 });
 

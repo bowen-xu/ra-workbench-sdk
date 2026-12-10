@@ -5,9 +5,9 @@ import type {StructuredHistoryRequest, StructuredLegacyImport, StructuredResourc
 
 export type StructuredResourceEvidence = AiEvidenceItem & {readonly fieldIds?: readonly string[]};
 export interface StructuredResourceGateway {
-  subscribeChanges?(changed: (change: {resourceId: string; paperId: string | null}) => void): Promise<() => void>;
+  subscribeChanges?(changed: (change: {resourceId: string; ownerId: string | null}) => void): Promise<() => void>;
   createTemplate(title: string, requestId: string): Promise<StructuredResource>;
-  list(paperId?: string): Promise<readonly StructuredResource[]>;
+  list(ownerId?: string): Promise<readonly StructuredResource[]>;
   get(resourceId: string): Promise<StructuredResource>;
   getSources(resourceId: string): Promise<readonly StructuredResourceEvidence[]>;
   getVersion(resourceId: string, revision: number): Promise<StructuredResource>;

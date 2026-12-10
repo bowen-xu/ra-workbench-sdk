@@ -21,9 +21,9 @@ function fixture(kind:AgentNoteQueueScope["scope"]["kind"]) {
     }]}),
   }:{
     kind:"note" as const,sourceId:`reading-note:${resourceId}`,resourceId,revision:`revision:3:sha256:${"b".repeat(64)}`,
-    anchor:JSON.stringify({schemaVersion:1,readingNoteId:resourceId,noteRevision:3,sourceAnchorId:null,paperId:"paper",attachmentId:"pdf",contentSha256:"a".repeat(64),pageIndex:2,locatorVersion:1}),
+    anchor:JSON.stringify({schemaVersion:1,readingNoteId:resourceId,noteRevision:3,sourceAnchorId:null,sourceId:"source-1",attachmentId:"pdf",contentSha256:"a".repeat(64),pageIndex:2,locatorVersion:1}),
     text:JSON.stringify({schemaVersion:1,readingNoteId:resourceId,noteRevision:3,noteType:"annotation",content:{body:"Saved annotation"},source:{
-      anchorId:null,paperId:"paper",paperTitle:"Synthetic",attachmentId:"pdf",contentSha256:"a".repeat(64),pageIndex:2,pageLabel:null,rects:[],quoteExact:"Retained quote",quotePrefix:"",quoteSuffix:"",selector:null,locatorVersion:1,
+      anchorId:null,sourceId:"source-1",sourceTitle:"Synthetic",attachmentId:"pdf",contentSha256:"a".repeat(64),pageIndex:2,pageLabel:null,rects:[],quoteExact:"Retained quote",quotePrefix:"",quoteSuffix:"",selector:null,locatorVersion:1,
     }}),
   };
   const request:AgentNoteQueuePrepareRequest={inputId,expectedRevision:4,submission};
@@ -87,7 +87,7 @@ for(const kind of ["note","readingNote"] as const){
 it("enforces strict queue authority, UTF-8 limits and safe revisions before invocation",async()=>{
   const {scope,request}=fixture("note"),invoke=vi.fn(),gateway=createAgentNoteQueueGateway(invoke);
   expect(()=>decodeAgentNoteQueueScope({...scope,tools:[]})).toThrow();
-  expect(()=>decodeAgentNoteQueueScope({...scope,scope:{...scope.scope,kind:"paper"}})).toThrow();
+  expect(()=>decodeAgentNoteQueueScope({...scope,scope:{...scope.scope,kind:"source"}})).toThrow();
   expect(()=>decodeAgentNoteQueuePrepareRequest({...request,expectedRevision:Number.MAX_SAFE_INTEGER})).toThrow();
   for(const edit of [{type:"add",inputId,text:"界".repeat(21846)},{type:"add",inputId,text:"\ud800"},{type:"add",inputId,text:"x",allowWrite:true}]){
     await expect(gateway.edit({...scope,requestId,expectedRevision:0,edit} as never)).rejects.toThrow();

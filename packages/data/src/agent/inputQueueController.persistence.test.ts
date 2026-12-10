@@ -2,7 +2,7 @@ import {afterEach, expect, it, vi} from "vitest";
 import type {AgentQueueCommand, AgentQueueEdit, AgentQueueState} from "@research-assistant/core/agent";
 import {AgentInputQueueController} from "./inputQueueController";
 
-const scope = {conversationId: "conversation", manuscriptId: "manuscript", kind: "writing"};
+const scope = {conversationId: "conversation", resourceId: "workspace-1", kind: "workspace"};
 type Request = typeof scope & AgentQueueCommand;
 const empty: AgentQueueState = {schemaVersion: 1, conversationId: scope.conversationId, revision: 4, paused: true, preparingInputId: null, inputs: []};
 const resumed = {...empty, revision: 5, paused: false};
@@ -44,7 +44,7 @@ it("disposal during reliable save prevents the later gateway write and acknowled
 it("reopens by reserving exactly the saved scope/op/Q/edit without sending, and current reads do not acknowledge", async () => {
   const f = setup(), saved = command(), acknowledge = vi.fn(), save = vi.fn(async () => {});
   const reordered = {edit: saved.edit, expectedRevision: saved.expectedRevision, requestId: saved.requestId, kind: scope.kind,
-    manuscriptId: scope.manuscriptId, conversationId: scope.conversationId};
+    resourceId: scope.resourceId, conversationId: scope.conversationId};
   expect(f.controller.restorePending(reordered, acknowledge, save)).toBe(true); expect(f.gateway.edit).not.toHaveBeenCalled(); expect(f.nextId).not.toHaveBeenCalled();
   reordered.expectedRevision = 99; expect(f.controller.getPendingRequest()).toEqual(saved);
   f.gateway.read.mockResolvedValue({...empty, revision: 12}); await f.controller.reload(); expect(acknowledge).not.toHaveBeenCalled();
@@ -54,7 +54,7 @@ it("reopens by reserving exactly the saved scope/op/Q/edit without sending, and 
 });
 it("rejects every foreign scope field or extra scope dimension without replacing the reserved command", async () => {
   const f = setup();
-  for (const patch of [{conversationId: "other"}, {manuscriptId: "other"}, {kind: "note"}, {resourceId: "extra"}])
+  for (const patch of [{conversationId: "other"}, {resourceId: "other"}, {kind: "note"}, {extraId: "extra"}])
     expect(f.controller.restorePending({...command(), ...patch})).toBe(false);
   expect(f.controller.getPendingRequest()).toBeNull(); expect(f.controller.restorePending(command())).toBe(true);
   for (const patch of [{requestId: "newer-operation"}, {expectedRevision: 8}, {edit: {type: "pause" as const}}])

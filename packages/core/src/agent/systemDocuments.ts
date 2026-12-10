@@ -43,15 +43,17 @@ export function systemDocumentId(reference: AgentReferenceInput): string | undef
 }
 
 /** Registered Agent resource paths, independent of installation and content versions. */
-const registeredPaths: Readonly<Record<string,string>> = {
+const registeredPaths: Record<string, string> = {
   "structured-task": "prompts/structured-task.md",
   "structured-reading-contract": "prompts/structured-reading-contract.md",
-  "generate-paper-portrait": "skills/generate-paper-portrait/SKILL.md",
   "edit-structured-resources": "skills/edit-structured-resources/SKILL.md",
   "portrait-reference": "skills/edit-structured-resources/references/portrait.md",
   "reading-reference": "skills/edit-structured-resources/references/reading.md",
   "templates-reference": "skills/edit-structured-resources/references/templates.md",
 };
+export function registerSystemDocumentPath(id: string, relativePath: string): void {
+  registeredPaths[id] = relativePath;
+}
 export function systemDocumentPath(id: string): string | undefined {
   return Object.hasOwn(registeredPaths,id) ? sourcePath("agents", ...registeredPaths[id]!.split("/")) : undefined;
 }

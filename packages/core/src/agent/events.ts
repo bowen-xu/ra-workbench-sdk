@@ -45,8 +45,8 @@ export type AgentEventPayload =
   | { readonly type: "reasoningSummaryPartAdded"; readonly turnId: string; readonly itemId: string; readonly summaryIndex: AgentReasoningSummaryIndex }
   | { readonly type: "reasoningSummaryDelta"; readonly turnId: string; readonly itemId: string; readonly summaryIndex: AgentReasoningSummaryIndex; readonly text: string }
   | { readonly type: "itemCompleted"; readonly turnId: string; readonly itemId: string }
-  | { readonly type: "childCreationPrepared"; readonly turnId: string; readonly callId: string; readonly version: 1; readonly childId: string; readonly operationId: string; readonly binding: { readonly kind: "manuscript" | "paper" | "note" | "readingNote"; readonly resourceId: string } }
-  | { readonly type: "childCreationPrepared"; readonly turnId: string; readonly callId: string; readonly version: 2; readonly childId: string; readonly operationId: string; readonly submissionRequestId: string; readonly binding: { readonly kind: "manuscript" | "paper" | "note" | "readingNote"; readonly resourceId: string } }
+  | { readonly type: "childCreationPrepared"; readonly turnId: string; readonly callId: string; readonly version: 1; readonly childId: string; readonly operationId: string; readonly binding: { readonly kind: string; readonly resourceId: string } }
+  | { readonly type: "childCreationPrepared"; readonly turnId: string; readonly callId: string; readonly version: 2; readonly childId: string; readonly operationId: string; readonly submissionRequestId: string; readonly binding: { readonly kind: string; readonly resourceId: string } }
   | { readonly type: "toolReceiptPending" | "toolReceiptConfirmed"; readonly turnId: string; readonly callId: string }
   | { readonly type: "usage"; readonly turnId: string; readonly inputTokens: number | null; readonly outputTokens: number | null }
   | { readonly type: "turnFailed"; readonly turnId: string; readonly error: string; readonly category: AgentFailureCategory }
@@ -178,7 +178,8 @@ function payload(value: unknown): AgentEventPayload {
       if ([turnId, callId, childId, operationId].includes("00000000-0000-0000-0000-000000000000")) throw new AgentEventDecodeError();
       const binding = record(input.binding, ["kind", "resourceId"]), resourceId = name(binding.resourceId);
       if (resourceId.includes("\0")) throw new AgentEventDecodeError();
-      const base = { type: value.type, turnId, callId, childId, operationId, binding: { kind: choice(binding.kind, ["manuscript", "paper", "note", "readingNote"] as const), resourceId } };
+      if (typeof binding.kind !== "string" || !/^[a-z][a-zA-Z0-9_-]{0,63}$/u.test(binding.kind)) throw new AgentEventDecodeError();
+      const base = { type: value.type, turnId, callId, childId, operationId, binding: { kind: binding.kind, resourceId } };
       if (input.version === 1) {
         if (input.submissionRequestId != null) throw new AgentEventDecodeError();
         return { ...base, version: 1 };

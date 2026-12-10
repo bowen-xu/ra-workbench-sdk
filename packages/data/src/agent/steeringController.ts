@@ -64,7 +64,7 @@ export class AgentSteeringController<S extends {conversationId:string;turnId:str
     if(!wasUncertain&&this.isAdmissionDisabled?.()){
       const reject=this.rejection;this.rejection=undefined;this.acknowledgment=undefined;reject?.();
       this.confirmations.delete(request.inputId);
-      this.update({phase:"rejected",request,status:`WRITING_RUNTIME_UNAVAILABLE：写作插件未就绪，补充说明未发送，草稿已保留。[conversationId=${request.conversationId}；turnId=${request.turnId}；inputId=${request.inputId}]`,
+      this.update({phase:"rejected",request,status:`WORKSPACE_RUNTIME_UNAVAILABLE：工作区插件未就绪，补充说明未发送，草稿已保留。[conversationId=${request.conversationId}；turnId=${request.turnId}；inputId=${request.inputId}]`,
         awaitingHistory:(this.state.awaitingHistory??[]).filter(item=>item.inputId!==request.inputId)});
       return false;
     }

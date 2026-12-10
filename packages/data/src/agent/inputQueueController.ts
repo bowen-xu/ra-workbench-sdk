@@ -1,6 +1,6 @@
 import { decodeAgentQueueEditStatusResponse, decodeAgentQueueStorageFailure, type AgentQueueEditStatusResponse,
   type AgentQueueStorageFailure, type AgentQueueEdit, type AgentQueueCommand,
-  type AgentQueueState, type AgentWritingQueueResponse, type AgentWritingQueueScope } from "@research-assistant/core/agent";
+  type AgentQueueState, type AgentWorkspaceQueueResponse, type AgentWorkspaceQueueScope } from "@research-assistant/core/agent";
 import { queueEditFailureMessage } from "./queueEditFailureMessage.js";
 export interface AgentQueueGateway<S,Q extends AgentQueueState> {
   read(scope:S):Promise<Q>;
@@ -8,7 +8,7 @@ export interface AgentQueueGateway<S,Q extends AgentQueueState> {
   inspectEdit?(request:S & AgentQueueCommand):Promise<AgentQueueEditStatusResponse>;
 }
 
-export interface AgentInputQueueState<Q extends AgentQueueState = AgentWritingQueueResponse> {
+export interface AgentInputQueueState<Q extends AgentQueueState = AgentWorkspaceQueueResponse> {
   readonly queue: Q | null;
   readonly loading: boolean;
   readonly editing: boolean;
@@ -28,7 +28,7 @@ function queueValueKey(value: unknown): string | undefined {
 }
 /** One controller per host/conversation. Dispose fences every late response;
  * uncertain writes keep their original request even after a successful reload. */
-export class AgentInputQueueController<S = AgentWritingQueueScope,Q extends AgentQueueState = AgentWritingQueueResponse> {
+export class AgentInputQueueController<S = AgentWorkspaceQueueScope,Q extends AgentQueueState = AgentWorkspaceQueueResponse> {
   private state: AgentInputQueueState<Q> = { queue: null, loading: false, editing: false, error: null, uncertain: false, pending: false };
   private readonly listeners = new Set<() => void>();
   private pending: (S & AgentQueueCommand) | null = null;
@@ -299,7 +299,7 @@ export class AgentInputQueueController<S = AgentWritingQueueScope,Q extends Agen
     this.beforeSend = undefined; this.beforeSendReady = false; this.prepareNewIntent = undefined;
     this.isAdmissionDisabled = undefined; this.mayHaveDispatched = false;
     this.publish({editing: false, retrying: false, pending: false, uncertain: false,
-      error: `WRITING_RUNTIME_UNAVAILABLE：写作插件未就绪，队列操作未发送，原输入已保留。[requestId=${request.requestId}]`});
+      error: `WORKSPACE_RUNTIME_UNAVAILABLE：工作区插件未就绪，队列操作未发送，原输入已保留。[requestId=${request.requestId}]`});
     return false;
   }
 }

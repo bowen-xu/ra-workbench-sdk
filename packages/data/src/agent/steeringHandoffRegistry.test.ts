@@ -7,9 +7,9 @@ const turnId = "22222222-2222-4222-8222-222222222222";
 const epoch = "33333333-3333-4333-8333-333333333333";
 const queueInputId = "44444444-4444-4444-8444-444444444444";
 const queue: AgentQueueState = {schemaVersion: 1, conversationId, revision: 0, paused: false, preparingInputId: null,
-  inputs: [{inputId: queueInputId, text: "instruction", origin: {kind: "manuscript", resourceId: epoch}}]};
+  inputs: [{inputId: queueInputId, text: "instruction", origin: {kind: "workspace", resourceId: epoch}}]};
 const scopes: readonly AgentQueueEditScope[] = [
-  {kind: "manuscript", manuscriptId: epoch}, {kind: "paper", paperId: epoch},
+  {kind: "workspace", resourceId: epoch}, {kind: "source", resourceId: epoch},
   {kind: "note", resourceId: epoch}, {kind: "readingNote", resourceId: epoch}, {kind: "context"},
 ];
 
@@ -38,7 +38,7 @@ function fixture() {
   return {registry, read, prepare, finish, release, cancelUnregistered, resolution, send};
 }
 
-it.each(scopes)("queries the original $kind intent rather than its manuscript origin or key", async scope => {
+it.each(scopes)("queries the original $kind intent rather than its workspace origin or key", async scope => {
   const f = fixture(), lease = f.registry.acquire(conversationId)!;
   expect(f.registry.hasPending()).toBe(false);
   await lease.controller.refresh(() => false);
@@ -79,13 +79,13 @@ it("conservatively blocks each scope while a pending recovery has not read its s
 it("checks every stored original scope when the current intent belongs to another scope", async () => {
   const f = fixture(), lease = f.registry.acquire(conversationId)!;
   await lease.controller.refresh(() => false);
-  expect(await lease.controller.submit(queue, turnId, queueInputId, {kind: "manuscript", manuscriptId: epoch})).toBe(true);
+  expect(await lease.controller.submit(queue, turnId, queueInputId, {kind: "workspace", resourceId: epoch})).toBe(true);
   await lease.controller.refresh(() => false);
   const second = "77777777-7777-4777-8777-777777777777";
   const next: AgentQueueState = {...queue, inputs: [...queue.inputs, {inputId: second, text: "second"}]};
   expect(await lease.controller.submit(next, turnId, second, {kind: "note", resourceId: epoch})).toBe(true);
   expect(lease.controller.getSnapshot().intent?.scope.kind).toBe("note");
-  expect(f.registry.hasPending("manuscript")).toBe(true);
+  expect(f.registry.hasPending("workspace")).toBe(true);
   expect(f.registry.hasPending("note")).toBe(true);
   expect(f.registry.hasPending("context")).toBe(false);
   await lease.controller.refresh(() => true);

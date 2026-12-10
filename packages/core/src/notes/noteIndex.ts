@@ -6,7 +6,7 @@ export type NoteIndexView = "recent" | "favorites" | "archive" | "trash";
 export type NoteOpenTarget =
   | { readonly kind: "page"; readonly pageId: NotePageId }
   | { readonly kind: "reading"; readonly noteId: NoteBlockId; readonly pageId: NotePageId }
-  | { readonly kind: "writing"; readonly manuscriptId: string; readonly path: string };
+  | { readonly kind: "workspace"; readonly resourceId: string; readonly path: string };
 
 /** A read projection. The original document remains the only editable body. */
 export interface NoteIndexItem {
@@ -14,7 +14,7 @@ export interface NoteIndexItem {
   readonly title: string;
   readonly snippet: string;
   readonly category: Exclude<NoteCategory, "all">;
-  readonly owner?: { readonly kind: "highlight" | "manuscript"; readonly id: string; readonly label: string };
+  readonly owner?: { readonly kind: string; readonly id: string; readonly label: string };
   readonly sourceLabel?: string;
   readonly updatedAt: string;
   readonly status: NoteLifecycleStatus;

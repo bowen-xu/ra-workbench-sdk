@@ -1,6 +1,5 @@
 /** Regression coverage for source-transfer errors found by the strict repair pass. */
 import {expect, test} from 'vitest';
-import {writing_project} from '@research-assistant/workbench-backend-sdk';
 import {defineSerde} from '@research-assistant/workbench-backend-sdk/serde';
 import {decodeJsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
 
@@ -26,19 +25,4 @@ test('u16 rejects out-of-range and non-integer wire values', () => {
   for (const value of [0, 65535]) expect(codec.decode(codec.encode(value))).toBe(value);
   for (const value of [-1, 65536, 1.5, NaN, Infinity]) expect(() => codec.encode(value)).toThrow();
   for (const value of ['-1', '65536', '1.5', '"1"']) expect(() => codec.decode(text.encode(value))).toThrow();
-});
-
-test('project envelopes retain the original distinct nested wire owners', () => {
-  const inputs: readonly writing_project.Input[] = [
-    {kind: 'prepareAgentFileChanges', relativePaths: ['main.tex']},
-  ];
-  const decisions: readonly writing_project.Decision[] = [
-    {kind: 'rootKindAccepted', relativePath: 'main.tex'},
-  ];
-  for (const value of inputs) {
-    expect(writing_project.InputSerde.decode(writing_project.InputSerde.encode(value))).toEqual(value);
-  }
-  for (const value of decisions) {
-    expect(writing_project.DecisionSerde.decode(writing_project.DecisionSerde.encode(value))).toEqual(value);
-  }
 });

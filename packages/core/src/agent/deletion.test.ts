@@ -7,7 +7,7 @@ const request = {schemaVersion: 1, requestId: "11111111-1111-4111-8111-111111111
 
 it("requires explicit global scope while preserving bound deletion requests", () => {
   expect(decodeAgentDeletionRequest(request)).toEqual(request);
-  const binding = {kind: "manuscript", resourceId: "managed-directory"};
+  const binding = {kind: "workspace", resourceId: "managed-directory"};
   expect(decodeAgentDeletionRequest({...request, binding}).binding).toEqual(binding);
   const {binding: _binding, ...missing} = request;
   expect(() => decodeAgentDeletionRequest(missing)).toThrow();

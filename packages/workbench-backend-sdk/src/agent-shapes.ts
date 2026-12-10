@@ -16,13 +16,7 @@ export const SkillIdentitySerde: Serde<SkillIdentity> = defineSerde<SkillIdentit
   "revision": {shape: {kind: 'string'}}
 }});
 
-export const ContextSourceKindSerde: Serde<ContextSourceKind> = defineSerde<ContextSourceKind>({kind:'enum',variants:[
-{name:"manuscript",shape:{kind:'unit'},unit:true},
-{name:"paper",shape:{kind:'unit'},unit:true},
-{name:"note",shape:{kind:'unit'},unit:true},
-{name:"retrieval",shape:{kind:'unit'},unit:true},
-{name:"userResource",shape:{kind:'unit'},unit:true}
-]});
+export const ContextSourceKindSerde: Serde<ContextSourceKind> = defineSerde<ContextSourceKind>({kind:'string'});
 
 export const ContextTextSerde: Serde<ContextText> = defineSerde<ContextText>({kind:'struct',denyUnknown:true,fields:{
   "sourceId": {shape: {kind: 'string'}},

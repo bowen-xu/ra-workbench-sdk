@@ -37,7 +37,7 @@ describe.each(["note", "readingNote"] as const)("%s frozen profile response", ki
     const withProfile = { ...fixture(kind), skills };
     expect(() => validate(withProfile)).not.toThrow();
     expect(() => validate({ ...withProfile, instructions: [], instructionConfigs: [] })).not.toThrow();
-    skills[0]!.descriptor.identity.environment_id = "manuscript:other";
+    skills[0]!.descriptor.identity.environment_id = "workspace:other";
     expect(() => validate(withProfile)).toThrow();
     skills[0]!.descriptor.identity.environment_id = "application";
     skills[0]!.descriptor.identity.source_id = ".agents/skills-other/review/SKILL.md";
@@ -51,7 +51,7 @@ describe.each(["note", "readingNote"] as const)("%s frozen profile response", ki
     const wrongRevision = fixture(kind);
     wrongRevision.instructionConfigs[0]!.layers[1]!.origin.revision = "not-a-hash";
     const foreign = fixture(kind);
-    foreign.instructions[0]!.scopeId = "paper:id";
+    foreign.instructions[0]!.scopeId = "source:id";
     const duplicate = fixture(kind);
     duplicate.instructionConfigs[0]!.layers.push(duplicate.instructionConfigs[0]!.layers[2]!);
     const reordered = fixture(kind);

@@ -1,6 +1,6 @@
 import type { NoteBlockId, NoteLinkId, NotePageId } from "./entities.js";
 
-export type NoteLinkTargetKind = "note_page" | "reading_note" | "paper" | "claim" | "manuscript";
+export type NoteLinkTargetKind = string;
 export type NoteLinkRelation = "reference" | "mention" | "derived_from";
 
 export interface NoteLinkTarget {

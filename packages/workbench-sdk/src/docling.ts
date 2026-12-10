@@ -73,6 +73,6 @@ export declare function runDoclingParse(
   gateway: DoclingParserGateway,
   itemId: string,
   attachmentId: string,
-  document: {readonly paperTitle: string; readonly fileName: string},
+  document: {readonly sourceTitle: string; readonly fileName: string},
   force?: boolean,
 ): Promise<DoclingParseRunDetail | undefined>;

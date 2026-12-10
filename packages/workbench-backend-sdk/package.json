@@ -6,8 +6,6 @@
   "license": "Apache-2.0",
   "exports": {
     ".": "./src/index.ts",
-    "./protocol": "./src/protocol.ts",
-    "./resource-path": "./src/resource-path.ts",
     "./integers": "./src/integers.ts",
     "./semantic-engine": "./src/semantic-engine.ts",
     "./json-wire": "./src/json-wire.ts",
@@ -23,12 +21,7 @@
     "./generation/provider": "./src/generation/provider.ts",
     "./native-snapshot": "./src/native-snapshot.ts",
     "./note-document": "./src/note-document.ts",
-    "./streaming-payload": "./src/streaming-payload.ts",
-    "./writing-checkpoint": "./src/writing-checkpoint.ts",
-    "./writing-context": "./src/writing-context.ts",
-    "./writing-file": "./src/writing-file.ts",
-    "./writing-project": "./src/writing-project.ts",
-    "./project-files-protocol": "./src/project-files-protocol.ts"
+    "./streaming-payload": "./src/streaming-payload.ts"
   },
   "dependencies": {
     "@research-assistant/agent-api": "workspace:*",

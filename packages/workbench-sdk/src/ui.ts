@@ -1,5 +1,4 @@
 import {confirmableContentTrustIds, nextPendingContentTrustNode, summarizeContentTrust, type ContentTrustNode, type ContentTrustStatus} from "@research-assistant/core/content-trust";
-import type {CitationStyle} from "@research-assistant/core/citation";
 import {createElement, type ComponentPropsWithRef, type ElementType, type JSX, type ReactNode, type Ref} from "react";
 import {ControlHint} from "./overlay.js";
 
@@ -38,11 +37,6 @@ export function ContentTrustGroupControls({tree, currentId, onConfirmPending, on
     next !== undefined && onNavigate !== undefined ? createElement("button", {className: "content-trust-text-action", onClick: () => onNavigate(next), type: "button"}, "下一个待确认") : null,
     ids.length > 0 && onConfirmPending !== undefined ? createElement("button", {className: "content-trust-text-action primary", onClick: () => onConfirmPending(ids), type: "button"}, `确认本组（${ids.length}）`) : null,
   );
-}
-
-export function CitationStyleSelect({value, onChange}: {readonly value: CitationStyle; readonly onChange: (value: CitationStyle) => void}): JSX.Element {
-  return createElement("label", {className: "citation-style-select"}, "引用样式", createElement("select", {value, onChange: event => onChange((event.currentTarget as HTMLSelectElement).value as CitationStyle)},
-    createElement("option", {value: "apa"}, "APA"), createElement("option", {value: "nature"}, "Nature"), createElement("option", {value: "ieee"}, "IEEE")));
 }
 
 export function MouseLeftShortcut({modifier}: {readonly modifier: "⌘" | "⌥"}): JSX.Element {return createElement("kbd", null, `${modifier} + 点击`);}

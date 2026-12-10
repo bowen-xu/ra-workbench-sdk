@@ -1,37 +1,9 @@
 import type { LlmReasoningEffort } from "./llmReasoning.js";
-import type { PaperTemplateRef, PaperTemplateSnapshot } from "./paperTemplate.js";
-import type { OverviewFieldId } from "./schema.js";
-import type { AiSuggestionCandidateKind } from "./knowledgeCandidateSchema.js";
 
-type DerivedResearchViewKind =
-  | "taxonomy"
-  | "historical_context"
-  | "gap_hypothesis"
-  | "innovation_hypothesis";
+export const AI_TASK_KINDS = ["provider_diagnostic"] as const;
 
-interface DerivedViewInputRef {
-  readonly objectKind: "matrix_cell";
-  readonly objectId: string;
-  readonly objectRevision: number;
-  readonly selectionReason: string;
-}
-
-export const AI_TASK_KINDS = [
-  "provider_diagnostic",
-  "selection_explanation",
-  "paper_profile_classification",
-  "paper_overview",
-  "paper_concept_map",
-  "paper_suggestions",
-  "reference_extraction",
-  "matrix_synthesis",
-] as const;
-
-export type AiTaskKind = (typeof AI_TASK_KINDS)[number];
-export type LlmUseCaseRouteId =
-  | AiTaskKind
-  | "paper_profile_classification"
-  | "paper_reading_chat";
+export type AiTaskKind = string;
+export type LlmUseCaseRouteId = string;
 
 export const AI_RUN_STATUSES = [
   "draft", "queued", "resolving_scope", "retrieving", "extracting_evidence",
@@ -46,6 +18,29 @@ export const AI_STAGE_KINDS = [
 
 export type AiRunStageKind = (typeof AI_STAGE_KINDS)[number];
 export type AiRunStageStatus = "queued" | "running" | "succeeded" | "failed" | "canceled" | "discarded";
+
+export type AiAnchorStatus = "exact" | "page_level" | "stale" | "missing";
+
+export interface AiEvidenceItem {
+  readonly id: string;
+  readonly citationKey: string;
+  readonly ordinal: number;
+  readonly anchorId: string;
+  readonly paperId: string;
+  readonly paperTitle: string;
+  readonly attachmentId: string;
+  readonly contentSha256: string;
+  readonly pageIndex: number;
+  readonly pageLabel?: string;
+  readonly quoteExact: string;
+  readonly quotePrefix: string;
+  readonly quoteSuffix: string;
+  readonly contextText: string;
+  readonly relationKind: "direct_quote" | "context";
+  readonly validationStatus: "valid" | "invalid";
+  readonly currentAnchorStatus: AiAnchorStatus;
+  readonly createdAt: string;
+}
 
 export interface AiCredentialSummary {
   readonly providerId: "deepseek" | "qwen" | "qwen-embedding";
@@ -129,33 +124,6 @@ export interface LlmProviderModels {
   readonly catalog?: { readonly source: "remote" | "cache" | "bundled"; readonly stale: boolean; readonly fetchedAt: number };
 }
 
-export interface PaperAiReadingRegion {
-  readonly pageIndex: number;
-  readonly rect: {
-    readonly x: number;
-    readonly y: number;
-    readonly width: number;
-    readonly height: number;
-  };
-}
-
-export interface PaperAiReadingContextItem {
-  readonly id: string;
-  readonly paperId: string;
-  readonly attachmentId: string;
-  readonly contentSha256: string;
-  readonly parseRunId: string;
-  readonly rawRef: string;
-  readonly kind: "text" | "table" | "picture" | "group" | "key_value" | "form" | "field" | "field_region";
-  readonly label?: string;
-  readonly pageIndex?: number;
-  readonly regions: readonly PaperAiReadingRegion[];
-  readonly charspan?: readonly [number, number];
-  readonly sourceTextHash?: string;
-  readonly text?: string;
-  readonly tableJson?: unknown;
-}
-
 export interface ChatGptAccountStatus {
   readonly runtimeAvailable: boolean;
   readonly configured: boolean;
@@ -189,46 +157,33 @@ export interface AiTaskSpecDraft {
   readonly maxOutputTokens: number;
   readonly timeoutMs: number;
   readonly scopeItems: readonly AiScopeItemDraft[];
-  readonly overviewFields?: readonly OverviewFieldId[];
+  readonly overviewFields?: readonly string[];
   readonly overviewProfileSelectionRevision?: number;
-  readonly paperTemplateRef?: PaperTemplateRef;
-  readonly suggestionCandidateKind?: AiSuggestionCandidateKind;
-  readonly matrixSynthesisContext?: AiMatrixSynthesisContextDraft;
+  readonly paperTemplateRef?: unknown;
+  readonly suggestionCandidateKind?: string;
+  readonly matrixSynthesisContext?: unknown;
   readonly baseCandidateId?: string;
   readonly baseCandidateRevision?: number;
   readonly confirmedScopeHash?: string;
   readonly cloudConsentVersion?: string;
 }
 
-export interface AiMatrixSynthesisContextDraft {
-  readonly projectId: string;
-  readonly matrixId: string;
-  readonly matrixRevision: number;
-  readonly viewKind: DerivedResearchViewKind;
-  readonly title: string;
-  readonly scopeNote: string;
-  readonly inputs: readonly DerivedViewInputRef[];
-}
-
-export interface AiMatrixSynthesisContext extends AiMatrixSynthesisContextDraft {
-  readonly evidenceAnchorIds: readonly string[];
-}
-
 export interface AiOverviewRetryContext {
   readonly candidateId: string;
   readonly baseRevision: number;
-  readonly targetFields: readonly OverviewFieldId[];
+  readonly targetFields: readonly string[];
 }
 
 export interface AiOverviewProfileContext {
-  readonly paperTemplate?: PaperTemplateSnapshot;
-  readonly paperId: string;
-  readonly selectionRevision: number;
-  readonly profileRefs: readonly {
-    readonly profileId: string;
-    readonly profileVersion: number;
-  }[];
-  readonly fieldKinds: readonly OverviewFieldId[];
+  readonly [key: string]: unknown;
+}
+
+export interface AiMatrixSynthesisContext {
+  readonly [key: string]: unknown;
+}
+
+export interface AiMatrixSynthesisContextDraft {
+  readonly [key: string]: unknown;
 }
 
 export interface AiTaskPreview {
@@ -243,9 +198,8 @@ export interface AiTaskPreview {
   readonly requiresCloudConsent: boolean;
   readonly evidencePreview: readonly AiEvidencePreview[];
   readonly overviewProfile?: AiOverviewProfileContext;
-  readonly suggestionCandidateKind?: AiSuggestionCandidateKind;
+  readonly suggestionCandidateKind?: string;
   readonly matrixSynthesisContext?: AiMatrixSynthesisContext;
-  /** Shared identity used while legacy paper runs migrate to Agent turns. */
   readonly sharedConversationId?: string;
   readonly sharedRequestId?: string;
 }
@@ -327,9 +281,8 @@ export interface AiRun extends AiTokenUsage {
   readonly stages: readonly AiRunStage[];
   readonly overviewRetry?: AiOverviewRetryContext;
   readonly overviewProfile?: AiOverviewProfileContext;
-  readonly suggestionCandidateKind?: AiSuggestionCandidateKind;
+  readonly suggestionCandidateKind?: string;
   readonly matrixSynthesisContext?: AiMatrixSynthesisContext;
-  /** Shared Agent identity and terminal projection for migrated legacy runs. */
   readonly sharedConversationId?: string;
   readonly sharedRequestId?: string;
   readonly sharedTurnId?: string;

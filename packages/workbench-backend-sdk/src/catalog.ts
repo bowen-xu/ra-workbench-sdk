@@ -10,14 +10,12 @@ export const CAPABILITY_VERSION = 1;
 
 export type CatalogOperation =
   "validateStructured"
-  | "selectUnreviewedFields"
   | "validateEditableTemplate"
   | "preparePaperContext"
   | "projectContextMetadata";
 
 export const CatalogOperationSerde: Serde<CatalogOperation> = defineSerde<CatalogOperation>({kind:'enum',variants:[
 {name:"validateStructured",shape:{kind:'unit'},unit:true},
-{name:"selectUnreviewedFields",shape:{kind:'unit'},unit:true},
 {name:"validateEditableTemplate",shape:{kind:'unit'},unit:true},
 {name:"preparePaperContext",shape:{kind:'unit'},unit:true},
 {name:"projectContextMetadata",shape:{kind:'unit'},unit:true}

@@ -6,7 +6,7 @@ import type {JsonValue} from '@research-assistant/workbench-backend-sdk/json-wir
 import {toValue, object, decodeJsonValue} from './fixture.mts';
 import {catalogRequest, catalogResponse, decideRequest, payload, rejected, ORIGINAL_TRACE_BYTES} from './trace-protocol-original-fixture.mts';
 test('catalog_operations_use_exact_request_and_response_shapes', () => {
-  for (const operation of ['selectUnreviewedFields', 'validateEditableTemplate', 'preparePaperContext'] satisfies CatalogOperation[]) {
+  for (const operation of ['validateEditableTemplate', 'preparePaperContext'] satisfies CatalogOperation[]) {
     const input = catalogRequest(operation), encoded = p.encodeRequest(input); expect(encoded.at(-1)).toBe(10); expect(p.decodeRequest(encoded.slice(0, -1))).toEqual(input);
     expect(decodeJsonValue(encoded)).toEqual({protocolVersion: 2n, pluginId: 'literature_library', packageKey: 'a'.repeat(64), instanceId: input.instanceId, requestId: input.requestId, body: {kind: 'catalog', operation, snapshot: {relativeHandle: `catalog-input-${input.requestId}.json`, byteSize: 42n, sha256: 'b'.repeat(64), packageKey: 'a'.repeat(64), instanceId: input.instanceId, requestId: input.requestId}}});
     const response = catalogResponse(input), wire = p.encodeResponse(response); expect(wire.at(-1)).toBe(10); const decoded = p.decodeResponse(wire.slice(0, -1)); expect(decoded).toEqual(response); expect(() => p.validateResponseForRequest(decoded, input)).not.toThrow();

@@ -4,7 +4,6 @@ import { decodeAgentSubmissionPreview, type AgentSubmissionPreview, type AgentWr
 /** Host disclosure scope accepted by native compaction_commands::StartRequest. */
 export type AgentCompactionHost =
   | { readonly kind: "manuscript"; readonly manuscriptId: string }
-  | { readonly kind: "paper"; readonly paperId: string; readonly paperContextSnapshotId: string }
   | { readonly kind: "note"; readonly pageId: string }
   | { readonly kind: "readingNote"; readonly readingNoteId: string };
 
@@ -62,10 +61,6 @@ function host(value: unknown): AgentCompactionHost {
     case "manuscript": {
       fields(row, ["kind", "manuscriptId"]);
       return { kind: row.kind, manuscriptId: uuid(row.manuscriptId, false) };
-    }
-    case "paper": {
-      fields(row, ["kind", "paperId", "paperContextSnapshotId"]);
-      return { kind: row.kind, paperId: text(row.paperId), paperContextSnapshotId: text(row.paperContextSnapshotId) };
     }
     case "note": {
       fields(row, ["kind", "pageId"]);

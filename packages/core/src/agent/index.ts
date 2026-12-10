@@ -58,7 +58,6 @@ export * from "./noteSteering.js";
 export * from "./noteScope.js";
 export * from "./contextPreparationStatus.js";
 export * from "./contextStartStatus.js";
-export * from "./compileResult.js";
 export * from "./subtasks.js";
 
 export * from "./userInput.js";

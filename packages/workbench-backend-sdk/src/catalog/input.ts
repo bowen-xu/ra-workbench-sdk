@@ -3,14 +3,12 @@ import type {CatalogOperation} from '../catalog.js';
 import type {Serde} from "../serde.js";
 import {defineSerde} from "../serde.js";
 import {type StructuredValidationInputV1, StructuredValidationInputV1Serde} from "../structured-validation.js";
-import {type UnreviewedSelectionInputV1, UnreviewedSelectionInputV1Serde} from "../review-selection.js";
 import {type EditableTemplateInputV1, EditableTemplateInputV1Serde} from "../editable-template.js";
 import {type PaperContextInputV1, PaperContextInputV1Serde} from "../paper-context-wire.js";
 import {type ContextMetadataRequestV1, ContextMetadataRequestV1Serde} from "../context-metadata.js";
 
 export type CatalogInput =
   {readonly "kind": "validateStructured"; readonly "input": StructuredValidationInputV1}
-  | {readonly "kind": "selectUnreviewedFields"; readonly "input": UnreviewedSelectionInputV1}
   | {readonly "kind": "validateEditableTemplate"; readonly "input": EditableTemplateInputV1}
   | {readonly "kind": "preparePaperContext"; readonly "input": PaperContextInputV1}
   | {readonly "kind": "projectContextMetadata"; readonly "input": ContextMetadataRequestV1};
@@ -18,9 +16,6 @@ export type CatalogInput =
 export const CatalogInputSerde: Serde<CatalogInput> = defineSerde<CatalogInput>({kind:'enum',tag:"kind",variants:[
 {name:"validateStructured",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => StructuredValidationInputV1Serde.shape}}
-}}},
-{name:"selectUnreviewedFields",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => UnreviewedSelectionInputV1Serde.shape}}
 }}},
 {name:"validateEditableTemplate",shape:{kind:'struct',denyUnknown:true,fields:{
   "input": {shape: {kind: 'ref', resolve: () => EditableTemplateInputV1Serde.shape}}
@@ -33,4 +28,4 @@ export const CatalogInputSerde: Serde<CatalogInput> = defineSerde<CatalogInput>(
 }}}
 ]});
 
-export function catalogInputOperation(value:CatalogInput):CatalogOperation{return ({"validateStructured":"validateStructured","selectUnreviewedFields":"selectUnreviewedFields","validateEditableTemplate":"validateEditableTemplate","preparePaperContext":"preparePaperContext","projectContextMetadata":"projectContextMetadata"} as const)[value["kind"]];}
+export function catalogInputOperation(value:CatalogInput):CatalogOperation{return ({"validateStructured":"validateStructured","validateEditableTemplate":"validateEditableTemplate","preparePaperContext":"preparePaperContext","projectContextMetadata":"projectContextMetadata"} as const)[value["kind"]];}

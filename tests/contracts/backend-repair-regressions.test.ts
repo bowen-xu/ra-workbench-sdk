@@ -30,10 +30,10 @@ test('u16 rejects out-of-range and non-integer wire values', () => {
 
 test('project envelopes retain the original distinct nested wire owners', () => {
   const inputs: readonly writing_project.Input[] = [
-    {kind: 'compile', input: {phase: 'validateEngine', engine: 'pdflatex'}},
+    {kind: 'prepareAgentFileChanges', relativePaths: ['main.tex']},
   ];
   const decisions: readonly writing_project.Decision[] = [
-    {kind: 'compile', decision: {kind: 'accepted'}},
+    {kind: 'rootKindAccepted', relativePath: 'main.tex'},
   ];
   for (const value of inputs) {
     expect(writing_project.InputSerde.decode(writing_project.InputSerde.encode(value))).toEqual(value);

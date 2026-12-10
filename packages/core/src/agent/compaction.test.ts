@@ -16,10 +16,9 @@ function prepared(): AgentWritingCompactionPreview {
 }
 
 describe("native compaction admission contract", () => {
-  it("retains each native host's exact fields without interpreting paper identities", () => {
+  it("retains each native host's exact fields", () => {
     for (const host of [
       { kind: "manuscript", manuscriptId: id },
-      { kind: "paper", paperId: "local-paper:synthetic", paperContextSnapshotId: "source-revision:7" },
       { kind: "note", pageId: id },
       { kind: "readingNote", readingNoteId: id },
     ] satisfies AgentCompactionHost[]) {

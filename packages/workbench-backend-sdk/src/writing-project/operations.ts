@@ -176,7 +176,6 @@ export type Operation =
   | "context"
   | "citationMetadata"
   | "hostFiles"
-  | "compile"
   | "noteAsset";
 
 export const OperationSerde: Serde<Operation> = defineSerde<Operation>({kind:'enum',variants:[
@@ -206,13 +205,11 @@ export const OperationSerde: Serde<Operation> = defineSerde<Operation>({kind:'en
 {name:"checkpoint",shape:{kind:'unit'},unit:true},
 {name:"context",shape:{kind:'unit'},unit:true},
 {name:"citationMetadata",shape:{kind:'unit'},unit:true},
-{name:"hostFiles",shape:{kind:'unit'},unit:true},
-{name:"compile",shape:{kind:'unit'},unit:true}
+{name:"hostFiles",shape:{kind:'unit'},unit:true}
 ]});
 
 export type Input =
   {readonly "kind": "prepareAgentFileChanges"; readonly "relativePaths": readonly (string)[]}
-  | {readonly "kind": "compile"; readonly "input": CompileInput}
   | {readonly "kind": "hostFiles"; readonly "manuscriptId": string; readonly "rows": DataRows}
   | {readonly "kind": "citationMetadata"; readonly "metadataKind": CitationMetadataKind; readonly "manuscriptId": string; readonly "manuscript": DataRows; readonly "data": (DataRows | null)}
   | {readonly "kind": "context"; readonly "input": ContextInput}
@@ -243,9 +240,6 @@ export type Input =
 export const InputSerde: Serde<Input> = defineSerde<Input>({kind:'enum',tag:"kind",variants:[
 {name:"prepareAgentFileChanges",shape:{kind:'struct',denyUnknown:true,fields:{
   "relativePaths": {shape: {kind: 'array', item: {kind: 'string'}}}
-}}},
-{name:"compile",shape:{kind:'struct',denyUnknown:true,fields:{
-  "input": {shape: {kind: 'ref', resolve: () => CompileInputSerde.shape}}
 }}},
 {name:"hostFiles",shape:{kind:'struct',denyUnknown:true,fields:{
   "manuscriptId": {shape: {kind: 'string'}},
@@ -356,7 +350,6 @@ export const InputSerde: Serde<Input> = defineSerde<Input>({kind:'enum',tag:"kin
 
 export type Decision =
   {readonly "kind": "agentFileChangesPrepared"; readonly "policies": readonly (AgentFilePolicy)[]}
-  | {readonly "kind": "compile"; readonly "decision": CompileDecision}
   | {readonly "kind": "hostFiles"; readonly "items": readonly (HostResourceFile)[]}
   | {readonly "kind": "citationBindings"; readonly "items": readonly (CitationBinding)[]}
   | {readonly "kind": "bibliographyStatus"; readonly "status": BibliographyStatus}
@@ -387,9 +380,6 @@ export type Decision =
 export const DecisionSerde: Serde<Decision> = defineSerde<Decision>({kind:'enum',tag:"kind",variants:[
 {name:"agentFileChangesPrepared",shape:{kind:'struct',denyUnknown:true,fields:{
   "policies": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => AgentFilePolicySerde.shape}}}
-}}},
-{name:"compile",shape:{kind:'struct',denyUnknown:true,fields:{
-  "decision": {shape: {kind: 'ref', resolve: () => CompileDecisionSerde.shape}}
 }}},
 {name:"hostFiles",shape:{kind:'struct',denyUnknown:true,fields:{
   "items": {shape: {kind: 'array', item: {kind: 'ref', resolve: () => HostResourceFileSerde.shape}}}
@@ -515,9 +505,6 @@ export function rejectionMessage(value:Rejection):string{
  if(value==="fileNotFound")return "稿件文件不存在";
  throw new Error('invalid Rejection');
 }
-
-
-import {type Input as CompileInput, InputSerde as CompileInputSerde, type Decision as CompileDecision, DecisionSerde as CompileDecisionSerde} from '../writing-compile.js';
 
 
 

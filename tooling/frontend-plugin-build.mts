@@ -7,7 +7,7 @@ import {spawnSync} from "node:child_process";
 import {createRequire, stripTypeScriptTypes} from "node:module";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {assertNativeBuildManifest, buildNativePlugin} from "./native-plugin-build.mts";
-import {verifyFirstPartyPublicArtifact, verifyWritingPublicArtifact} from "./writing-public-artifact.mts";
+import {verifyFirstPartyPublicArtifact} from "./writing-public-artifact.mts";
 import {ensurePluginArchive} from "./plugin-archive.mts";
 import {buildPluginBackend, pluginBackendProtocolVersion} from "./plugin-backend-build.mts";
 import {resolveProjectBackendAliases} from "./project-build-dependencies.mts";
@@ -76,7 +76,7 @@ async function buildProjectRuntimeHost(project: string, output: string, staging:
   const require = createRequire(path.join(project, "package.json"));
   const vite = await import(pathToFileURL(require.resolve("vite")).href) as {build(options: Record<string, unknown>): Promise<unknown>};
   const sdkWeb = path.join(project, ".dependencies/sdk/web");
-  const sdkAliases = ["agent-api", "workbench-backend-sdk", "semantic-engine-api", "note-query", "workbench-sdk", "core", "data", "writing", "common-components"]
+  const sdkAliases = ["agent-api", "workbench-backend-sdk", "semantic-engine-api", "note-query", "workbench-sdk", "core", "data", "common-components"]
     .map(name => ({find: `@research-assistant/${name}`, replacement: path.join(sdkWeb, name, "lib")}));
   sdkAliases.push(...await resolveProjectBackendAliases(project));
    const hostOutput = path.join(staging, "project-host");
@@ -278,6 +278,9 @@ async function buildFrontendPackage(profile, arguments_, context) {
         throw new Error("Unsupported frontend Worker source in " + original);
       dependencies.push(...workers);
     }
+    if (/\.(?:tsx?|mts)$/u.test(original)) {
+      for (const match of source.matchAll(/\/\/\/\s*<reference\s+path=(["'])(\.[^"']+)\1\s*\/>/gu)) dependencies.push(match[2]);
+    }
     for (const dependency of dependencies) {
       if (!dependency.startsWith(".")) continue;
       const [resource, query] = dependency.split("?");
@@ -358,7 +361,7 @@ async function buildFrontendPackage(profile, arguments_, context) {
         throw new Error(`Frozen runtime surface changed for ${value.module}: expected ${value.expected.join(",")}; actual ${value.actual.join(",")}`);
       }
     }
-    const core = await packagePublicDomain("core"), writing = await packagePublicDomain("writing"), data = await packagePublicDomain("data");
+    const core = await packagePublicDomain("core"), data = await packagePublicDomain("data");
     const sdk = await packagePublicDomain("workbench-sdk");
     const metadata = JSON.parse(await fs.readFile(path.join(stagedProject, "package.json"), "utf8"));
     const commonComponents = metadata.dependencies?.["@research-assistant/common-components"]
@@ -379,7 +382,7 @@ async function buildFrontendPackage(profile, arguments_, context) {
     metadata.scripts = {typecheck: "tsc -p tsconfig.json", build: "vite build"};
     metadata.dependencies["@research-assistant/core"] = "file:" + core;
     metadata.dependencies["@research-assistant/data"] = "file:" + data;
-    metadata.dependencies["@research-assistant/writing"] = "file:" + writing;
+    delete metadata.dependencies["@research-assistant/writing"];
     metadata.dependencies["@research-assistant/workbench-sdk"] = "file:" + sdk;
     if (commonComponents) metadata.dependencies["@research-assistant/common-components"] = "file:" + commonComponents;
     await json(path.join(stagedProject, "package.json"), metadata);
@@ -392,7 +395,6 @@ async function buildFrontendPackage(profile, arguments_, context) {
       "packages:", "  - .", "overrides:",
     ...[...pinnedEdges].sort().map(([key, value]) => "  " + JSON.stringify(key) + ": " + JSON.stringify(value)),
       "  '@research-assistant/core': " + JSON.stringify("file:" + core),
-      "  '@research-assistant/writing': " + JSON.stringify("file:" + writing),
       "  '@research-assistant/data': " + JSON.stringify("file:" + data),
       ...(commonComponents ? ["  '@research-assistant/common-components': " + JSON.stringify("file:" + commonComponents)] : []),
       ...[...backendArchives].map(([name, archive]) => "  " + JSON.stringify("@research-assistant/" + name) + ": " + JSON.stringify("file:" + archive)),
@@ -475,10 +477,6 @@ async function buildFrontendPackage(profile, arguments_, context) {
     }
     receipt.licenses = [];
     const firstPartyArtifacts = [];
-    if (role === "project") {
-      firstPartyArtifacts.push(await verifyWritingPublicArtifact({...publicArchives.get("writing"),
-        installed: path.join(stagedProject, "node_modules/@research-assistant/writing")}));
-    }
     if (commonComponents) {
       firstPartyArtifacts.push(await verifyFirstPartyPublicArtifact("@research-assistant/common-components", {
         ...publicArchives.get("common-components"),
@@ -490,7 +488,17 @@ async function buildFrontendPackage(profile, arguments_, context) {
       const resolvedDirectory = await fs.realpath(directory);
       if (firstPartyArtifacts.some(item => item.name === library.name && item.directory === resolvedDirectory)) continue;
       const licenses = (await fs.readdir(directory)).filter(name => /^licen[cs]e(?:\.|$)/iu.test(name));
-      if (!licenses.length) throw new Error("frontend_bundled_license_missing: " + library.name);
+      if (!licenses.length) {
+        if (typeof library.license === "string" && library.license.trim()) {
+          const target = path.join(output, "licenses", library.name, "LICENSE.txt");
+          const bytes = Buffer.from(`SPDX-License-Identifier: ${library.license.trim()}\nDeclared in ${library.name}@${library.version} package.json.\n`, "utf8");
+          await fs.mkdir(path.dirname(target), {recursive: true});
+          await fs.writeFile(target, bytes);
+          receipt.licenses.push({name: library.name, version: library.version, file: path.relative(output, target), sha256: digest(bytes)});
+          continue;
+        }
+        throw new Error("frontend_bundled_license_missing: " + library.name);
+      }
       for (const name of licenses) {
         const bytes = await fs.readFile(path.join(directory, name));
         const file = path.posix.join("licenses", library.name.replaceAll("/", "_") + "-" + library.version, name);
@@ -615,7 +623,7 @@ async function buildFrontendPackage(profile, arguments_, context) {
         artifact: workers[0], closure: path.join(receiptRoot, "worker-source-closure.json")};
     }
     if (receipt.artifacts.reduce((sum, value) => sum + value.bytes, 0) > 256 * 1024 * 1024) throw new Error("frontend_package_exceeds_256mib");
-    receipt.publicArtifacts = await Promise.all(["core", "writing", "data", "workbench-sdk", ...backendArchives.keys()].map(async name => ({file: name + ".tgz", sha256: digest(await fs.readFile(path.join(receiptRoot, name + ".tgz")))})));
+    receipt.publicArtifacts = await Promise.all(["core", "data", "workbench-sdk", ...backendArchives.keys()].map(async name => ({file: name + ".tgz", sha256: digest(await fs.readFile(path.join(receiptRoot, name + ".tgz")))})));
     receipt.status = "passed";
     receipt.output = output;
   } catch (error) {

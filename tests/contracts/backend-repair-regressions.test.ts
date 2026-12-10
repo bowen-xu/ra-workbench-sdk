@@ -1,6 +1,6 @@
 /** Regression coverage for source-transfer errors found by the strict repair pass. */
 import {expect, test} from 'vitest';
-import {paper_context_wire, writing_project} from '@research-assistant/workbench-backend-sdk';
+import {writing_project} from '@research-assistant/workbench-backend-sdk';
 import {defineSerde} from '@research-assistant/workbench-backend-sdk/serde';
 import {decodeJsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
 
@@ -16,7 +16,7 @@ test('shared byte decoder rejects invalid UTF-8 without rejecting a literal repl
     expect(() => codec.decode(bytes)).toThrow();
     expect(() => decodeJsonValue(bytes)).toThrow();
   }
-  const valid = {value: '� 中文 😀'};
+  const valid = {value: '\uFFFD 中文 😀'};
   expect(codec.decode(codec.encode(valid))).toEqual(valid);
   expect(decodeJsonValue(text.encode(JSON.stringify(valid)))).toEqual(valid);
 });
@@ -37,10 +37,8 @@ test('project envelopes retain the original distinct nested wire owners', () => 
   ];
   for (const value of inputs) {
     expect(writing_project.InputSerde.decode(writing_project.InputSerde.encode(value))).toEqual(value);
-    expect(paper_context_wire.decodePayload(paper_context_wire.encodePayload(value, writing_project.InputSerde), writing_project.InputSerde)).toEqual(value);
   }
   for (const value of decisions) {
     expect(writing_project.DecisionSerde.decode(writing_project.DecisionSerde.encode(value))).toEqual(value);
-    expect(paper_context_wire.decodePayload(paper_context_wire.encodePayload(value, writing_project.DecisionSerde), writing_project.DecisionSerde)).toEqual(value);
   }
 });

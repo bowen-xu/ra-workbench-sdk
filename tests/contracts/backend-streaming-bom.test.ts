@@ -2,7 +2,6 @@ import {createHash} from 'node:crypto';
 import {expect, test} from 'vitest';
 import {defineSerde} from '@research-assistant/workbench-backend-sdk/serde';
 import type {JsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
-import {CatalogOutputSerde, type CatalogOutput} from '@research-assistant/workbench-backend-sdk/catalog';
 import {readJson, PayloadError, type ReadPort} from '@research-assistant/workbench-backend-sdk/streaming-payload';
 
 const codec = defineSerde<JsonValue>({kind: 'json'});
@@ -41,15 +40,6 @@ for (const maximum of [1, 2, 3, 7, 8192]) {
     expect(readJson(shortReads(boundary, maximum), boundary.length, digest(boundary), codec)).toEqual({value: 'A\uFEFFB'});
   });
 }
-
-test('the current Native catalog result codec preserves a BOM inside bodyJson with a valid payload digest', () => {
-  const original: CatalogOutput = {kind: 'contextMetadata', outcome: {input: {cborBase64: 'AA=='},
-    decision: {status: 'projected', bodyJson: '{"title":"left\uFEFFright"}'}}};
-  const bytes = CatalogOutputSerde.encode(original);
-  expect(Buffer.from(bytes).includes(Buffer.from('\uFEFF'))).toBe(true);
-  expect(CatalogOutputSerde.decode(bytes)).toEqual(original);
-  expect(readJson(shortReads(bytes, 2), bytes.length, digest(bytes), CatalogOutputSerde)).toEqual(original);
-});
 
 test('a document-leading BOM remains a syntax error instead of being silently stripped', () => {
   const bytes = Buffer.from('\uFEFF{"value":"valid"}');

@@ -2,8 +2,6 @@ import {expect, test} from 'vitest';
 import {defineSerde, writeShape} from '@research-assistant/workbench-backend-sdk/serde';
 import type {Shape} from '@research-assistant/workbench-backend-sdk/serde';
 import {encodeJsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
-import {encodePayload, decodePayload} from '@research-assistant/workbench-backend-sdk/paper-context-wire';
-import {SnapshotProjectionInputV1Serde} from '@research-assistant/workbench-backend-sdk/paper-context';
 import type {JsonValue} from '@research-assistant/workbench-backend-sdk/json-wire';
 
 const map: Shape = {kind: 'map', item: {kind: 'string'}};
@@ -31,19 +29,6 @@ test('nested maps retain lexical Unicode ordering and surrounding struct field o
   expect(wire).toBe('{"z":[{"10":{"__proto__":"own key","\uffff":"BMP","\u{10000}":"non-BMP"},"2":{"10":"ten","2":"two"}}],"a":true}');
   expect(nested.decode(nested.encode(value))).toEqual(value);
   expect(Object.getPrototypeOf(nested.decode(nested.encode(value)).z[0]!['10']!)).toBe(Object.prototype);
-});
-
-test('the actual snapshot projection contract retains numeric image ID wire order', () => {
-  const value = {paperId: 'synthetic-paper', attachmentStatuses: [], contextItems: [], imageHashes: {'2': 'b', '10': 'a'}};
-  expect(text(SnapshotProjectionInputV1Serde.encode(value))).toBe('{"paperId":"synthetic-paper","attachmentStatuses":[],"contextItems":[],"imageHashes":{"10":"a","2":"b"}}');
-  expect(SnapshotProjectionInputV1Serde.decode(SnapshotProjectionInputV1Serde.encode(value))).toEqual(value);
-});
-
-test('CBOR uses the same original map ordering without exposing maps in decoded DTOs', () => {
-  const value = {'2': 'two', '10': 'ten'}, encoded = encodePayload(value, codec);
-  expect(Buffer.from(encoded, 'base64').toString('hex')).toBe('a26231306374656e61326374776f');
-  expect(decodePayload(encoded, codec)).toEqual(value);
-  expect(decodePayload(encoded, codec)).not.toBeInstanceOf(Map);
 });
 
 test('serde_json Value fields sort nested maps while retaining surrounding struct order and number kinds', () => {

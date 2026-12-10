@@ -13,12 +13,10 @@ export * from "./turn.js";
 export * from "./taskObservation.js";
 export * from "./submission.js";
 export * from "./skillCatalog.js";
-export * from "./steeringRecovery.js";
 export * from "./inputQueue.js";
 export type { AgentQueueEditInspection } from "./queueEditInspection.js";
 export * from "./contextQueue.js";
 export * from "./inputQueueController.js";
-export * from "./inputQueuePreview.js";
 
 export interface AgentCatalogGateway {
   activity?(request: {readonly binding?: AgentConversationBinding | null}): Promise<readonly AgentConversationActivity[]>;
@@ -54,12 +52,10 @@ export function createAgentCatalogGateway(invoke: AgentMetadataInvoke): AgentCat
   };
 }
 
-export * from "./queueAdmissions.js";
 
 
 export * from "./creation.js";
 export * from "./childCreationStatus.js";
-export * from "./compaction.js";
 
 export * from "./search.js";
 export * from "./fork.js";

@@ -1,11 +1,10 @@
 import {agentSqlFence, catalogOperationId} from "./catalogOperationDecoding.js";
-import {decodeNativeAgentContextResource} from "./queuePreviewPreparation.js";
 import {decodeAgentRequestUserInput} from "./requestUserInput.js";
 import {decodeAgentRetrievalSelection, type AgentRetrievalSelection} from "./retrieval.js";
 import {decodeAgentSqlImmediateFailure, type AgentSqlImmediateDiagnostic} from "./sqlImmediateDiagnostic.js";
 import {AgentSubmissionDecodeError, decodeAgentSubmissionText, type AgentModelSelection} from "./submission.js";
 import {decodeAgentContextPreview, decodeAgentContextQueueConfirmation, type AgentContextPrepareRequest, type AgentContextPreview, type AgentContextQueueConfirmation} from "./contextSession.js";
-import type {AgentContextResource} from "./contextSelection.js";
+import {decodeAgentContextResource, type AgentContextResource} from "./contextSelection.js";
 import type {AgentUserInput} from "./userInput.js";
 
 export const AGENT_CONTEXT_PREPARE_FAMILY = "agent.context.submission.prepare";
@@ -34,6 +33,16 @@ function fields(value: unknown, required: readonly string[], optional: readonly 
 }
 function id(value: unknown): string {try {return catalogOperationId(value);} catch {return fail();}}
 function string(value: unknown): string {return typeof value === "string" ? value : fail();}
+export function decodeNativeAgentContextResource(value: unknown): AgentContextResource {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return fail();
+  const row = {...value} as Record<string, unknown>;
+  const optional = row.kind === "paper" ? ["attachmentId", "pageIndex"] : ["structuredObject", "templateCatalog"].includes(String(row.kind)) ? ["access"]
+    : ["paperGroup", "manuscript", "noteGroup"].includes(String(row.kind)) ? ["groupAccess", "newMemberAccess"] : [];
+  for (const key of optional) if (row[key] === null) delete row[key];
+  if (row.kind === "note" || row.kind === "manuscriptFile") row.resourceId = id(row.resourceId);
+  if (Array.isArray(row.parts)) row.parts = row.parts.map(value => {const part = fields(value, ["resource", "label", "selected", "access"]); return {...part, resource: decodeNativeAgentContextResource(part.resource)};});
+  return decodeAgentContextResource(row);
+}
 /** Apply native defaults before comparing the original request; this does not resolve resources. */
 export function decodeAgentContextPrepareIntent(value: unknown): AgentContextPrepareIntent {
   const row = fields(value, ["conversationId", "requestId", "text", "resources"], ["userInput", "retrieval", "model", "queue"]);

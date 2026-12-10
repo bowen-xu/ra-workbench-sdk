@@ -10,10 +10,8 @@
     "./dictionary": "./src/dictionary.ts",
     "./document-review": "./src/document-review.ts",
     ".": "./src/index.ts",
-    "./citation": "./src/citation.ts",
     "./content-trust": "./src/contentTrust.ts",
     "./ai": "./src/ai/index.ts",
-    "./literature": "./src/literature.ts",
     "./notes": "./src/notes/index.ts",
     "./project": "./src/project.ts",
     "./pdf-view": "./src/pdf-view/index.ts",
@@ -28,10 +26,6 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
-    "@citation-js/core": "0.8.2",
-    "@citation-js/plugin-bibtex": "0.8.2",
-    "@citation-js/plugin-csl": "0.8.2",
-    "@citation-js/plugin-ris": "0.8.2",
     "daff": "1.4.2"
   }
 }

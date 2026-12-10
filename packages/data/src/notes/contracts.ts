@@ -13,7 +13,7 @@ import type {
   ReadingNoteBlock,
   ReadingNoteDraft,
 } from "@research-assistant/core/notes";
-import type { SourceRect } from "@research-assistant/core/literature";
+import type { PdfRect as SourceRect } from "@research-assistant/core/pdf-view";
 
 export interface NoteListQuery {
   readonly kind?: "ordinary" | "all";

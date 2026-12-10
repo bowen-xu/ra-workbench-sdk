@@ -18,8 +18,8 @@ function storageFailure(operationId=requestId) {
 function setup() {
   const read=vi.fn(async()=>empty),write=vi.fn(async(_request:unknown)=>({...empty,revision:5,inputs:[queuedInput]}));
   const invoke=vi.fn(async(command:string,args?:Record<string,unknown>)=>{
-    if(command==="agent_read_writing_input_queue")return read();
-    if(command==="agent_edit_writing_input_queue")return write(args?.request);
+    if(command==="agent_read_workspace_input_queue")return read();
+    if(command==="agent_edit_workspace_input_queue")return write(args?.request);
     // This suite isolates storage-error presentation while status is unavailable.
     throw new Error("status transport unavailable");
   });

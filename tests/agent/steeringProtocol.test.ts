@@ -16,7 +16,7 @@ describe("writing steering admission", () => {
     const gateway = createAgentSteeringGateway(invoke);
     expect(await gateway.steerWriting(request)).toEqual(response);
     expect(await gateway.steerWriting(request)).toEqual(response);
-    expect(invoke).toHaveBeenLastCalledWith("agent_steer_writing_turn", { request });
+    expect(invoke).toHaveBeenLastCalledWith("agent_steer_workspace_turn", { request });
   });
   it("rejects foreign response identities and unknown protocol fields", async () => {
     for (const field of ["conversationId", "turnId", "inputId"]) {

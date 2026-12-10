@@ -34,7 +34,7 @@ describe("agent child task gateway", () => {
   it("resumes reading-note children through their own binding command", async () => {
     const readingNote = "33333333-3333-4333-8333-333333333333";
     const invoke = async (command: string, args: Record<string, unknown>) => {
-      expect(command).toBe("agent_resume_reading_note_child");
+      expect(command).toBe("agent_resume_linked_note_child");
       expect(args).toEqual({ parentConversationId: parent, childConversationId: child, readingNoteId: readingNote });
       return null;
     };

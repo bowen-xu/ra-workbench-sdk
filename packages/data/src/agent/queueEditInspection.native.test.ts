@@ -8,7 +8,7 @@ import type {AgentMetadataInvoke} from "./index";
 import type {AgentQueueEditInspection} from "./queueEditInspection";
 
 const hosts: Record<string, {command: string; create(invoke: AgentMetadataInvoke): AgentQueueEditInspection<unknown>}> = {
-  manuscript: {command: "agent_read_writing_input_queue_edit_status", create: createAgentInputQueueGateway},
+  manuscript: {command: "agent_read_workspace_input_queue_edit_status", create: createAgentInputQueueGateway},
   note: {command: "agent_read_note_input_queue_edit_status", create: createAgentNoteQueueGateway},
   readingNote: {command: "agent_read_note_input_queue_edit_status", create: createAgentNoteQueueGateway},
   context: {command: "agent_read_context_input_queue_edit_status", create: createAgentContextQueueGateway},

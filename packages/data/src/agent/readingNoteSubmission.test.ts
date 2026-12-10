@@ -20,7 +20,7 @@ it("prepares exact input and restores old evidence without a model start", async
   const gateway = createAgentReadingNoteSubmissionGateway(invoke);
   expect(await gateway.prepare(request())).toEqual(preview());
   expect(await gateway.restore(receipt)).toEqual(preview(1));
-  expect(invoke.mock.calls).toEqual([["agent_prepare_reading_note_submission", {request: request()}], ["agent_restore_reading_note_submission", {request: receipt}]]);
+  expect(invoke.mock.calls).toEqual([["agent_prepare_linked_note_submission", {request: request()}], ["agent_restore_linked_note_submission", {request: receipt}]]);
   expect(() => decodeAgentNoteSubmissionPreview(preview())).toThrow();
 });
 it("rejects altered source, model, message, authority and receipt identities", async () => {
@@ -51,7 +51,7 @@ it("rejects bad requests before IPC, permits absent optional model and never aut
   const noModel = {conversationId, requestId, text: request().text, context: request().context};
   const allowed = vi.fn().mockResolvedValue(preview());
   await expect(createAgentReadingNoteSubmissionGateway(allowed).prepare(noModel)).resolves.toEqual(preview());
-  expect(allowed).toHaveBeenCalledWith("agent_prepare_reading_note_submission", {request: {...noModel, model: null}});
+  expect(allowed).toHaveBeenCalledWith("agent_prepare_linked_note_submission", {request: {...noModel, model: null}});
 });
 
 it("starts only the exact confirmed reading snapshot and preserves durable duplicate outcomes", async () => {
@@ -59,7 +59,7 @@ it("starts only the exact confirmed reading snapshot and preserves durable dupli
   const invoke = vi.fn().mockResolvedValue(response), gateway = createAgentReadingNoteSubmissionGateway(invoke);
   const original = decodeAgentReadingNoteSubmissionPreview(preview());
   expect(await gateway.start(original, "deepSeekNonThinking")).toEqual(response);
-  expect(invoke).toHaveBeenCalledExactlyOnceWith("agent_start_reading_note_submission", {request: {
+  expect(invoke).toHaveBeenCalledExactlyOnceWith("agent_start_linked_note_submission", {request: {
     conversationId, requestId, readingNoteId, contextSnapshotId, model: original.input.model, mode: "deepSeekNonThinking",
   }});
 });

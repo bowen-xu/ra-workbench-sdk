@@ -20,14 +20,14 @@ export function createAgentInputQueueGateway(invoke: AgentMetadataInvoke): Agent
   return {
     async read(input) {
       const request = decodeAgentWritingQueueScope(input);
-      return scoped(await invoke("agent_read_writing_input_queue", { request }), request);
+      return scoped(await invoke("agent_read_workspace_input_queue", { request }), request);
     },
     async edit(input) {
       const request = freezeQueueEditRequest(input, decodeAgentWritingQueueEditRequest);
-      const response = scoped(await invoke("agent_edit_writing_input_queue", { request }), request);
+      const response = scoped(await invoke("agent_edit_workspace_input_queue", { request }), request);
       if (response.revision !== request.expectedRevision + 1) throw new AgentSubmissionDecodeError();
       return response;
     },
-    inspectEdit: input => inspectQueueEdit(invoke, "agent_read_writing_input_queue_edit_status", input, decodeAgentWritingQueueEditRequest),
+    inspectEdit: input => inspectQueueEdit(invoke, "agent_read_workspace_input_queue_edit_status", input, decodeAgentWritingQueueEditRequest),
   };
 }

@@ -16,7 +16,7 @@ it("discovers bounded reading metadata with immutable caller and IPC scope",asyn
   // Caller mutation cannot redirect the pending response check.
   Object.assign(input,{readingNoteId:conversationId});finish(page());
   expect(await waiting).toEqual(page());
-  expect(invoke.mock.calls[0]?.[0]).toBe("agent_list_unstarted_reading_note_submissions");
+  expect(invoke.mock.calls[0]?.[0]).toBe("agent_list_unstarted_linked_note_submissions");
   expect(invoke).toHaveBeenCalledOnce();
 });
 it("keeps pagination strict and rejects Note Page identity even with the same UUID",async()=>{

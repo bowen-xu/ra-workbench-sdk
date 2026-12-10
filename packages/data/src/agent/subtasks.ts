@@ -23,7 +23,7 @@ export function createAgentSubtaskGateway(invoke: AgentMetadataInvoke): AgentSub
     },
     async resumeWriting(parentConversationId, childConversationId, manuscriptId) {
       if (![parentConversationId, childConversationId, manuscriptId].every((id) => uuid.test(id))) throw new Error("invalid child task request");
-      await invoke("agent_resume_writing_child", { parentConversationId, childConversationId, manuscriptId });
+      await invoke("agent_resume_workspace_child", { parentConversationId, childConversationId, manuscriptId });
     },
     async resumeNote(parentConversationId, childConversationId, pageId) {
       if (![parentConversationId, childConversationId, pageId].every((id) => uuid.test(id))) throw new Error("invalid child task request");
@@ -31,7 +31,7 @@ export function createAgentSubtaskGateway(invoke: AgentMetadataInvoke): AgentSub
     },
     async resumeReadingNote(parentConversationId, childConversationId, readingNoteId) {
       if (![parentConversationId, childConversationId, readingNoteId].every((id) => uuid.test(id))) throw new Error("invalid child task request");
-      await invoke("agent_resume_reading_note_child", { parentConversationId, childConversationId, readingNoteId });
+      await invoke("agent_resume_linked_note_child", { parentConversationId, childConversationId, readingNoteId });
     },
   };
 }

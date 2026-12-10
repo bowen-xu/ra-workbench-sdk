@@ -11,9 +11,9 @@ it("routes scoped reads and exact edits with stable request IDs", async () => {
   const invoke = vi.fn().mockResolvedValue(response);
   const gateway = createAgentInputQueueGateway(invoke);
   expect(await gateway.read(scope)).toEqual(response);
-  expect(invoke).toHaveBeenLastCalledWith("agent_read_writing_input_queue", { request: scope });
+  expect(invoke).toHaveBeenLastCalledWith("agent_read_workspace_input_queue", { request: scope });
   expect(await gateway.edit(request)).toEqual(response);
-  expect(invoke).toHaveBeenLastCalledWith("agent_edit_writing_input_queue", { request });
+  expect(invoke).toHaveBeenLastCalledWith("agent_edit_workspace_input_queue", { request });
 });
 it("rejects wrong scope and incorrect edit revision without retry", async () => {
   for (const changed of [{ conversationId: other }, { manuscriptId: id }, { revision: 0 }, { revision: 2 }]) {

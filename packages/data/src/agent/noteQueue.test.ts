@@ -53,7 +53,7 @@ for(const kind of ["note","readingNote"] as const){
     const {scope,preview}=fixture(kind),field=kind==="note"?"pageId":"readingNoteId";
     const invoke=vi.fn().mockResolvedValue({schemaVersion:1,...preview.record,[field]:resourceId});
     expect(await createAgentNoteQueueGateway(invoke).restore(scope,requestId)).toEqual(preview.record);
-    expect(invoke).toHaveBeenCalledExactlyOnceWith(kind==="note"?"agent_restore_note_submission":"agent_restore_reading_note_submission",{request:{conversationId,requestId,[field]:resourceId}});
+    expect(invoke).toHaveBeenCalledExactlyOnceWith(kind==="note"?"agent_restore_note_submission":"agent_restore_linked_note_submission",{request:{conversationId,requestId,[field]:resourceId}});
   });
   it(`rejects changed ${kind} queue heads, bindings, models and source revisions`,async()=>{
     const {scope,request,preview}=fixture(kind);

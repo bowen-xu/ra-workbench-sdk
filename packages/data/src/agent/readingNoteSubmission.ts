@@ -17,7 +17,7 @@ export function createAgentReadingNoteSubmissionGateway(invoke: AgentMetadataInv
   return {
     async prepare(request) {
       const frozen = decodeAgentReadingNotePrepareRequest(request);
-      const result = receive(await invoke("agent_prepare_reading_note_submission", {request: {...frozen, context: {...frozen.context}, model: frozen.model ? {...frozen.model} : null}}),
+      const result = receive(await invoke("agent_prepare_linked_note_submission", {request: {...frozen, context: {...frozen.context}, model: frozen.model ? {...frozen.model} : null}}),
         {conversationId: frozen.conversationId, requestId: frozen.requestId, readingNoteId: frozen.context.readingNoteId});
       if (result.input.text !== frozen.text || (frozen.model && (result.input.model.providerId !== frozen.model.providerId || result.input.model.modelId !== frozen.model.modelId
         || result.input.reasoningEffort !== (frozen.model.reasoningEffort ?? null)))) throw new Error("Mismatched reading note input");
@@ -28,12 +28,12 @@ export function createAgentReadingNoteSubmissionGateway(invoke: AgentMetadataInv
     },
     async restore(request) {
       const frozen = decodeAgentReadingNoteReceipt(request);
-      return receive(await invoke("agent_restore_reading_note_submission", {request: {...frozen}}), frozen);
+      return receive(await invoke("agent_restore_linked_note_submission", {request: {...frozen}}), frozen);
     },
     async start(preview, mode) {
       const frozen = decodeAgentReadingNoteSubmissionPreview(preview);
       if (mode !== "deepSeekNonThinking" && mode !== "chatGptDefault") throw new Error("Invalid reading note execution mode");
-      const result = decodeAgentStartResponse(await invoke("agent_start_reading_note_submission", {request: {
+      const result = decodeAgentStartResponse(await invoke("agent_start_linked_note_submission", {request: {
         conversationId: frozen.conversationId, requestId: frozen.requestId, readingNoteId: frozen.readingNoteId,
         contextSnapshotId: frozen.contextSnapshotId, model: {...frozen.input.model}, mode,
       }}));

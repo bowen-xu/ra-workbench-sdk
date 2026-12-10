@@ -1,12 +1,11 @@
 import {decodeAgentUserInput, decodeAgentSkillInstructions, sameAgentSkillIdentity, type AgentUserInput, type AgentSkillInstructions} from "./userInput.js";
 import type {AgentConversationBinding} from "./catalog.js";
-const isAgentPaperQueueId = (value: unknown): value is string => typeof value === "string" && !!value.trim() && !value.includes("\0") && [...value].length <= 256;
+const isAgentResourceQueueId = (value: unknown): value is string => typeof value === "string" && !!value.trim() && !value.includes("\0") && [...value].length <= 256;
 import { decodeSubmissionSkills, type AgentSubmissionSkill } from "./skills.js";
 export type { AgentSubmissionSkill } from "./skills.js";
 import { decodeInstructionConfigs, type AgentInstructionConfigSnapshot } from "./instructionConfig.js";
 export type { AgentInstructionConfigSnapshot } from "./instructionConfig.js";
 import type { AgentModelIdentity } from "./events.js";
-import type { AgentRetrievalSelection } from "./retrieval.js";
 
 export interface AgentModelSelection {
   readonly providerId: string;
@@ -33,37 +32,13 @@ export function executionModeForModel(
   return null;
 }
 
-export interface AgentWritingContextFile {
-  readonly relativePath: string;
-  readonly expectedDiskSha256: string;
-  readonly buffer?: { readonly revision: string; readonly text: string } | null;
-  readonly selection?: { readonly startUtf16: number; readonly endUtf16: number } | null;
-}
 export interface AgentInstructionConfigOverride {
   readonly maxBytes?: number | null;
   readonly fallbackFilenames?: readonly string[] | null;
 }
-export interface AgentWritingPrepareRequest {
-  readonly conversationId: string;
-  readonly requestId: string;
-  readonly text: string;
-  readonly userInput?: readonly AgentUserInput[];
-  readonly resources?: readonly import("./contextSelection.js").AgentContextResource[];
-  readonly context: { readonly manuscriptId: string; readonly files: readonly AgentWritingContextFile[] };
-  /** An already previewed, manuscript-scoped concept retrieval trace. */
-  readonly retrieval?: AgentRetrievalSelection | null;
-  readonly model?: AgentModelSelection | null;
-  readonly sessionConfig?: AgentInstructionConfigOverride | null;
-  readonly turnConfig?: AgentInstructionConfigOverride | null;
-}
-export interface AgentWritingReceipt {
-  readonly conversationId: string;
-  readonly requestId: string;
-  readonly manuscriptId: string;
-}
 export interface AgentContextText {
   readonly sourceId: string;
-  readonly kind: "manuscript" | "paper" | "note" | "retrieval" | "userResource";
+  readonly kind: string;
   readonly resourceId: string;
   readonly revision: string;
   readonly anchor: string | null;
@@ -77,12 +52,6 @@ export interface AgentInstructionFragment {
   readonly originalBytes: number;
   readonly text: string;
   readonly disposition: "included" | "truncated" | "empty" | "budgetExcluded";
-}
-export interface AgentSubmissionPreview extends AgentWritingReceipt {
-  readonly schemaVersion: 1;
-  readonly turnId: string;
-  readonly contextSnapshotId: string;
-  readonly input: AgentSubmissionInput;
 }
 export interface AgentSubmissionInput {
   readonly remoteCompactionV2?: boolean | null;
@@ -175,7 +144,7 @@ export function decodeAgentModelSelection(value: unknown): AgentModelSelection |
 export function decodeAgentContextText(value: unknown): AgentContextText {
   const source = object(value, ["sourceId", "kind", "resourceId", "revision", "anchor", "text"]);
   if (typeof source.text !== "string" || utf8Bytes(source.text) > 8_388_608) return fail();
-  if (source.kind !== "manuscript" && source.kind !== "paper" && source.kind !== "note" && source.kind !== "retrieval" && source.kind !== "userResource") return fail();
+  if (typeof source.kind !== "string" || !/^[a-z][a-zA-Z0-9_-]{0,63}$/u.test(source.kind)) return fail();
   return { sourceId: name(source.sourceId), kind: source.kind, resourceId: name(source.resourceId),
     revision: name(source.revision), anchor: sourceAnchor(source.anchor), text: source.text };
 }
@@ -217,24 +186,6 @@ export function decodeAgentSubmissionInput(value: unknown): AgentSubmissionInput
   });
   return { ...decodeServiceTier(input, model.providerId), ...(additionalKeys.includes("remoteCompactionV2") ? {remoteCompactionV2: input.remoteCompactionV2 as boolean | null} : {}), ...(additionalKeys.includes("userInput") ? {userInput} : {}), ...(additionalKeys.includes("skillInstructions") ? {skillInstructions} : {}), text, model: { providerId: modelName(model.providerId), modelId: modelName(model.modelId), revision: model.revision === null ? null : modelName(model.revision) }, reasoningEffort: nullableName(input.reasoningEffort), context, ...(instructions ? { instructions } : {}), ...(instructionConfigs ? { instructionConfigs } : {}), ...(skills ? { skills } : {}) };
 }
-/** Decode the writing envelope while preserving the shared input contract. */
-export function decodeAgentSubmissionPreview(value: unknown): AgentSubmissionPreview {
-  const row = object(value, ["schemaVersion", "conversationId", "requestId", "manuscriptId", "turnId", "contextSnapshotId", "input"]);
-  if (row.schemaVersion !== 1) return fail();
-  return { schemaVersion: 1, conversationId: uuid(row.conversationId), requestId: uuid(row.requestId), manuscriptId: uuid(row.manuscriptId),
-    turnId: uuid(row.turnId), contextSnapshotId: uuid(row.contextSnapshotId), input: decodeAgentSubmissionInput(row.input) };
-}
-
-export interface AgentWritingStartRequest extends AgentWritingReceipt {
-  readonly contextSnapshotId: string;
-  readonly model: AgentModelIdentity;
-  readonly mode: AgentExecutionMode;
-}
-export interface AgentWritingQueuedStartRequest {
-  readonly inputId: string;
-  readonly expectedRevision: number;
-  readonly start: AgentWritingStartRequest;
-}
 
 export interface AgentWritingSteerRequest {
   readonly conversationId: string;
@@ -244,42 +195,10 @@ export interface AgentWritingSteerRequest {
   readonly text: string;
   readonly userInput?: readonly AgentUserInput[];
 }
-export interface AgentWritingRecoveryRequest {
-  readonly conversationId: string;
-  readonly manuscriptId: string;
-  readonly turnId: string;
-}
 
 export interface AgentWritingQueueScope {
   readonly conversationId: string;
   readonly manuscriptId: string;
-}
-export interface AgentWritingQueuePreviewRequest {
-  readonly inputId: string;
-  readonly expectedRevision: number;
-  readonly submission: AgentWritingPrepareRequest;
-}
-export interface AgentWritingQueueCancelRequest extends AgentWritingQueueScope {
-  readonly requestId: string;
-  readonly expectedRevision: number;
-  readonly inputId: string;
-  readonly previewRequestId: string;
-}
-export interface AgentWritingQueuePreviewResponse {
-  readonly schemaVersion: 1;
-  readonly inputId: string;
-  readonly preview: AgentSubmissionPreview;
-  readonly queue: AgentWritingQueueResponse;
-}
-export function decodeAgentWritingQueuePreview(value: unknown): AgentWritingQueuePreviewResponse {
-  const row = object(value, ["schemaVersion", "inputId", "preview", "queue"]);
-  if (row.schemaVersion !== 1) return fail();
-  const inputId = queueUuid(row.inputId);
-  const preview = decodeAgentSubmissionPreview(row.preview);
-  const queue = decodeAgentWritingQueueResponse(row.queue);
-  if (queue.preparingInputId !== inputId || preview.conversationId !== queue.conversationId
-    || preview.manuscriptId !== queue.manuscriptId || preview.input.text !== queue.inputs.find(input => input.inputId === inputId)?.text) return fail();
-  return { schemaVersion: 1, inputId, preview, queue };
 }
 export type AgentQueueEdit =
   | { readonly type: "add" | "update"; readonly inputId: string; readonly text: string; readonly userInput?: readonly AgentUserInput[] }
@@ -375,9 +294,10 @@ export function decodeAgentQueueState(value: unknown): AgentQueueState {
     let origin: AgentConversationBinding | undefined;
     if(hasOrigin){
       const source = object(item.origin, ["kind", "resourceId"]);
-      if(source.kind !== "manuscript" && source.kind !== "paper" && source.kind !== "note" && source.kind !== "readingNote")return fail();
-      if (source.kind === "paper" && !isAgentPaperQueueId(source.resourceId)) return fail();
-      origin={kind:source.kind,resourceId:source.kind === "paper" ? source.resourceId as string : queueUuid(source.resourceId)};
+      if (typeof source.kind !== "string" || !/^[a-z][a-zA-Z0-9_-]{0,63}$/u.test(source.kind)) return fail();
+      if (!isAgentResourceQueueId(source.resourceId)) return fail();
+      const resourceId = source.kind === "note" || source.kind === "readingNote" ? queueUuid(source.resourceId) : source.resourceId;
+      origin={kind:source.kind as AgentConversationBinding["kind"],resourceId};
     }
     if (hasPaused && typeof item.paused !== "boolean") return fail();
     return { inputId, ...(hasPaused ? {paused: item.paused as boolean} : {}), text: decodeAgentQueuedText(item.text), ...(hasInput ? {userInput: decodeAgentUserInput(item.userInput, decodeAgentQueuedText(item.text))} : {}), ...(origin?{origin}:{}) };
@@ -386,23 +306,6 @@ export function decodeAgentQueueState(value: unknown): AgentQueueState {
   if (preparingInputId !== null && preparingInputId !== inputs.find(input => !input.paused)?.inputId) return fail();
   return { schemaVersion: 1, conversationId: queueUuid(row.conversationId),
     revision: row.revision, paused: row.paused, preparingInputId, inputs };
-}
-export interface AgentWritingRecoveryResponse extends AgentWritingRecoveryRequest {
-  readonly schemaVersion: 1;
-  readonly inputs: readonly { readonly inputId: string; readonly text: string;readonly userInput?:readonly AgentUserInput[] }[];
-}
-export function decodeAgentWritingRecoveryResponse(value: unknown): AgentWritingRecoveryResponse {
-  const row = object(value, ["schemaVersion", "conversationId", "manuscriptId", "turnId", "inputs"]);
-  if (row.schemaVersion !== 1 || !Array.isArray(row.inputs) || row.inputs.length > 64) return fail();
-  const ids = new Set<string>();
-  const inputs = row.inputs.map((value) => {
-    const input = object(value, ["inputId", "text",...((value as {userInput?:unknown}).userInput!==undefined?["userInput"]:[])]);
-    const inputId = uuid(input.inputId);
-    if (ids.has(inputId) || typeof input.text !== "string" || !input.text.trim() || utf8Bytes(input.text) > 65536) return fail();
-    ids.add(inputId);
-    return { inputId, text: input.text,...(input.userInput!==undefined?{userInput:decodeAgentUserInput(input.userInput,input.text)}:{}) };
-  });
-  return { schemaVersion: 1, conversationId: uuid(row.conversationId), manuscriptId: uuid(row.manuscriptId), turnId: uuid(row.turnId), inputs };
 }
 /** Durable admission only; consumption is reported through the conversation history. */
 export interface AgentSteerResponse {
@@ -460,6 +363,3 @@ function decodeInstructions(value: unknown): readonly AgentInstructionFragment[]
     return { environmentId, scopeId, sourceId, revision, originalBytes: row.originalBytes, text: row.text, disposition };
   });
 }
-
-export type AgentWritingStartResponse = AgentStartResponse;
-export { decodeAgentStartResponse as decodeAgentWritingStartResponse };

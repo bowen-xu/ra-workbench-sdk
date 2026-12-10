@@ -3,7 +3,6 @@ export type {IntegerInput, IntegerCompatible} from ./integers.js;
 export {encodeJsonValue, encodeCanonicalJsonValue, decodeJsonValue, JsonWireError} from ./json-wire.js;
 export type {JsonValue, JsonEncodeValue} from ./json-wire.js;
 
-export * as candidate_contracts from ./candidate-contracts.js;
 export * as data from ./data.js;
 export * as generation from ./generation.js;
 export * as native_snapshot from ./native-snapshot.js;

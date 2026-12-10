@@ -8,7 +8,6 @@ export * from "./catalogProjection.js";
 export * from "./catalogSearchTokens.js";
 export * from "./catalogPostingBatch.js";
 export * from "./catalogPostingCodec.js";
-export * from "./writingCatalog.js";
 /** Core owns how two note index items are ordered under one query. Merging
  * several ordered sources is the consumer's work and reuses this order. */
 export {catalogMergeOrder} from "./catalogMergeOrder.js";

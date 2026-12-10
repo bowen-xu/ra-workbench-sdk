@@ -10,7 +10,7 @@ it.each([
   {revision:-1,items:[]},{revision:1,items:[{...item(),id:"another"}]},
   {revision:1,items:[{...item(),document:{blocks:[]}}]},
   {revision:1,items:[{...item(),category:"dependent"}]},
-  {revision:1,items:[{...item(),target:{kind:"writing",manuscriptId:"x",path:"main.tex"}}]},
+  {revision:1,items:[{...item(),target:{kind:"plugin",resourceId:"x",path:"main.md"}}]},
   {revision:1,items:[item(),item()]},{revision:1,items:[],nextCursor:""},
 ])("rejects malformed, cross-source or duplicate catalog replies", value => {
   expect(()=>decodeNotePageCatalogPage(value,20)).toThrow("note_catalog_response_invalid");

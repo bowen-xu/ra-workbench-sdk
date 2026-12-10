@@ -92,9 +92,9 @@ describe("NoteDocumentV1", () => {
   });
 
   it.each([
-    ["source://library/paper/pdf:#line{3:12-4:14-20}", "source://library/paper/pdf:#line{3:12-4:14-20}"],
+    ["source://items/item/pdf:#line{3:12-4:14-20}", "source://items/item/pdf:#line{3:12-4:14-20}"],
     ["source://notes/note:#block{block}#line{2-1:2-12}", "source://notes/note:#block{block}#line{2-1:2-12}"],
-    ["source://library/paper-id", "source://library/paper-id"],
+    ["source://items/item-id", "source://items/item-id"],
     ["source://notes/%E7%A0%94%E7%A9%B6", "source://notes/%E7%A0%94%E7%A9%B6"],
   ])("preserves source URI %s across editor round trips", (href, expected) => {
     const empty = createEmptyNoteDocument(notePageId("page-1"), noteBlockId("block-1"));
@@ -139,7 +139,7 @@ describe("reading note migration", () => {
 });
 
 it("validates styled reference labels while rejecting nested identities and unsafe colors", () => {
-  const mention = { type: "mention", targetKind: "paper", targetId: "paper", labelSnapshot: "Title", content: [
+  const mention = { type: "mention", targetKind: "note_page", targetId: "target-page", labelSnapshot: "Title", content: [
     { type: "text", text: "Title", styles: ["italic", "underline"], textColor: "blue" },
   ] };
   const document = { schemaVersion: 1, pageId: "page", blocks: [{ id: "block", type: "paragraph", props: {}, children: [], content: { kind: "inline", items: [mention] } }] };

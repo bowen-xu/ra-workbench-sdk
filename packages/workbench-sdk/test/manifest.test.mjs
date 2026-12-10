@@ -221,7 +221,7 @@ test("a package publishes its own bounded display metadata for every format vers
 function nativeManifest(overrides = {}) {
   const {entry: _entry, styles: _styles, uiRuntime: _uiRuntime, ...metadata} = manifest();
   return {...metadata, formatVersion: 2, id: "project_fixture",
-    native: {protocolVersion: 1, os: "macos", arch: "aarch64", entry: "native/writing-host"}, ...overrides};
+    native: {protocolVersion: 1, os: "macos", arch: "aarch64", entry: "native/sample-host"}, ...overrides};
 }
 
 test("version 1 retains its decoded shape without interpreting unknown native metadata", () => {
@@ -241,7 +241,7 @@ test("native-only version 2 owns its declaration without requiring a UI runtime"
   assert.equal("uiRuntime" in decoded, false);
   assert.deepEqual(decoded.native, raw.native);
   raw.native.entry = "changed-after-decoding";
-  assert.equal(decoded.native.entry, "native/writing-host");
+  assert.equal(decoded.native.entry, "native/sample-host");
   assertPluginCompatibility(decoded);
 });
 
@@ -287,8 +287,8 @@ test("native entry uses the same canonical relative path policy", () => {
 
 test("native operation declarations are generic, bounded, and unique", () => {
   const decoded = decodePluginManifest(nativeManifest({native: {...nativeManifest().native,
-    operations: ["list_runtime_manuscripts", "save_runtime_manuscript_file"]}}));
-  assert.deepEqual(decoded.native.operations, ["list_runtime_manuscripts", "save_runtime_manuscript_file"]);
+    operations: ["list_runtime_resources", "save_runtime_resource_file"]}}));
+  assert.deepEqual(decoded.native.operations, ["list_runtime_resources", "save_runtime_resource_file"]);
   for (const operations of [["Bad"], ["duplicate", "duplicate"]]) {
     assert.throws(() => decodePluginManifest(nativeManifest({native: {...nativeManifest().native, operations}})),
       error => error.code === "plugin_manifest_invalid");
@@ -310,8 +310,8 @@ test("native protocol compatibility is distinct from UI compatibility and host p
 test("native protocol metadata compatibility is independent of plugin identity", () => {
   assert.equal(WORKBENCH_NATIVE_PROTOCOL_VERSION, 1, "the original public v1 constant remains unchanged");
   for (const id of ["source_fixture", "project_fixture"]) for (const protocolVersion of [1, 2]) {
-    const provides = id === "source_fixture" ? ["literature.note-trace-decision"]
-      : protocolVersion === 1 ? ["writing.import-preview"] : ["writing.project-files", "writing.import-preview"];
+    const provides = id === "source_fixture" ? ["sample.note-trace-decision"]
+      : protocolVersion === 1 ? ["project.import-preview"] : ["project.files", "project.import-preview"];
     const decoded = decodePluginManifest(nativeManifest({id,
       provides: provides.map(id => ({id, version: 1})),
       native: {...nativeManifest().native, protocolVersion}}));
@@ -329,9 +329,9 @@ test("native protocol metadata compatibility is independent of plugin identity",
 });
 
 test("duplicate-review metadata decodes in native-only and combined packages without importing code", () => {
-  const provides = ["literature.note-trace-decision", "literature.catalog-read", "literature.catalog-save",
-    "literature.nal-query-collections", "literature.nal-bootstrap", "literature.nal-annotation",
-    "literature.nal-mutation", "literature.duplicate-review"].map(id => ({id, version: 1}));
+  const provides = ["sample.note-trace-decision", "sample.catalog-read", "sample.catalog-save",
+    "sample.query-collections", "sample.bootstrap", "sample.annotation",
+    "sample.mutation", "sample.duplicate-review"].map(id => ({id, version: 1}));
   for (const frontend of [false, true]) {
     const raw = nativeManifest({id: "source_fixture",
       native: {...nativeManifest().native, protocolVersion: 2},
@@ -342,7 +342,7 @@ test("duplicate-review metadata decodes in native-only and combined packages wit
     assertPluginCompatibility(decoded);
     assert.equal(hasPluginFrontend(decoded), frontend);
     assert.equal(decoded.provides.length, frontend ? 10 : 8);
-    assert.deepEqual(decoded.provides.at(-1), {id: "literature.duplicate-review", version: 1});
+    assert.deepEqual(decoded.provides.at(-1), {id: "sample.duplicate-review", version: 1});
     assert.deepEqual(resolveBuiltinPlugins([decoded], [decoded.id], []).activationOrder, [decoded]);
   }
 });

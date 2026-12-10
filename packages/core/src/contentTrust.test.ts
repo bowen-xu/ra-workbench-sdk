@@ -9,8 +9,8 @@ import {
 } from "./contentTrust";
 
 const tree: ContentTrustNode = {
-  id: "paper",
-  label: "文献",
+  id: "document",
+  label: "文档",
   directStatus: "trusted",
   children: [
     {
@@ -18,7 +18,7 @@ const tree: ContentTrustNode = {
       label: "基础信息",
       children: [
         { id: "title", label: "标题", directStatus: "trusted", confirmable: true },
-        { id: "doi", label: "DOI", directStatus: "reviewable", confirmable: true },
+        { id: "identifier", label: "标识", directStatus: "reviewable", confirmable: true },
       ],
     },
     {
@@ -52,12 +52,12 @@ describe("content trust tree", () => {
       pendingCount: 2,
       confirmablePendingCount: 2,
     });
-    expect(confirmableContentTrustIds(tree)).toEqual(["doi", "result"]);
+    expect(confirmableContentTrustIds(tree)).toEqual(["identifier", "result"]);
   });
 
   it("moves through actionable pending nodes in stable depth-first order", () => {
-    expect(nextPendingContentTrustNode(tree)?.id).toBe("doi");
-    expect(nextPendingContentTrustNode(tree, "doi")?.id).toBe("result");
-    expect(nextPendingContentTrustNode(tree, "result")?.id).toBe("doi");
+    expect(nextPendingContentTrustNode(tree)?.id).toBe("identifier");
+    expect(nextPendingContentTrustNode(tree, "identifier")?.id).toBe("result");
+    expect(nextPendingContentTrustNode(tree, "result")?.id).toBe("identifier");
   });
 });

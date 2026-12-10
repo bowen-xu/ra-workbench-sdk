@@ -13,14 +13,13 @@ const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 test('the public SDK declares one generic transport and no domain gateway', () => {
   const workbench = read('packages/workbench-sdk/package.json').exports, data = read('packages/data/package.json').exports;
   assert.ok(workbench['./transport']); assert.ok(workbench['./host-ports']);
-  assert.equal(workbench['./literature-runtime'], undefined);
-  for (const domain of ['./literature', './nal', './collections']) assert.equal(data[domain], undefined);
+  assert.deepEqual(Object.keys(data).sort(), ['.', './agent', './ai', './hbs', './notes', './projects']);
   const source = fs.readFileSync(path.join(root, 'packages/workbench-sdk/src/transport.ts'), 'utf8')
     + fs.readFileSync(path.join(root, 'packages/workbench-sdk/src/hostPorts.ts'), 'utf8')
     + fs.readFileSync(path.join(root, 'packages/workbench-sdk/src/activation.ts'), 'utf8');
-  assert.doesNotMatch(source, /source_fixture|project_fixture|notes_fixture|map_fixture|RuntimeLiteraturePort/u);
+  assert.doesNotMatch(source, /source_fixture|project_fixture|notes_fixture|map_fixture/u);
   const capabilities = fs.readFileSync(path.join(root, "packages/workbench-sdk/src/domainCapabilities.ts"), "utf8");
-  assert.doesNotMatch(capabilities, /LiteratureInteroperability|getOptionalLiteratureGateway|@research-assistant\/core\/literature/u);
+  assert.match(capabilities, /export function getOptionalCapability/u);
 });
 
 test('packed transport declarations keep the package identity and execution owner with the host', async () => {
@@ -40,8 +39,8 @@ test('packed transport declarations keep the package identity and execution owne
       import {getOptionalCapability} from '@research-assistant/workbench-sdk/domain-capabilities';
       import {readConversationBindings, readConversationBindingResolutions, readConversationSessionReadiness} from '@research-assistant/workbench-sdk/agent-conversations';
       import type {ConversationBindingWithProvider, ConversationBindingResolution, ConversationSessionReadiness} from '@research-assistant/workbench-sdk/agent-conversations';
-      // @ts-expect-error Domain-specific gateway lookup is owned by plugins.
-      import {getOptionalLiteratureGateway} from '@research-assistant/workbench-sdk/domain-capabilities';
+      // @ts-expect-error Unknown capability helper lookup is not exported by the SDK.
+      import {getOptionalDomainGateway} from '@research-assistant/workbench-sdk/domain-capabilities';
       declare const transport: PluginTransport;
       const controller = new AbortController();
       const rows: Promise<readonly string[]> = transport.request<readonly string[]>({
@@ -101,7 +100,7 @@ test('packed transport declarations keep the package identity and execution owne
       // @ts-expect-error The conversation identity is a string.
       void readConversationSessionReadiness(1);
       void oldBindings; void oldResolutions; void missingProvider; void guessedProvider;
-      void provider; void getOptionalLiteratureGateway;
+      void provider; void getOptionalDomainGateway;
       void rows; void settled; void code; void port; void compatible;
     `);
     const compiled = spawnSync(compilerExecutable(), ['--noEmit', '--strict', '--exactOptionalPropertyTypes', '--skipLibCheck', '--target', 'ES2022', '--lib', 'ES2022,DOM',

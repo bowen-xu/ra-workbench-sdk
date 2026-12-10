@@ -364,37 +364,37 @@
     }
   ],
   "protocol": {
-    "initialize": "{\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}\n",
-    "initialized": "{\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialized\",\"capability\":\"writing.import-preview\",\"version\":1}}\n"
+    "initialize": "{\"protocolVersion\":1,\"pluginId\":\"sample_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}\n",
+    "initialized": "{\"protocolVersion\":1,\"pluginId\":\"sample_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialized\",\"capability\":\"sample.import-preview\",\"version\":1}}\n"
   },
   "protocolDecodes": [
     {
       "error": null,
-      "json": "{\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
+      "json": "{\"protocolVersion\":1,\"pluginId\":\"sample_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
     },
     {
       "error": "InvalidFrame",
-      "json": "{\"protocolVersion\":1,\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
+      "json": "{\"protocolVersion\":1,\"protocolVersion\":1,\"pluginId\":\"sample_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
     },
     {
       "error": "InvalidFrame",
-      "json": "{\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\",\"kind\":\"initialize\"}}"
+      "json": "{\"protocolVersion\":1,\"pluginId\":\"sample_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\",\"kind\":\"initialize\"}}"
     },
     {
       "error": "InvalidFrame",
-      "json": "{\"protocolVersion\":1,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"shutdown\",\"extra\":true}}"
+      "json": "{\"protocolVersion\":1,\"pluginId\":\"sample_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"shutdown\",\"extra\":true}}"
     },
     {
       "error": "InvalidFrame",
-      "json": "{\"protocolVersion\":1.0,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
+      "json": "{\"protocolVersion\":1.0,\"pluginId\":\"sample_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
     },
     {
       "error": "InvalidFrame",
-      "json": "{\"protocolVersion\":1e0,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
+      "json": "{\"protocolVersion\":1e0,\"pluginId\":\"sample_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
     },
     {
       "error": "InvalidFrame",
-      "json": "{\"protocolVersion\":4294967296,\"pluginId\":\"writing_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
+      "json": "{\"protocolVersion\":4294967296,\"pluginId\":\"sample_projects\",\"packageKey\":\"abababababababababababababababababababababababababababababababab\",\"instanceId\":\"10000000-0000-4000-8000-000000000001\",\"requestId\":\"20000000-0000-4000-8000-000000000002\",\"body\":{\"kind\":\"initialize\"}}"
     }
   ],
   "semanticEnvelopes": [

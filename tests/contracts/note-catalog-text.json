@@ -79,8 +79,8 @@
               },
               {
                 "type": "mention",
-                "targetKind": "paper",
-                "targetId": "paper-1",
+                "targetKind": "note_page",
+                "targetId": "note-1",
                 "labelSnapshot": "Fallback",
                 "content": [
                   {
@@ -97,14 +97,14 @@
               },
               {
                 "type": "mention",
-                "targetKind": "paper",
-                "targetId": "paper-1",
+                "targetKind": "note_page",
+                "targetId": "note-1",
                 "labelSnapshot": "来源"
               },
               {
                 "type": "mention",
-                "targetKind": "paper",
-                "targetId": "paper-1",
+                "targetKind": "note_page",
+                "targetId": "note-1",
                 "labelSnapshot": "Must not appear",
                 "content": []
               }
@@ -307,8 +307,8 @@
           "props": {},
           "content": {
             "kind": "reference",
-            "targetKind": "paper",
-            "targetId": "paper-1",
+            "targetKind": "note_page",
+            "targetId": "note-1",
             "labelSnapshot": "文献",
             "quoteSnapshot": "摘录"
           },
@@ -423,8 +423,8 @@
           "props": {},
           "content": {
             "kind": "reference",
-            "targetKind": "paper",
-            "targetId": "paper-1",
+            "targetKind": "note_page",
+            "targetId": "note-1",
             "labelSnapshot": "",
             "quoteSnapshot": "引用"
           },

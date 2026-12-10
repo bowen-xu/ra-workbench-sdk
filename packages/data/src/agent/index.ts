@@ -55,19 +55,7 @@ export function createAgentCatalogGateway(invoke: AgentMetadataInvoke): AgentCat
 }
 
 export * from "./queueAdmissions.js";
-export * from "./writingFileDelivery.js";
-export * from "./instructionTrust.js";
-export * from "./workspace.js";
-export * from "./workspaceSuccessor.js";
-export * from "./workspaceReview.js";
-export * from "./proposals.js";
-export * from "./proposalApplications.js";
-export * from "./editorRestorations.js";
-export * from "./undoEditorRestorations.js";
 
-export * from "./proposalUndos.js";
-export * from "./pendingWritingUndos.js";
-export * from "./pendingWritingApplications.js";
 
 export * from "./creation.js";
 export * from "./childCreationStatus.js";
@@ -77,7 +65,6 @@ export * from "./search.js";
 export * from "./fork.js";
 export * from "./deletion.js";
 export * from "./deletionBatch.js";
-export * from "./workspaceDiscard.js";
 export * from "./noteContext.js";
 export * from "./noteSubmission.js";
 export * from "./noteRecovery.js";

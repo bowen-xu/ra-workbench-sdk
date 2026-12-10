@@ -223,10 +223,6 @@
       "types": "./lib/agentGateways.d.ts",
       "default": "./lib/agentGateways.js"
     },
-    "./agent-delivery": {
-      "types": "./lib/agentDelivery.d.ts",
-      "default": "./lib/agentDelivery.js"
-    },
     "./agent-diagnostics": {
       "types": "./lib/agentDiagnostics.d.ts",
       "default": "./lib/agentDiagnostics.js"

@@ -2,7 +2,21 @@
 import type {JsonValue} from "../json-wire.js";
 import type {SerdeResult, Serde, Shape} from "../serde.js";
 import {defineSerde} from "../serde.js";
-import {type TemplateField, TemplateFieldSerde} from "./payloads.js";
+export interface TemplateField {
+  readonly "id": string;
+  readonly "title": string;
+  readonly "question": string;
+  readonly "claimIds": readonly (string)[];
+  readonly "color": (string | null);
+}
+
+export const TemplateFieldSerde: Serde<TemplateField> = defineSerde<TemplateField>({kind:'struct',denyUnknown:true,fields:{
+  "id": {shape: {kind: 'string'}},
+  "title": {shape: {kind: 'string'}},
+  "question": {shape: {kind: 'string'}},
+  "claimIds": {shape: {kind: 'array', item: {kind: 'string'}}},
+  "color": {shape: {kind: 'option', item: {kind: 'string'}}, skipNone: true, default: null}
+}});
 
 export type PaperTemplateRef =
   {readonly "portraitCandidateId": string; readonly "portraitRevision": bigint}

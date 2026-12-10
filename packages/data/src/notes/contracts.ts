@@ -115,26 +115,6 @@ export interface ReadingNoteUpdate {
   readonly expectedRevision: number;
 }
 
-export interface NoteSearchQuery extends ReadingNoteListQuery {
-  readonly objectKinds?: readonly ("note_page" | "reading_note")[];
-  readonly isFavorite?: boolean;
-}
-
-export interface NoteSearchResult {
-  readonly objectKind: "note_page" | "reading_note";
-  readonly objectId: string;
-  readonly title: string;
-  readonly snippet: string;
-  readonly updatedAt: string;
-  readonly source?: ReadingNoteBlock["source"];
-}
-
-export interface NoteSearchPage {
-  readonly items: readonly NoteSearchResult[];
-  readonly nextCursor?: string;
-  readonly indexState: "ready" | "dirty" | "rebuilding" | "failed";
-}
-
 export interface NoteAsset {
   readonly id: string;
   readonly displayName: string;
@@ -249,19 +229,11 @@ export interface NoteLinkGateway {
   listBacklinks(targetKind: NoteLink["target"]["kind"], targetId: string): Promise<readonly NoteLink[]>;
 }
 
-export interface NoteSearchGateway {
-  searchNotes(query: NoteSearchQuery): Promise<NoteSearchPage>;
-  rebuildNoteIndex(): Promise<void>;
-  cancelNoteIndexRebuild(): Promise<boolean>;
-  getNoteIndexState(): Promise<NoteSearchPage["indexState"]>;
-}
-
 export interface NotesGateway
   extends NotePageGateway,
     NoteDocumentGateway,
     ReadingNoteGateway,
     NoteLinkGateway,
-    NoteSearchGateway,
     NoteAssetGateway,
     NoteTransferGateway,
     NoteTagGateway {

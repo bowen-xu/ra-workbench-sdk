@@ -282,3 +282,21 @@ test("participants require a backend, valid unique names, and participant frames
   assert.throws(() => decodeBackendMessage(new TextEncoder().encode(JSON.stringify({type: "participant", id: "req-2", sequence: 1, participant: "", action: "a", payload: {}}))));
   assert.throws(() => decodeHostMessage(new TextEncoder().encode(JSON.stringify({type: "participantResult", id: "req-2", sequence: 1, result: {}, extra: 1}))));
 });
+test("statementsBundle allows omitting per-statement path while still requiring every statement sha256", () => {
+  const data = manifest().data;
+  const decode = (input) => decodePluginData(input, field => {throw new Error(field);}, value => {
+    if (typeof value !== "string" || !value) throw new Error("bad_path");
+    return value;
+  }, ["sample.storage"], true);
+  const bundledStatements = data.statements.map(({path: _omitted, ...rest}) => rest);
+  const bundle = {path: "data/statements.bundle.json", sha256: "b".repeat(64)};
+  const decoded = decode({...data, statementsBundle: bundle, statements: bundledStatements});
+  assert.deepEqual(decoded.statementsBundle, bundle);
+  assert.equal(decoded.statements[0].path, undefined);
+  assert.equal(decoded.statements[0].sha256, data.statements[0].sha256);
+  // Without statementsBundle, omitting statement path is still rejected.
+  assert.throws(() => decode({...data, statements: bundledStatements}));
+  // Invalid bundle sha256 or unknown field is rejected.
+  assert.throws(() => decode({...data, statementsBundle: {path: "data/statements.bundle.json", sha256: "short"}, statements: bundledStatements}), /data\.statementsBundle\.sha256/);
+  assert.throws(() => decode({...data, statementsBundle: {...bundle, extra: 1}, statements: bundledStatements}), /data\.statementsBundle\.extra/);
+});

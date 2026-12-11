@@ -361,3 +361,31 @@ test("version 3 keeps the package's agent section as declared, for Core to check
   // The earlier formats have no such section.
   for (const formatVersion of [1, 2]) assert.equal("agent" in decodePluginManifest(manifest({formatVersion, agent})), false);
 });
+
+test("static contributes.views and activationEvents decode strictly and stay absent when omitted", () => {
+  const plain = decodePluginManifest(manifest());
+  assert.equal("contributes" in plain, false);
+  assert.equal("activationEvents" in plain, false);
+
+  const contributes = {
+    views: [{id: "library", title: "文献", icon: "library-big", priority: 300, sourceRole: "reader", homeTabId: "library"}],
+  };
+  const activationEvents = ["onView:library", "onCapability:source.citations", "onSourceRole:reader", "onSessionKind:manuscript", "onStartupFinished"];
+  const decoded = decodePluginManifest(manifest({formatVersion: 3, contributes, activationEvents}));
+  assert.deepEqual(decoded.contributes, contributes);
+  assert.deepEqual(decoded.activationEvents, activationEvents);
+
+  // Reserved view id, invalid icon name, unknown activation event, and duplicates are rejected.
+  assert.throws(() => decodePluginManifest(manifest({contributes: {views: [{id: "settings", title: "S"}]}})), error => {
+    assert.equal(error.diagnostic.field, "contributes.views[0].id"); return true;
+  });
+  assert.throws(() => decodePluginManifest(manifest({contributes: {views: [{id: "a", title: "A", icon: "BadIcon"}]}})), error => {
+    assert.equal(error.diagnostic.field, "contributes.views[0].icon"); return true;
+  });
+  assert.throws(() => decodePluginManifest(manifest({activationEvents: ["onUnknown:foo"]})), error => {
+    assert.equal(error.diagnostic.field, "activationEvents[0]"); return true;
+  });
+  assert.throws(() => decodePluginManifest(manifest({activationEvents: ["onView:a", "onView:a"]})), error => {
+    assert.equal(error.diagnostic.field, "activationEvents[1]"); return true;
+  });
+});

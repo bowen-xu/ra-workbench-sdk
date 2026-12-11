@@ -15,14 +15,24 @@ export interface PluginDataMigration {
   readonly path: string;
   readonly sha256: string;
 }
-/** One fixed SQL statement. A read declares its result columns. */
+/** One fixed SQL statement. A read declares its result columns.
+ * When `statementsBundle` is declared on `PluginDataDeclaration`, `path` may be
+ * omitted and Core loads the statement text by `id` from the verified bundle,
+ * still checking each statement's individual `sha256`. */
 export interface PluginDataStatement {
   readonly id: string;
-  readonly path: string;
+  readonly path?: string;
   readonly sha256: string;
   readonly access: PluginDataAccess;
   readonly parameters: readonly PluginDataField[];
   readonly columns: readonly PluginDataField[];
+}
+/** Single verified JSON file bundling a package's declared SQL statements
+ * (`{ formatVersion: 1, statements: { [id]: sql } }`) to avoid hundreds of
+ * individual small `.sql` files on disk. */
+export interface PluginDataStatementsBundle {
+  readonly path: string;
+  readonly sha256: string;
 }
 /** Served by the plugin backend under a capability the package provides. A
  * write operation runs in one write transaction and needs a request id. */
@@ -88,6 +98,8 @@ export interface PluginDataDeclaration {
    * plugin reads Core data only through them. */
   readonly reads: readonly string[];
   readonly migrations: readonly PluginDataMigration[];
+  /** Optional single-file bundle holding the text of `statements` keyed by `id`. */
+  readonly statementsBundle?: PluginDataStatementsBundle;
   readonly statements: readonly PluginDataStatement[];
   readonly operations: readonly PluginDataOperation[];
   readonly onDelete: readonly PluginDataDeleteHandler[];
@@ -145,7 +157,7 @@ function dataField(value: unknown, field: string, fail: Fail): PluginDataField {
  * capabilities. Unknown fields are refused. */
 export function decodePluginData(value: unknown, fail: Fail, resource: (value: unknown, field: string) => string,
   provides: readonly string[], hasBackend: boolean): PluginDataDeclaration {
-  const raw = object(value, "data", fail, ["adopts", "foreignKeyTargets", "triggers", "views", "reads", "migrations", "statements", "operations", "onDelete", "participants", "backgroundWork", "modelTransforms", "fileResults"]);
+  const raw = object(value, "data", fail, ["adopts", "foreignKeyTargets", "triggers", "views", "reads", "migrations", "statementsBundle", "statements", "operations", "onDelete", "participants", "backgroundWork", "modelTransforms", "fileResults"]);
   /** Lower-case table, trigger or view names; none repeats within its list or
    * in `taken`. */
   const names = (list: unknown, field: string, taken: ReadonlySet<string> = new Set()): readonly string[] => {
@@ -167,6 +179,10 @@ export function decodePluginData(value: unknown, fail: Fail, resource: (value: u
     if (item.version !== index + 1) fail(`${field}.version`);
     return {version: index + 1, path: resource(item.path, `${field}.path`), sha256: digest(item.sha256, `${field}.sha256`, fail)};
   });
+  const statementsBundle = raw.statementsBundle === undefined ? undefined : ((): PluginDataStatementsBundle => {
+    const item = object(raw.statementsBundle, "data.statementsBundle", fail, ["path", "sha256"]);
+    return {path: resource(item.path, "data.statementsBundle.path"), sha256: digest(item.sha256, "data.statementsBundle.sha256", fail)};
+  })();
   const statementsById = new Map<string, PluginDataStatement>();
   const statements = array(raw.statements, "data.statements", fail).map((entry, index): PluginDataStatement => {
     const field = `data.statements[${index}]`;
@@ -175,7 +191,11 @@ export function decodePluginData(value: unknown, fail: Fail, resource: (value: u
     const kind = access(item.access, `${field}.access`, fail);
     const columns = array(item.columns, `${field}.columns`, fail).map((column, at) => dataField(column, `${field}.columns[${at}]`, fail));
     if ((kind === "read") !== (columns.length > 0)) fail(`${field}.columns`);
-    const decoded: PluginDataStatement = {id: item.id as string, path: resource(item.path, `${field}.path`), sha256: digest(item.sha256, `${field}.sha256`, fail), access: kind,
+    const statementPath = item.path === undefined
+      ? (statementsBundle === undefined ? resource(item.path, `${field}.path`) : undefined)
+      : resource(item.path, `${field}.path`);
+    const decoded: PluginDataStatement = {id: item.id as string, ...(statementPath === undefined ? {} : {path: statementPath}),
+      sha256: digest(item.sha256, `${field}.sha256`, fail), access: kind,
       parameters: array(item.parameters, `${field}.parameters`, fail).map((parameter, at) => dataField(parameter, `${field}.parameters[${at}]`, fail)), columns};
     statementsById.set(decoded.id, decoded);
     return decoded;
@@ -267,7 +287,8 @@ export function decodePluginData(value: unknown, fail: Fail, resource: (value: u
     return entry as string;
   });
   if ((operations.length > 0 || participants.length > 0 || (backgroundWork?.length ?? 0) > 0 || (modelTransforms?.length ?? 0) > 0 || (fileResults?.length ?? 0) > 0) && !hasBackend) fail("backend");
-  return {adopts, foreignKeyTargets, triggers, views, reads, migrations, statements, operations, onDelete, participants,
+  return {adopts, foreignKeyTargets, triggers, views, reads, migrations,
+    ...(statementsBundle === undefined ? {} : {statementsBundle}), statements, operations, onDelete, participants,
     ...(backgroundWork === undefined ? {} : {backgroundWork}), ...(modelTransforms === undefined ? {} : {modelTransforms}),
     ...(fileResults === undefined ? {} : {fileResults})};
 }

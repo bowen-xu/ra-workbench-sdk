@@ -10,6 +10,7 @@ import {assertNativeBuildManifest, buildNativePlugin} from "./native-plugin-buil
 import {verifyFirstPartyPublicArtifact} from "./writing-public-artifact.mts";
 import {ensurePluginArchive} from "./plugin-archive.mts";
 import {buildPluginBackend, pluginBackendProtocolVersion} from "./plugin-backend-build.mts";
+import {buildStatementsBundle} from "./plugin-statements-bundle.mts";
 import {resolveProjectBackendAliases} from "./project-build-dependencies.mts";
 
 const root = process.cwd();
@@ -530,9 +531,11 @@ async function buildFrontendPackage(profile, arguments_, context) {
         const migrations = await Promise.all((pluginData.migrations ?? []).map(async (entry: {version: number; path: string}) => ({
           version: entry.version, path: entry.path, sha256: await hashFile(entry.path),
         })));
-        const statements = await Promise.all((pluginData.statements ?? []).map(async (entry: {id: string; path: string; access: string; parameters: readonly unknown[]; columns: readonly unknown[]}) => ({
-          id: entry.id, path: entry.path, sha256: await hashFile(entry.path), access: entry.access, parameters: entry.parameters, columns: entry.columns,
-        })));
+        const bundled = await buildStatementsBundle(
+          output,
+          (pluginData.statements ?? []) as readonly {id: string; path: string; access: string; parameters: readonly unknown[]; columns: readonly unknown[]}[],
+          migrations.map(entry => entry.path),
+        );
         const dataDeclaration = {
           ...(pluginData.adopts?.length ? {adopts: pluginData.adopts} : {}),
           ...(pluginData.foreignKeyTargets?.length ? {foreignKeyTargets: pluginData.foreignKeyTargets} : {}),
@@ -540,7 +543,8 @@ async function buildFrontendPackage(profile, arguments_, context) {
           ...(pluginData.views?.length ? {views: pluginData.views} : {}),
           ...(pluginData.reads?.length ? {reads: pluginData.reads} : {}),
           migrations,
-          statements,
+          ...(bundled === undefined ? {} : {statementsBundle: bundled.statementsBundle}),
+          statements: bundled === undefined ? [] : bundled.statements,
           operations: pluginData.operations ?? [],
           ...(pluginData.onDelete?.length ? {onDelete: pluginData.onDelete} : {}),
           ...(pluginData.participants?.length ? {participants: pluginData.participants} : {}),

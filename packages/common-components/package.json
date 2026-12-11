@@ -6,7 +6,8 @@
   "license": "Apache-2.0",
   "exports": {
     "./gallery": "./src/gallery/index.ts",
-    "./canvas": "./src/canvas/index.ts"
+    "./canvas": "./src/canvas/index.ts",
+    "./picker": "./src/picker/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",

@@ -187,7 +187,7 @@ const ACTIVATION_EVENT_PATTERNS = [
   /^\*$/u,
   /^onStartupFinished$/u,
   /^onView:[a-z][a-zA-Z0-9_-]{0,127}$/u,
-  /^onCapability:[a-z][a-z0-9._-]{0,127}$/u,
+  /^onCapability:[a-z][a-zA-Z0-9._-]{0,127}$/u,
   /^onSourceRole:(?:reader|editor)$/u,
   /^onSessionKind:[A-Za-z][A-Za-z0-9_.:-]{0,63}$/u,
 ] as const;

@@ -1,0 +1,984 @@
+{
+  "formatVersion": 1,
+  "facades": [
+    {
+      "name": "core-notes",
+      "source": "@research-assistant/core/notes",
+      "exports": [
+        "blocksToEditor",
+        "createNoteDocumentFromText",
+        "decodeNoteBlocks",
+        "DEFAULT_NOTE_INDEX_SORT",
+        "editorToBlocks",
+        "hasNoteDraftContent",
+        "isAllowedNoteHref",
+        "isPositionReadingNote",
+        "moveNavigationLink",
+        "navigationPageLinks",
+        "NOTE_EXPORT_SCHEMA_VERSION",
+        "noteBlockId",
+        "noteDateGroup",
+        "noteImageDisplayName",
+        "notePageId",
+        "readingNoteDisplayTitle",
+        "readingNoteSourceAt"
+      ]
+    },
+    {
+      "name": "data-notes",
+      "source": "@research-assistant/data/notes",
+      "exports": [
+        "catalogMergeOrder",
+        "decodeNotePageCatalogPage",
+        "NotesGatewayError"
+      ]
+    },
+    {
+      "name": "agent-context",
+      "source": "core/public/agentContext/AgentContextProvider",
+      "exports": [
+        "useAgentContextCandidate"
+      ]
+    },
+    {
+      "name": "source-navigation",
+      "source": "core/public/agentContext/sourceNavigation",
+      "exports": [
+        "navigateSource",
+        "openSourceLink"
+      ]
+    },
+    {
+      "name": "configuration-hooks",
+      "source": "core/public/configuration",
+      "exports": [
+        "usePluginSetting"
+      ]
+    },
+    {
+      "name": "domain-capabilities",
+      "source": "core/public/domainCapabilities",
+      "exports": [
+        "getOptionalCapability"
+      ]
+    },
+    {
+      "name": "feedback",
+      "source": "core/public/feedback",
+      "exports": [
+        "NotificationEffect",
+        "notify",
+        "useNotificationState"
+      ]
+    },
+    {
+      "name": "layout",
+      "source": "core/public/layout",
+      "exports": [
+        "createMarqueeHitTest",
+        "listWindowBoundary",
+        "listWindowOffsets",
+        "listWindowRange",
+        "retainRowSelectionIds",
+        "startMarqueeSelection",
+        "updateRowSelection",
+        "useVisibleLayoutMeasurement",
+        "visibleLayoutRect"
+      ]
+    },
+    {
+      "name": "note-diagnostics",
+      "source": "core/public/noteDiagnostics",
+      "exports": [
+        "catalogErrorMessage"
+      ]
+    },
+    {
+      "name": "note-documents",
+      "source": "core/public/noteDocuments",
+      "exports": [
+        "clearNoteRecoveryDraft",
+        "CoreNoteWorkspace",
+        "CoreNoteWorkspaceHost",
+        "getNoteReviewSaveState",
+        "holdTextEditor",
+        "isTextEditorHeld",
+        "NOTE_METADATA_CHANGED",
+        "NOTE_PAGES_DELETED",
+        "noteContextCandidate",
+        "NoteDocumentPending",
+        "NoteDocumentView",
+        "NotePageToolbar",
+        "openNoteDocumentTab",
+        "PageLinkBlock",
+        "prepareNavigationSessions",
+        "reportNoteCreationError",
+        "requestReadingNotePanelTransfer",
+        "RetainedNoteEditors",
+        "synchronizeNoteReview",
+        "useCoreNoteWorkspaceHost",
+        "useNoteAcceptance",
+        "useNoteCatalogTargets",
+        "useNoteDocumentMetadata",
+        "useNoteDocumentSession",
+        "useNoteHistoryScope",
+        "useNoteLifecycleNotice",
+        "useNotesShortcuts",
+        "useNoteWorkspaceTabs",
+        "useResearchObjectTargets"
+      ]
+    },
+    {
+      "name": "note-resources",
+      "source": "core/public/noteResources",
+      "exports": [
+        "applyNotePageStatus",
+        "commitNoteMetadata",
+        "publishNoteMetadataReceipt",
+        "requestNotePageTrash",
+        "stageRecoveredNoteDocument",
+        "useNoteAnnotations",
+        "useNoteResources",
+        "useNoteResourceVersion"
+      ]
+    },
+    {
+      "name": "note-storage",
+      "source": "core/public/noteStorage",
+      "exports": [
+        "loadBrowserNoteCatalogRuntime"
+      ]
+    },
+    {
+      "name": "note-transfer",
+      "source": "core/public/noteTransfer",
+      "exports": [
+        "chooseNoteExportDirectory",
+        "collectNoteAssets",
+        "MAX_MARKDOWN_IMPORT_BYTES",
+        "noteAssetExportPaths",
+        "noteDocumentToMarkdown",
+        "previewMarkdownImport",
+        "safeExportName"
+      ]
+    },
+    {
+      "name": "overlay",
+      "source": "core/public/overlay",
+      "exports": [
+        "ActionMenu",
+        "ActionMenuItem",
+        "ControlHint",
+        "Dialog",
+        "OverlayPortal",
+        "Popover",
+        "useOverlayTarget"
+      ]
+    },
+    {
+      "name": "platform",
+      "source": "core/public/platform",
+      "exports": [
+        "chooseAppFile",
+        "confirm",
+        "downloadDir",
+        "join",
+        "open"
+      ]
+    },
+    {
+      "name": "reorder",
+      "source": "core/public/reorder",
+      "exports": [
+        "ReorderableListRow",
+        "ReorderDragHandle",
+        "ReorderGroup",
+        "ReorderItem",
+        "usePointerReorder"
+      ]
+    },
+    {
+      "name": "workbench",
+      "source": "core/public/workbench",
+      "exports": [
+        "getReaderCloseCoordinator",
+        "usePublishWorkspaceTabs",
+        "useWorkspacePresentation"
+      ]
+    },
+    {
+      "name": "workspace-state",
+      "source": "core/public/workspaceState",
+      "exports": [
+        "readWorkspaceState",
+        "useWorkspaceState",
+        "workspaceBoolean",
+        "workspaceString",
+        "workspaceStringSet",
+        "writeWorkspaceState"
+      ]
+    },
+    {
+      "name": "environment",
+      "source": "core/public/pluginRuntimeEnvironment",
+      "exports": [
+        "captureNewPreviewOwnerIntent",
+        "ensureRuntimeStructuredResources",
+        "freezeNewPreviewOwnerIntent",
+        "getNativePreviewCapabilities",
+        "getRuntimeEnvironment",
+        "getRuntimeStorage",
+        "hasPlatformCapabilities",
+        "isAppPreview",
+        "isDesktopRuntime"
+      ]
+    },
+    {
+      "name": "storage",
+      "source": "core/public/storage",
+      "exports": [
+        "flushStorage",
+        "getAppStorage",
+        "storagePersistence"
+      ]
+    },
+    {
+      "name": "note-catalog-storage",
+      "source": "core/public/noteCatalogStorage",
+      "exports": [
+        "catalogPostingUpdater",
+        "catalogRequest",
+        "catalogTransactionDone",
+        "createCatalogStores",
+        "createIndexedPostingStore",
+        "indexedPostingStore",
+        "loadBrowserNoteCatalogRuntime",
+        "NOTE_CATALOG_COLLATION_VERSION",
+        "NOTE_CATALOG_UTF8_ORDER_VERSION",
+        "NOTE_SEARCH_GRAM_VERSION",
+        "noteSearchGramDelta",
+        "noteSearchGrams",
+        "NotesGatewayError",
+        "projectNoteCatalogItemHeader",
+        "queryBrowserNoteCatalogSnapshot",
+        "readBrowserCatalogPosting",
+        "readBrowserCatalogPostingCount",
+        "updateNoteSearchPostingBatch",
+        "validateNoteCatalogQuery",
+        "writeBrowserCatalogPosting"
+      ]
+    },
+    {
+      "name": "host-ports",
+      "source": "core/public/hostPorts",
+      "exports": [
+        "resolveHostPort"
+      ]
+    },
+    {
+      "name": "shortcuts",
+      "source": "core/public/settings",
+      "exports": [
+        "formatShortcut",
+        "isShortcutMac"
+      ]
+    },
+    {
+      "name": "settings",
+      "source": "core/public/settings",
+      "exports": [
+        "SettingGroup",
+        "SettingRow",
+        "SystemDocumentDialog",
+        "useDeveloperMode"
+      ]
+    },
+    {
+      "name": "agent-ui",
+      "source": "core/public/pluginAgentUi",
+      "exports": [
+        "captureEvidenceImage",
+        "openAgentConversation",
+        "SelectionAskAiButton",
+        "SelectionAskAiEditor",
+        "submitEvidenceAnnotation",
+        "useAgentCanvasMessage"
+      ]
+    },
+    {
+      "name": "block-controls",
+      "source": "core/public/blockControls",
+      "exports": [
+        "BlockAddButton",
+        "BlockControlsProvider",
+        "BlockDragButton",
+        "FloatingBlockControls",
+        "getEditorScrollContainer",
+        "NoteActionMenu",
+        "NoteActionMenuItem",
+        "startBlockPointerDrag",
+        "useBlockControlsRoot",
+        "useBlockDragAutoScroll"
+      ]
+    },
+    {
+      "name": "ui",
+      "source": "core/public/ui",
+      "exports": [
+        "ContentTrustGroupControls",
+        "ContentTrustIndicator",
+        "InlineReference",
+        "MouseLeftShortcut"
+      ]
+    },
+    {
+      "name": "structured-field-colors",
+      "source": "core/public/structuredFieldColors",
+      "exports": [
+        "READING_FIELD_PALETTE",
+        "readingFieldColor"
+      ]
+    },
+    {
+      "name": "text-documents",
+      "source": "core/public/textEditor",
+      "exports": [
+        "openTextDocument"
+      ]
+    },
+    {
+      "name": "model-route-picker",
+      "source": "core/public/modelRoutePicker",
+      "exports": [
+        "LlmRoutePicker"
+      ]
+    },
+    {
+      "name": "pdf",
+      "source": "core/public/pdf",
+      "exports": [
+        "PDF_BACKGROUND_SUSPEND_MS",
+        "PdfPageControls",
+        "PdfView",
+        "PdfViewAdapter",
+        "PdfViewController",
+        "PdfViewControls",
+        "usePdfThumbnailCacheWindow"
+      ]
+    },
+    {
+      "name": "pdf-geometry",
+      "source": "core/public/pdfGeometry",
+      "exports": [
+        "clampPdfPageIndex",
+        "parsePdfPageInput",
+        "positionPdfSelectionPopover"
+      ]
+    },
+    {
+      "name": "library-capture",
+      "source": "core/public/libraryCapture",
+      "exports": [
+        "desktopDropClientPosition",
+        "listenBrowserCaptures",
+        "subscribeWindowFileDrop"
+      ]
+    },
+    {
+      "name": "docling",
+      "source": "core/public/docling",
+      "exports": [
+        "doclingErrorMessage",
+        "getDoclingParserGateway",
+        "runDoclingParse"
+      ]
+    },
+    {
+      "name": "dictionary",
+      "source": "core/public/dictionary",
+      "exports": [
+        "createDictionaryGateway",
+        "DictionaryLookup",
+        "getWordExplanationGateway",
+        "getWordExplanationStore",
+        "WordContextExplanation"
+      ]
+    },
+    {
+      "name": "annotation-notes",
+      "source": "core/public/annotationNotes",
+      "exports": [
+        "ensureBrowserAnnotationNote",
+        "listBrowserNotePageIds"
+      ]
+    },
+    {
+      "name": "documents",
+      "source": "core/public/documents",
+      "exports": [
+        "getNoteDocumentGateway"
+      ]
+    },
+    {
+      "name": "document-recovery",
+      "source": "core/public/documentRecovery",
+      "exports": [
+        "clearRecoveryDraft",
+        "createRecoveryDraft",
+        "EDITOR_AUTOSAVE_IDLE_MS",
+        "loadRecoveryDraft",
+        "saveRecoveryDraft"
+      ]
+    },
+    {
+      "name": "hbs",
+      "source": "core/public/hbs",
+      "exports": [
+        "directTextDiff",
+        "getHbsDocumentGateway",
+        "getPendingHbsDocumentCommit",
+        "HbsStructuredEditor"
+      ]
+    },
+    {
+      "name": "structured-resources",
+      "source": "core/public/structuredResources",
+      "exports": [
+        "getStructuredResourceGateway",
+        "structuredWriteValidationDiagnostic"
+      ]
+    },
+    {
+      "name": "ai-assistance",
+      "source": "core/public/pluginAiAssistance",
+      "exports": [
+        "aiAssistanceErrorMessage",
+        "getAiAssistanceGateway"
+      ]
+    },
+    {
+      "name": "source-retrieval",
+      "source": "core/public/sourceRetrieval",
+      "exports": [
+        "SourceRetrievalControl"
+      ]
+    },
+    {
+      "name": "block-content",
+      "source": "core/public/blockContent",
+      "exports": [
+        "baseBlockEditorSchema",
+        "blockEditorDefaults",
+        "ImageBlockPresentation",
+        "ManagedAssetIngress",
+        "NoteEditorSurface",
+        "withCaptionBlocks",
+        "withoutCaptionBlocks"
+      ]
+    },
+    {
+      "name": "document-windows",
+      "source": "core/public/documentWindows",
+      "exports": [
+        "NoteFloatingWindow"
+      ]
+    },
+    {
+      "name": "editor-review",
+      "source": "core/public/editorReview",
+      "exports": [
+        "chunkActionDecorations",
+        "EditorDiffControls",
+        "EditorDiffHighlight",
+        "resolveTextChunk",
+        "resolveTextDiff",
+        "textChanges",
+        "textDiffResolution",
+        "textReviewBaseline"
+      ]
+    },
+    {
+      "name": "code-editor-extensions",
+      "source": "core/public/codeEditorExtensions",
+      "exports": [
+        "createEditorSearchPanel",
+        "editorSearchScope",
+        "latexLanguage",
+        "virtualCompletion"
+      ]
+    },
+    {
+      "name": "text-diff-stats",
+      "source": "core/public/textDiffStats",
+      "exports": [
+        "countTextChangedLines"
+      ]
+    },
+    {
+      "name": "agent-gateways",
+      "source": "core/public/agent",
+      "exports": [
+        "agentCatalogGateway",
+        "agentCreationGateway",
+        "agentInputQueueGateway",
+        "agentMetadataGateway",
+        "agentSessionGateway",
+        "agentSteeringGateway",
+        "agentSubtaskGateway",
+        "agentTurnGateway",
+        "createRuntimeAgentGateway",
+        "invokeAgentCommand",
+        "invokePlatformCommand",
+        "listenPlatformEvent",
+        "resolveRuntimeAgentGateway"
+      ]
+    },
+    {
+      "name": "agent-diagnostics",
+      "source": "core/public/pluginAgentDiagnostics",
+      "exports": [
+        "agentFailureDiagnostics",
+        "agentHistoryErrorMessage",
+        "diagnosticError"
+      ]
+    },
+    {
+      "name": "agent-drafts",
+      "source": "core/public/pluginAgentDrafts",
+      "exports": [
+        "decodeConversationDraftAcknowledgmentToken",
+        "queueDraftEdit",
+        "useAgentDraftStore",
+        "useConversationDraft"
+      ]
+    },
+    {
+      "name": "agent-conversations",
+      "source": "core/public/pluginAgentConversations",
+      "exports": [
+        "AgentConversationController",
+        "BoundConversationList",
+        "clearAgentSessionSelection",
+        "conversationCreationMessage",
+        "ConversationCreationRecovery",
+        "ConversationForkOrigin",
+        "nameInitialConversation",
+        "pendingBoundConversationId",
+        "projectConversationMessages",
+        "readAgentSessionSelection",
+        "readBoundCreation",
+        "readConversationBindingResolutions",
+        "readConversationBindings",
+        "readConversationSessionReadiness",
+        "reserveBoundConversation",
+        "useAgentConversation",
+        "useBoundConversationCreation",
+        "useConversationForkActions",
+        "useConversationMetadata",
+        "writeAgentSessionSelection"
+      ]
+    },
+    {
+      "name": "agent-context-controls",
+      "source": "core/public/pluginAgentContextControls",
+      "exports": [
+        "agentContextGateway",
+        "useAgentContextUsage",
+        "useContextContribution",
+        "useConversationSteeringHandoff",
+        "useHiddenHandoffQueueInputs"
+      ]
+    },
+    {
+      "name": "agent-submission",
+      "source": "core/public/pluginAgentSubmission",
+      "exports": [
+        "AGENT_START_FAILURE",
+        "AgentPendingSteeringBubbles",
+        "AgentPendingSubmissionBubble",
+        "AgentSteeringHandoffRecovery",
+        "AgentSteeringReceipt",
+        "AgentSubmissionFeedback",
+        "dispatchQueuedAgentCommand",
+        "hasConfirmedSubmissionMessage",
+        "pauseRejectedSteerQueue",
+        "readComposerCommand",
+        "reconcileSteeringTransfer",
+        "recoverAgentPreparationFailure",
+        "recoverRejectedSteer",
+        "ReviewedSubmissionController",
+        "ReviewedSubmissionOwnerRegistry",
+        "useAgentInputQueue",
+        "useAgentQueueAutoPrepare",
+        "useAgentQueueOwners",
+        "useAgentSteering",
+        "useAgentSteeringOwners"
+      ]
+    },
+    {
+      "name": "agent-presentation",
+      "source": "core/public/pluginAgentPresentation",
+      "exports": [
+        "AgentChangeContribution",
+        "AgentPanel",
+        "AgentRecoveryMessage",
+        "AgentTaskStack",
+        "AgentTransientFailure",
+        "readMessageInspection",
+        "useAgentChildTasks",
+        "useAgentHostLifecycle",
+        "useAgentMountedGuard"
+      ]
+    },
+    {
+      "name": "agent-canvas",
+      "source": "core/public/pluginAgentCanvas",
+      "exports": [
+        "AgentCanvasHost",
+        "useAgentCanvasExternalSubmission"
+      ]
+    },
+    {
+      "name": "core-hbs",
+      "source": "@research-assistant/core/hbs",
+      "exports": [
+        "createStructuredDocumentAdapter",
+        "DocumentVersionConflict",
+        "HbsSession"
+      ]
+    },
+    {
+      "name": "data-hbs",
+      "source": "@research-assistant/data/hbs",
+      "exports": [
+        "createDocumentPort",
+        "createDocumentPreservationPort"
+      ]
+    },
+    {
+      "name": "core-agent",
+      "source": "@research-assistant/core/agent",
+      "exports": [
+        "AgentCatalogDecodeError",
+        "agentConversationRequiresToolRecovery",
+        "agentDraftFromInput",
+        "agentDraftInput",
+        "AgentSubmissionDecodeError",
+        "agentTurnUnconfirmedChildCreations",
+        "decodeAgentContextResource",
+        "decodeAgentEvidenceInput",
+        "decodeAgentInstructionConfigOverride",
+        "decodeAgentRetrievalSelection",
+        "decodeAgentSqlImmediateFailure",
+        "decodeAgentStartResponse",
+        "decodeAgentSubmissionInput",
+        "decodeAgentUserInput",
+        "decodeAgentWorkspaceQueueEditRequest",
+        "decodeAgentWorkspaceQueueResponse",
+        "decodeAgentWorkspaceQueueScope",
+        "executionModeForModel",
+        "isAgentContextGroup",
+        "PromptTemplate",
+        "registerSystemDocumentPath"
+      ]
+    },
+    {
+      "name": "core-content-trust",
+      "source": "@research-assistant/core/content-trust",
+      "exports": [
+        "aggregateContentTrust"
+      ]
+    },
+    {
+      "name": "core-dictionary",
+      "source": "@research-assistant/core/dictionary",
+      "exports": [
+        "isDictionaryQuery",
+        "isStoredWordExplanation",
+        "normalizeDictionaryQuery",
+        "wordExplanationForSelection"
+      ]
+    },
+    {
+      "name": "core-source",
+      "source": "@research-assistant/core/source",
+      "exports": [
+        "formatSourceLink",
+        "registerSourceReferenceRoot"
+      ]
+    },
+    {
+      "name": "core-structured-resources",
+      "source": "@research-assistant/core/structured-resources",
+      "exports": [
+        "decodeStructuredResource",
+        "decodeStructuredResourceList",
+        "decodeStructuredWriteResult",
+        "structuredResourceDiffFields"
+      ]
+    },
+    {
+      "name": "core-document-review",
+      "source": "@research-assistant/core/document-review",
+      "exports": [
+        "persistReviewSnapshots",
+        "sameReviewDocument"
+      ]
+    },
+    {
+      "name": "codemirror-state",
+      "source": "@codemirror/state",
+      "exports": [
+        "ChangeSet",
+        "combineConfig",
+        "Compartment",
+        "EditorSelection",
+        "EditorState",
+        "Facet",
+        "Prec",
+        "RangeSet",
+        "RangeSetBuilder",
+        "StateEffect",
+        "StateField",
+        "Text",
+        "Transaction"
+      ]
+    },
+    {
+      "name": "codemirror-view",
+      "source": "@codemirror/view",
+      "exports": [
+        "activateHover",
+        "Decoration",
+        "drawSelection",
+        "dropCursor",
+        "EditorView",
+        "getPanel",
+        "gutter",
+        "GutterMarker",
+        "highlightActiveLine",
+        "highlightActiveLineGutter",
+        "hoverTooltip",
+        "keymap",
+        "lineNumbers",
+        "logException",
+        "rectangularSelection",
+        "showPanel",
+        "showTooltip",
+        "ViewPlugin",
+        "WidgetType"
+      ]
+    },
+    {
+      "name": "codemirror-merge",
+      "source": "@codemirror/merge",
+      "exports": [
+        "diff",
+        "getChunks",
+        "getOriginalDoc",
+        "originalDocChangeEffect",
+        "unifiedMergeView"
+      ]
+    },
+    {
+      "name": "codemirror-commands",
+      "source": "@codemirror/commands",
+      "exports": [
+        "copyLineDown",
+        "defaultKeymap",
+        "deleteLine",
+        "history",
+        "historyKeymap",
+        "indentLess",
+        "indentMore",
+        "invertedEffects",
+        "isolateHistory",
+        "redo",
+        "undo"
+      ]
+    },
+    {
+      "name": "codemirror-search",
+      "source": "@codemirror/search",
+      "exports": [
+        "gotoLine",
+        "highlightSelectionMatches",
+        "openSearchPanel",
+        "search",
+        "searchKeymap"
+      ]
+    },
+    {
+      "name": "codemirror-language",
+      "source": "@codemirror/language",
+      "exports": [
+        "bracketMatching",
+        "defaultHighlightStyle",
+        "foldAll",
+        "foldGutter",
+        "foldKeymap",
+        "indentOnInput",
+        "indentUnit",
+        "StreamLanguage",
+        "syntaxHighlighting",
+        "toggleFold",
+        "unfoldAll"
+      ]
+    },
+    {
+      "name": "codemirror-autocomplete",
+      "source": "@codemirror/autocomplete",
+      "exports": [
+        "acceptCompletion",
+        "clearSnippet",
+        "closeBrackets",
+        "closeBracketsKeymap",
+        "closeCompletion",
+        "completionKeymap",
+        "insertCompletionText",
+        "nextSnippetField",
+        "pickedCompletion",
+        "prevSnippetField",
+        "snippet",
+        "snippetKeymap",
+        "startCompletion"
+      ]
+    },
+    {
+      "name": "blocknote-react",
+      "source": "@blocknote/react",
+      "exports": [
+        "createReactBlockSpec",
+        "useCreateBlockNote"
+      ]
+    },
+    {
+      "name": "ariakit-react",
+      "source": "@ariakit/react",
+      "exports": [
+        "DialogHeading",
+        "PopoverDisclosure",
+        "PopoverProvider",
+        "Select",
+        "SelectItem",
+        "SelectPopover",
+        "SelectProvider",
+        "Tab",
+        "TabList",
+        "TabPanel",
+        "TabProvider",
+        "usePopoverStore",
+        "useStoreState"
+      ]
+    },
+    {
+      "name": "pdfjs",
+      "source": "pdfjs-dist/legacy/build/pdf.mjs",
+      "exports": [
+        "getDocument",
+        "GlobalWorkerOptions"
+      ]
+    },
+    {
+      "name": "pdfjs-worker",
+      "source": "pdfjs-dist/legacy/build/pdf.worker.mjs?url",
+      "exports": [
+        "default"
+      ]
+    },
+    {
+      "name": "react",
+      "source": "react",
+      "exports": [
+        "act",
+        "Activity",
+        "cache",
+        "cacheSignal",
+        "Children",
+        "cloneElement",
+        "Component",
+        "createContext",
+        "createElement",
+        "createRef",
+        "default",
+        "forwardRef",
+        "Fragment",
+        "isValidElement",
+        "lazy",
+        "memo",
+        "Profiler",
+        "PureComponent",
+        "startTransition",
+        "StrictMode",
+        "Suspense",
+        "unstable_useCacheRefresh",
+        "use",
+        "useActionState",
+        "useCallback",
+        "useContext",
+        "useDebugValue",
+        "useDeferredValue",
+        "useEffect",
+        "useEffectEvent",
+        "useId",
+        "useImperativeHandle",
+        "useInsertionEffect",
+        "useLayoutEffect",
+        "useMemo",
+        "useOptimistic",
+        "useReducer",
+        "useRef",
+        "useState",
+        "useSyncExternalStore",
+        "useTransition",
+        "version"
+      ]
+    },
+    {
+      "name": "react-jsx-runtime",
+      "source": "react/jsx-runtime",
+      "exports": [
+        "Fragment",
+        "jsx",
+        "jsxs"
+      ]
+    },
+    {
+      "name": "react-jsx-dev-runtime",
+      "source": "react/jsx-dev-runtime",
+      "exports": [
+        "Fragment",
+        "jsxDEV"
+      ]
+    },
+    {
+      "name": "react-dom",
+      "source": "react-dom",
+      "exports": [
+        "createPortal",
+        "default",
+        "flushSync",
+        "preconnect",
+        "prefetchDNS",
+        "preinit",
+        "preinitModule",
+        "preload",
+        "preloadModule",
+        "requestFormReset",
+        "unstable_batchedUpdates",
+        "useFormState",
+        "useFormStatus",
+        "version"
+      ]
+    },
+    {
+      "name": "react-dom-client",
+      "source": "react-dom/client",
+      "exports": [
+        "createRoot",
+        "hydrateRoot",
+        "version"
+      ]
+    }
+  ]
+}

@@ -109,6 +109,7 @@ try {
     '--rewriteRelativeImportExtensions', '--outDir', toolingStage, '--rootDir', path.join(root, 'tooling'),
     ...((await readdir(path.join(root, 'tooling'))).filter(file => file.endsWith('.mts')).map(file => path.join(root, 'tooling', file)))], root);
   await cp(path.join(root, 'tooling/runtime-note-sdk-surface.json'), path.join(toolingStage, 'runtime-note-sdk-surface.json'));
+  await cp(path.join(root, 'tooling/runtime-sdk-surface.json'), path.join(toolingStage, 'runtime-sdk-surface.json'));
   run('tar', ['-czf', path.join(output, toolingFile), '-C', work, 'tooling']);
   const toolingArchive = await readFile(path.join(output, toolingFile));
   artifacts.push({file: toolingFile, name: '@research-assistant/sdk-build-tools', version: toolingVersion,

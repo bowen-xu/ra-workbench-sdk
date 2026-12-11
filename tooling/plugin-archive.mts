@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {deflateRawSync} from 'node:zlib';
 import {lstat, mkdir, readFile, readdir, rename, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {assertPluginRuntimeSdkSurface, defaultRuntimeSdkSurfacePath} from './runtime-sdk-surface.mts';
 
 const LOCAL_SIGNATURE = 0x04034b50;
 const CENTRAL_SIGNATURE = 0x02014b50;
@@ -59,6 +60,8 @@ async function files(root: string, relative = ''): Promise<string[]> {
 /** Create the deterministic, single-file `.rax` plugin package and its sibling
  * `.rax.json` market metadata sidecar. The archive payload is ZIP-compatible. */
 export async function createPluginArchive(source: string, destination: string): Promise<{readonly bytes: number; readonly sha256: string; readonly packageKey: string}> {
+  const surfacePresent = await lstat(defaultRuntimeSdkSurfacePath()).then(info => info.isFile(), () => false);
+  if (surfacePresent) await assertPluginRuntimeSdkSurface(source);
   const names = await files(source);
   if (!names.includes('manifest.json')) throw new Error('plugin_archive_manifest_missing');
   if (names.length > MAX_ENTRIES) throw new Error('plugin_archive_entry_limit');

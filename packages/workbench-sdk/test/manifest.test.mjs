@@ -370,7 +370,7 @@ test("static contributes.views and activationEvents decode strictly and stay abs
   const contributes = {
     views: [{id: "library", title: "文献", icon: "library-big", priority: 300, sourceRole: "reader", homeTabId: "library"}],
   };
-  const activationEvents = ["onView:library", "onCapability:source.citations", "onSourceRole:reader", "onSessionKind:manuscript", "onStartupFinished"];
+  const activationEvents = ["onView:library", "onCapability:source.citations", "onSourceRole:reader", "onSessionKind:sample.doc", "onStartupFinished"];
   const decoded = decodePluginManifest(manifest({formatVersion: 3, contributes, activationEvents}));
   assert.deepEqual(decoded.contributes, contributes);
   assert.deepEqual(decoded.activationEvents, activationEvents);
